@@ -105,18 +105,37 @@ También se corrigió la herramienta de la corrida (HC-06..10):
 | State Calculation | Ratificación del PO real de APR-025, APR-035..037 y PA-004..007/018; ART-073; certificación de 4 dimensiones |
 | Spec 1.0.3 | Llevar D-01..D-05 al Anexo A; aclarar las rutas de §14 frente a PA-017 (AUD-C-20); confirmar SUP-APR-01..08 |
 
-## 7. Verificación final
+## 7. Verificación final (framework 1.9.24)
 
-Ver la sección «Cierre» al final del documento: comandos y resultados con el framework 1.9.24.
+```
+validation: 238 passed, 7 skipped
+acceptance: 181 passed, 1 skipped
+curation: 150 passed, 2 skipped
+tests: 363 passed, 1 skipped
+auditar-skills: AUDITORIA OK
+validar-expediente --cruzado (v2 y corrida 1): EXPEDIENTE VALIDO
+verificar-claves (insumos v2): RESULTADO: claves coherentes.
+verificar-insumo-pinning (insumos v2): 1 error (HF-138, ver abajo)
+```
+
+**Cambios del lote 1.9.24 que no alteran lo aprobado.** Las aprobaciones se hicieron con el framework vigente en su momento. Lo que sigue queda para la próxima revisión, que no reabre la corrida:
+
+| Artefacto | Qué cambia con 1.9.24 | Cómo se trata |
+|---|---|---|
+| ART-050 (insumo de Pinning) | El control nuevo de HF-138 da error: `instruccion_generacion.contenido_a_escribir.estado` marca `[C]` una regla sin cita | En la próxima versión, junto con AUD-P-11/14/15, por §3d-bis. Antes de integrar al fork |
+| ART-053 (bloque de Pinning) | HF-141 parte 3 líneas de comentario | Se regenera con la nueva ART-050 por §3d (solo comentarios) |
+| ART-062 (bloque de Synthesis) | Cambian la cabecera (script y hash), la línea de carga, la verificación de `shouldFilterDeletedEvents` (HF-147) y el pie, que ahora se arma con los pendientes del insumo. Ya no aparecen RG-010 ni «gdd-nombres-existentes», porque el insumo no los lista | En la próxima versión de ART-060 se agregan esos pendientes (con AUD-S-08/10); luego se regenera ART-062 por §3d |
+| ART-034 (contrato) | Cita `PinningIOUtils.scala:23-30`; según el código es `:23-31` (HF-142) | Va en la próxima versión, junto con AUD-P-16, por §3d-bis |
+| ART-061, ART-071, ART-072 | Sin cambios: salen idénticos byte a byte con los generadores nuevos de las skills | — |
 
 ## 8. Trazabilidad
 
 | Archivo | Contenido |
 |---|---|
 | `decisiones-externas/` | Los tres documentos de decisión humana de origen |
-| `expedientes/sisben/bitacora.md` | Eventos append-only (`BIT-nnnn`) |
+| `expedientes/sisben/bitacora.md` | 268 eventos append-only (BIT-0001..BIT-0268) |
 | `expedientes/sisben/estado-ingesta.json` | 37 aprobaciones, 18 preguntas, 23 riesgos |
-| `registro-interacciones.md` | Cada mensaje a un agente (`INT-nnn`) |
+| `registro-interacciones.md` | 70 interacciones con agentes y con el usuario (INT-001..INT-070) |
 | `auditorias/` | Siete informes de auditoría |
 | `hallazgos-framework.md` | HF-84..HF-150 y HC-06..HC-10, cada uno con su commit |
 | `herramientas/` | Orquestador emulado y generadores de Synthesis y State Calculation de la corrida |

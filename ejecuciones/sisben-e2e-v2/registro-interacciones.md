@@ -558,6 +558,6 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T17:07:54-05:00
 - **Pedido:** Lote de cierre 1.9.24: verificadores, Pinning, Orquestador, herramientas y generadores de Synthesis y State Calculation.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** HF-136..HF-150 corregidos con pruebas (tests 363, validation 238, acceptance 181, curation 150; auditar-skills OK). Con los insumos de la corrida: ART-061, ART-071 y ART-072 idénticos; ART-062 cambia cabecera, una línea y el pie; ART-053 parte 3 líneas (HF-141); el insumo ART-050 falla el control nuevo de HF-138 (una regla [C] sin cita en instruccion_generacion); ART-034 cita PinningIOUtils :23-30 (código :23-31).
+- **Decisión:** Commit 8a8a12b (1.9.24). Las diferencias con lo aprobado quedan anotadas en el informe (§7) para la próxima revisión §3d/§3d-bis; la corrida no se reabre.
 - **Bitácora:** —
