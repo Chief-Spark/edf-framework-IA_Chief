@@ -154,11 +154,65 @@ Ninguna pregunta tiene `etapa_afectada` ∈ {`analisis`, `validation`}: el gate 
 
 Después de corregir, hay que repetir V2, V4, V5 y V7 con el insumo nuevo. El resultado esperado es el de V6 y V8, con la muestra igual a §15.
 
+## 11. Re-auditoría por diferencia (2026-11-29)
+
+Alcance: lo que cambió tras AUD-E0-01..08. Son ART-010 v1.1.0 (`sha256 0b373e6536aafa9f130c632410b33adcc4c6cc610ce29039a65e59ce4825700c`, verificado), ART-001 v1.1.0, ART-002 a ART-004 v1.1.0, RG-003 ampliado, RG-009 y RG-010 nuevos, y BIT-0024 a BIT-0028. HF-93..HF-100 no se esperan (1.9.17). Salidas en `SCR/reaud/`.
+
+### 11.1 Verificaciones repetidas
+
+| # | Verificación | Resultado |
+|---|---|---|
+| R1 | Diferencia del cuerpo frente al Anexo A | Solo las desviaciones D-01 a D-04, que la cabecera declara con su causa (`source-spec-validation.yaml:15-29`). Ningún otro cambio |
+| R2 | `render_templates.py --solo-verificar` | `source-spec OK (22 campos, 29 códigos).` rc 0 |
+| R3 | Generación completa en `SCR/reaud/gen/` | 18 archivos, rc 0. `SISBENSpec.scala`: las tres reglas de fecha del nombre en `true`; `SoloCeros(id = "RV-SIS-05", …)`. Pruebas nuevas: las tres reglas de fecha, `nombres_invalidos`, `TRUNCADA_23`, `ESTADO_10` y `DUP_RECIENTE` con ceros a la izquierda. Supuestos abiertos del manifiesto: 10 (antes 17); los siete de D-03 salen como `RESUELTO` |
+| R4 | Prevalidación de la muestra (`--hoy` 2026-11-17 y 2026-11-29; con BOM) | 21 / 1 filtrado / 20 validados / 1 con sev. 1 / 0 duplicados / RQS 0.95 / 19 aceptados: **= spec §15** |
+| V5 | Recepción futura (`--hoy 2026-01-15`) | `MARCADOR`: archivo rechazado. Además, `RT_SISBEN_EXPERIAN_…` → `MARCADOR` |
+| V7 | Solo ceros (`0000`, `00 00`, 16 ceros, `  000`) | Los cuatro dan `SISBEN_ERR_029` |
+| V9 | Duplicado `1000000199` / `0001000000199` | El del 01/01/2026 queda `OxygenDuplicate`, el del 15/01/2026 se conserva |
+| R5 | `verificar-insumos-etapa0.py`, `verificar-claves.py --dir`, `validar-expediente.py --cruzado` | OK / nada que cruzar (rc 0) / esquema OK, 28 eventos, ninguna transición sin aprobación |
+
+### 11.2 Cierre de los hallazgos
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| AUD-E0-01 | **Cerrado** | D-01; R3; V5 |
+| AUD-E0-02 | **Cerrado** | D-02; R3; V7 |
+| AUD-E0-03 | **Cerrado** | D-03 (F-07, F-09, F-11, F-12, F-14, VAL-SP03, VAL-SP07); R3 |
+| AUD-E0-04 | **Cerrado en el insumo**; queda llevarlo a la spec | D-04; R3; `contexto-ingesta.md:258` deja el `[PM]` para el dueño de la spec |
+| AUD-E0-05 | **Cerrado** | `contexto-ingesta.md:131, 145, 159`: las alternativas quedan tachadas y marcadas «excluida por PA-003» o «incompatible con R-26» |
+| AUD-E0-06 | **Cerrado** | `contexto-ingesta.md:90, 125-126`: PA-004 sale de §4, pasa a patrón 1 y sigue bloqueante con su justificación |
+| AUD-E0-07 | **Cerrado** | RG-009 y RG-010 (`contexto-ingesta.md:231-232`; JSON; BIT-0027, BIT-0028); RG-003 ampliado; `dependencias.md:44-45`; `plan-de-ruta.md:17, 19, 54-55` |
+| AUD-E0-08 | **Cerrado** | `mapeo-campos.md:54` (D1 `[C]`, efecto `—`); `contexto-ingesta.md:34, 130` |
+| AUD-E0-09 | **Cerrado** | BIT-0025 (`correccion` de BIT-0021); `estado-ingesta.json` RG-007 |
+| AUD-E0-10 | **Cerrado en parte** | BIT-0024 y `orquestador_e2e.py` (HC-07) cerrados. Siguen sin cita de fuente `origen` de PA-005 y PA-007 a PA-010 (AUD-E0-14) |
+| AUD-E0-11 | En corrección en el framework (HF-100, 1.9.17) | No afecta el dictamen de los artefactos |
+
+### 11.3 Hallazgos nuevos
+
+| ID | Clasificación | Severidad | Hallazgo | Evidencia | Corrección propuesta |
+|---|---|---|---|---|---|
+| AUD-E0-12 | framework (registro del Orquestador) | P2 | Las versiones 1.1.0 no quedaron registradas. `prevalidacion.reportada_por` de ART-010 sigue diciendo «Anexo A byte a byte», y el archivo ya tiene cuatro desviaciones. BIT-0024 registra la entrega de INT-001, no la corregida. Ninguna herramienta lo detecta | `EXP/estado-ingesta.json` (ART-010, `prevalidacion`); `EXP/bitacora.md:413-429`; prompt 08 pasos 3 y 6 | Antes del evento de aprobación, volver a registrar ART-001..004 y ART-010 v1.1.0 con su prevalidación real (R2 a R4, V5, V7, V9) y un `propuesta` por la nueva versión. La aprobación debe llevar el hash `0b373e65…` |
+| AUD-E0-13 | framework (registro del Orquestador) | P2 | La ampliación de RG-003 se registró como `riesgo` nuevo (BIT-0026, sin `Corrige`), no como `correccion` de BIT-0017. La bitácora deja dos eventos de alta para el mismo ID | `EXP/bitacora.md:447-463`; regla append-only (`bitacora.md:3-4`) | Agregar un `correccion` que corrija BIT-0026 y BIT-0017 y diga que es la ampliación de RG-003 por AUD-E0-07 |
+| AUD-E0-14 | framework (registro del Orquestador) | P2 | Es el residuo de AUD-E0-10: `origen` de PA-005, PA-007, PA-008, PA-009 y PA-010 sigue sin cita de fuente | `EXP/estado-ingesta.json:644, 668, 680, 692, 704` | Completar con las citas de las fichas de `contexto-ingesta.md` §6 mediante un `correccion` |
+
+### 11.4 Dictamen por artefacto (re-auditoría)
+
+| ID | Versión | Dictamen |
+|---|---|---|
+| ART-001 `contexto-ingesta.md` | 1.1.0 | **APROBADO** |
+| ART-002 `mapeo-campos.md` | 1.1.0 | **APROBADO** |
+| ART-003 `dependencias.md` | 1.1.0 | **APROBADO** |
+| ART-004 `plan-de-ruta.md` | 1.1.0 | **APROBADO** |
+| ART-010 `source-spec-validation.yaml` | 1.1.0 (`0b373e65…`) | **APROBADO** |
+
+No hay P0 ni P1 abiertos en los artefactos. La etapa 0 y el insumo de Validation pueden someterse a aprobación. Antes, el Orquestador debe registrar las versiones 1.1.0 (AUD-E0-12). AUD-E0-13 y AUD-E0-14 son P2 de bitácora y no condicionan la aprobación.
+
 ## Pendientes de este documento
 
 | # | Pendiente | Estado |
 |---|---|---|
-| 1 | Re-auditoría de ART-010, ART-001 y ART-004 tras la corrección | `[PM]` (Orquestador) |
+| 1 | ~~Re-auditoría de ART-010, ART-001 y ART-004 tras la corrección~~ Hecha (§11) | `[C]` |
+| 1b | Registro de las versiones 1.1.0 y correcciones de bitácora (AUD-E0-12 a 14) | `[PM]` (Orquestador) |
 | 2 | Decisión sobre RG-009, RG-010, HF-100 y HC-07 | `[PM]` (Desarrollador) |
 | 3 | Compilación y ejecución del processor generado | Fuera de alcance (F-01); no certificada |
 

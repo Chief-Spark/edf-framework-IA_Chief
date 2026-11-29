@@ -30,8 +30,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T12:32:50-05:00
 - **Pedido:** Lote 1.9.17: semilla, reusePIN en steering, BDIIREGI, paso JDK 17, plantillas de contexto y mapeo, --dir, checklist en Modo 2 y avisos de --solo-verificar.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** HF-93..HF-100 corregidos con pruebas: semilla ART-071/073; reusePIN por tipo de job; BDIIREGI [A:bdiiregi-pinning]; paso 7c JDK 17; plantillas de contexto y mapeo; --dir; checklist en el Modo 2 y avisos de --solo-verificar. tests 314, validation 228, acceptance 170, curation 141; auditar-skills OK.
+- **Decisión:** Commit 1d11187 (1.9.17).
 - **Bitácora:** —
 
 ## INT-005 · Auditor independiente · re-auditoría etapa 0 · `analisis`
