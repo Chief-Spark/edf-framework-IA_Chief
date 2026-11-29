@@ -154,3 +154,75 @@ Para pasar a APROBADO hacen falta tres cosas:
 3. Cerrar AUD-SC-03: el `[PM]` en la lista del fork.
 
 Después, volver a correr `verificar-artefactos-etapa.py statecalc --modo colombia` y `verificar-claves.py`. Los hallazgos AUD-SC-04 y 05 pueden ir en la misma versión. Los de framework (F1 a F4) no bloquean esta ingesta.
+
+---
+
+## 7. Re-auditoría por diferencia: ART-070 v1.1.0 (framework 1.9.23)
+
+| Campo | Valor |
+|---|---|
+| Objeto | `EXP/insumos/yaml-skill-statecalc.yaml` v1.1.0, sha256 `411b2da5cfd100b12019a32f8e1a3547981ebe26b7605d782e51ef5a2e94ca73` (208 líneas) |
+| Base | v1.0.0 (`7ee530a1…`, commit `55a49ad`). La comparé con mi lectura de §1 a §6, sin git |
+| Decisión nueva | SUP-APR-08 `[P]`, la alternativa A de §4.2, que reemplaza a SUP-APR-07 (queda `[S]`) (`estado-ingesta.json:1519`); riesgo RG-019 (`:1670`) |
+| Framework | 1.9.23: HF-128 a HF-131 (`CHANGELOG.md:7-18`) |
+| Artefactos y salidas | `/tmp/claude-0/-home-user-edf-framework-IA-Chief/17fd989e-8dfc-5ea8-ad37-44be188bb6cf/scratchpad/v2-aud-sc/v110/` (`salida-verificador-v110.txt`, `salida-verificar-claves.txt`) |
+
+### 7.1 Dictamen
+
+**APROBADO.** Todos los hallazgos de la ingesta (AUD-SC-01 a 06) y los de framework (F1 a F4) están cerrados. No hay P0 ni P1 abiertos. Quedan dos observaciones P3 de framework (AUD-SC-F5 y F6) que no afectan a ART-070.
+
+La aprobación N4 sigue siendo del PO o del Aprobador designado. Dos condiciones, ya declaradas en el insumo, quedan para el fork:
+- `aliasEnabled = true` (`:61-63`, `:192`);
+- RG-019 y la prueba de ART-073 (`:64-66`, `:201`).
+
+### 7.2 Cierre de hallazgos
+
+| ID | Estado | Evidencia en v1.1.0 |
+|---|---|---|
+| AUD-SC-01 | **Cerrado** | Ahora hay dos DERIVED `fechaActualizacionCns` LONG: la entrada de orden con `"0"` y sin alias (`:166`) y la publicada, sin `defaultValue`, con `aliases [fechaModificacion]` (`:167`). `select` usa `fechaModificacion` y no `fechaActualizacionCns` (`:183`). PA-018 salió de las precondiciones (`:57-69`). D-S01 vuelve a «seis nulos» (`:17`). RG-019 aparece como precondición y como pendiente (`:64-66`, `:153`). El encabezado registra los cambios (`:18-23`) |
+| AUD-SC-02 | **Cerrado** | El PO simulado decidió con las alternativas a la vista: SUP-APR-08 eligió la A y SUP-APR-07 pasó a `[S]` (`:10`; `estado-ingesta.json:1519`). Curation no cambia: `verificar-claves` da 34 claves publicadas, igual que antes |
+| AUD-SC-03 | **Cerrado** | La lista del fork pide probar la deserialización de `plugin.recentBy` a `MostRecentValueConfig` (`:193`, HF-131) |
+| AUD-SC-04 | **Cerrado** | El empate queda descrito con el orden real: ascendente por `asOfPeriod` (`FoundationStateCalculator.scala:42`), orden estable en reversa, gana el primero de la lista, y en SISBEN decide el orden de `synthesizedEvents` (`:82`) |
+| AUD-SC-05 | **Cerrado** | La forma `sisben`, frente a `#sisben`, va como `[P]`, y solo `select` queda `[C]` (`:189`) |
+| AUD-SC-06 | **Cerrado** (lo corrigió el Orquestador) | ART-073: «PIN sin eventos SISBEN (seis nulos, SUP-APR-06/08), PIN mixto (evento SISBEN más reciente…)» (`estado-ingesta.json:741`) |
+| AUD-SC-F1 | **Cerrado** (HF-128) | `modo-colombia.md:36`; el verificador da hallazgo en los casos `n4` y `n5` (§7.3) |
+| AUD-SC-F2 | **Cerrado** (HF-129) | `esquema-foundation-calculation.md:58`; `calculation-section.json.template:63-65` |
+| AUD-SC-F3 | **Cerrado** (HF-130) | `modo-colombia.md:37`; `verificar-artefactos-etapa.py:283-313`. La excepción es estrecha: rechaza `dataType` distinto (`n6`), cualquier otra diferencia (`n8`), el `name` en `select` (`n5`) y el `name` que ya existe en el foundation compartido (`n9`) |
+| AUD-SC-F4 | **Cerrado** (HF-131) | `modo-colombia.md:57` |
+
+### 7.3 Verificaciones mecánicas
+
+Todas con `python3 tools/verificar-artefactos-etapa.py statecalc --modo colombia --calculation … --foundation … --source-spec EXP/insumos/source-spec-curation.yaml --insumo EXP/insumos/yaml-skill-statecalc.yaml`.
+
+| Caso | Contenido | Resultado |
+|---|---|---|
+| `p1-v110` | Como en v1.1.0 (`:162-169`, `:180-187`) | **ARTEFACTOS OK** (salida 0). Avisa del repetido admitido por HF-130 como `[P]`, de los alias que dependen de `aliasEnabled`, del `recentBy` `[P]` y de los nombres existentes `[PM]` |
+| `p2-orden-invertido` | Las dos entradas en orden inverso | **OK**. En el motor el resultado tampoco depende del orden (§7.4) |
+| `n1-where` (control) | Sección con `where` | 1 hallazgo (HF-88) |
+| `n2-calculated` (control) | Un campo CALCULATED | 1 hallazgo (HF-88) |
+| `n3-sin-default` (control) | Ninguna entrada con `defaultValue` | 1 hallazgo: NPE en `MostRecentValue.scala:22` |
+| `n4` (control HF-128) | Una sola entrada, con `defaultValue "0"` y alias `fechaModificacion` en `select`, como en v1.0.0 | 1 hallazgo: «fechaModificacion en select lleva el defaultValue '0'…» |
+| `n5` (control HF-128 y HF-130) | `fechaActualizacionCns` directamente en `select` | 2 hallazgos: HF-130 no aplica y HF-128 |
+| `n6` | Repetido con distinto `dataType` | 1 hallazgo: HF-130 no aplica |
+| `n7` | Repetido con dos `defaultValue` (`"0"` y `"5"`, este con el alias) | 1 hallazgo, por HF-128 |
+| `n8` | Repetido que difiere en `nullable` | 1 hallazgo: HF-130 no aplica |
+| `n9` | Repetido con `--campos-existentes` que contiene `fechaActualizacionCns` | 3 hallazgos: HF-130 no aplica, y el «ya existe», que sale dos veces (AUD-SC-F6) |
+| `n10` | Tres entradas: `"0"` y `"5"` sin alias, más la publicada | **OK**: HF-130 lo admite (AUD-SC-F5) |
+
+`python3 tools/verificar-claves.py --dir EXP/insumos` da «34 claves publicadas · 124 citas · **RESULTADO: claves coherentes**» (salida 0).
+
+### 7.4 Motor (`[P]`, por lectura)
+
+- **Registro de otra fuente.** La entrada de orden no encuentra la clave: escribe 0 (`FoundationStateCalculator.scala:54-56`) y no escribe alias, porque `aliases` es nulo (`:104`). La entrada publicada da `null` (`FoundationFunctions.scala:32-34`; `CalculationUtils.scala:15-20`) y no escribe nada, ni el campo ni el alias (`:55`).
+- **Registro de SISBEN.** Las dos entradas escriben el mismo valor y la publicada escribe además el alias.
+- **Orden.** En cualquier orden de las entradas, la sección sale con seis nulos para un PIN sin eventos SISBEN y el orden sigue por la As-Of-Date (`MostRecentValue.scala:20-24`).
+- **Repetido.** Ningún otro punto del motor arma esquema con `fields` sin admitir el repetido: `CalculationSchemaGenerator.scala:23-30` hace `toMap`, y no hay `StructType` ni DataFrame construido desde `fields` en `src/main`.
+
+El resto de v1.1.0 no cambia respecto de §3.2: los seis atributos y sus tipos, sin `where` ni CALCULATED, los marcadores `[P]` en las decisiones simuladas, D-S01, la lista del fork y sin PII (el `grep` de PII no encontró nada).
+
+### 7.5 Hallazgos nuevos (framework, no bloquean)
+
+| ID | Clasificación | Severidad | Evidencia | Corrección |
+|---|---|---|---|---|
+| AUD-SC-F5 | Framework (excepción HF-130 algo amplia) | P3 | `verificar-artefactos-etapa.py:300-303` admite entradas repetidas con **dos `defaultValue` distintos**. Caso `n10`: da OK. En el motor gana el último `put` (`FoundationStateCalculator.scala:56`), así que el defecto del orden depende del orden de las entradas. En `n7` el problema solo se detecta de rebote, por HF-128 | Exigir, como condición 6 de `repetido_admitido`, que a lo sumo una entrada tenga `defaultValue` |
+| AUD-SC-F6 | Framework (redacción y salida del verificador) | P3 | El aviso de HF-130 dice «el valor no nulo de la primera queda» (`:307-309`), pero lo que queda es el último `put` no nulo (`:56`). Es inocuo solo porque las lecturas son idénticas. Además, el «ya existe en el foundation compartido» se emite una vez por entrada (caso `n9`) | Corregir el texto a «el último valor no nulo; con lecturas idénticas es el mismo» y emitir el «ya existe» una vez por `name` |

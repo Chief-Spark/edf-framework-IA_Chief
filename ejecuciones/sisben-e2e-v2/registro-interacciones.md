@@ -446,8 +446,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:37:50-05:00
 - **Pedido:** Re-auditoría por diferencia.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-070 v1.1.0 APROBADO (§7), sin P0/P1; AUD-SC-01..06 y F1..F4 cerrados; verificador OK con HF-130 (también en orden inverso); controles negativos con hallazgo; verificar-claves coherente; por lectura del motor: seis nulos y ningún 0 sin depender del orden. Framework P3: AUD-SC-F5, F6.
+- **Decisión:** HF-136, HF-137 para el lote de cierre; aprobación N4 del insumo al PO simulado junto con las demás.
 - **Bitácora:** —
 
 ## INT-057 · Auditor (edf-curation) · ART-040 en el Stock compartido · `curation_stock`

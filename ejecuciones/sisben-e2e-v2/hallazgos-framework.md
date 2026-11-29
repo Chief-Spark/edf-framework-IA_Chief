@@ -58,6 +58,8 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-133 (AUD-S-F2) | synthesis | P2. La lista de claves por verificar del modo Colombia no incluye `shouldFilterDeletedEvents`, `deltaMode`, `deltaModeAccountLevel` ni `paths.consistencyReferenceDir`, que el motor lee | `edf-synthesis` (modo Colombia) | 1.9.23 | f69577e |
 | HF-134 (AUD-S-F3) | synthesis, curation | P2. `edf-curation` y `edf-synthesis` generan entradas para el mismo GDD compartido y ninguna regla dice cuál se integra; `edf-synthesis` no cita HF-119 ni puede cruzar con el GDD compartido | `edf-synthesis/SKILL.md`; verificador | 1.9.23 | f69577e |
 | HF-135 (AUD-S-F4) | synthesis | P2. La regla «solo campos [C] en `fields[]`» no prevé una clave [P] creada por una decisión registrada que otra etapa necesita: la omitiría sin aviso | `edf-synthesis/SKILL.md` | 1.9.23 | f69577e |
+| HF-136 (AUD-SC-F5) | state_calculation | P3. La excepción HF-130 admite entradas repetidas con dos `defaultValue` distintos; en el motor gana la última escritura y el valor de orden dependería del orden de las entradas. Exigir a lo sumo una entrada con `defaultValue` | `tools/verificar-artefactos-etapa.py` (HF-130) | pendiente | pendiente |
+| HF-137 (AUD-SC-F6) | state_calculation | P3. El aviso de HF-130 dice «el valor no nulo de la primera queda», pero queda el último escrito (`FoundationStateCalculator.scala:56`); el hallazgo «ya existe en el foundation compartido» sale una vez por entrada | `tools/verificar-artefactos-etapa.py` | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

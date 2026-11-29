@@ -427,3 +427,115 @@ La regeneración limpia en `SCR/f3` es idéntica a `PRO` (`diff -r` vacío). Tam
 | **ART-040** | Sin cambio de dictamen de contenido | Ya está `ausente`, como pedía AUD-C-17. Sigue bloqueado por RG-009 y por los puntos 2 a 4 de §7.6 |
 
 No quedan P0 ni P1 abiertos. Antes de aprobar ART-031..033 falta registrar sus hashes (AUD-C-17). La integración al fork sigue bloqueada por RG-015, y la certificación por RG-004, RG-012 y RG-014.
+
+## 9. Curation Stock (ART-040) en el job compartido de Colombia (PA-017)
+
+Esta sección parte de la decisión humana PA-017 (`EXP/estado-ingesta.json:1498`, BIT-0187):
+
+- `accepted/` retiene todos los deltas, y con eso se cerró RG-009.
+- `ACCEPTED_DIRECTORY` y `curatedDir` son compartidos con las otras fuentes de Colombia.
+- `paths.lambdaSync.*` existe.
+
+SISBEN no tiene Stock propio: aporta su processor (ART-031, `src/main` `d904d033…`, recalculado; aprobado con ese hash en APR-018) y su bloque `filePattern` (ART-032, `9c0ae574…`). Las reglas no cambian: no corregí nada y solo escribí en este informe y en `SCR`.
+
+### 9.1 Selección de los aceptados de SISBEN
+
+- `performStockCuration` llama a `curateAndSaveData(List(ACCEPTED_DIRECTORY/*), curatedDir/stock, archive = true, runMode = "stock")` (`CUR/SparkCurator.scala:137-151`). Lee todos los aceptados, de todas las fuentes, con un solo lector (`CUR/CuratorIOUtils.scala:37-40`).
+- En `curateData`, cada partición elige el processor con `processorCache.getProcessor(event.lineage.fileName)` cada vez que cambia el nombre de archivo (`SparkCurator.scala:269-276`).
+  - Stock **no** pasa por la comprobación por dataset de `:188` ni por `excludes` (`:182`); esas solo existen en flow.
+  - La selección de SISBEN depende solo de que su `lineage.fileName` cumpla el `filePattern` de ART-032.
+- **Confirmado.** Validation pone en `lineage.fileName` el nombre con extensión (`getName`, `SparkValidator.scala:244`), por ejemplo `SISBEN_EXPERIAN_202601.20260205093000-0500.txt`. Ese nombre cumple `.*SISBEN_EXPERIAN_\d{6}\.\d{14}[+-]\d{4}\.(txt|TXT)` (`SCR/scripts/fp.py`, columna `cur(lineage)`; `PRO/expected` lo usa en los 16 eventos).
+- Un aceptado de **otra** fuente solo iría al processor de SISBEN si su nombre contuviera `SISBEN_EXPERIAN_<AAAAMM>.<14 dígitos>±<4>.txt`.
+- **Dos puntos siguen sin verificar.**
+  - Que la búsqueda de `OxygenProcessorCache` sea por coincidencia completa del patrón y qué hace si coinciden dos patrones: la clase está en oxygen-core, fuera de `Motor-Oxigen/` (`[P]`, el mismo supuesto que en flow).
+  - Que ningún otro patrón del inner compartido capture los nombres de SISBEN, ni el de SISBEN los de otra fuente (PA-013; condición 3 de APR-006): `[PM]`.
+- SISBEN no marca borrados (`inferDelete` deshabilitado, spec §10.3), así que ninguno de sus eventos va a `inferDeleteProcessor` (`:272-273`).
+
+### 9.2 Excepciones del processor (RG-020)
+
+En Stock, todas las fuentes se curan en un solo `Dataset` y una sola escritura. Si falla una tarea de forma irrecuperable, falla `curateAndSaveData`, y `:144-149` marca **todos** los datasets con error y lanza `OxygenException`. Ese es RG-020. Hay tres niveles de contención:
+
+| Nivel | Qué contiene | Evidencia |
+|---|---|---|
+| Processor, por registro | `curar` envuelve todo el núcleo en `case NonFatal(e)` → registro vacío con `registro:ERROR_INTERNO` y log sin datos | `PRO/src/main/.../processor/SISBENCurationProcessor.scala:152-160` |
+| Processor, gancho | `subscriberRelation` envuelve todo en `NonFatal` → valor copiado | `:71-85` |
+| Processor, lookup | `cargarHomologacion` va dentro de `Try`, y si falla se usa la tabla embebida | `:111-120`; `homologacion` es `@transient lazy` (`:37-46`) |
+| Motor, por evento | `curateTaggedEvent` va dentro de `try … case exception: Exception` → el evento se descarta con un `warn` y el job sigue | `SparkCurator.scala:277-284` |
+
+**Confirmado para las excepciones.** Ninguna `Exception` del processor de SISBEN puede tumbar el Stock compartido:
+
+- El núcleo nunca lanza.
+- Fuera de `curar` solo quedan operaciones que no lanzan con datos válidos:
+  - la lista de errores con nulos filtrados (`:88-89`);
+  - `Option(event.lineage)` (`:90`);
+  - la serialización Gson de un `LinkedHashMap` de tipos simples (`:94`; `SISBENCuratedEvent.scala:144-149`).
+- Aunque alguna lanzara, el `catch` del motor en `:281` la contiene.
+- Los campos que no se pueden serializar al hacer el broadcast del processor (`SparkCurator.scala:66`) son `@transient lazy`: el logger, la homologación y el `ThreadLocal` (`:31, :37, :58`).
+
+**Lo que no queda contenido: queda un residuo de RG-020** (AUD-C-19).
+
+- **`Error` en la JVM.** `NonFatal` no captura `LinkageError` (`NoClassDefFoundError`, `NoSuchMethodError`, `ExceptionInInitializerError`) ni `VirtualMachineError`, y el `catch` del motor solo captura `Exception`. Un fallo así se escapa, la tarea falla, Spark la reintenta y el job compartido cae. Tres causas posibles:
+  - un error de inicialización de `SISBENCurationSpec`, `Transformaciones` o `Motivos` (`ZoneId.of`, regex, formateadores);
+  - una versión de Gson o slf4j del fork distinta de la que asume el código (`new JsonParser().parse`, `SISBENAcceptedRecord.scala`);
+  - una clase que falte en el JAR.
+
+  Son fallos **deterministas**: aparecerían con el primer evento de SISBEN, ya en flow y en las pruebas del fork. Por eso la mitigación es compilar y probar en el fork y hacer una corrida de flow antes de entrar al Stock (F-01).
+- **Al arrancar.** `SparkCurator` instancia **todos** los processors del inner al construirse (`:44`, `CuratorUtils.getProcessorMap`). Si el bloque de SISBEN está en el inner compartido y su clase no está en el JAR, se lanza `OxygenException("Unable to Cast …")` (`CuratorUtils.scala:21-25`) y **no arranca ni el Stock ni el Flow de ninguna fuente**. La mitigación es desplegar el JAR con la clase en la misma entrega en que entra el bloque, y revertir los dos juntos.
+- **Al escribir.** La escritura de `TaggedCuratedEventWithMap` (`CuratorIOUtils.scala:56-77`, formato `writeFormat` del ambiente) mezcla los mapas de todas las fuentes. Que el formato acepte el `curatedRecordJson` de SISBEN (`Int`, `Long`, `String`, lista y `null`) solo se ve en una corrida `[PM]`.
+
+### 9.3 `lambdaSync` (`performEventSyncFull`)
+
+`performEventSyncFull` (`SparkCurator.scala:116-131`):
+
+- archiva `lambdaSync.dataTarget` (`:122`);
+- solo cura los archivos de `lambdaSync.dataSource`, la ruta de alta frecuencia, si hay `offsetSource` (`:118-128`);
+- si falta `offsetSource`, lo registra en el log y lo salta (`:118-121`).
+
+SISBEN es `batch` (spec §1) y sus aceptados nunca llegan a `lambdaSync.dataSource`, así que esta parte **no afecta a SISBEN**. El único contacto es indirecto: el processor de SISBEN está en el mismo `processorCacheBroadcast`, y un evento de alta frecuencia solo iría a él si su `lineage.fileName` cumpliera el patrón de SISBEN. Es el mismo punto `[PM]` de PA-013 (§9.1).
+
+### 9.4 Evidencia diferida para aprobar `curation_stock`
+
+El aprobador debe pedir, con datos sintéticos (`[A:OQ-07(a)]` para datos reales), estas cuatro evidencias:
+
+1. **Una corrida del DAG `collection-stock` compartido** (`runMode = stock`) sobre un `ACCEPTED_DIRECTORY` de prueba que contenga:
+   - los aceptados sintéticos de SISBEN de **al menos dos deltas**, por ejemplo el fixture de `FIX` en dos archivos con marcas de tiempo distintas;
+   - los aceptados sintéticos de **otra fuente** de Colombia.
+
+   Lo que debe mostrar:
+   - **Sin error en el job.** No aparece «Full curation FAILED» y todos los datasets quedan en éxito (`:142-143`).
+   - **Conteo.** En `curatedDir/stock` hay tantos eventos de SISBEN como aceptados en todos los deltas (no hay deduplicación, `:223-225`), con `eventType = 30` y el mismo `curatedRecordJson` que `PRO/expected` para los mismos eventos: omisión D-C01, `subscriberRelation`, fechas y `Ñ`.
+   - **La otra fuente no cambia.** Su salida es igual, evento por evento, a la de una corrida de referencia **sin** el bloque de SISBEN.
+   - **Archivado.** `curatedDir` anterior, incluido `flow/`, queda en `archivedDir/curated-archived-on-<ts>/` (`CuratorIOUtils.scala:42-54`).
+2. **Un caso de aislamiento.** Un evento de SISBEN con `validatedRecordJson` ilegible o con un valor no transformable no tumba el job: sale con `registro:REGISTRO_ILEGIBLE` o `ERROR_INTERNO` y lo demás se cura.
+3. **Prerrequisitos ya verificados:**
+   - la compilación y `mvn test` del fork en verde (F-01), que también descartan los `LinkageError` de §9.2;
+   - la evidencia de `curation_flow`;
+   - el JAR desplegado con `SISBENCurationProcessor` en la misma entrega que el bloque.
+4. **Un plan de reversión probado:** retirar del inner compartido el bloque `filePattern` de SISBEN **y** su entrada de lookup, sin tocar las demás fuentes (RG-020, mitigación).
+
+Siguen como `[PM]` (los verifica el ingeniero en el fork):
+
+- La forma en que `OxygenProcessorCache` busca por patrón, y que ningún patrón del inner compartido se solape con el de SISBEN (§9.1; PA-013).
+- Que el formato de escritura del ambiente acepte el `curatedRecordJson` de SISBEN (§9.2).
+- Que la omisión de las claves nulas se conserve al escribir y leer (`CON:65`; RG-015).
+- HF-54 y HF-119 al fusionar en el inner compartido (§8.4).
+- **Ruta de entrada a Pinning.** Con PA-017, `curatedDir` es compartido, y eso contradice `CON:58` y spec §14 (`s3://colombia-data/sisben/curation/curated/`, propia de SISBEN). Ver AUD-C-20.
+
+### 9.5 Hallazgos
+
+| ID | Clasificación | Sev. | Hallazgo | Evidencia | Corrección |
+|---|---|---|---|---|---|
+| AUD-C-19 | artefacto (ART-031) y riesgo | P2 | RG-020 queda **reducido pero no cerrado**. Las `Exception` se contienen en el processor y en el motor, pero un `LinkageError` o `VirtualMachineError` (inicialización, dependencias del fork) y la falta de la clase al arrancar tumbarían el Stock (y el Flow) de todas las fuentes. La mitigación de RG-020 solo cita «el processor captura NonFatal» | `SISBENCurationProcessor.scala:152-160, 71-85`; `SparkCurator.scala:44, 277-284, 144-149`; `CuratorUtils.scala:21-25`; `EXP/estado-ingesta.json:1677` | Ampliar la mitigación de RG-020: (a) compilar y probar en el fork y correr flow antes del Stock compartido; (b) desplegar el JAR y el bloque en la misma entrega, y revertirlos juntos; (c) la evidencia de §9.4. No hace falta cambiar ART-031. Envolver con `Throwable` iría contra la práctica y ocultaría fallos deterministas |
+| AUD-C-20 | spec e insumo (ART-034) | P2 | PA-017 dice que `ACCEPTED_DIRECTORY` y `curatedDir` son compartidos, pero spec §14 da rutas propias de SISBEN (`…/sisben/acceptance/accepted/`, `…/sisben/curation/curated/`). ART-034 marca la ruta de entrada a Pinning `[C]` por spec §14 (`CON:58`). Las rutas de §14 son «solo lectura» y no cambian ningún valor desplegable, pero la ruta de Pinning y la de `evidencia_pipeline` ya no se pueden apoyar en §14 | `SPEC:352-367`; `CON:58`; `EXP/estado-ingesta.json:1498` (PA-017) | El dueño de la spec aclara §14: si esas son subcarpetas o prefijos dentro de los directorios compartidos, o si son de otro ambiente. Hasta entonces, la casilla de `CON:58` debe decir «`[PM]`: ruta del `curatedDir` compartido de Colombia (PA-017)». El Orquestador registra la discrepancia |
+
+Estado de los hallazgos anteriores: **AUD-C-17 cerrado**. ART-031..033 están aprobados con sus hashes (`d904d033…`, `9c0ae574…`, `b902ef99…`; APR-018) y ART-040 está `ausente`. **RG-009 cerrado** por PA-017.
+
+### 9.6 Dictamen de ART-040
+
+**APROBADO por referencia, con evidencia diferida.** ART-040 no tiene contenido propio. En el Stock compartido, SISBEN usa el processor aprobado ART-031 (`d904d033…`) y su bloque ART-032 (`9c0ae574…`) sin cambios:
+
+- la selección por `lineage.fileName` funciona con el patrón aprobado (§9.1);
+- el processor no deja escapar excepciones por evento (§9.2);
+- `lambdaSync` no lo afecta (§9.3).
+
+La etapa `curation_stock` no se puede aprobar hasta tener la evidencia de §9.4. RG-020 (alto) sigue abierto, con la mitigación ampliada de AUD-C-19, y los puntos `[PM]` de §9.4 los verifica el ingeniero. ART-040 debe pasar de `ausente` a «aprobado por referencia (ART-031, ART-032)» con `evidencia_pipeline.observada = null` hasta la corrida. No quedan P0 ni P1.

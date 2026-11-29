@@ -139,3 +139,80 @@ ART-060 v1.0.0 implementa bien SPEC §12, SPEC §10.3, R-25 y PA-003 en modo Col
 Para aprobarlo falta incorporar la decisión PA-018/SUP-APR-07 (AUD-S-01) en una v1.1.0. Esa versión tiene que esperar a que ART-030 v1.2.0 publique `ordenSisben`, y se descarta si PA-018 cambia de opción. Los P2 (AUD-S-02 a -07) caben en esa misma versión y no cambian ningún valor desplegable.
 
 AUD-S-F1 conviene corregirlo en el framework antes de generar ART-061: es la única barrera que detectaría una clave de State Calculation que falta en el GDD.
+
+## 6. Re-auditoría por diferencia (ART-060 v1.1.0, framework 1.9.23)
+
+| Campo | Valor |
+|---|---|
+| Objeto | ART-060 v1.1.0, sha256 `5b68e09d76489ce06d3ee25e5f90ff9a1fd7b4d25ee35a6dfa5549c64ade6b76` (recalculado: coincide). Lo comparé con la v1.0.0 del commit `55a49ad`, leída con `git show` solo para leerla y guardada en `SCR/ins-v1.0.0.yaml`, con sha256 `12b7f1ca…`: es la auditada en §1-§5 |
+| Framework | 1.9.23 (`VERSION`), con HF-132 a HF-135 corregidos en `f69577e` (`hallazgos-framework.md:57-60`) |
+| Decisión nueva | PA-018 resuelta con SUP-APR-08 `[P]`, alternativa (A). SUP-APR-07 pasa a `[S]`. No se agrega `ordenSisben` y Synthesis no cambia (`EXP/estado-ingesta.json`, PA-018) |
+| Alcance | Solo la diferencia entre las dos versiones, el estado de AUD-S-01 a AUD-S-07 y la nota del analista sobre la cita de AUD-S-06 |
+
+### 6.1 Diferencia frente a la v1.0.0
+
+`diff` muestra cambios solo en estas líneas:
+- la cabecera (`INS:8-9`, `:12-17`) y la versión (`:23`);
+- `procedencia` (`:35`, nueva) y `alcance.genera` (`:43`);
+- `carga.shouldFilterDeletedEvents.ruta_hocon` y `carga.estado` (`:73-74`);
+- `nota_general` (`:87`);
+- `gdd-nombres-existentes` y RG-010 (`:127-128`);
+- `pendientes_de_configuracion` (`:185-187`).
+
+**Ninguna entrada del GDD cambia.** `mapeo_campos_handler.campos_con_mapeo_confirmado` y `instruccion_generacion_gdd.campos_a_generar` son idénticos a la v1.0.0: 34 entradas, sin handler, con los mismos nombres y en el mismo orden. Tampoco cambian `tipo_carga`, `valor_a_escribir` ni `decision_ref`.
+
+### 6.2 Verificaciones repetidas
+
+| # | Verificación | Resultado |
+|---|---|---|
+| R1 | Regeneré ART-061 y ART-062 desde la v1.1.0 en `SCR/r110/gen/`. Para el bloque usé la sección «Modo Colombia» de la plantilla 1.9.23, que ahora trae 15 VERIFICAR (`SKS/assets/consistency-application-block.conf.template:32-67`) | GDD: 34 entradas, igual que en V3 |
+| R2 | `verificar-artefactos-etapa.py synthesis --modo colombia --gdd SCR/r110/gen/domaindictionary.json --hocon SCR/r110/gen/consistency-sisben.conf --insumo INS` | `ARTEFACTOS OK`, rc 0 |
+| R3 | Control HF-133: el bloque con solo las 11 claves de 1.9.22 (`SCR/r110/neg/consistency-11claves.conf`) | 4 hallazgos, rc 1: faltan `shouldFilterDeletedEvents`, `deltaMode`, `deltaModeAccountLevel` y `paths.consistencyReferenceDir` |
+| R4 | Control HF-134: `--dictionary-compartido SCR/r110/neg/compartido.txt`, con `standardizedIdType` y `subscriberBlockStatus` | 2 hallazgos, rc 1: «ya existe … se conserva la entrada existente» |
+| R5 | `python3 tools/verificar-claves.py --dir EXP/insumos`, que ahora cruza State Calculation con el GDD (HF-132) | `Claves publicadas por Curation: 34 · citas revisadas: 124 · RESULTADO: claves coherentes`, rc 0. Las seis claves DERIVED de ART-070 v1.1.0 están en el GDD de ART-060, también `fechaActualizacionCns`, que SUP-APR-08 lee dos veces |
+| R6 | Control HF-132: el caso V12 (`SCR/ins-gap/`, con `ordenSisben` publicado y leído por State Calculation pero ausente del GDD) | Antes daba rc 0. Ahora da `X NO ESTÁ EN EL GDD 'ordenSisben' … (HF-132)`, rc 1 |
+| R7 | Control HF-132 con los insumos vigentes, quitando `grupoSisben` del GDD de Synthesis (`SCR/r110/ins-sin-grupo/`) | `X NO ESTÁ EN EL GDD 'grupoSisben'`, rc 1 |
+| R8 | HF-135: entradas no `[C]` sin `decision_ref` | No hay ninguna: las 34 son `[C]`, y `verificar-claves` no da error HF-135 |
+
+### 6.3 Estado de los hallazgos
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| AUD-S-01 (P1) | **Cerrado sin cambios.** La condición de §3.3, punto 5, se cumplió: con SUP-APR-08 no hay clave nueva. El GDD sigue con 34 entradas y el orden de State Calculation usa `fechaActualizacionCns`, que ya está en el GDD (R5) | PA-018 en `EXP/estado-ingesta.json`; `INS:12-13` |
+| AUD-S-02 (P2) | **Cerrado.** El comportamiento de los nulos queda como `[P]` con las citas del motor que di (`EventSynthesizer.scala:135-141`; `ConsistencyCheckOps.scala:125, :178-179`), y desaparece la cita a la nota 18 de `mapeo-campos.md` | `INS:87` |
+| AUD-S-03 (P2) | **Cerrado.** Se cita ART-032 y se fija una sola entrada por `name`, con prioridad para la de Synthesis y conservando la del fork. La regla coincide con `SKS/SKILL.md:105` (HF-134) | `INS:35`, `:43` |
+| AUD-S-04 (P2) | **Cerrado.** Los 34 nombres se verifican uno por uno, incluidos los genéricos; si el nombre existe con LFP se conserva, y si existe con EUC o LAP es N3. Remite a `--dictionary-compartido` (R4) | `INS:127` |
+| AUD-S-05 (P2) | **Cerrado.** Explica el sintético por suscriptor y relación (`getSRKey`), dice que el riesgo principal está en State Calculation y en Data Provisioning, sigue en `[PM]` y no bloquea | `INS:128` |
+| AUD-S-06 (P2) | **Cerrado, con una cita que corregir (AUD-S-08).** La ruta queda `[P]` y el nombre exacto `[PM]`, con la divergencia entre los nombres Scala y HOCON. «Bloqueo N4» pasa a ser «confirmar que ningún evento llega con `inferredAsDeleted`; si llega, N4» | `INS:73-74`, `:185` |
+| AUD-S-07 (P2) | **Cerrado.** Agrega `historicAttributeArgs` y la fila de `deltaMode`, `deltaModeAccountLevel` y `paths.consistencyReferenceDir`, con lo que cada modo implica para R-26 `[P]` | `INS:186-187` |
+| AUD-S-F1 a F4 | **Cerrados en el framework** como HF-132 a HF-135. R3 a R8 prueban HF-132, HF-133 y HF-134. HF-135 está en `SKS/SKILL.md:64`, y R8 no tiene casos que lo ejerciten | `hallazgos-framework.md:57-60`; `CHANGELOG.md` 1.9.23 |
+
+### 6.4 La nota del analista sobre la cita de AUD-S-06
+
+La nota del analista dice que la cita `ConsistencyCheckOps.scala:1105-1126` no corresponde y que lo correcto es `:112-113` / `:1096`. Lo revisé en `SYN/standalone/consistencycheck/ConsistencyCheckOps.scala`:
+
+| Línea | Qué hay |
+|---|---|
+| `:112` | `val currentPeriod = x._1`: no tiene que ver con el borrado |
+| `:113` | `if (synthesisOptions.contextualOverrideAttributes.shouldFilterDeletedEvents)`: dónde se activa |
+| `:114` | La llamada a `filterDeletedEvents` |
+| `:1096` | La firma de `filterDeletedEvents` |
+| `:1105-1126` | El cuerpo: por relación ordena de más reciente a más antiguo (`:1107`), agrega los eventos no borrados (`:1112`) y corta en el primer `inferredAsDeleted` (`:1126`). Por eso descarta el evento borrado **y los anteriores** |
+
+La cita de AUD-S-06 sí corresponde: `:1105-1126` es justamente el mecanismo que AUD-S-06 describe («descarta … el evento marcado `inferredAsDeleted` y los anteriores de su relación»). `:1096` solo señala la firma y `:112` no aporta nada. Las dos referencias son complementarias: la de la activación es `:113-114` y la del mecanismo es `:1096-1126`. La v1.1.0 tomó la versión del analista (`INS:185`: «`:112-113` y `filterDeletedEvents`, `:1096`»). No cambia ningún valor, pero la cita queda corrida una línea en la activación y no apunta al cuerpo (AUD-S-08).
+
+### 6.5 Hallazgos nuevos
+
+| ID | Clasificación | Sev. | Evidencia | Corrección |
+|---|---|---|---|---|
+| AUD-S-08 | Citas imprecisas | P2 | (1) `INS:185`: «`ConsistencyCheckOps.scala:112-113` y `filterDeletedEvents`, `:1096`». La activación está en `:113-114` y el descarte del evento borrado y los anteriores en `:1105-1126` (§6.4). (2) `INS:73`: dice que el motor «la usa en `:198-201`». Esas líneas son las lecturas con ruta literal de `numPartitions*` y `deltaMode*`: prueban el **prefijo** `oxygen.stage.consistencyCheck`, pero no usan `shouldFilterDeletedEvents`, que se usa en `SparkConsistencyChecker.scala:259` (`ContextualOverrideAttributes`) y en `ConsistencyCheckOps.scala:113` | (1) Citar `:113-114` y `:1096-1126`. (2) Sustituir por «el prefijo lo prueban las lecturas literales de `:198-201`; la usa en `:259` y `ConsistencyCheckOps.scala:113`». Basta con hacerlo en la próxima versión que se emita; no hace falta emitir una solo por esto |
+
+Una observación para el Orquestador, que no es un hallazgo de ART-060: en `EXP/estado-ingesta.json`, RG-010 ya tiene `etapa_afectada: state_calculation`, pero sigue en `etapas[synthesis].riesgos` y no está en `etapas[state_calculation].riesgos`. Además, `INS:128` habla de «también `state_calculation`». Hay que dejarlo coherente: el riesgo en las dos etapas, o el texto adaptado a la etapa que quede.
+
+### 6.6 Dictamen
+
+**ART-060 v1.1.0 (`5b68e09d…`): APROBADO.**
+
+No hay P0 ni P1. AUD-S-01 está cerrado por la decisión SUP-APR-08 y AUD-S-02 a AUD-S-07 están cerrados en el texto. El GDD sigue siendo de 34 entradas LFP, iguales a las claves de Curation y suficientes para las claves que lee State Calculation (R5). La verificación de Synthesis en modo Colombia y la de claves pasan, y los controles negativos de HF-132 a HF-134 fallan como deben.
+
+Queda un P2 (AUD-S-08, solo citas), que no cambia ningún valor desplegable y cabe en la próxima versión que se emita. Esta re-auditoría no encontró hallazgos nuevos de framework.
