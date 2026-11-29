@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T14:37:06-05:00",
-    "vista_md_regenerada_en": "2026-11-29T14:37:06-05:00"
+    "actualizado_en": "2026-11-29T14:39:36-05:00",
+    "vista_md_regenerada_en": "2026-11-29T14:39:36-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -613,13 +613,12 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [
-        "PA-009"
-      ],
+      "preguntas_abiertas": [],
       "riesgos": [
         "RG-002",
         "RG-003",
-        "RG-004"
+        "RG-004",
+        "RG-017"
       ],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null
@@ -734,14 +733,10 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [
-        "PA-004",
-        "PA-005",
-        "PA-006",
-        "PA-007"
-      ],
+      "preguntas_abiertas": [],
       "riesgos": [
-        "RG-008"
+        "RG-008",
+        "RG-018"
       ],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null
@@ -1328,11 +1323,11 @@
       "origen": "Analista (edf-analisis), INT-001: R-02, R-26 y §13 de la spec 1.0.3",
       "etapa_afectada": "state_calculation",
       "bloqueante": true,
-      "estado": "abierta",
+      "estado": "resuelta",
       "abierta_en": "2026-11-29T12:18:51-05:00",
-      "resuelta_en": null,
-      "respuesta": null,
-      "ref_bitacora": "BIT-0010"
+      "resuelta_en": "2026-11-29T14:39:36-05:00",
+      "respuesta": "Resuelta con las fuentes [SIMULADO · PO]: no se publica idEstado; la sección lleva los seis atributos de spec §13 (HU §5.6) y R-26 se cumple con ellos (la salida actualiza el registro); retirar o anular la sección queda excluido por PA-003. Consecuencia aceptada: una persona con Estado 10 o 40..91 sigue mostrando grupo y nivel. El PO real la confirma antes de producción; si pide idEstado, es un cambio de spec §13 y §3c (N4).",
+      "ref_bitacora": "BIT-0170"
     },
     {
       "id": "PA-005",
@@ -1340,11 +1335,11 @@
       "origen": "Analista (INT-001): HU R-02 («incluidas las personas que cambian de estado… excluido de publicación»), spec §9.6 (código 1, tipo MARCA) y HU R-11 (la marca no filtra); ficha en analisis/contexto-ingesta.md",
       "etapa_afectada": "state_calculation",
       "bloqueante": true,
-      "estado": "abierta",
+      "estado": "resuelta",
       "abierta_en": "2026-11-29T12:18:52-05:00",
-      "resuelta_en": null,
-      "respuesta": null,
-      "ref_bitacora": "BIT-0011"
+      "resuelta_en": "2026-11-29T14:39:36-05:00",
+      "respuesta": "Resuelta con las fuentes [SIMULADO · PO]: el registro con marca = 1 llega como cualquier otro; el XPM no lo refleja ni lo oculta (HU R-11: la marca no filtra; catálogo 203: código 1 de tipo MARCA; R-26: las salidas son cambios de Estado; §13 no incluye la marca). Ocultarlo exigiría where o código (excluidos por JDK 17 y PA-003); si el PO real lo exige, es decisión de alcance ([A:CQ-006]).",
+      "ref_bitacora": "BIT-0171"
     },
     {
       "id": "PA-006",
@@ -1352,11 +1347,11 @@
       "origen": "Analista (edf-analisis), INT-001: spec §13; edf-statecalc 1.9.16 (HF-88)",
       "etapa_afectada": "state_calculation",
       "bloqueante": true,
-      "estado": "abierta",
+      "estado": "resuelta",
       "abierta_en": "2026-11-29T12:18:52-05:00",
-      "resuelta_en": null,
-      "respuesta": null,
-      "ref_bitacora": "BIT-0012"
+      "resuelta_en": "2026-11-29T14:39:36-05:00",
+      "respuesta": "Resuelta con la spec [SIMULADO · PO]: plugin.recentBy = fechaActualizacionCns (DERIVED LONG, defaultValue \"0\") en MOST_RECENT_VALUE: es la As-Of-Date (spec §3 pos. 22; guard-rail asOfDate = FECHA_ACTUALIZACION_CNS), obligatoria con sev. 1 (SISBEN_ERR_022, sin NPE en MostRecentValue.scala:22), el criterio de duplicados de §6 y un nombre propio de SISBEN (fechaCorte es genérico y viene del archivo). [PM] ninguna otra fuente emite fechaActualizacionCns; [P] empates con la misma fecha en deltas posteriores, se miden en la demo. El PO real confirma el campo.",
+      "ref_bitacora": "BIT-0173"
     },
     {
       "id": "PA-007",
@@ -1364,11 +1359,11 @@
       "origen": "Analista (INT-001): spec §13 («para todo PIN con eventos SISBEN»), HU §5.6 y el motor sin where (HF-88); ficha en analisis/contexto-ingesta.md",
       "etapa_afectada": "state_calculation",
       "bloqueante": true,
-      "estado": "abierta",
+      "estado": "resuelta",
       "abierta_en": "2026-11-29T12:18:52-05:00",
-      "resuelta_en": null,
-      "respuesta": null,
-      "ref_bitacora": "BIT-0013"
+      "resuelta_en": "2026-11-29T14:39:36-05:00",
+      "respuesta": "SUP-APR-06 [P] [SIMULADO · PO]: se acepta que un PIN sin eventos SISBEN reciba #sisben con sus seis atributos en null (se aparta de spec §13 y HU §5.6; evitarlo exige where, inexistente en JDK 17, o código, [A:CQ-006]). Una sección con todo nulo significa «sin información SISBEN»: en un PIN con eventos SISBEN, grupoSisben y nivelSisben nunca son nulos (sev. 1). [PM] si el XPM o Hydration descartan las secciones todo nulas y cómo las presenta Data Provisioning. El dueño de la spec corrige §13 y HU §5.6 cuando lo confirme el PO real; si exige que no la reciban, es alcance y la etapa se bloquea.",
+      "ref_bitacora": "BIT-0174"
     },
     {
       "id": "PA-008",
@@ -1388,11 +1383,11 @@
       "origen": "Analista (INT-001): HU §5.4 y spec §11 (PENDIENTE_VALIDACION_REGIS, compra RNEC) frente a edf-pinning/references/decisiones-pendientes.md:27 (sin implementación); ficha en analisis/contexto-ingesta.md",
       "etapa_afectada": "pinning",
       "bloqueante": true,
-      "estado": "abierta",
+      "estado": "resuelta",
       "abierta_en": "2026-11-29T12:18:52-05:00",
-      "resuelta_en": null,
-      "respuesta": null,
-      "ref_bitacora": "BIT-0015"
+      "resuelta_en": "2026-11-29T14:39:36-05:00",
+      "respuesta": "SUP-APR-05 [P]: dependencia externa al alcance de Pinning de SISBEN (PA-002: job compartido, sin configuración ni matcher propios); la hace el job compartido de Colombia o un proceso fuera de EDF; verificación diferida (§3e): en ART-050 y ART-053 queda [PM], nunca [C], con una línea de verificación en el fork; no se genera código. Dueños reales: el dueño del job de Pinning de Colombia y el PO. Si SISBEN tiene que hacerla, pregunta bloqueante y decisión de alcance del PO.",
+      "ref_bitacora": "BIT-0168"
     },
     {
       "id": "PA-010",
@@ -1620,14 +1615,30 @@
       "etapa_afectada": "curation_flow",
       "mitigacion": "Cierre con el prompt 05, después de RG-014: (a) acceptance-curation-flow (paso de Curation) sobre los aceptados de la muestra, observada en curation/curated/flow, marcador ready-curate, joblog y reportada_por; (b) 19 eventos curados, 0 registro:ERROR_INTERNO y las advertencias esperadas; (c) el evento en S3 conserva la omisión de D-C01 (cierra el [PM] de RG-015 y de ART-034); (d) compilación, SISBENCurationProcessorSpec, TransformacionesSpec y prueba con un TaggedValidatedEvent real en verde en el fork; (e) HF-54 y HF-119 verificados en el inner y el dictionary del fork y el CSV de la 202 en la ruta del file; (f) Zephyr de HU §5.3",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-017",
+      "descripcion": "Verificación diferida de BDIIREGI/RNEC (SUP-APR-05): no se sabe qué proceso hace la validación contra Registraduría (HU §5.4, spec §11)",
+      "nivel": "alto",
+      "etapa_afectada": "pinning",
+      "mitigacion": "Cierre: el dueño del job de Pinning de Colombia confirma el proceso, o el PO decide que no aplica y el dueño de la spec corrige HU §5.4 y spec §11. Bloquea la integración al fork y la certificación de pinning y de las etapas que consumen su salida; el escenario «Cédula no encontrada en Registraduría» no se certifica hasta cerrarlo",
+      "estado": "abierto"
+    },
+    {
+      "id": "RG-018",
+      "descripcion": "Un registro que el DNP marca como excluido de publicación (marca = 1) es visible en el XPM (PA-005)",
+      "nivel": "alto",
+      "etapa_afectada": "state_calculation",
+      "mitigacion": "Decisión del PO real y de Cumplimiento; bloquea producción, no la generación",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0167",
-    "eventos_totales": 167,
+    "ultimo_evento": "BIT-0175",
+    "eventos_totales": 175,
     "append_only": true,
     "retencion_meses": 24
   }

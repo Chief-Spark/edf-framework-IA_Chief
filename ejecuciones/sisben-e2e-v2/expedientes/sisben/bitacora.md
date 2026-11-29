@@ -2857,3 +2857,139 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0168 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-009 resuelta: SUP-APR-05 [P]: dependencia externa al alcance de Pinning de SISBEN (PA-002: job compartido, sin configuración ni matcher propios); la hace el job compartido de Colombia o un proceso fuera de EDF; verificación diferida (§3e): en ART-050 y ART-053 queda [PM], nunca [C], con una línea de verificación en el fork; no se genera código. Dueños reales: el dueño del job de Pinning de Colombia y el PO. Si SISBEN tiene que hacerla, pregunta bloqueante y decisión de alcance del PO. |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T14:39:36-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] INT-044 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0169 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-017 (alto, pinning): Verificación diferida de BDIIREGI/RNEC (SUP-APR-05): no se sabe qué proceso hace la validación contra Registraduría (HU §5.4, spec §11) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:39:36-05:00 |
+| **Por qué** | Condición 2 de PA-009 (INT-044) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0170 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-004 resuelta: Resuelta con las fuentes [SIMULADO · PO]: no se publica idEstado; la sección lleva los seis atributos de spec §13 (HU §5.6) y R-26 se cumple con ellos (la salida actualiza el registro); retirar o anular la sección queda excluido por PA-003. Consecuencia aceptada: una persona con Estado 10 o 40..91 sigue mostrando grupo y nivel. El PO real la confirma antes de producción; si pide idEstado, es un cambio de spec §13 y §3c (N4). |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T14:39:36-05:00 |
+| **Por qué** | [SIMULADO · PO SIM-PO-01] INT-044 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0171 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-005 resuelta: Resuelta con las fuentes [SIMULADO · PO]: el registro con marca = 1 llega como cualquier otro; el XPM no lo refleja ni lo oculta (HU R-11: la marca no filtra; catálogo 203: código 1 de tipo MARCA; R-26: las salidas son cambios de Estado; §13 no incluye la marca). Ocultarlo exigiría where o código (excluidos por JDK 17 y PA-003); si el PO real lo exige, es decisión de alcance ([A:CQ-006]). |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T14:39:36-05:00 |
+| **Por qué** | [SIMULADO · PO SIM-PO-01] INT-044 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0172 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-018 (alto, state_calculation): Un registro que el DNP marca como excluido de publicación (marca = 1) es visible en el XPM (PA-005) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:39:36-05:00 |
+| **Por qué** | Condición 1 de PA-005 (INT-044) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0173 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-006 resuelta: Resuelta con la spec [SIMULADO · PO]: plugin.recentBy = fechaActualizacionCns (DERIVED LONG, defaultValue "0") en MOST_RECENT_VALUE: es la As-Of-Date (spec §3 pos. 22; guard-rail asOfDate = FECHA_ACTUALIZACION_CNS), obligatoria con sev. 1 (SISBEN_ERR_022, sin NPE en MostRecentValue.scala:22), el criterio de duplicados de §6 y un nombre propio de SISBEN (fechaCorte es genérico y viene del archivo). [PM] ninguna otra fuente emite fechaActualizacionCns; [P] empates con la misma fecha en deltas posteriores, se miden en la demo. El PO real confirma el campo. |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T14:39:36-05:00 |
+| **Por qué** | [SIMULADO · PO SIM-PO-01] INT-044 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0174 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-007 resuelta: SUP-APR-06 [P] [SIMULADO · PO]: se acepta que un PIN sin eventos SISBEN reciba #sisben con sus seis atributos en null (se aparta de spec §13 y HU §5.6; evitarlo exige where, inexistente en JDK 17, o código, [A:CQ-006]). Una sección con todo nulo significa «sin información SISBEN»: en un PIN con eventos SISBEN, grupoSisben y nivelSisben nunca son nulos (sev. 1). [PM] si el XPM o Hydration descartan las secciones todo nulas y cómo las presenta Data Provisioning. El dueño de la spec corrige §13 y HU §5.6 cuando lo confirme el PO real; si exige que no la reciban, es alcance y la etapa se bloquea. |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T14:39:36-05:00 |
+| **Por qué** | [SIMULADO · PO SIM-PO-01] INT-044 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0175 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:39:36-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

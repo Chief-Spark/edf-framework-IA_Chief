@@ -350,6 +350,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:37:15-05:00
 - **Pedido:** Decidir PA-009 (BDIIREGI) y, como PO (N4), PA-004..PA-007 de State Calculation.
+- **Respuesta:** PA-009: SUP-APR-05, dependencia externa en verificación diferida (§3e), riesgo alto. PA-004: no se publica idEstado (seis atributos de §13). PA-005: marca = 1 llega como cualquier otro, riesgo alto de producto. PA-006: plugin.recentBy = fechaActualizacionCns (DERIVED LONG, defaultValue 0). PA-007: SUP-APR-06, se acepta la sección todo nula para PIN sin eventos SISBEN. Todo N4 a confirmar por el PO real.
+- **Decisión:** PA-004..PA-007 y PA-009 resueltas; RG-017 y RG-018; insumos de Pinning, Synthesis y State Calculation al analista.
+- **Bitácora:** —
+
+## INT-045 · Analista (edf-analisis) · insumos de Pinning, Synthesis y State Calculation · `pinning`
+
+- **Cuándo:** 2026-11-29T14:39:37-05:00
+- **Pedido:** ART-050 (yaml-skill-pinning), ART-060 (yaml-skill-synthesis) y ART-070 (yaml-skill-statecalc) en modo Colombia con las decisiones PA-001..PA-009.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
