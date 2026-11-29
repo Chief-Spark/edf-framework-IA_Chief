@@ -574,8 +574,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T18:44:11-05:00
 - **Pedido:** paquete-confirmacion-po.md desde el expediente, el informe y las auditorías.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** Paquete de 7 secciones (resumen, decisiones por dueño con casilla, cambios para la spec y la HU 1.0.4, preguntas abiertas, pedido al fork, riesgos y verificación cruzada). Verificación cruzada: 8 SUP-APR, 18 PA y 23 RG presentes; ningún ID inexistente. Actualizado tras la alineación con 1.9.24 (42 aprobaciones; APR-038..APR-042).
+- **Decisión:** Se publica para comentarios del PO y del dueño de la spec. No agrega decisiones nuevas.
 - **Bitácora:** —
 
 ## INT-073 · Generadores (edf-pinning, edf-synthesis) · regeneración con 1.9.24 · `pinning`

@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 2026-11-29 |
 | Para | PO (o Aprobador designado), dueño de la spec, dueño del job de Pinning de Colombia, plataforma, dueño del reporting estándar y dueño de QP |
-| Fuentes | `expedientes/sisben/estado-ingesta.json` (37 aprobaciones, 18 preguntas, 23 riesgos), `informe-ejecucion.md`, `auditorias/*.md`, `expedientes/sisben/insumos/*`, `fuentes/hu-sisben.md` y `fuentes/spec-sisben.md` 1.0.3, `decisiones-externas/` y `propuestas/statecalc/lista-verificacion-fork.md` |
+| Fuentes | `expedientes/sisben/estado-ingesta.json` (42 aprobaciones, 18 preguntas, 23 riesgos), `informe-ejecucion.md`, `auditorias/*.md`, `expedientes/sisben/insumos/*`, `fuentes/hu-sisben.md` y `fuentes/spec-sisben.md` 1.0.3, `decisiones-externas/` y `propuestas/statecalc/lista-verificacion-fork.md` |
 | Datos | Solo sintéticos. Este documento no contiene datos personales ni datos reales |
 
 > **Aviso importante.** Todas las aprobaciones de esta corrida son **simuladas**: las dio el aprobador simulado `SIM-DEV-01` (como Desarrollador) y `SIM-PO-01` (como PO, en las de nivel N4). No reemplazan una aprobación humana. Las únicas decisiones humanas reales son **PA-001, PA-002 y PA-003** (documentos de `decisiones-externas/`) y **PA-017** (respuesta de plataforma sobre Curation Stock). Esas cuatro no se vuelven a preguntar.
@@ -14,6 +14,8 @@
 ## 1. Resumen
 
 **Qué se hizo.** Se corrió de punta a punta, desde cero, la ingesta mensual SISBEN IV con la HU y la spec 1.0.3 (sintéticas) y el framework EDF, que las auditorías llevaron de la 1.9.16 a la 1.9.24. Cada etapa tuvo un generador y un auditor independiente. No hubo pipeline ni fork: no se compiló Scala ni Java y nada se ejecutó en un ambiente. Por eso ninguna etapa tiene evidencia de ejecución real.
+
+**Alineación con 1.9.24.** Al cierre se re-aprobaron por §3d-bis (revisión no sustantiva, mismo riesgo) los artefactos que habían quedado con el framework anterior: ART-050 v1.2.0 (APR-038), ART-034 v1.1.3 (APR-039), ART-053 (APR-040), ART-060 v1.2.0 (APR-041) y ART-062 (APR-042). Ningún valor desplegable cambió y no se reabrió ninguna etapa. Ver `informe-ejecucion.md`, adenda de §7.
 
 **Estado por etapa.**
 
@@ -34,10 +36,11 @@ Siete etapas están aprobadas con aprobación **simulada**; seis de ellas con ev
 
 | Persona | Qué se le pide | Detalle |
 |---|---|---|
-| PO real o Aprobador designado | Confirmar o rechazar 11 decisiones simuladas y ratificar las cuatro aprobaciones N4 (APR-025, APR-035, APR-036, APR-037); cofirmar 2 | §2.1 |
-| Dueño de la spec | Confirmar 4 decisiones, cofirmar 3 y aplicar los cambios de la versión 1.0.4 | §2.2 y §3 |
+| PO real o Aprobador designado | Confirmar o rechazar 6 decisiones simuladas, ratificar las 4 aprobaciones N4 (APR-025, APR-035, APR-036, APR-037) y dar el cierre formal de la etapa 0; cofirmar 2 | §2.1 |
+| Dueño de la spec | Confirmar 4 decisiones, cofirmar 2, aplicar 1 y redactar la versión 1.0.4 | §2.2 y §3 |
 | Dueño del job de Pinning de Colombia | Confirmar 1 decisión (BDIIREGI) y cofirmar 1 (omisión de claves nulas) | §2.3 |
 | Dueño del reporting estándar | Confirmar 1 decisión (contador de menores) | §2.4 y §4 |
+| Dueño del framework y Desarrollador real | Cofirmar 1 (SUP-APR-08) y confirmar 1 (SUP-T2-003), respectivamente | §2.5 y §2.6 |
 | Plataforma | Ninguna decisión simulada; apoyo a las pruebas del fork | §2.7 y §5 |
 | Dueño de QP | Ninguna decisión simulada; responder PA-013 y RG-010 | §2.7, §4 y §6 |
 
@@ -71,7 +74,7 @@ Marque una casilla por fila. Si rechaza, escriba en «Comentario» qué opción 
 | SUP-APR-07 (superado, solo informativo) | Curation publicaba una clave técnica propia, `ordenSisben`, solo para ordenar la sección | Se decidió primero para resolver PA-018. La auditoría de State Calculation mostró que había una alternativa sin cambiar Curation, y SUP-APR-08 la reemplazó; SUP-APR-07 quedó marcado `[S]` (superado) (respuesta de PA-018; `auditorias/statecalc.md` §4) | No se pide confirmarlo. Solo vuelve a considerarse si se rechaza SUP-APR-08 | No requiere respuesta |
 | PA-014 · SUP-APR-03 → SUP-T2-001 (cofirma: dueño de la spec) | Un delta sin novedades, o con todas sus filas filtradas, se **rechaza** en Acceptance (`aceptar_cuerpo_vacio: false`; `accept` sin cambios). En el insumo de Acceptance es el supuesto SUP-T2-001 | Las fuentes no definen el FQS 0/0; rechazar es el comportamiento del motor y conserva la alarma ante un error real de extracción; aceptar cambiaría el criterio de aceptación (respuesta de PA-014, BIT-0095) | Si se elige aceptar el cuerpo vacío (opción b): §3c del insumo de Acceptance (ART-020) con riesgo alto, porque cambia `accept`; se regeneran ART-021 a ART-023. Ver también RG-013 | ☐ Confirmo ☐ Rechazo — Comentario: |
 | APR-025 (ratificación N4) | El PO simulado aprobó el insumo de State Calculation (ART-070 v1.1.0) con riesgo crítico | Re-auditoría `statecalc.md` §7.1 APROBADO; el verificador en modo Colombia dio OK y los controles negativos confirman la excepción HF-130 (APR-025) | ART-070 vuelve a `propuesto` por §3c (sin excepción: es crítico); se suspende APR-035 y se regeneran ART-071 y ART-072 | ☐ Ratifico ☐ No ratifico — Comentario: |
-| APR-035 (ratificación N4) | Transición Synthesis → State Calculation, con riesgo crítico | Checklist completo; PA-004 a PA-007 y PA-018 resueltas como decisiones simuladas; evidencia diferida aguas arriba (APR-035) | La transición queda sin habilitar y no se integra nada al foundation ni al calculation compartidos. Si la causa está en el insumo, §3c de ART-070. Las etapas anteriores no se reabren | ☐ Ratifico ☐ No ratifico — Comentario: |
+| APR-035 (ratificación N4) | Transición Synthesis → State Calculation, con riesgo crítico | Lista de verificación de la transición completa; PA-004 a PA-007 y PA-018 resueltas como decisiones simuladas; evidencia diferida aguas arriba (APR-035) | La transición queda sin habilitar y no se integra nada al foundation ni al calculation compartidos. Si la causa está en el insumo, §3c de ART-070. Las etapas anteriores no se reabren | ☐ Ratifico ☐ No ratifico — Comentario: |
 | APR-036 (ratificación N4) | Aprobación de ART-071 (siete entradas DERIVED para el foundation compartido de Colombia) | `statecalc.md` §8.1 APROBADO; reproduce ART-070 y SUP-APR-08; verificador OK (APR-036) | ART-071 no se integra. Si la causa está en el insumo, §3c de ART-070; si solo está en la generación, se regenera ART-071 y se vuelve a auditar | ☐ Ratifico ☐ No ratifico — Comentario: |
 | APR-037 (ratificación N4) | Aprobación de ART-072 (sección `sisben` con MOST_RECENT_VALUE, los seis atributos y `plugin.recentBy`, sin `where` ni `groupBy`) | §8.1 APROBADO; el riesgo HF-131 no bloquea porque ART-073 detecta el fallo silencioso (APR-037). Si la prueba de entrada falla, el plan B de RG-019 (`groupBy [dataSource]` o código) es decisión del PO real | ART-072 no se integra. Cualquier cambio de la sección, incluido el plan B de RG-019, va por §3c de ART-070 | ☐ Ratifico ☐ No ratifico — Comentario: |
 | APR-002 (cierre formal pendiente) | Cierre formal de la etapa 0 (análisis), que el PO simulado no podía dar | APR-002, condición 1: «Cierre formal de la etapa 0 por el PO real pendiente [PM]» | Si objeta un mapeo o el alcance, se revisan ART-001 a ART-004 por §3d; si eso cambia un insumo de etapa, §3c de ese insumo | ☐ Cierro ☐ Objeto — Comentario: |
@@ -229,7 +232,7 @@ Cada cambio se aplica **solo si se confirma** la decisión que lo origina (§2).
 - **Texto actual:** «Aceptados | `s3://colombia-data/sisben/acceptance/accepted/`» y «Curados | `s3://colombia-data/sisben/curation/curated/` (`flow/`, `stock/`)».
 - **Texto propuesto:** agregar una nota debajo de la tabla: «Por decisión de plataforma (PA-017), `ACCEPTED_DIRECTORY` y `curatedDir` son compartidos con las demás fuentes de Colombia, y `acceptance/accepted/` retiene todos los deltas, sin expiración. SISBEN entra al Curation Stock compartido de Colombia, sin Stock propio. Las rutas de Aceptados y Curados de esta tabla son **[el dueño de la spec elige una: (a) prefijos o subcarpetas dentro de los directorios compartidos de Colombia; (b) rutas de otro ambiente]**». Aclarar en la misma nota que Pinned y Sintetizados son la salida de los jobs compartidos de Colombia.
 - **Origen:** PA-017 (decisión humana), AUD-C-20, APR-020 condición 4, APR-029 condición 4; para Pinned, AUD-P-15 y APR-032.
-- **Nota:** las rutas de §14 son de solo lectura y no cambian ningún valor desplegable; las casillas afectadas del contrato (ART-034) ya se corrigieron por §3d-bis (APR-029).
+- **Nota:** las rutas de §14 son de solo lectura y no cambian ningún valor desplegable; las casillas afectadas del contrato (ART-034) ya se corrigieron por §3d-bis (APR-029) y se re-aprobaron al alinear con 1.9.24 (ART-034 v1.1.3, APR-039).
 
 ### 3.10 Spec, §13, y HU §5.6 (PA-004, PA-006, PA-007 / SUP-APR-06, PA-018 / SUP-APR-08)
 
@@ -398,4 +401,23 @@ Los supuestos SUP-T2-001 a SUP-T2-003 y las desviaciones D-01 a D-05, D-A01, D-C
 
 ### 7.5 Resultado
 
-RESULTADO_PENDIENTE
+Se comprobó con un script (expresiones regulares sobre este documento, el JSON y las fuentes listadas en la cabecera):
+
+- **SUP-APR-*:** el JSON tiene 8 (SUP-APR-01 a SUP-APR-08); los 8 están en el documento.
+- **PA-*:** el JSON tiene 18 (PA-001 a PA-018); las 18 están en el documento.
+- **RG-*:** el JSON tiene 23 (RG-001 a RG-023); los 23 están en el documento. RG-009 está cerrado y se menciona, pero no figura en la tabla de riesgos abiertos.
+- **IDs inexistentes:** ninguno. De los 139 IDs distintos que cita el documento, todos existen en las fuentes. Todos los SUP-APR-*, PA-*, RG-*, APR-* y ART-* citados existen en el JSON.
+
+**Decisiones por dueño** (principal + cofirma):
+
+| Dueño | Principales | Cofirmas | Total |
+|---|:-:|:-:|:-:|
+| PO real o Aprobador designado | 11 (6 decisiones, 4 ratificaciones N4 y el cierre de la etapa 0) | 2 | 13 |
+| Dueño de la spec | 4 | 2 (y 1 aplicación: PA-007) | 6 |
+| Dueño del job de Pinning de Colombia | 1 | 1 | 2 |
+| Dueño del reporting estándar | 1 | 0 | 1 |
+| Dueño del framework | 0 | 1 | 1 |
+| Desarrollador real | 1 | 0 | 1 |
+| Plataforma y dueño de QP | 0 | 0 | 0 |
+
+Hay además una fila solo informativa, SUP-APR-07, que no requiere respuesta.
