@@ -3,10 +3,11 @@
 | Campo | Valor |
 |---|---|
 | Ingesta | `sisben` |
-| Versión / Fecha | 1.1.0 / 2026-11-29 |
+| Versión / Fecha | 1.1.1 / 2026-11-29 |
 | Cambios respecto a 1.0.0 | `auditorias/curation.md`: AUD-C-01 (la omisión de las claves nulas pasa a `[P]`), AUD-C-07 (no hay otras claves de la lista del matcher), AUD-C-08 (atributo ausente `[P]`, construcción en oxygen-core `[A:oxygen-core]`). Solo cambian marcadores y texto; ninguna clave, tipo ni normalización |
+| Cambios respecto a 1.1.0 | Revisión §3d-bis por AUD-P-07 (`auditorias/pinning.md`): la cita del source-spec de Curation pasa a v1.1.0 (cabecera y pie) y el pendiente #3 (BDIIREGI) pasa de `[A:PA-009]` a `[PM]` (RG-017; SUP-APR-05 `[P]`), alineado con la resolución de PA-009 ya registrada en el expediente. Ninguna clave, tipo, normalización ni fila de §1 cambia |
 | Contrato general | `.kiro/steering/11-contrato-curation-pinning.md` (formato del evento §1-§2, regla de normalización §3, tabla §4) |
-| Fuentes de esta tabla | `insumos/source-spec-curation.yaml` v1.0.0 (`campos_curados[]`, `parametros.omitir_si_nulas`, `extension_subscriber_relation`); `fuentes/spec-sisben.md` 1.0.3 §10.1, §10.2, §11; `fuentes/hu-sisben.md` 1.0.3 R-24, §5.4; `analisis/mapeo-campos.md` §2 (D3-D5); `.kiro/skills/edf-pinning/references/comportamiento-colombia-matcher.md` (1.9.16) |
+| Fuentes de esta tabla | `insumos/source-spec-curation.yaml` v1.1.0 (`campos_curados[]`, `parametros.omitir_si_nulas`, `extension_subscriber_relation`); `fuentes/spec-sisben.md` 1.0.3 §10.1, §10.2, §11; `fuentes/hu-sisben.md` 1.0.3 R-24, §5.4; `analisis/mapeo-campos.md` §2 (D3-D5); `.kiro/skills/edf-pinning/references/comportamiento-colombia-matcher.md` (1.9.16) |
 | Modo de Pinning | **Colombia**: job compartido `innersource/pinning-common-application-inner.conf`, `ColombiaIdentityMatcher`, lista `identifying-attributes-new.json`; SISBEN no lleva configuración de pinning propia `[C]` (spec §11; PA-001, PA-002) |
 
 Marcadores (steering `05` §3): `[C]` confirmado por la fuente o por decisión humana registrada · `[P]` propuesto por un agente, sin aprobación (incluye el comportamiento del matcher leído en código, sin ejecutar) · `[A:<ID>]` abierto · `[PM]` pendiente-manual: el equipo debe completarlo a mano · `[S]` superado. El estado de este contrato vive solo en `estado-ingesta.json` (HF-32).
@@ -64,10 +65,10 @@ Un evento con `tipoDocumento:HOMOLOGACION_PENDIENTE` sale sin `standardizedIdTyp
 |---|---|---|
 | 1 | Que la lista `identifying-attributes-new.json` del fork tenga los tres nombres exactos y que el job compartido lea `curatedDir` de SISBEN | `[PM]` (dueño del job de Pinning) |
 | 2 | Que el evento curado conserve la omisión de las claves nulas hasta Pinning (serialización del motor) | `[PM]` (`comportamiento-colombia-matcher.md` §5) |
-| 3 | Validación contra Registraduría (BDIIREGI) | `[A:PA-009]` |
+| 3 | Validación contra Registraduría (BDIIREGI) | `[PM]` (RG-017; SUP-APR-05 `[P]`, PA-009 resuelta) |
 | 4 | Comportamiento del código del matcher | `[P]`, verificación diferida (RG-004) |
 
 ## Pie de trazabilidad
 
-- Fuentes: `spec-sisben.md` 1.0.3 §1, §3, §4, §9.4, §10.1, §10.2, §11, §14; `hu-sisben.md` 1.0.3 R-17, R-18, R-23, R-24, §5.4; `decisiones-externas/` (`brief-herencia-pin.md` §6, `propuesta-correccion-spec-11.md` §6); `source-spec-curation.yaml` v1.0.0; steering `11` §1, §3, §4; `comportamiento-colombia-matcher.md` §0, §2, §4, §5.
+- Fuentes: `spec-sisben.md` 1.0.3 §1, §3, §4, §9.4, §10.1, §10.2, §11, §14; `hu-sisben.md` 1.0.3 R-17, R-18, R-23, R-24, §5.4; `decisiones-externas/` (`brief-herencia-pin.md` §6, `propuesta-correccion-spec-11.md` §6); `source-spec-curation.yaml` v1.1.0; steering `11` §1, §3, §4; `comportamiento-colombia-matcher.md` §0, §2, §4, §5.
 - Citas al motor verificadas en `Motor-Oxigen/` el 2026-11-29: `oxygen-pinning/.../util/PinningIOUtils.scala:23-30`, `.../util/IdentityMatcher.scala:46-55`, `.../extension/ISIdentityMatcher.scala:46-54`. No se cita `EventPinner.scala` (no se usa en batch; AUD-P-25 de la corrida 1).

@@ -3180,3 +3180,190 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0187 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-017 resuelta: Decisión humana del usuario (2026-11-29): (1) acceptance/accepted/ retiene todos los deltas, sin expiración; (2) ACCEPTED_DIRECTORY y curatedDir son compartidos con las otras fuentes de Colombia; (3) el Stock de Colombia corre hoy, así que la configuración paths.lambdaSync.* existe. Consecuencia: SISBEN entra al job de Curation Stock compartido de Colombia (sin Stock propio, como en Pinning, PA-002): performStockCuration recura todo ACCEPTED_DIRECTORY/* con el processor de cada fuente (selección por lineage.fileName) y archiva todo curatedDir (SparkCurator.scala:137-151; CuratorIOUtils.scala:42-48), que es el comportamiento actual del job; SISBEN solo aporta su processor y su bloque filePattern (ART-031, ART-032). lambdaSync (performEventSyncFull, SparkCurator.scala:116-131) es la sincronización de la ruta de alta frecuencia; SISBEN es batch y no la usa. |
+| **Quién** | Usuario (humano) · Desarrollador de la ingesta |
+| **Cuándo** | 2026-11-29T16:37:35-05:00 |
+| **Por qué** | Respuesta del usuario en la conversación (decisión humana real), sobre el escalamiento de INT-043 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0188 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-009 (medio, curation_stock): Con carga delta, Curation Stock solo reconstruye el estado completo si entran todos los deltas aceptados desde el primero; si accepted/ no los retiene, una recuración pierde personas y su #sisben |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:37:36-05:00 |
+| **Por qué** | PA-017 respondida por el usuario |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | medio |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0189 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-020 (alto, curation_stock): SISBEN entra al Curation Stock compartido de Colombia: una excepción no controlada del processor de SISBEN haría fallar la curación completa de todas las fuentes («Full curation FAILED», SparkCurator.scala:144-149) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:37:36-05:00 |
+| **Por qué** | Consecuencia de PA-017 (Stock compartido) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0190 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | El bloqueo de curation_stock (BIT-0164) queda sin causa: PA-017 resuelta por el usuario y RG-009 cerrado; la etapa se trata como participación en el Stock compartido de Colombia |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:37:36-05:00 |
+| **Por qué** | Decisión humana PA-017 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | references/03 §3b |
+| **Corrige** | BIT-0164 |
+
+---
+
+## BIT-0191 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-050 registrado como prevalidado (insumos/yaml-skill-pinning.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:37:36-05:00 |
+| **Por qué** | Analista (INT-052): v1.1.0 (e8f79eee…) tras AUD-P-01..06; verificar-insumo-pinning OK (0 errores HF-125); render_bloque_colombia BLOQUE OK; verificar-claves coherente |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-050 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0192 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-060 registrado como prevalidado (insumos/yaml-skill-synthesis.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:37:36-05:00 |
+| **Por qué** | Analista (INT-052): v1.1.0 (5b68e09d…) tras AUD-S-02..07; verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente (HF-132) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-060 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0193 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-070 registrado como prevalidado (insumos/yaml-skill-statecalc.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:37:36-05:00 |
+| **Por qué** | Analista (INT-052): v1.1.0 (411b2da5…) con SUP-APR-08 (dos DERIVED fechaActualizacionCns), aliasEnabled precondición crítica; verificar-artefactos-etapa statecalc OK (HF-130); control negativo HF-128 da hallazgo |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | critico |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0194 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-034 contrato-curation-pinning.md v1.1.1 (4d1cac10…): cita de ART-030 v1.1.0 y pendiente BDIIREGI [PM] (RG-017, SUP-APR-05); revisión no sustantiva propuesta (§3d-bis); sigue aprobado con el hash de APR-015 hasta su nueva aprobación |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:37:36-05:00 |
+| **Por qué** | AUD-P-07 (INT-046, INT-052) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | references/03 §3d-bis paso 1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0195 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-010 (alto, state_calculation): subscriberBlockStatus = NO_BLOQUEADO constante (spec §10.1) con LFP (§12): un delta posterior podría revertir un bloqueo de QP, incluso permanente, según dónde aplique QP el bloqueo |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:37:36-05:00 |
+| **Por qué** | AUD-S-05: el sintético es por suscriptor y relación; el riesgo principal está en State Calculation y Data Provisioning |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0196 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Nombre de ART-073 actualizado a los casos de SUP-APR-06/08 (sin el texto heredado de la semilla) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:37:36-05:00 |
+| **Por qué** | AUD-SC-06 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-073 |
+| **Trazabilidad** | prompt 08 |
+| **Corrige** | — |
+
+---
+
+## BIT-0197 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:37:36-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

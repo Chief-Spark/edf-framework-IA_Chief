@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T16:18:46-05:00",
-    "vista_md_regenerada_en": "2026-11-29T16:18:46-05:00"
+    "actualizado_en": "2026-11-29T16:37:36-05:00",
+    "vista_md_regenerada_en": "2026-11-29T16:37:36-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -548,11 +548,10 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [
-        "PA-017"
-      ],
+      "preguntas_abiertas": [],
       "riesgos": [
-        "RG-009"
+        "RG-009",
+        "RG-020"
       ],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null
@@ -582,7 +581,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-045): verificar-insumo-pinning OK; render_bloque_colombia --verificar --insumo BLOQUE OK (14 VERIFICAR); verificar-claves coherente",
+            "reportada_por": "Analista (INT-052): v1.1.0 (e8f79eee…) tras AUD-P-01..06; verificar-insumo-pinning OK (0 errores HF-125); render_bloque_colombia BLOQUE OK; verificar-claves coherente",
             "reportada_en": "2026-11-29"
           }
         },
@@ -654,7 +653,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-045): verificar-artefactos-etapa synthesis --modo colombia --insumo ARTEFACTOS OK (prueba en el scratchpad); verificar-claves coherente",
+            "reportada_por": "Analista (INT-052): v1.1.0 (5b68e09d…) tras AUD-S-02..07; verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente (HF-132)",
             "reportada_en": "2026-11-29"
           }
         },
@@ -715,7 +714,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-045): verificar-artefactos-etapa statecalc --modo colombia ARTEFACTOS OK con avisos [PM]; control negativo sin defaultValue da NPE; verificar-claves coherente; desviación D-S01 (SUP-APR-06); propone PA-018",
+            "reportada_por": "Analista (INT-052): v1.1.0 (411b2da5…) con SUP-APR-08 (dos DERIVED fechaActualizacionCns), aliasEnabled precondición crítica; verificar-artefactos-etapa statecalc OK (HF-130); control negativo HF-128 da hallazgo",
             "reportada_en": "2026-11-29"
           }
         },
@@ -739,7 +738,7 @@
         {
           "id": "ART-073",
           "tipo": "prueba",
-          "nombre": "CA1 en el XPM compartido de Colombia: Data Provisioning consulta la seccion de la ingesta; precondicion: lista de verificacion del fork (nombres existentes, modo delta deltaMode/deltaModeAccountLevel/doesComputeXpm: un PIN sin cambios conserva su XPM anterior, aliasEnabled, JDK y Nashorn OQ-TR-2) y casos de PIN de otra fuente sin la seccion (HF-77)",
+          "nombre": "CA1 en el XPM compartido de Colombia: Data Provisioning consulta la sección sisben; casos en el fork: PIN con eventos SISBEN (seis atributos), PIN sin eventos SISBEN (seis nulos, SUP-APR-06/08), PIN mixto (evento SISBEN más reciente por fechaActualizacionCns), aliasEnabled = true",
           "ruta": null,
           "obligatorio": true,
           "estado_artefacto": "ausente",
@@ -1501,11 +1500,11 @@
       "origen": "Escalamiento del aprobador SIM-DEV-01 (INT-043), condición 2 de la decisión 3; RG-009; auditorias/curation.md §7.6; CuratorIOUtils.scala:42-54",
       "etapa_afectada": "curation_stock",
       "bloqueante": true,
-      "estado": "abierta",
+      "estado": "resuelta",
       "abierta_en": "2026-11-29T14:36:41-05:00",
-      "resuelta_en": null,
-      "respuesta": null,
-      "ref_bitacora": "BIT-0163",
+      "resuelta_en": "2026-11-29T16:37:35-05:00",
+      "respuesta": "Decisión humana del usuario (2026-11-29): (1) acceptance/accepted/ retiene todos los deltas, sin expiración; (2) ACCEPTED_DIRECTORY y curatedDir son compartidos con las otras fuentes de Colombia; (3) el Stock de Colombia corre hoy, así que la configuración paths.lambdaSync.* existe. Consecuencia: SISBEN entra al job de Curation Stock compartido de Colombia (sin Stock propio, como en Pinning, PA-002): performStockCuration recura todo ACCEPTED_DIRECTORY/* con el processor de cada fuente (selección por lineage.fileName) y archiva todo curatedDir (SparkCurator.scala:137-151; CuratorIOUtils.scala:42-48), que es el comportamiento actual del job; SISBEN solo aporta su processor y su bloque filePattern (ART-031, ART-032). lambdaSync (performEventSyncFull, SparkCurator.scala:116-131) es la sincronización de la ruta de alta frecuencia; SISBEN es batch y no la usa.",
+      "ref_bitacora": "BIT-0187",
       "bloquea": "aprobacion"
     },
     {
@@ -1591,14 +1590,14 @@
       "descripcion": "Con carga delta, Curation Stock solo reconstruye el estado completo si entran todos los deltas aceptados desde el primero; si accepted/ no los retiene, una recuración pierde personas y su #sisben",
       "nivel": "medio",
       "etapa_afectada": "curation_stock",
-      "mitigacion": "Confirmar con plataforma la retención de acceptance/accepted/ (todos los deltas, sin expiración) antes de aprobar Curation Stock",
-      "estado": "abierto"
+      "mitigacion": "Cerrado por decisión humana (PA-017): accepted/ retiene todos los deltas sin expiración",
+      "estado": "cerrado"
     },
     {
       "id": "RG-010",
       "descripcion": "subscriberBlockStatus = NO_BLOQUEADO constante (spec §10.1) con LFP (§12): un delta posterior podría revertir un bloqueo de QP, incluso permanente, según dónde aplique QP el bloqueo",
       "nivel": "alto",
-      "etapa_afectada": "synthesis",
+      "etapa_afectada": "state_calculation",
       "mitigacion": "Confirmar con el dueño de QP y de Data Provisioning (online y batch) dónde se aplica el bloqueo; QP fuera de alcance, no bloquea etapas",
       "estado": "abierto"
     },
@@ -1673,14 +1672,22 @@
       "etapa_afectada": "state_calculation",
       "mitigacion": "El PO real confirma antes de certificar State Calculation; ART-073 prueba en el fork seis nulos sin 0 para un PIN sin eventos SISBEN, el evento SISBEN más reciente para un PIN mixto y que el resultado no dependa del orden de las dos entradas; [PM] aliasEnabled = true, deserialización de plugin.recentBy (AUD-SC-03) y que fechaActualizacionCns / fechaModificacion no existan en el foundation compartido",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-020",
+      "descripcion": "SISBEN entra al Curation Stock compartido de Colombia: una excepción no controlada del processor de SISBEN haría fallar la curación completa de todas las fuentes («Full curation FAILED», SparkCurator.scala:144-149)",
+      "nivel": "alto",
+      "etapa_afectada": "curation_stock",
+      "mitigacion": "El processor captura NonFatal por evento (auditado, curation.md §7); en el fork: corrida del DAG collection-stock compartido con los aceptados sintéticos de SISBEN junto a los de otra fuente, sin error y con la salida de las demás fuentes igual; plan de reversión: retirar el bloque filePattern de SISBEN del conf compartido",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0186",
-    "eventos_totales": 186,
+    "ultimo_evento": "BIT-0197",
+    "eventos_totales": 197,
     "append_only": true,
     "retencion_meses": 24
   }

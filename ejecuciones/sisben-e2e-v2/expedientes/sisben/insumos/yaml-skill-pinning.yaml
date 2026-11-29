@@ -6,16 +6,21 @@
 #   mano) · [S] superado.
 # Fuentes: fuentes/spec-sisben.md 1.0.3 §1, §11, §14; fuentes/hu-sisben.md 1.0.3 §3, R-24, §5.4;
 #   decisiones-externas/brief-herencia-pin.md §6 (PA-002) y propuesta-correccion-spec-11.md §6 (PA-001);
-#   estado-ingesta.json PA-009 (SUP-APR-05), RG-002, RG-003, RG-004, RG-017; insumos/contrato-curation-pinning.md
+#   estado-ingesta.json PA-008 (SUP-APR-04), PA-009 (SUP-APR-05), RG-002, RG-003, RG-004, RG-015, RG-017; insumos/contrato-curation-pinning.md
 #   v1.1.0 y source-spec-curation.yaml v1.1.0; .kiro/skills/edf-pinning/references/comportamiento-colombia-matcher.md.
 # Desviaciones respecto de la spec: ninguna. La spec 1.0.3 ya describe el matcher real (PA-001, opción A) y el job
 #   compartido (PA-002, opción 2).
+# Cambios respecto a la versión 1.0.0 (auditorias/pinning.md, AJUSTES): AUD-P-01 (HF-58 y fail-silent [2]-[3] de [C] a
+#   [P] con RG-004; [C] solo para las decisiones con cita), AUD-P-02 (marcado uniforme: [P] + verificación diferida
+#   (RG-004), o [PM] (RG-004) donde el hecho es base de una consecuencia), AUD-P-03 (SparkPinner.scala:409, :979-985),
+#   AUD-P-04 (segundo conf de Colombia con otro FQCN), AUD-P-05 (OQ-TR-6 resuelta para SISBEN), AUD-P-06 (PA-008 en
+#   la cabecera). Ningún valor del bloque cambia.
 
 documento:
   tipo: "intermediario-skill"
   etapa_pipeline: "Pinning"
   ingesta: "sisben"
-  version: "1.0.0"
+  version: "1.1.0"
   fecha: "2026-11-29"
   # Sin estado ni aprobador (HF-32).
 
@@ -69,7 +74,7 @@ modo_colombia:
     - "standardizedIdNumber"
   clave_opcional: "standardizedIdName"              # [C] clave · [P] puede faltar (SUP-APR-04, D-C01; RG-015)
   bandera_fuente_regla_1:
-    opcion: "ninguna (regla 2)"                     # [C] spec §11 «Bandera de fuente: Ninguna»; PA-001
+    opcion: "ninguna (regla 2)"                     # [C] spec §11 «Bandera de fuente: Ninguna»; PA-001; steering 11 §6 #6 (OQ-TR-6) resuelto para SISBEN por spec §11 (steering 11 §6, párrafo inicial; HF-126)
     efecto: "sin bandera, SISBEN cae en la regla 2: tipo + número + nombre (SISBEN no trae dirección ni teléfono: brief-herencia-pin.md §6.2)"
   subscriber_relation_formato: "<standardizedIdType>_<standardizedIdNumber>"   # [C] spec §10.1; source-spec-curation.yaml extension_subscriber_relation
   umbral_y_matcher_determinista:
@@ -86,16 +91,16 @@ mapeo_identidad:
   atributos:
     - atributo_motor: "standardizedIdType"
       campo_curado_sisben: "standardizedIdType"
-      rol_en_matching: ["regla 0 (nulo, vacío o \"0\" ⇒ no match) [P]", "condición de unión: mismo tipo, 1 y 2 equivalentes [C] spec §11"]
+      rol_en_matching: ["regla 0 (nulo, vacío o \"0\" ⇒ no match) [P] verificación diferida (RG-004)", "condición de unión: mismo tipo, 1 y 2 equivalentes [C] spec §11"]
       obligatorio: true
       pertenece_llave_identidad: true
       pii: true
       estado: "[C]"
-      nota: "Puede faltar si no homologa (HOMOLOGACION_PENDIENTE): se omite, nunca null [P] SUP-APR-04 (D-C01, RG-015); recibe PIN nuevo duplicado [P] (HF-86)"
+      nota: "Puede faltar si no homologa (HOMOLOGACION_PENDIENTE): se omite, nunca null [P] SUP-APR-04 (D-C01, RG-015); recibe PIN nuevo duplicado [PM] (RG-004; HF-86)"
       fuente: "spec §10.1, §11; contrato-curation-pinning.md §1, §4"
     - atributo_motor: "standardizedIdNumber"
       campo_curado_sisben: "standardizedIdNumber"
-      rol_en_matching: ["regla 0 [P]", "condición de unión: mismo número [C] spec §11", "nearNeighborKeys: única llave de bloqueo [C] spec §11"]
+      rol_en_matching: ["regla 0 [P] verificación diferida (RG-004)", "condición de unión: mismo número [C] spec §11", "nearNeighborKeys: única llave de bloqueo [C] spec §11"]
       obligatorio: true
       pertenece_llave_identidad: true
       pii: true
@@ -103,12 +108,12 @@ mapeo_identidad:
       fuente: "spec §3 pos. 15, §10.1, §11; contrato-curation-pinning.md §1"
     - atributo_motor: "standardizedIdName"
       campo_curado_sisben: "standardizedIdName"
-      rol_en_matching: ["regla 2: confirma un par que ya comparte tipo y número (igual por segmentos o Jaro-Winkler ≥ 0,75) [C] spec §11", "no genera bloques [P] comportamiento-colombia-matcher.md §3"]
+      rol_en_matching: ["regla 2: confirma un par que ya comparte tipo y número (igual por segmentos o Jaro-Winkler ≥ 0,75) [C] spec §11", "no genera bloques [P] comportamiento-colombia-matcher.md §3, verificación diferida (RG-004)"]
       obligatorio: false
       pertenece_llave_identidad: true
       pii: true
       estado: "[C]"
-      nota: "Puede faltar si las cuatro partes quedan vacías [P] SUP-APR-04 (D-C01, RG-015): sin nombre el par no se confirma y recibe PIN nuevo (RG-003)"
+      nota: "Puede faltar si las cuatro partes quedan vacías [P] SUP-APR-04 (D-C01, RG-015): sin nombre el par no se confirma y recibe PIN nuevo [PM] (RG-004; RG-003)"
       fuente: "spec §10.1, §10.2, §11; HU R-24; contrato-curation-pinning.md §1"
   pendientes_del_mapeo:
     - {id: "RG-004", descripcion: "Contenido de identifying-attributes-new.json en el fork: que liste las tres claves con el nombre exacto, y que el evento curado conserve la omisión de las claves nulas", efecto: "Si falta una clave, el matcher la ve como \"\" y la condición de unión falla en silencio", estado: "[PM] (RG-004)"}
@@ -132,8 +137,8 @@ instruccion_generacion:
     regla: "no aplica: la lista es compartida y no se regenera (HF-58, HF-59)"
     valor_resultante: []
     excluidos_hasta_resolver: []
-    advertencia_consecuencia: "Nunca heredar la lista de ejemplo ni ISIdentityMatcher: con eventos de Colombia todos los slots valen \"\" y todas las identidades colapsan en un PIN, sin error (HF-58)"
-    estado: "[C]"
+    advertencia_consecuencia: "Nunca heredar la lista de ejemplo ni ISIdentityMatcher [C] (decisión: edf-pinning SKILL.md «Modo Colombia», HF-58). Mecanismo [P]: con eventos de Colombia todos los slots valen \"\" y todas las identidades colapsan en un PIN, sin error; la construcción de Identity está en oxygen-core [A:oxygen-core] (steering 11 §6 #2), verificación diferida (RG-004)"
+    estado: "[C] regla «no se regenera ni se hereda» · [P] consecuencia (RG-004)"
 
 claves_configuracion_pinning:
   bloque_oxygen_stage_pinning:
@@ -143,7 +148,7 @@ claves_configuracion_pinning:
       fuente: "spec §11; logica-pinning.md §4.1, §5; SparkPinner.scala:222, :315"
     - clave: "oxygen.stage.pinning.identityMatcher"
       valor_a_escribir: "no se redefine (matcher compartido de Colombia)"
-      estado: "[C] decisión y FQCN com.experian.edf.oxygen.pinning.extension.ColombiaIdentityMatcher (spec §11; brief-herencia-pin.md §6.1) · [PM] FQCN vigente en el conf del fork (RG-004)"
+      estado: "[C] decisión y FQCN com.experian.edf.oxygen.pinning.extension.ColombiaIdentityMatcher (spec §11; brief-herencia-pin.md §6.1) · [PM] FQCN vigente en el conf del fork (RG-004): el job que pinea SISBEN es el de innersource/pinning-common-application-inner.conf, no el de env/application-conf/pinning/pinning-common-application.conf, que apunta a com.experian.edf.bureau.colombia.pinning.custommatch.ColombiaIdentityMatcher (brief-herencia-pin.md §6.1)"
       fuente: "spec §11; HU R-24; brief-herencia-pin.md §6.1; SparkPinner.scala:220, :657"
     - clave: "oxygen.stage.pinning.reusePin"
       valor_en_fuente: "reusePin = true, heredado del job compartido de Colombia (spec §11; HU §3, R-24)"
@@ -173,9 +178,9 @@ artefactos_salida_hacia_synthesis:
 
 comportamiento_del_motor_a_tener_en_cuenta:
   comportamientos_fail_fast:
-    - "Una clave de identidad presente con null explícito haría fallar la construcción de la identidad y detendría el job compartido [P] (comportamiento-colombia-matcher.md §5); mitigado por omitir_si_nulas (D-C01)"
+    - "Una clave de identidad presente con null explícito haría fallar la construcción de la identidad y detendría el job compartido [PM] (RG-004; comportamiento-colombia-matcher.md §5 [P]); mitigado por omitir_si_nulas (D-C01, SUP-APR-04 [P])"
   comportamientos_fail_silent:
     - "Mismo documento con nombre que no coincide ni parcialmente → PIN nuevo con el mismo tipo y número (HU §5.4; brief-herencia-pin.md §6.3) [C] escenario · RG-003 (incumple la unicidad 0 % de la certificación)"
-    - "standardizedIdType ausente (HOMOLOGACION_PENDIENTE) → regla 0, PIN nuevo duplicado [P] (HF-86; contrato ART-034 §4)"
-    - "reusePin = false en la aplicación compartida renumera los PIN de todas las fuentes, sin error [C] (SparkPinner.scala:409; edf-pinning SKILL.md «Modo Colombia»): no se escribe"
-    - "Matcher o lista de referencia con eventos de Colombia: todas las identidades colapsan en un PIN [C] (HF-58): no se heredan"
+    - "standardizedIdType ausente (HOMOLOGACION_PENDIENTE) → regla 0, PIN nuevo duplicado [PM] (RG-004; HF-86; contrato ART-034 §4)"
+    - "reusePin = false en la aplicación compartida renumera los PIN de todas las fuentes, sin error [P] (lectura de la copia del motor, sin ejecutar: SparkPinner.scala:409, :979-985; edf-pinning SKILL.md «Modo Colombia»; la versión del fork, RG-004). Decisión [C]: no se escribe (HF-57; brief-herencia-pin.md §6.1)"
+    - "Matcher o lista de referencia con eventos de Colombia: todas las identidades colapsan en un PIN [P] (mecanismo en oxygen-core [A:oxygen-core], steering 11 §6 #2; verificación diferida, RG-004). Decisión [C]: no se heredan (edf-pinning SKILL.md «Modo Colombia», HF-58)"

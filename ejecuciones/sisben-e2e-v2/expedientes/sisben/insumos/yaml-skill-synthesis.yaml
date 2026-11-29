@@ -5,15 +5,22 @@
 #   [A:<ID>] abierto · [PM] pendiente-manual (el equipo lo completa a mano) · [S] superado.
 # Fuentes: fuentes/spec-sisben.md 1.0.3 §10.1, §10.3, §12; fuentes/hu-sisben.md 1.0.3 R-25, R-26, §5.5, §6;
 #   analisis/contexto-ingesta.md §1 (tipo_carga delta); insumos/source-spec-curation.yaml v1.1.0 (nombres curados);
-#   estado-ingesta.json RG-009, RG-010.
+#   estado-ingesta.json RG-009, RG-010, PA-018 (SUP-APR-08 [P]; SUP-APR-07 [S]); propuestas/curation/fragmentos/
+#   colombia-domain-dictionary-inner.sisben.json (ART-032, aprobado).
 # Desviaciones respecto de la spec: ninguna. Spec §12 responde para SISBEN la semántica que steering 07 §3 deja
 #   [A:OQ-TR-3]: «todos usan el comportamiento por defecto del motor (LFP, valor del evento más reciente)».
+# Cambios respecto a la versión 1.0.0 (auditorias/synthesis.md): AUD-S-01 cerrado sin cambios (PA-018 resuelta con
+#   SUP-APR-08, alternativa A: no hay ordenSisben; el GDD sigue con 34 entradas); AUD-S-02 (nulos en Synthesis, [P]
+#   con cita al motor); AUD-S-03 (ART-061 frente al fragmento de Curation ART-032, HF-134); AUD-S-04 (el [PM] de
+#   nombres existentes cubre los 34, con los genéricos); AUD-S-05 (mecanismo de RG-010); AUD-S-06 (ruta de
+#   shouldFilterDeletedEvents [P] con citas, nombre [PM]); AUD-S-07 (historicAttributeArgs, deltaMode,
+#   deltaModeAccountLevel, paths.consistencyReferenceDir). Ninguna entrada del GDD ni clave cambia.
 
 documento:
   tipo: "intermediario-skill"
   etapa_pipeline: "Synthesis/Consistency"
   ingesta: "sisben"
-  version: "1.0.0"
+  version: "1.1.0"
   fecha: "2026-11-29"
   # Sin estado ni aprobador (HF-32).
 
@@ -25,6 +32,7 @@ procedencia:
     mapeo_campos: "expedientes/sisben/analisis/mapeo-campos.md"
     source_spec_curation: "expedientes/sisben/insumos/source-spec-curation.yaml"
     contrato_curation_pinning: "expedientes/sisben/insumos/contrato-curation-pinning.md"
+    fragmento_domain_dictionary_curation: "expedientes/sisben/propuestas/curation/fragmentos/colombia-domain-dictionary-inner.sisben.json (ART-032, aprobado: mismos 34 name, otra description)"
   repositorio_base:
     nombre: "oxygen-synthesis"
     naturaleza: "Z2 — solo lectura"
@@ -32,7 +40,7 @@ procedencia:
 
 alcance:
   genera:
-    - "ART-061: entradas fields[] del GDD de la ingesta (domaindictionary.json version 2, name + description, sin handler: LFP) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68)"
+    - "ART-061: entradas fields[] del GDD de la ingesta (domaindictionary.json version 2, name + description, sin handler: LFP) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68). Frente al fragmento de Curation (ART-032, mismos 34 name): se integra UNA sola entrada por name y, si las dos traen el mismo name, gana la de Synthesis, que lleva el handler; un name que ya exista en el dictionary del fork se conserva y no se agrega (edf-synthesis SKILL.md, HF-134; HF-119) [C] regla · [PM] lo integra el ingeniero del fork, en un solo paso, después de aprobadas las dos etapas"
     - "ART-062: bloque HOCON de la ingesta en modo Colombia, solo comentarios VERIFICAR (ninguna clave de oxygen.stage.consistencyCheck se escribe)"
   no_genera:
     - "SynthesisProcessor ni ConsistencyCheckProcessor propios (spec §12) [C]"
@@ -62,8 +70,8 @@ carga:
   shouldFilterDeletedEvents:
     valor_a_escribir: "no se escribe (default false, SynthesisOptions.scala:21)"
     decision_ref: null
-    ruta_hocon: "[PM] oxygen.stage.consistencyCheck.shouldFilterDeletedEvents"
-  estado: "[C] tipo_carga y salidas (contexto-ingesta.md §1; spec §10.3; HU R-02, R-26; PA-003) · [C] shouldFilterDeletedEvents en su valor por defecto false (spec §10.3; HF-91) · [PM] ruta HOCON"
+    ruta_hocon: "[P] oxygen.stage.consistencyCheck.shouldFilterDeletedEvents (el conf local la comenta bajo consistencyCheck: consistency-application.conf:15, :61; el motor la lee como oxygen.stage.consistency.get.shouldFilterDeletedEvents, SparkConsistencyChecker.scala:51, y la usa en :198-201) · [PM] nombre exacto de la clave HOCON: el parser está en oxygen-global, fuera de la copia, y los nombres Scala y HOCON divergen en otras claves (checkFileTag, :48)"
+  estado: "[C] tipo_carga y salidas (contexto-ingesta.md §1; spec §10.3; HU R-02, R-26; PA-003) · [C] shouldFilterDeletedEvents en su valor por defecto false (spec §10.3; HF-91) · [P] ruta HOCON · [PM] nombre exacto"
   fuente: "spec §10.3, §12; HU R-02, R-26; Pregunta-R26.md §7 Num1-Num4"
 
 decision_nomenclatura_handlers:
@@ -76,7 +84,7 @@ decision_nomenclatura_handlers:
   fuente: "logica-synthesis.md §5.1.1"
 
 mapeo_campos_handler:
-  nota_general: "Spec §12 y HU R-25: el GDD no declara handlers para los campos de SISBEN; todos usan el comportamiento por defecto del motor (LFP, gana el valor del evento más reciente). LFP es la AUSENCIA de la clave handler en el GDD, nunca el texto \"LFP\" (diccionarios-oxygen-synthesis.md §1). Con LFP, un valor nulo del evento más reciente reemplaza al anterior (HU §5.6 «Fecha de encuesta ausente»; mapeo-campos.md nota #18). Los 33 campos de spec §10.1 más advertenciasCuracion, con su nombre literal de source-spec-curation.yaml"
+  nota_general: "Spec §12 y HU R-25: el GDD no declara handlers para los campos de SISBEN; todos usan el comportamiento por defecto del motor (LFP, gana el valor del evento más reciente). LFP es la AUSENCIA de la clave handler en el GDD, nunca el texto \"LFP\" (diccionarios-oxygen-synthesis.md §1). Nulos [P] (lectura de la copia del motor, sin ejecutar): dentro de un periodo gana el último valor no nulo, porque el sintético solo escribe un campo si su valor no es null (EventSynthesizer.scala:135-141; ConsistencyCheckOps.scala:125, :178-179); entre periodos, cada sintético empieza vacío, así que el del periodo más reciente sale sin el campo y State Calculation lo ve nulo (HU §5.6 «Fecha de encuesta ausente»). Para SISBEN el efecto práctico es el mismo: un evento por PIN y periodo (los duplicados se rechazan, spec §6). Los 33 campos de spec §10.1 más advertenciasCuracion, con su nombre literal de source-spec-curation.yaml"
   campos_con_mapeo_confirmado:
     - {campo_curado_sisben: "idFichaOrigen", nombre_en_gdd: "idFichaOrigen", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
     - {campo_curado_sisben: "idHogar", nombre_en_gdd: "idHogar", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
@@ -116,8 +124,8 @@ mapeo_campos_handler:
     descripcion: "Ninguno: la spec fija el handler para todos los campos de SISBEN (§12)"
     estado: "[C]"
   pendientes_del_mapeo:
-    - {id: "gdd-nombres-existentes", descripcion: "Nombres que ya existan en el GDD compartido de Colombia (probables: standardizedIdType, standardizedIdNumber, standardizedIdName, currentPartyType, currentPartyIdNumber, subscriberBlockStatus, subscriberBlockReason): no se duplican; la entrada existente gobierna también a SISBEN", efecto: "Si la entrada existente tiene handler EUC o LAP, SISBEN no queda con LFP como pide spec §12: bloqueo N3 que se escala (edf-synthesis SKILL «Modo Colombia»)", estado: "[PM] verificar en el GDD del fork"}
-    - {id: "RG-010", descripcion: "subscriberBlockStatus = NO_BLOQUEADO es constante en cada evento curado (spec §10.1) y con LFP gana el evento más reciente (spec §12): si QP aplica un bloqueo escribiendo ese atributo, un delta posterior de SISBEN podría revertirlo, incluso uno permanente (Pregunta-R26.md §7 Num3)", efecto: "Un bloqueo de QP que deja de verse en el XPM o en Data Provisioning", estado: "[PM] confirmar con el dueño de QP y de Data Provisioning dónde se aplica el bloqueo (RG-010); QP fuera de alcance, no bloquea la etapa"}
+    - {id: "gdd-nombres-existentes", descripcion: "Los 34 name, uno por uno, contra el GDD compartido de Colombia (HF-119): en especial standardizedIdType, standardizedIdNumber, standardizedIdName, currentPartyType, currentPartyIdNumber, subscriberBlockStatus, subscriberBlockReason y los genéricos que otra fuente puede publicar: tipoDocumento, numeroDocumento, primerNombre, segundoNombre, primerApellido, segundoApellido, idEstado, fechaCorte, tipoArchivo, advertenciasCuracion. No se duplican: la entrada existente gobierna también a SISBEN", efecto: "Si existe con LFP, se conserva la existente; si existe con EUC o LAP, SISBEN no queda con LFP como pide spec §12: bloqueo N3 que se escala (edf-synthesis SKILL «Modo Colombia»)", estado: "[PM] verificar en el GDD del fork (verificar-artefactos-etapa.py synthesis --dictionary-compartido, HF-134)"}
+    - {id: "RG-010", descripcion: "subscriberBlockStatus = NO_BLOQUEADO es constante en cada evento curado de SISBEN (spec §10.1). En Synthesis el sintético es por suscriptor y relación (ConsistencyCheckOps.scala:177-181, getSRKey) [P]: un evento de QP con otro subscriber u otra subscriberRelation es otro sintético y el NO_BLOQUEADO de SISBEN no lo pisa en esta etapa; solo habría reversión aquí si QP usa subscriber 999722 y la misma relación. El riesgo principal está en State Calculation (MOST_RECENT_VALUE entre fuentes, HF-88) y en Data Provisioning; subscriberBlockStatus no está en la sección #sisben (spec §13)", efecto: "Un bloqueo de QP que deja de verse en el XPM o en Data Provisioning", estado: "[PM] confirmar con el dueño de QP y de Data Provisioning dónde y con qué subscriber se aplica el bloqueo (RG-010; sugerido: etapa_afectada también state_calculation); QP fuera de alcance, no bloquea la etapa"}
     - {id: "reglas-compartidas", descripcion: "Las reglas compartidas de Colombia (CONS-*, custom y el processor de migración) se aplican a todos los eventos del HC: comprobar que no cambian la síntesis de SISBEN (AUD-S-02)", efecto: "Si alguna aplica, bloqueo N3", estado: "[PM] verificar en el fork"}
 
 instruccion_generacion_gdd:
@@ -174,8 +182,9 @@ claves_configuracion_synthesis:
       estado: "[C] no se escribe · [PM] valor vigente en el fork"
       fuente: "edf-synthesis SKILL «Modo Colombia»; SparkConsistencyChecker.scala:47 (dateType.get); HCUtil.scala:76-87"
   pendientes_de_configuracion:
-    - {clave: "oxygen.stage.consistencyCheck.shouldFilterDeletedEvents", estado: "[PM] ruta HOCON; verificar en el conf compartido que vale false o no está (carga delta, HF-91); si vale true en el conf de Colombia, es bloqueo N4 que se escala"}
-    - {clave: "oxygen.stage.consistencyCheck.paths.domainDictionaryFile / paths.dictionaryFile / paths.customRulesFile / checkFileTagEnabled / relationshipMigrationProcessorClassName / fieldHandlerHashFunction / orchestration / datasetFormat", estado: "[PM] VERIFICAR en el conf compartido (AUD-S-03); no se escriben"}
+    - {clave: "oxygen.stage.consistencyCheck.shouldFilterDeletedEvents", estado: "[PM] verificar el valor en el conf compartido (carga delta, HF-91). Con true, el motor solo descarta eventos con inferredAsDeleted y los anteriores de su relación (ConsistencyCheckOps.scala:112-113 y filterDeletedEvents, :1096) [P], y SISBEN no los produce (Acceptance sin inferDelete, spec §10.3): confirmar [PM] que ningún evento de SISBEN llega con inferredAsDeleted; si llega, N4"}
+    - {clave: "oxygen.stage.consistencyCheck.paths.domainDictionaryFile / paths.dictionaryFile / paths.customRulesFile / checkFileTagEnabled / historicAttributeArgs (si checkFileTagEnabled = true) / relationshipMigrationProcessorClassName / fieldHandlerHashFunction / orchestration / datasetFormat", estado: "[PM] VERIFICAR en el conf compartido (AUD-S-03 de la skill; AUD-S-07); no se escriben"}
+    - {clave: "oxygen.stage.consistencyCheck.deltaMode / deltaModeAccountLevel / paths.consistencyReferenceDir", estado: "[PM] VERIFICAR el valor vigente (SparkConsistencyChecker.scala:200-201, :224-233; HF-133); no se escriben. Con deltaMode = true solo se resintetizan los PIN con eventos nuevos y los demás se copian de la generación de referencia (paths.consistencyReferenceDir): un PIN que no viene en el corte conserva su sintético, lo que cumple HU R-26 [P]. Con false se resintetiza todo el HC y, como cada corte agrega o modifica, el resultado para R-26 es el mismo [P]. Valor vigente esperado: el de Colombia, sin preferencia de SISBEN"}
     - {clave: "pinnedDir (*-pin-hc del job compartido de Pinning)", estado: "[PM] que la corrida lea la salida HC del job compartido que incluye a SISBEN (SynthesisIOUtils.scala:146-171)"}
 
 resumen_de_cierre:

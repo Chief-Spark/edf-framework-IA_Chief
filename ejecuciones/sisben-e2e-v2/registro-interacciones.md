@@ -414,6 +414,46 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:30:49-05:00
 - **Pedido:** Ajustes de las auditorías de Pinning, Synthesis y State Calculation; SUP-APR-08; 1.9.23.
+- **Respuesta:** ART-050 v1.1.0 (e8f79eee…), ART-060 v1.1.0 (5b68e09d…), ART-070 v1.1.0 (411b2da5…) con SUP-APR-08, ART-034 v1.1.1 (4d1cac10…) por §3d-bis con evidencia (a)-(d) ((d) discutible: el pendiente pasa de PA-009 a RG-017). Verificaciones OK (verificar-insumo-pinning sin errores HF-125, verificar-claves con HF-132, synthesis y statecalc OK, control negativo HF-128).
+- **Decisión:** Prevalidados; ART-034 en §3d-bis; RG-010 a state_calculation; nombre de ART-073; re-auditorías por diferencia.
+- **Bitácora:** —
+
+## INT-053 · Usuario (humano) · `curation_stock`
+
+- **Cuándo:** 2026-11-29T16:37:49-05:00
+- **Pedido:** PA-017: retención de accepted/, directorios propios o compartidos, lambdaSync.
+- **Respuesta:** 1) sí retiene todos los deltas; 2) accepted/ y curatedDir son compartidos con las otras fuentes; 3) tras la explicación de lambdaSync: SISBEN entra al Stock compartido de Colombia y la configuración lambdaSync existe.
+- **Decisión:** PA-017 resuelta como decisión humana (BIT-0187); RG-009 cerrado; RG-020 (stock compartido); ART-040 se audita por referencia.
+- **Bitácora:** —
+
+## INT-054 · Auditor (edf-pinning) · re-auditoría ART-050 y §3d-bis ART-034 · `pinning`
+
+- **Cuándo:** 2026-11-29T16:37:49-05:00
+- **Pedido:** Re-auditoría por diferencia.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-055 · Auditor (edf-synthesis) · re-auditoría ART-060 · `synthesis`
+
+- **Cuándo:** 2026-11-29T16:37:50-05:00
+- **Pedido:** Re-auditoría por diferencia.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-056 · Auditor (edf-statecalc) · re-auditoría ART-070 · `state_calculation`
+
+- **Cuándo:** 2026-11-29T16:37:50-05:00
+- **Pedido:** Re-auditoría por diferencia.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-057 · Auditor (edf-curation) · ART-040 en el Stock compartido · `curation_stock`
+
+- **Cuándo:** 2026-11-29T16:37:50-05:00
+- **Pedido:** Re-auditoría por diferencia.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
