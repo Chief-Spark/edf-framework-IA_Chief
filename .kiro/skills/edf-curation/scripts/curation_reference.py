@@ -120,7 +120,7 @@ def nombre(valor: str | None, conservar_enie: bool = False):
     s = _limpio(valor)
     if s is None:
         return None, None
-    s = s.upper()
+    s = unicodedata.normalize("NFC", s).upper()  # HF-121: una Ñ descompuesta (N + U+0303) pasa a ser una Ñ
     marca = "\u0001"
     if conservar_enie:
         s = s.replace("Ñ", marca)

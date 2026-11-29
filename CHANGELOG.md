@@ -1,5 +1,60 @@
 # Changelog
 
+## 1.9.22 — 2026-11-29
+
+Lote de las auditorías de Acceptance (§5-§7) y de Curation (§2-§7) de la corrida E2E SISBEN v2: HF-112 a HF-121. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.
+
+### edf-acceptance
+- **HF-112:** `--audit` recorre todos los elementos de un bloque `cada` y de cada entrada `por_cada` del manifiesto, no solo el primero (`audit_nodes`, `audit`).
+  - Un hueco vacío en otro elemento aparece como fila propia.
+  - Las filas repetidas (mismo hueco y estado) se colapsan.
+- **HF-113:** la plantilla de la prueba cita el rechazo automático en `SparkAcceptor.scala:193-200` (antes `:190-198`); también en `references/decisiones-y-abiertos.md` (AUD-A2).
+- **HF-114:** `verify_spec` (`fixture_encuentra_configuracion`) rechaza dos casos, y por eso el generador no genera:
+  - un directorio del fixture que no encuentra configuración (`removeFileExtension` + `filePattern`, `SparkAcceptor.scala:131`, `:152-157`; HF-111);
+  - un `nombre_lineage` (el `lineage.fileName` de sus eventos) que no cumple el `filePattern` (`getAcceptanceInfo(lineage.fileName)`, `SparkAcceptor.scala:596`). La búsqueda está en oxygen-global, así que se compara tal cual.
+
+  `simular_decision.py` devuelve `sin_configuracion_lineage` en el segundo caso.
+- **Ejemplo:** `SISBENAcceptanceExpressionsSpec.scala` regenerado.
+
+### edf-analisis
+- **HF-115:** `contrato-curation-pinning.md.tpl`:
+  - la columna se titula «¿Puede faltar? (nunca `null`, §3)», como steering `11` §4;
+  - casilla nueva: las claves de identidad que pueden quedar nulas están en `parametros.omitir_si_nulas` (precedente: RG-019).
+
+### edf-curation
+- **HF-116:** el generador ya no exige ni copia el CSV sintético de los catálogos con `uso_curation: solo_validation` o `registrar_en_curation: false` (`catalogos_de_curation`); la tabla de homologación siempre entra. El ejemplo SISBEN pierde 6 CSV de `src/test/resources/sisben/lookups/` y su MANIFEST cambia en consecuencia.
+- **HF-117:** el esquema declara `homologacion_tipo_documento.descripciones` (objeto código → texto), que ya alimenta la columna `descripcion` del CSV de homologación.
+- **HF-118:** `references/decisiones-y-abiertos.md` tiene filas propias para CUR-PT02 (API de lookup y respaldo) y CUR-PT05 (nombre del campo de advertencias). La prueba de trazabilidad de las marcas `ASSUMPTION` exige ahora una fila con el ID en la primera celda, no una mención en el texto; así apareció también CUR-PT05.
+- **HF-119 (P1):** el domain dictionary de Colombia es compartido y Synthesis lo indexa por `name` (`DomainDictionaryInternal.scala:47`).
+  - El runbook (§1, paso 4) y el checklist exigen buscar cada `name` del fragmento antes de fusionar y, si existe, conservar la entrada existente.
+  - `render_templates.py` avisa en stderr (`ADVERTENCIA HF-119`) con los nombres que coinciden con los prefijos comunes conocidos (`standardizedId`, `currentParty`, `subscriberBlock`).
+  - Con `--dictionary-compartido <dictionary JSON | nombres.txt>` cruza el dictionary real. El MANIFEST no cambia.
+- **HF-120:** manda el fragmento: `file = lookupHome + "/" + catalogos[].archivo`.
+  - El motor lee exactamente esa ruta (`SparkOxygenLookup.scala:32-38` en la copia de oxygen-acceptance; la de Curation vive en oxygen-global, `[P]`).
+  - El runbook ya no fija `lookupHome/sisben/`: el CSV va donde dice `catalogos[].archivo` (en el ejemplo, `sisben/`; en el insumo de la corrida, la raíz).
+- **HF-121:** `Transformaciones.nombre` (plantilla Scala) y `curation_reference.nombre` normalizan a NFC antes de pasar a mayúsculas y quitar tildes: una `Ñ` descompuesta (N + U+0303) se conserva. Caso nuevo en `TransformacionesSpec.scala.tpl`.
+- **Ejemplo:** regenerado (`Transformaciones.scala`, `TransformacionesSpec.scala`, MANIFEST, sin los 6 CSV de `solo_validation`).
+
+### Salida con los insumos de la corrida (`diff -r` contra `EXP/propuestas/`)
+- **Acceptance:** solo la cita `:190-198` → `:193-200` en dos comentarios de `SISBENAcceptanceExpressionsSpec.scala` (HF-113). HOCON y fixture iguales.
+- **Curation:**
+  - `Transformaciones.scala` (NFC, HF-121), `TransformacionesSpec.scala` (caso nuevo) y los dos sha256 correspondientes del `MANIFEST.json`;
+  - ni `expected/` ni los fragmentos cambian;
+  - el insumo ya solo traía el catálogo 202, así que HF-116 no cambia nada;
+  - stderr da `ADVERTENCIA HF-119` con siete nombres: `standardizedIdType`, `standardizedIdNumber`, `standardizedIdName`, `currentPartyType`, `currentPartyIdNumber`, `subscriberBlockStatus` y `subscriberBlockReason`.
+
+### Pruebas
+- Nuevas:
+  - `edf-acceptance/scripts/tests/test_correcciones_1922.py` (4);
+  - `edf-curation/scripts/tests/test_correcciones_1922.py` (6);
+  - `tests/test_regresion_hf115.py` (1).
+- Ajustadas en `edf-curation/scripts/tests/test_render_templates.py`, por HF-116 y HF-118:
+  - conteo de CSV y de archivos del MANIFEST;
+  - «falta el lookup sintético» con un catálogo que Curation registra;
+  - las pruebas de zona ignoran la línea `ADVERTENCIA HF-119` de stderr;
+  - trazabilidad por fila propia.
+- Resultados: tests 326; validation 238; acceptance 181; curation 147; `tools/auditar-skills.py`: AUDITORIA OK.
+
 ## 1.9.21 — 2026-11-29
 
 Lote de la auditoría de Acceptance de la corrida E2E SISBEN v2 (`auditorias/acceptance.md`, AUD-A-02, -03 y -04): HF-109 a HF-111, todos en `edf-acceptance`. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.

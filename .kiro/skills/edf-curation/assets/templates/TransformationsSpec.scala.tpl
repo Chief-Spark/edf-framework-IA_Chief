@@ -22,6 +22,13 @@ class TransformacionesSpec extends AnyFunSuite {
     assert(Transformaciones.nombre(Some("Pruebañez"), conservarEnie = true) == Resultado.ok("PRUEBAÑEZ"))
   }
 
+  test("nombre: una Ñ descompuesta (N + U+0303) se normaliza a NFC y se conserva (HF-121)") {
+    val descompuesta = "Prueban" + "\u0303" + "ez"
+    assert(descompuesta.length == 10)
+    assert(Transformaciones.nombre(Some(descompuesta), conservarEnie = true) == Resultado.ok("PRUEBAÑEZ"))
+    assert(Transformaciones.nombre(Some(descompuesta), conservarEnie = false) == Resultado.ok("PRUEBANEZ"))
+  }
+
   test("nombre: vacío es nulo sin advertencia; solo símbolos advierte") {
     assert(Transformaciones.nombre(Some("   "), conservarEnie = false) == Resultado.nulo)
     assert(Transformaciones.nombre(Some("123"), conservarEnie = false) == Resultado.advertir(Motivos.NoNormalizable))

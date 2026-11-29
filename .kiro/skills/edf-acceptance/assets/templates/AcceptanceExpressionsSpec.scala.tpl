@@ -95,7 +95,7 @@ class {{Fuente}}AcceptanceExpressionsSpec extends AnyFunSuite with BeforeAndAfte
     finally src.close()
   }
 
-  /** AUD-A2: misma regla que SparkAcceptor.shouldAutomaticReject (SparkAcceptor.scala:190-198) sobre el nombre del
+  /** AUD-A2: misma regla que SparkAcceptor.shouldAutomaticReject (SparkAcceptor.scala:193-200) sobre el nombre del
     * directorio de validados: marcador de header, footer, nombre o atributos históricos; cuerpo vacío si accept no
     * contiene isEmptyBodyFile. */
   private def automaticReject(dir: String): Boolean =
@@ -150,7 +150,7 @@ class {{Fuente}}AcceptanceExpressionsSpec extends AnyFunSuite with BeforeAndAfte
     assert(FileAccept.contains("isEmptyBodyFile") == AceptarCuerpoVacio,
       "accept y rechazo_automatico.aceptar_cuerpo_vacio no dicen lo mismo")
     if (AceptarCuerpoVacio) assert(FileAccept.startsWith("isEmptyBodyFile or "), "forma esperada: isEmptyBodyFile or <condición>")
-    // SparkAcceptor.shouldAutomaticReject (:190-198): el marcador de cuerpo vacío se rechaza solo si accept no lo acepta.
+    // SparkAcceptor.shouldAutomaticReject (:193-200): el marcador de cuerpo vacío se rechaza solo si accept no lo acepta.
     assert(automaticReject("SINTETICO.txt.errorInEmptyFileBody.000001") == !AceptarCuerpoVacio)
   }
 

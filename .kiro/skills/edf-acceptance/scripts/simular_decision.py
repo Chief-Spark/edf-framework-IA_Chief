@@ -4,7 +4,9 @@
 Reproduce, para el SUBCONJUNTO de expresiones que genera este skill, la semántica verificada del
 motor SparkAcceptor:
   - E3 (HF-111): el directorio solo se procesa si removeFileExtension(ruta) cumple archivo.filePattern
-        (SparkAcceptor.scala:131, :152-157); si no, la decisión es `sin_configuracion` y el caso no coincide.
+        (SparkAcceptor.scala:131, :152-157); si no, la decisión es `sin_configuracion` y el caso no coincide. El
+        `lineage.fileName` de los eventos (`nombre_lineage`) también cumple el filePattern (getAcceptanceInfo,
+        SparkAcceptor.scala:596); si no, `sin_configuracion_lineage` (HF-114).
   - E4: rechazo automático si el nombre contiene errorInHeader/Footer/FileName/HistoricAttribute, o
         errorInEmptyFileBody y accept no contiene isEmptyBodyFile (con `isEmptyBodyFile or <agg>` se acepta, HF-109).
   - E8: reject en sintaxis nueva anyOf/allOf sobre fileConditions; una condición que falla vale false.
@@ -169,6 +171,9 @@ def decide_file(spec: dict, archivo: dict) -> dict:
     events = archivo["eventos"]
     if not encuentra_configuracion(spec, name):
         return {"decision": "sin_configuracion", "reason_codes": [], "aceptados": 0, "rechazados": 0}
+    if re.fullmatch(spec["archivo"]["filePattern"], archivo["nombre_lineage"]) is None:
+        # HF-114 (AUD-A-15): el motor busca la configuración de cada registro por lineage.fileName (SparkAcceptor.scala:596).
+        return {"decision": "sin_configuracion_lineage", "reason_codes": [], "aceptados": 0, "rechazados": 0}
     if any(mk in name for mk in AUTO_MARKERS) or ("errorInEmptyFileBody" in name and "isEmptyBodyFile" not in accept):
         return {"decision": "rechazo_automatico", "reason_codes": [], "aceptados": 0, "rechazados": 0}
     conditions = {c["nombre"]: c for c in spec["condiciones"]}

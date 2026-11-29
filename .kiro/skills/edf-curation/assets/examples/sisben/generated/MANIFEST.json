@@ -14,13 +14,13 @@
       "plantilla": "CUR-TPL-02",
       "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/common/Transformaciones.scala",
       "fusionar": false,
-      "sha256": "5e951492c63aeb35d8fbdc384ddd8ff27c3362abc95cb7ff50640194b28ad02d"
+      "sha256": "103cd1dddb827c3d8094454a00092d204d41b062455a9522dd2498d9dcd04b37"
     },
     {
       "plantilla": "CUR-TPL-10",
       "archivo": "src/test/scala/com/experian/edf/oxygen/curation/source/common/TransformacionesSpec.scala",
       "fusionar": false,
-      "sha256": "b40e0669fe8cfe8c55c7a10d273ff44b97a370e629bfdfe761cdd2b5b4996b77"
+      "sha256": "809dd1549c33284b18ebe07ad45aef0dc822ea2cd0482fcc3a301e6d330c6838"
     },
     {
       "plantilla": "CUR-TPL-03",
@@ -85,32 +85,8 @@
   ],
   "otros_archivos": [
     {
-      "ruta": "src/test/resources/sisben/lookups/SISBEN_HOME_ID_CLASIFICATION_NH.csv",
-      "sha256": "c69a895b944648eb78d62dca270cf45c1467f602dab45c80762572e8b24f0def"
-    },
-    {
-      "ruta": "src/test/resources/sisben/lookups/102_DANE_DIVIPOLA_STATES_CODES_NH.csv",
-      "sha256": "e96030cb54be6ed9227aa42c35fcb0847256ee1e40b7a3b3eb503e991dec3169"
-    },
-    {
-      "ruta": "src/test/resources/sisben/lookups/2_DANE_DIVIPOLA_CITIES_CODES_NH.csv",
-      "sha256": "78f10ea5621d7dca58e383f97d4bd3a2ac30222f8941f2fc4640c5c004f9b51a"
-    },
-    {
-      "ruta": "src/test/resources/sisben/lookups/201_SISBEN_ZONES_NH.csv",
-      "sha256": "f24c6368f655849730c2c48b0a6a3f5728b173022b30be6ab5e338c7ba5e7d78"
-    },
-    {
       "ruta": "src/test/resources/sisben/lookups/202_SISBEN_PROCESS_ID_TYPE_HO.csv",
       "sha256": "32f72f570f8eb3b45940c10665326164cf0636fd5de86d889eddc5dc6bccea55"
-    },
-    {
-      "ruta": "src/test/resources/sisben/lookups/SISBEN_GROUP_SUBGROUP_NH.csv",
-      "sha256": "d4a2124d5abf9602385071a3085d11915904bb4ccefcd3186c8ca9c61c23db30"
-    },
-    {
-      "ruta": "src/test/resources/sisben/lookups/203_SISBEN_RECORD_STATUS_AND_MARK_NH.csv",
-      "sha256": "53c8cfc531db00aa11d6685c1b27c463daaafa24572c506525a4b30659d3191a"
     },
     {
       "ruta": "expected/curated-events.json",

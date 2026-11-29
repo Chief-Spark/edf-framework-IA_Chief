@@ -37,7 +37,8 @@ object Transformaciones {
     case None => Resultado.nulo
     case Some(s0) =>
       val marca = "\u0001"
-      val s1 = s0.toUpperCase(Locale.ROOT)
+      // HF-121: NFC antes de todo, para que una Ñ descompuesta (N + tilde combinante U+0303) sea una sola Ñ.
+      val s1 = Normalizer.normalize(s0, Normalizer.Form.NFC).toUpperCase(Locale.ROOT)
       val s2 = if (conservarEnie) s1.replace("Ñ", marca) else s1
       val s3 = Normalizer.normalize(s2, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
       val s4 = if (conservarEnie) s3.replace(marca, "Ñ") else s3

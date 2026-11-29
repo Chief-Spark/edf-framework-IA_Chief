@@ -38,6 +38,10 @@ no se oculta.
       que se omiten (`OmitirSiNulas`, AUD-C4).
 - [ ] Fragmento del domain dictionary: por campo solo `name` y `description` (AUD-C1, C-CUR-06).
 - [ ] Ningún nombre publicado existente se renombra ni elimina.
+- [ ] Antes de fusionar el fragmento del domain dictionary se buscó **cada** `name` en el dictionary compartido del
+      fork; los que ya existen se conservan (entrada existente) y no se agrega la del fragmento. Synthesis indexa por
+      `name` (`DomainDictionaryInternal.scala:47`): una repetida pisa otra fuente sin error (HF-119). Sin avisos
+      `ADVERTENCIA HF-119` sin resolver (`render_templates.py --dictionary-compartido <dictionary>`).
 - [ ] Campos abiertos (D11-a, P2, CUR-PT06) **no** generados.
 - [ ] Homologación: 1→10, 2→7, 3→1, 4→4, 5→8, 6→5, 7→pendiente, 8→9, PPT→11; el original en
       `tipoDocumentoSisben`.
@@ -49,7 +53,9 @@ no se oculta.
 - [ ] Ningún `excludes` de la etapa cubre la fuente.
 - [ ] El ambiente tiene `emitStockMetrics` y `consistency.paths.domainDictionaryFile`;
       `enable.defaultCurationProcessor` apagado.
-- [ ] Lookups: solo se agregan tablas propias; CSV real cargado por el equipo (no el sintético).
+- [ ] Lookups: solo se agregan tablas propias; CSV real cargado por el equipo (no el sintético), en la ruta del
+      `file` del fragmento (`lookupHome/<catalogos[].archivo>`, HF-120). Los catálogos `solo_validation` o
+      `registrar_en_curation: false` no llevan CSV en Curation (HF-116).
 - [ ] Ningún `tableName` queda dos veces en el `oxygen-lookup-inner.conf` del fork: si Validation ya registró la
       tabla (SISBEN: la 202) y el inner es común, se deja una sola entrada equivalente (HF-54, AUD-C-23).
 - [ ] Conf base sin cambios.

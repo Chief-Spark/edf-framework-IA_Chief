@@ -13,12 +13,13 @@ Marcadores (steering `05` §3): `[C]` confirmado por la fuente · `[P]` propuest
 
 Una fila por clave de `curatedRecordJson` que entra a `identifying-attributes.json`. La columna "Clave publicada" se copia **literal** de `campos_curados[].destino`.
 
-| Clave publicada en `curatedRecordJson` | Tipo publicado | ¿Puede ser `null`? | Normalización aplicada en Curation | PII | Slot del motor (`atributo_motor`) | Estado | Fuente |
+| Clave publicada en `curatedRecordJson` | Tipo publicado | ¿Puede faltar? (nunca `null`, §3) | Normalización aplicada en Curation | PII | Slot del motor (`atributo_motor`) | Estado | Fuente |
 |---|---|---|---|---|---|---|---|
 
 ## 2. Verificaciones antes de aprobar
 
 - [ ] Cada clave existe en `campos_curados[].destino` del source-spec de Curation (mismo texto, mismas mayúsculas).
+- [ ] Las claves de identidad que pueden quedar nulas están en `parametros.omitir_si_nulas` del source-spec de Curation (por defecto, todo destino `standardizedId*`): se omiten del evento en vez de publicarse como `null`, que el matcher no tolera (steering `11` §3; `edf-curation` AUD-C4; HF-115). Si la spec pide publicarlas nulas, es una desviación que se registra (precedente: RG-019 de la corrida SISBEN).
 - [ ] Cada clave de identidad sale normalizada: mayúsculas, sin tildes, sin caracteres especiales, ceros tratados (steering `11` §3).
 - [ ] Está declarado cómo se pasa de la clave publicada al slot del motor (steering `11` §6 #5). Si no está confirmado → fila `[A:mapeo-claves-curation-pinning]` y el atributo no entra al array activo.
 - [ ] Ruta S3 de entrada a Pinning registrada o marcada `[PM]` (steering `11` §6 #1).

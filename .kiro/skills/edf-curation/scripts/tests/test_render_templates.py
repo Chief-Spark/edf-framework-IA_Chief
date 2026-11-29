@@ -287,7 +287,8 @@ def test_lookups_generados_marcados_como_sinteticos(rendered, spec):
     assert [m["ruta"] for m in manifest["marcas_sintetico"]] == [rel + rt.MARCA_LOOKUPS]
     assert len(manifest["archivos"]) == 12  # la marca no es un artefacto de plantilla
     csv = list(lk.glob("*.csv"))
-    assert len(csv) == len(spec["catalogos"])
+    # HF-116: solo los catálogos que usa Curation (no los solo_validation ni registrar_en_curation: false).
+    assert len(csv) == len(rt.catalogos_de_curation(spec)) == 1
     for c in csv:  # sin comentarios dentro del CSV: OxygenLookup lo carga con cabecera
         assert not any(l.startswith("#") for l in leer(c).splitlines()), c
 
@@ -307,6 +308,13 @@ def test_sin_marca_de_lookups_se_rechaza_sin_tocar_out(tmp_path):
         rt.render(tmp_path / "spec.yaml", out, TEMPLATES, SCHEMA)
     assert (out / "previo.txt").exists(), "todo o nada: --out no se toca si la generación falla"
     (copia / "lookups" / "2_DANE_DIVIPOLA_CITIES_CODES_NH.csv").unlink()
+    # HF-116: un catálogo solo_validation ya no exige su CSV; uno que Curation registra, sí.
+    with pytest.raises(rt.RenderError, match="marca de sintético"):
+        rt.render(tmp_path / "spec.yaml", out, TEMPLATES, SCHEMA)
+    spec = yaml.safe_load(SPEC.read_text(encoding="utf-8"))
+    cat = next(c for c in spec["catalogos"] if c["tabla"] == "2_DANE_DIVIPOLA_CITIES_CODES_NH")
+    cat.update(uso_curation="enriquecer", registrar_en_curation=True)
+    (tmp_path / "spec.yaml").write_text(yaml.safe_dump(spec, allow_unicode=True, sort_keys=False), encoding="utf-8")
     with pytest.raises(rt.RenderError, match="falta el lookup sintético"):
         rt.render(tmp_path / "spec.yaml", out, TEMPLATES, SCHEMA)
 
@@ -328,17 +336,17 @@ def test_manifest_lista_todos_los_archivos(rendered, spec):
     assert disco == set(listados)
     for ruta, h in hashes.items():
         assert rt.sha256(out / ruta) == h and re.fullmatch(r"[0-9a-f]{64}", h), ruta
-    # SISBEN: 23 en disco = 12 + 1 + 9 + MANIFEST.json
+    # SISBEN: 17 en disco = 12 + 1 + 3 + MANIFEST.json (HF-116: un solo CSV, el de homologación)
     assert len(m["archivos"]) == 12 and len(m["marcas_sintetico"]) == 1
-    assert len(m["otros_archivos"]) == len(spec["catalogos"]) + 2
-    assert len(disco) + 1 == 23
+    assert len(m["otros_archivos"]) == len(rt.catalogos_de_curation(spec)) + 2
+    assert len(disco) + 1 == 17
 
 
 # ------------------------------------------------------------------ zona (ADR-G4, AC-CUR-10)
 def test_zona_distinta_de_asofdate_advierte(tmp_path, capsys, rendered):
     assert rt.main(["--spec", str(SPEC), "--out", str(tmp_path / "out")]) == 0
     cap = capsys.readouterr()
-    assert cap.err.splitlines() == [ADVERTENCIA_SISBEN]
+    assert [l for l in cap.err.splitlines() if not l.startswith("ADVERTENCIA HF-119")] == [ADVERTENCIA_SISBEN]
     stdout = cap.out.splitlines()
     assert len(stdout) == 1
     assert stdout[0].startswith("OK: 12 artefactos") and stdout[0].endswith("(compilación no_certificada)")
@@ -352,7 +360,7 @@ def test_zona_igual_no_advierte(tmp_path, capsys, spec):
     copia = spec_con_cambios(tmp_path, spec, lambda s: s["parametros"].update(zona_horaria_fechas="America/Bogota"))
     assert rt.main(["--spec", str(copia), "--out", str(tmp_path / "out")]) == 0
     cap = capsys.readouterr()
-    assert cap.err == ""
+    assert [l for l in cap.err.splitlines() if not l.startswith("ADVERTENCIA HF-119")] == []
     assert cap.out.startswith("OK: 12 artefactos")
     m = json.loads(leer(tmp_path / "out/MANIFEST.json"))
     assert m["advertencias"] == []
@@ -382,9 +390,19 @@ def test_parametros_de_zona_por_defecto(spec, schema):
 ID_DECISION = re.compile(r"\b(C-CUR-\d{2}|CUR-P[AT]\d{2}|F-\d{2}|D\d{1,2}(?:-[a-z])?)\b")
 
 
+def ids_con_fila_en_decisiones() -> set[str]:
+    """HF-118: IDs con fila PROPIA en decisiones-y-abiertos.md (primera celda de una fila de tabla), no cualquier
+    mención en el texto (CUR-PT02 solo aparecía dentro de la fila de C-CUR-09)."""
+    ids = set()
+    for linea in leer(SKILL / "references/decisiones-y-abiertos.md").splitlines():
+        if linea.startswith("|") and not linea.startswith("|---"):
+            ids |= set(ID_DECISION.findall(linea.split("|")[1]))
+    return ids
+
+
 def test_toda_marca_assumption_tiene_id_en_decisiones(rendered):
     out, _ = rendered
-    en_decisiones = set(ID_DECISION.findall(leer(SKILL / "references/decisiones-y-abiertos.md")))
+    en_decisiones = ids_con_fila_en_decisiones()
     marcas, sin_id, huerfanos = 0, [], set()
     for ruta, contenido in arbol(out).items():
         for linea in contenido.decode("utf-8").split("\n"):

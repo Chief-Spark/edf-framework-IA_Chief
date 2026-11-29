@@ -237,7 +237,8 @@ def _schema_lookup(path: str, scopes: tuple) -> dict | None:
 
 
 def audit_nodes(nodes: tuple, schema_scopes: tuple, data_scopes: tuple, template: str, rows: list) -> None:
-    """Recorre TODAS las ramas (incluidas las deshabilitadas) contra el schema y contra la spec."""
+    """Recorre TODAS las ramas (incluidas las deshabilitadas) contra el schema y contra la spec. En un bloque `cada`
+    recorre TODOS los elementos de la lista, no solo el primero (HF-112): un hueco vacío en otro elemento aparece."""
     for node in nodes:
         if isinstance(node, Text):
             continue
@@ -256,9 +257,10 @@ def audit_nodes(nodes: tuple, schema_scopes: tuple, data_scopes: tuple, template
                      "en_schema": schema_node is not None, "en_spec": status})
         if isinstance(node, Block) and node.kind == "cada":
             items_schema = (schema_node or {}).get("items", {})
-            first = value[0] if isinstance(value, list) and value and isinstance(value[0], dict) else None
-            child_data = data_scopes + (first,) if first is not None else ()
-            audit_nodes(node.children, schema_scopes + (items_schema,), child_data, template, rows)
+            items = [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
+            for item in items or [None]:
+                child_data = data_scopes + (item,) if item is not None else ()
+                audit_nodes(node.children, schema_scopes + (items_schema,), child_data, template, rows)
         elif isinstance(node, Block):
             audit_nodes(node.children, schema_scopes, data_scopes, template, rows)
 
@@ -283,17 +285,27 @@ def audit(spec: dict, schema: dict, templates_dir: Path = DEFAULT_TEMPLATES) -> 
     rows: list[dict] = []
     for entry in manifest:
         nodes = load_template(entry["plantilla"], templates_dir)
-        schema_scopes: tuple = (schema,)
-        data_scopes: tuple = (spec,)
+        base_schema: tuple = (schema,)
+        base_data: tuple = (spec,)
+        alcances = [(base_schema, base_data)]
         if entry.get("por_cada"):
-            items_schema = (_schema_lookup(entry["por_cada"], schema_scopes) or {}).get("items", {})
-            items = lookup(entry["por_cada"], data_scopes)
-            schema_scopes += (items_schema,)
-            data_scopes += (items[0],)
-        if entry.get("salida"):
-            audit_nodes(parse(entry["salida"]), schema_scopes, data_scopes, entry["plantilla"] + "#salida", rows)
-        audit_nodes(nodes, schema_scopes, data_scopes, entry["plantilla"], rows)
-    return rows
+            # HF-112: todos los elementos de por_cada, no solo el primero.
+            items_schema = (_schema_lookup(entry["por_cada"], base_schema) or {}).get("items", {})
+            items = lookup(entry["por_cada"], base_data)
+            alcances = [(base_schema + (items_schema,), base_data + (item,)) for item in items or []] or \
+                [(base_schema + (items_schema,), base_data)]
+        for schema_scopes, data_scopes in alcances:
+            if entry.get("salida"):
+                audit_nodes(parse(entry["salida"]), schema_scopes, data_scopes, entry["plantilla"] + "#salida", rows)
+            audit_nodes(nodes, schema_scopes, data_scopes, entry["plantilla"], rows)
+    # Una fila por combinación distinta (los elementos con el mismo estado no se repiten).
+    vistas, unicas = set(), []
+    for r in rows:
+        clave = (r["plantilla"], r["hueco"], r["en_schema"], r["en_spec"])
+        if clave not in vistas:
+            vistas.add(clave)
+            unicas.append(r)
+    return unicas
 
 
 def _una_linea(value: Any) -> str:
@@ -387,6 +399,7 @@ def verify_spec(spec: dict) -> list[str]:
     if f'average("qs.{qs}")' not in spec["fileActions"]["accept"]:
         errors.append("accept no agrega el quality score declarado")
     errors += cuerpo_vacio_coherente(spec)
+    errors += fixture_encuentra_configuracion(spec, regex)
 
     names = [c["nombre"] for c in spec["condiciones"]]
     codes = [c["reasonCode"] for c in spec["condiciones"]]
@@ -478,6 +491,24 @@ def umbrales_alternativos_coherentes(spec: dict) -> list[str]:
         for caso in alt["casos"]:
             if caso["registros_validos"] > caso["registros_totales"]:
                 errors.append(f"{donde}: caso {caso['id']}: registros_validos > registros_totales")
+    return errors
+
+
+def fixture_encuentra_configuracion(spec: dict, regex: "re.Pattern") -> list[str]:
+    """HF-111/HF-114 (AUD-A-04, AUD-A-15): cada directorio del fixture encuentra configuración como el motor
+    (`removeFileExtension(ruta) matches filePattern`, SparkAcceptor.scala:131, :152-157) y el `lineage.fileName` de sus
+    eventos (`nombre_lineage`) cumple el filePattern, porque el motor busca con él la configuración de cada registro
+    (`getAcceptanceInfo(lineage.fileName)`, SparkAcceptor.scala:596; la búsqueda vive en oxygen-global, fuera de la
+    copia: se compara tal cual, como `archivo.claves_de_prueba` sin prefijo `ruta_`). Si no, no se genera."""
+    errors = []
+    for archivo in spec["fixture"]["archivos"]:
+        clave = engine_file_key("/ruta/sintetica/validated/" + archivo["directorio"])
+        if not regex.fullmatch(clave):
+            errors.append(f"fixture {archivo['directorio']}: el motor no encontraría configuración ({clave} no cumple "
+                          "filePattern; SparkAcceptor.scala:131, :144-146) (HF-111)")
+        if not regex.fullmatch(archivo["nombre_lineage"]):
+            errors.append(f"fixture {archivo['directorio']}: lineage.fileName {archivo['nombre_lineage']} no cumple "
+                          "filePattern (getAcceptanceInfo, SparkAcceptor.scala:596) (HF-114)")
     return errors
 
 

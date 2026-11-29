@@ -528,6 +528,46 @@ def domain_dictionary(spec: dict[str, Any]) -> str:
     return ",\n".join("    " + json.dumps(f, ensure_ascii=False) for f in filas)
 
 
+# HF-119 (AUD-C-14): prefijos de nombres que ya usa el domain dictionary compartido de Colombia (lista conocida, no
+# exhaustiva). Synthesis indexa el dictionary por `name` (DomainDictionaryInternal.scala:47): una entrada con el mismo
+# nombre pisa sin error la de otra fuente.
+NOMBRES_COMUNES_COLOMBIA = ("standardizedId", "currentParty", "subscriberBlock")
+
+
+def nombres_dictionary(spec: dict[str, Any]) -> list[str]:
+    """Nombres de las entradas de fields[] del fragmento CUR-TPL-08, en su orden."""
+    return [m["destino"] for m in spec["campos_curados"]] + [spec["parametros"]["campo_advertencias"]]
+
+
+def leer_nombres_dictionary(ruta: Path) -> set[str]:
+    """`name` de fields[] de un domain dictionary JSON, o un nombre por línea (# comenta)."""
+    texto = ruta.read_text(encoding="utf-8")
+    if ruta.suffix.lower() == ".json":
+        datos = json.loads(texto)
+        return {f["name"] for f in (datos.get("fields") or []) if isinstance(f, dict) and f.get("name")}
+    return {l.strip() for l in texto.splitlines() if l.strip() and not l.lstrip().startswith("#")}
+
+
+def avisos_dictionary(spec: dict[str, Any], existentes: set[str] | None = None) -> list[str]:
+    """HF-119: nombres del fragmento que ya pueden existir en el dictionary compartido. Con `existentes` (el dictionary
+    del fork), los que coinciden; sin él, los de NOMBRES_COMUNES_COLOMBIA. En los dos casos: antes de fusionar se busca
+    el nombre y, si ya existe, se conserva la entrada existente y no se agrega la del fragmento."""
+    nombres = nombres_dictionary(spec)
+    if existentes is not None:
+        chocan = [n for n in nombres if n in existentes]
+        origen = "existen en el domain dictionary compartido indicado"
+    else:
+        chocan = [n for n in nombres if n.startswith(NOMBRES_COMUNES_COLOMBIA)]
+        origen = (f"son nombres comunes del domain dictionary de Colombia (prefijos {', '.join(NOMBRES_COMUNES_COLOMBIA)}; "
+                  "lista conocida, no exhaustiva: pase --dictionary-compartido para cruzar el real)")
+    if not chocan:
+        return []
+    return [f"ADVERTENCIA HF-119: {', '.join(chocan)} {origen}. Synthesis indexa por name "
+            "(DomainDictionaryInternal.scala:47): una entrada repetida pisa sin error la de otra fuente. Antes de "
+            "fusionar el fragmento, busque cada nombre en el dictionary del fork y, si ya existe, conserve la entrada "
+            "existente (no agregue la del fragmento)"]
+
+
 def campos_to_map(spec: dict[str, Any]) -> str:
     """Cuerpo de toJavaMap: nulos como null (C-CUR-05) salvo las claves de omitir_si_nulas, que se omiten (AUD-C4)."""
     nulas = set(ref.omitir_si_nulas(spec))
@@ -938,6 +978,15 @@ def rellenar(texto: str, valores: dict[str, Callable[[], Any]], declarados: set[
     return salida
 
 
+def catalogos_de_curation(spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """HF-116 (AUD-C-11): catálogos cuyo CSV sintético exige y copia Curation. Uno con `uso_curation: solo_validation`
+    o `registrar_en_curation: false` lo consulta Validation y Curation no lo carga: no se exige ni se copia. La tabla
+    de homologación siempre entra (su CSV se genera desde el spec)."""
+    tabla_hom = spec["homologacion_tipo_documento"]["catalogo"]["tabla"]
+    return [c for c in spec["catalogos"]
+            if c["tabla"] == tabla_hom or (c.get("uso_curation") != "solo_validation" and c.get("registrar_en_curation"))]
+
+
 def csv_homologacion(spec: dict[str, Any]) -> str:
     hom = spec["homologacion_tipo_documento"]
     cat = next(c for c in spec["catalogos"] if c["tabla"] == hom["catalogo"]["tabla"])
@@ -984,7 +1033,7 @@ def preparar(spec_path: Path, templates: Path, schema_path: Path) -> dict[str, A
         raise RenderError(f"supuestos_resueltos sin marca ASSUMPTION en la salida: {sin_marca}")
     lk_in = fixture_path.parent / fixture_spec["lookups_dir"]
     tabla_hom = spec["homologacion_tipo_documento"]["catalogo"]["tabla"]
-    for c in spec["catalogos"]:
+    for c in catalogos_de_curation(spec):
         nombre = nombre_archivo(c["archivo"])
         if c["tabla"] != tabla_hom and not (lk_in / nombre).exists():
             raise RenderError(f"falta el lookup sintético {nombre} en {lk_in} (lookups_dir es relativo a la carpeta de fixture.entrada)")
@@ -1031,7 +1080,7 @@ def render(spec_path: Path, out: Path, templates: Path, schema_path: Path,
     lk_out = out / rutas["test_resources"] / "lookups"
     lk_out.mkdir(parents=True, exist_ok=True)
     otras = []
-    for c in spec["catalogos"]:
+    for c in catalogos_de_curation(spec):
         nombre = nombre_archivo(c["archivo"])
         otras.append(f"{rutas['test_resources']}lookups/{nombre}")
         if c["tabla"] == tabla_hom:
@@ -1072,12 +1121,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--schema", type=Path, default=SKILL_ROOT / "assets/schema/source-spec.schema.yaml")
     ap.add_argument("--write-expected", type=Path, default=None)
     ap.add_argument("--solo-verificar", action="store_true", help="valida el source-spec y no genera nada")
+    ap.add_argument("--dictionary-compartido", type=Path, default=None,
+                    help="HF-119: domain dictionary del fork (JSON con fields[] o un nombre por línea) para cruzar "
+                         "los nombres del fragmento; sin él se avisa con la lista de nombres comunes conocidos")
     args = ap.parse_args(argv)
     try:
+        existentes = leer_nombres_dictionary(args.dictionary_compartido) if args.dictionary_compartido else None
         if args.solo_verificar:
             print(verificar(args.spec, args.schema, args.templates))
+            for a in avisos_dictionary(cargar_yaml(args.spec), existentes):
+                print(a, file=sys.stderr)
             return 0
         manifest = render(args.spec, args.out, args.templates, args.schema, args.write_expected)
+        for a in avisos_dictionary(cargar_yaml(args.spec), existentes):
+            print(a, file=sys.stderr)  # stderr, como las advertencias de zona: el MANIFEST no cambia
     except (RenderError, OSError, yaml.YAMLError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

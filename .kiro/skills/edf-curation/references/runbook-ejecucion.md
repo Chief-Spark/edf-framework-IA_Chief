@@ -40,9 +40,11 @@ spec SISBEN (`UTC`) aparece siempre mientras C-CUR-04 siga abierta (ADR-G4).
 2. Fusionar `generated/fragmentos/curation-common-application-inner.sisben.conf` dentro de
    `oxygen.stage.curation.configs` del inner (agregar el elemento; no reemplazar la lista).
 3. Fusionar `oxygen-lookup-inner.sisben.conf` en `oxygen.lookups` y subir
-   `202_SISBEN_PROCESS_ID_TYPE_HO.csv` (real, no el sintético) a `lookupHome/sisben/`.
+   `202_SISBEN_PROCESS_ID_TYPE_HO.csv` (real, no el sintético) a la ruta que dice su `file`.
+   La ruta del CSV la manda el fragmento (HF-120): `file = ${oxygen.application.paths.lookupHome}"/<catalogos[].archivo>"`. El motor lee exactamente esa ruta (`LookupFileReadInfo.fileName` → `spark.read…csv(fileName)`, `oxygen-acceptance/…/lookup/SparkOxygenLookup.scala:32-38`; la clase que usa Curation vive en oxygen-global, fuera de la copia, y se asume igual `[P]`), así que el CSV va en `lookupHome/` más la ruta de `catalogos[].archivo` del insumo: en el ejemplo de la skill, `lookupHome/sisben/`; con un `archivo` sin carpeta (p. ej. el insumo de la corrida SISBEN v2), en la raíz de `lookupHome`. Si hay que moverlo, se cambia `catalogos[].archivo` en el insumo y se regenera; nunca se edita el fragmento a mano.
 4. Agregar las entradas de `fields[]` de `colombia-domain-dictionary-inner.sisben.json` al dictionary del
    inner (solo `name` y `description`; `dataType` y `handler` los fija Synthesis, C-CUR-06).
+   **Nombres del domain dictionary (HF-119, P1):** el domain dictionary de Colombia es **compartido** y Synthesis lo indexa por `name` (`DomainDictionaryInternal.scala:47`, `fieldsMap`): una entrada con un nombre que ya existe pisa sin error la de otra fuente. Antes de fusionar, busca **cada** `name` del fragmento en el dictionary del fork; si ya existe, **conserva la entrada existente** y no agregues la del fragmento (tampoco cambies su `description`). Los nombres comunes conocidos son `standardizedId*`, `currentParty*` y `subscriberBlock*` (lista no exhaustiva). `scripts/render_templates.py` avisa en stderr (`ADVERTENCIA HF-119`) con esa lista o, con `--dictionary-compartido <dictionary del fork | nombres.txt>`, con los nombres que de verdad chocan.
 5. Verificar en el ambiente: `emitStockMetrics` y `consistency.paths.domainDictionaryFile` existen;
    `enable.defaultCurationProcessor` apagado; ningún `excludes` cubre SISBEN.
 
@@ -77,7 +79,7 @@ En `env.conf`/`curation-application.conf` locales: `oxygen.stage.acceptance.path
 carpeta con el fixture sintético (un subdirectorio cuyo nombre cumpla el `filePattern`, p. ej.
 `SISBEN_EXPERIAN_202401.20240205103000-0500/` con `accepted-events.json` como `part-00000...json`),
 `oxygen.stage.curation.paths.curatedDir` → carpeta de salida, `oxygen.application.paths.lookupHome`
-→ carpeta con `sisben/*.csv`. Usar rutas relativas o variables; no versionar rutas personales.
+→ carpeta con los CSV en la ruta de `catalogos[].archivo` (`file` del fragmento, HF-120). Usar rutas relativas o variables; no versionar rutas personales.
 
 ## 4. Docker
 

@@ -80,6 +80,8 @@ y la plantilla Scala.
 | CUR-PA04 | `outputEventType = 30` | inferido |
 | CUR-PA05 | HU-005 usa nombres del layout antiguo de 17 campos | se usa el layout de 22 |
 | CUR-PT01 | Ubicación del código compartido | se propone `...curation.source.common` |
+| CUR-PT02 | API de lookup de Curation: `Util.getLookup` / `OxygenLookup.get(tabla, Map)` y respaldo en la tabla embebida si el lookup no responde (C-CUR-09; marcas `ASSUMPTION CUR-PT02` de `CurationProcessor.scala.tpl`). Fila propia desde 1.9.22 (HF-118) | consulta del lookup en el processor; se confirma en el fork |
+| CUR-PT05 | Nombre del campo de advertencias de curación (`parametros.campo_advertencias`, C-CUR-01; marca `ASSUMPTION CUR-PT05` de `CurationSpec.scala.tpl`). Fila propia desde 1.9.22 (HF-118) | nombre provisional del campo; se confirma con Synthesis y reportes (IN-08) |
 | CUR-PT06 | Business Line Code, Type of Data sin valores | `TODO(manual)` |
 | CUR-PT07 | Carpetas del fork para Curation | se replica la estructura de Validation |
 | N1 | Ruta de aceptados en disputa entre HU-004 y HU-005 | `acceptedDir` del ambiente |

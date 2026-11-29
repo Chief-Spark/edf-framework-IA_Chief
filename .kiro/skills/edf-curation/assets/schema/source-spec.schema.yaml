@@ -154,6 +154,11 @@ properties:
             - {const: ""}
             - {type: "null"}
       pendientes: {type: array, items: {type: string}}
+      # HF-117 (AUD-C-06): descripción de cada código, para la columna `descripcion` del CSV sintético de la tabla
+      # de homologación (csv_homologacion). Opcional; sin ella la columna sale vacía. Claves: códigos de `tabla`.
+      descripciones:
+        type: object
+        additionalProperties: {type: string}
   reglas_documento:
     type: object
     required: [campo_tipo, por_defecto, por_tipo]
