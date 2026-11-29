@@ -150,8 +150,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:14:39-05:00
 - **Pedido:** verificar-claves.py: el filePattern de Acceptance debe cubrir los nombres que selecciona Validation (marcador sin dos extensiones).
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** verificar-claves.py cruza los filePattern: simula la salida en validated/ (validado y marcadores errorIn…), quita las extensiones como el motor y exige que Acceptance la acepte (X FILEPATTERN). Reproduce AUD-V-12 con el insumo de la corrida y el filePattern de ejemplo. Documentado en edf-acceptance (E3, checklist) y edf-analisis (Modo 2). tests 325.
+- **Decisión:** Commit cdae7b3 (1.9.20).
 - **Bitácora:** —
 
 ## INT-020 · Analista (edf-analisis) · insumo de Acceptance · `acceptance`
