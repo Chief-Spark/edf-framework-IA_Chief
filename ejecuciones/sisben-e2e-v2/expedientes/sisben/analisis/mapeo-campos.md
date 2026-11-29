@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ingesta | `sisben` |
-| Versión / Fecha | 1.1.1 / 2026-11-29 (AUD-E0-08: marcador de D1; 1.1.1, revisión §3d por AUD-C-09: solo la fila D5 de la tabla §2, que pasa de `[A:PA-008]` a `[P]` SUP-APR-04 (D-C01)) |
+| Versión / Fecha | 1.1.2 / 2026-11-29 (AUD-E0-08: marcador de D1; 1.1.1, revisión §3d por AUD-C-09: solo la fila D5 de la tabla §2, que pasa de `[A:PA-008]` a `[P]` SUP-APR-04 (D-C01); 1.1.2, AUD-C-12: estado del pendiente #1 a `[P]` SUP-APR-04 con RG-015 y nota de D5 «resuelta con SUP-APR-04 `[P]`») |
 | Fuentes | `fuentes/spec-sisben.md` 1.0.3 §3 a §6, §9, §10, §12; `fuentes/hu-sisben.md` 1.0.3 §4 |
 | Cobertura | **22 de 22** campos del contrato del archivo (`spec-sisben.md §2`, §3). Además, 10 campos que agrega el proceso (§2 de este documento; steering `07` §2.1) |
 
@@ -73,7 +73,7 @@ Atributo del evento curado, no clave de §10.1: `subscriberRelation = <standardi
 - **#18 `Fec_digitacion`.** Con LFP gana el valor del evento más reciente, también si ese valor es nulo: un evento posterior sin `Fec_digitacion` deja `fechaDigitacion` nula `[C]` (`spec-sisben.md §12`; `hu-sisben.md §5.6`, «Fecha de encuesta ausente»).
 - **#20 `marca`.** El mapeo del campo es `[C]`. Cómo se trata `marca = 1` en el XPM es PA-005 (State Calculation), no cambia esta fila.
 - **#21 `Estado`.** El mapeo del campo es `[C]`. Si el XPM debe mostrar el estado es PA-004 (State Calculation), no cambia esta fila.
-- **D5 `standardizedIdName`.** PA-008: contradicción entre spec §10.1 («nulo si todos faltan») y el contrato `[C]` de steering `11` §3 (claves de identidad ausentes, nunca `null`).
+- **D5 `standardizedIdName`.** PA-008: contradicción entre spec §10.1 («nulo si todos faltan») y el contrato `[C]` de steering `11` §3 (claves de identidad ausentes, nunca `null`). Resuelta con SUP-APR-04 `[P]`.
 
 ## Uso aguas abajo
 
@@ -84,7 +84,7 @@ Atributo del evento curado, no clave de §10.1: `subscriberRelation = <standardi
 
 | # | Pendiente | Estado |
 |---|---|---|
-| 1 | Publicación u omisión de `standardizedIdName` nulo | `[A:PA-008]` |
+| 1 | Publicación u omisión de `standardizedIdName` nulo | `[P]` SUP-APR-04 (D-C01); falta la confirmación de los dueños reales: RG-015 |
 
 ## Pie de trazabilidad
 

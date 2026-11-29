@@ -262,6 +262,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:06:30-05:00
 - **Pedido:** Re-auditar por diferencia ART-030 v1.1.0, ART-034 v1.1.0 y ART-002 v1.1.1 (§3d).
+- **Respuesta:** ART-030 v1.1.0 y ART-034 v1.1.0 APROBADOS (§6); ningún desplegable cambia (src/main y fragmentos idénticos); verificaciones OK; AUD-C-01..03, -05..-08 cerrados; AUD-C-06 en el framework (HF-117). ART-002 v1.1.1 AJUSTES: AUD-C-12 (:87 sigue con [A:PA-008]); :76 aceptable. Abiertos: AUD-C-04 y AUD-C-13 (hashes y riesgo, Orquestador).
+- **Decisión:** ART-002 v1.1.2 al analista; luego aprobación de ART-002 (§3d), ART-030, ART-034 y la transición acceptance → curation_flow.
+- **Bitácora:** —
+
+## INT-034 · Analista (edf-analisis) · ART-002 v1.1.2 · `analisis`
+
+- **Cuándo:** 2026-11-29T14:08:55-05:00
+- **Pedido:** AUD-C-12: estado de PA-008 en la tabla de pendientes (:87).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

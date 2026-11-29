@@ -169,3 +169,79 @@ Con el ejemplo de la skill solo comparte los ID `evt-000n` (formato) y los códi
 - **Siguen vigentes, y la aprobación de Curation debe citarlos:** RG-015 (alto), RG-009 (Stock: retención de los deltas aceptados), RG-004 (verificación diferida del matcher), HF-54 (una sola entrada para la 202 en el inner) y PA-013.
 
 **Nota de procedimiento.** Durante la revisión ejecuté sin querer, una vez, `git status --porcelain` (solo lectura; descarté la salida). No volví a usar git y no escribí nada fuera de este informe y de `SCR`.
+
+## 6. Re-auditoría por diferencia (ART-030 v1.1.0, ART-034 v1.1.0, ART-002 v1.1.1)
+
+Pedido del coordinador, posterior a la v1.0.0 de este informe. Base de comparación: las versiones auditadas en las §1-§5, leídas del commit `0a5e55b` con `git show` (solo lectura, autorizado para esta re-auditoría) y guardadas en `SCR/old/`. Los hashes de esa base coinciden con los de §2 (`beff7ae3…`, `4dcdaefa…`, y `739291c8…` para `mapeo-campos.md`). Las reglas son las mismas que antes: no corregí nada ni escribí en git, y fuera de este informe solo escribí en `SCR`.
+
+| Artefacto | Versión | sha256 (recalculado) |
+|---|---|---|
+| ART-030 `INS` | 1.1.0 | `95944b727dd7e37003365f680db8ac8485e6e174d2d9141f117223301f0efd91` (coincide con `95944b72…`) |
+| Fixture `FIX` | — | Cambia: se agregan evt-0014..0016 |
+| ART-034 `CON` | 1.1.0 | `8ca943ac8e50ef9ffe73bdf2f5c70b16eb06234f253c259eafaf1d6f5341cec1` (coincide con `8ca943ac…`) |
+| ART-002 `EXP/analisis/mapeo-campos.md` | 1.1.1 | `d318bb9abee78d789ea0851406ed22e2e9dece00e83b8c5d7f61ebe2df0468d9` (coincide con `d318bb9a…`) |
+
+### 6.1 Ningún valor desplegable cambia
+
+Comparé la generación de la v1.0.0 (`SCR/gen`) con la de la v1.1.0 (`SCR/gen-v11`):
+
+- **Idénticos byte a byte:** todo `src/main/` (Capa A, Capa B y processor), los tres fragmentos de `fragmentos/` (bloque HOCON con el mismo `filePattern` y el mismo processor, entrada de lookups de la 202 y domain dictionary con las 34 claves), `TransformacionesSpec.scala` y `lookups/LEEME.md`.
+- **Solo cambian archivos de prueba o de referencia:**
+  - `SISBENCurationProcessorSpec.scala`: 21 líneas nuevas y ninguna borrada.
+  - `src/test/resources/sisben/accepted-events.json`.
+  - El CSV sintético de la 202, que ahora trae `descripcion`.
+  - `expected/curated-events.json` y `resumen.json`.
+  - En `MANIFEST.json`, solo los `sha256` de esos archivos (CUR-TPL-11, CUR-TPL-12 y tres `otros_archivos`). El resto del manifest es igual: zona, `advertencias: []` y los 8 `supuestos_resueltos`.
+- **El diff de `INS`** (`SCR/old/source-spec-curation.yaml` frente a `INS`) solo toca comentarios de cabecera (`INS:3`, `:16-23`, `:39-47`) y agrega `homologacion_tipo_documento.descripciones` (`INS:162-171`). Esa clave solo alimenta el CSV sintético (`render_templates.py:945-948`). `parametros`, `campos_curados`, `homologacion_tipo_documento.tabla`/`pendientes`, `archivo.file_pattern`, `catalogos` y `extension_subscriber_relation` no cambian.
+- **Los diffs de `CON` y de ART-002** son de texto y marcadores. No cambian ninguna clave, tipo ni normalización.
+
+### 6.2 Verificaciones repetidas
+
+| # | Verificación | Resultado |
+|---|---|---|
+| R1 | `--solo-verificar` | `source-spec OK (33 campos curados, 1 con concatenacion; 12 plantillas y 16 eventos esperados calculados)`, rc 0 |
+| R2 | Generación completa, dos veces (`SCR/gen-v11`, `SCR/gen-v11b`) | `OK: 12 artefactos`; `diff -r` vacío (reproducible) |
+| R3 | `hocon_check.py` | `OK` en los 2 fragmentos |
+| R4 | `verificar-claves.py --dir EXP/insumos` | `Claves publicadas por Curation: 34 · citas revisadas: 3 · claves coherentes` |
+| R5 | Suite de la skill | `141 passed, 2 skipped` |
+| R6 | `SCR/scripts/check_hu53.py` sobre la v1.1.0 | Pasan 85 de 86 comprobaciones. Falla la misma de V9, que es un error de mi script. Los 13 eventos de la v1.0.0 salen idénticos (todos los escenarios de HU §5.3 siguen cumpliendo) |
+| R7 | evt-0014..0016 | Homologan `4`→`4`, `5`→`8` y `8`→`9` en `tipoDocumento`, `standardizedIdType` y `currentPartyType`, con `subscriberRelation` `4_1000000114`, `8_1000000115` y `9_1000000116`. No llevan advertencias y el único `null` es `subscriberBlockReason`. Coinciden con `SPEC:208-212` |
+| R8 | CSV de la 202 | Igual, fila por fila, a `filas_sinteticas` de Validation v1.2.0 (`EXP/insumos/source-spec-validation.yaml:184`) y a `SPEC:205-213` |
+
+### 6.3 Estado de los hallazgos
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| AUD-C-01 (P1) | **Cerrado** | `CON:22` y `CON:24`: «`[C]` clave, tipo y normalización · `[P]` omisión (SUP-APR-04, simulado; D-C01; RG-015; `comportamiento-colombia-matcher.md` §5 `[P]`)». Ahora coincide con `INS:16` |
+| AUD-C-02 | **Cerrado** | `INS:16-23` nombra las dos claves, cita HU §5.4, transcribe §10.4.3 literal y explica que la omisión es por valor nulo y no por severidad. RG-015 se amplió: «las claves standardizedIdType y standardizedIdName nulas se omiten (SUP-APR-04, D-C01); standardizedIdType es nulo con HOMOLOGACION_PENDIENTE» (`EXP/estado-ingesta.json`, RG-015) |
+| AUD-C-03 | **Cerrado** | `INS:39-43`: la ruta del aceptado es `<fileName>.<datasetId>`, se compara «con `.txt`» y la nota de PA-013 remite a la condición 3 de APR-006 |
+| AUD-C-04 | **Abierto** (Orquestador) | ART-030 y ART-034 siguen sin `hash`, y ART-030 sigue en riesgo `medio`. Lo resuelve el registro de la aprobación, no un insumo nuevo |
+| AUD-C-05 | **Cerrado** | `FIX:97-111` y R7 |
+| AUD-C-06 | **Cerrado** en el insumo; la parte de framework pasa a **HF-117** | `INS:162-171`, R8; `hallazgos-framework.md:42` (pendiente) |
+| AUD-C-07 | **Cerrado** | `CON:58`: SISBEN no publica teléfonos, direcciones, `pinningKeySSR` ni banderas, y el contenido de la lista del fork queda `[PM]`. La cita a `brief-herencia-pin.md` §6.2 es correcta: dice que el archivo no trae ni dirección ni teléfono |
+| AUD-C-08 | **Cerrado** | `CON:33`: `[P]` con la cita del comentario y `[A:oxygen-core]` (`ST11` §6 #2) |
+| AUD-C-09 | **Cerrado a medias** | D5 está corregido (`mapeo-campos.md:58`), pero `:87` sigue con `[A:PA-008]`. Ver AUD-C-12 |
+| AUD-C-10, AUD-C-11 | **Abiertos** (lote del framework) | HF-115 y HF-116 siguen pendientes en `hallazgos-framework.md:40-41`. Las correcciones de cita de §4 todavía no se aplicaron. No bloquean los insumos |
+
+**Sobre `mapeo-campos.md:76` y `:87`, que es lo que preguntó el coordinador.**
+
+- **`:76` es aceptable tal como está.** Está en la sección de notas y describe el origen de la tensión, que sigue siendo cierta: la letra de la spec y steering `11` §3 todavía difieren, y la desviación D-C01 no la elimina. No lleva marcador de estado. Una coletilla opcional, «resuelta con SUP-APR-04 `[P]` (D-C01; RG-015)», evitaría que alguien la lea como pregunta viva.
+- **`:87` pide un ajuste.** Es la tabla «Pendientes de este documento» y su columna Estado dice `[A:PA-008]`, es decir, abierta. Eso contradice la fila D5 del mismo documento (`:58`, `[P]` SUP-APR-04) y el estado de PA-008 en `EXP/estado-ingesta.json:1137`, que figura como resuelta.
+- **El pendiente sí existe, con otro dueño.** Falta la confirmación de los dueños reales de la spec y del job de Pinning, y esa confirmación vive en RG-015. Por eso conviene corregir el marcador y no borrar la fila.
+
+### 6.4 Hallazgos nuevos
+
+| ID | Clasificación | Sev. | Hallazgo | Evidencia | Corrección |
+|---|---|---|---|---|---|
+| AUD-C-12 | artefacto (análisis, ART-002) | P2 | Queda un marcador abierto sobre una pregunta resuelta: la tabla de pendientes dice `[A:PA-008]` mientras D5 dice `[P]` SUP-APR-04. La nota de versión de la 1.1.1 limita la revisión §3d a «solo la fila D5» | `EXP/analisis/mapeo-campos.md:6`, `:58`, `:87` | En `:87`, el estado pasa a «`[P]` SUP-APR-04 (D-C01); falta la confirmación de los dueños reales: RG-015». Opcionalmente, agregar la coletilla a `:76`. Ampliar la nota de versión de la 1.1.1 (o publicar la 1.1.2) con esas líneas |
+| AUD-C-13 | framework (registro del Orquestador) | P2 | ART-002 está `aprobado` con el hash de la 1.1.0 (`sha256:739291c8…`, `EXP/estado-ingesta.json:82`), pero el archivo ya es la 1.1.1 (`d318bb9a…`). La revisión §3d de un artefacto aprobado tiene que dejar su evento y su hash nuevo | `EXP/estado-ingesta.json:80-82` | El Orquestador registra la revisión §3d de ART-002 (evento `correccion` que cita APR-001 y AUD-C-09/-12) con el hash de la versión final |
+
+### 6.5 Dictamen por artefacto
+
+| Artefacto | Dictamen | Motivo |
+|---|---|---|
+| **ART-030** `source-spec-curation.yaml` v1.1.0 | **APROBADO** | Cierra AUD-C-02, -03, -05 y -06 sin cambiar ningún valor desplegable (§6.1). Todas las verificaciones repetidas pasan (§6.2). Solo queda AUD-C-04, que se resuelve en el registro de la aprobación |
+| **ART-034** `contrato-curation-pinning.md` v1.1.0 | **APROBADO** | Cierra el P1 AUD-C-01, y también AUD-C-07 y -08. Solo cambian marcadores y texto, y las citas siguen siendo correctas. Pendiente del Orquestador: registrar el hash (AUD-C-04) |
+| **ART-002** `mapeo-campos.md` v1.1.1 | **AJUSTES** | D5 queda bien, pero `:87` mantiene `[A:PA-008]` (AUD-C-12). El ajuste es de un marcador y no toca ningún mapeo. Además, el registro del hash depende de AUD-C-13. `:76` es aceptable |
+
+Ninguno de estos artefactos tiene P0 ni P1 abiertos. Las condiciones de §5 siguen vigentes para la aprobación de Curation: RG-015, RG-009, RG-004, HF-54 y PA-013.
