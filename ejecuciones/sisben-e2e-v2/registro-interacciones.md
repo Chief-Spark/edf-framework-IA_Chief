@@ -345,3 +345,11 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Respuesta:** Re-aprueba ART-023 (§3d, medio); aprueba ART-031..033 (alto: ART-031 alto, ART-032 alto, ART-033 medio; condiciones HF-54 y HF-119 [PM]) y la etapa curation_flow con evidencia diferida (alto; RG-016 con cierre (a)-(f) después de RG-014). curation_stock: camino (b), sigue bloqueada por RG-009 y §7.6; escalamiento a plataforma; §3e posible con riesgo alto cuando se resuelva PA-009, verificando 1-3 antes de correr collection-stock.
 - **Decisión:** Registradas APR-017 (ART-023), APR-018 (ART-031..033), APR-019 (curation_flow), RG-016, PA-017 (plataforma; bloquea: aprobacion por HF-124) y el bloqueo de curation_stock (BIT-0155..BIT-0166).
 - **Bitácora:** —
+
+## INT-044 · Aprobador simulado SIM-DEV-01 / SIM-PO-01 (v2) · `pinning`
+
+- **Cuándo:** 2026-11-29T14:37:15-05:00
+- **Pedido:** Decidir PA-009 (BDIIREGI) y, como PO (N4), PA-004..PA-007 de State Calculation.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
