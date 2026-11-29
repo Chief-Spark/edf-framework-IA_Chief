@@ -238,6 +238,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:47:02-05:00
 - **Pedido:** ART-030 source-spec-curation.yaml y ART-034 contrato-curation-pinning.md desde HU/spec 1.0.3, Acceptance aprobado y SUP-APR-04 (omitir_si_nulas).
+- **Respuesta:** ART-030 v1.0.0 (beff7ae3…) con D-C01 (omitir_si_nulas en las tres standardizedId*, SUP-APR-04), fixture propio en insumos/fixture-curation/ (13 eventos), filePattern de spec §2 (a Curation solo llegan aceptados con marca); ART-034 v1.0.0 (4dcdaefa…) «puede faltar, nunca null», [C]/[P] del matcher, citas verificadas sin EventPinner. --solo-verificar OK; generación 12 artefactos; hocon OK; suite 141; verificar-claves coherente; nombre vacío → clave ausente y 4 NO_NORMALIZABLE; HOMOLOGACION_PENDIENTE → standardizedIdType ausente; HU §5.3 cumplidos. Posibles defectos: plantilla del contrato y CSV por catálogo.
+- **Decisión:** ART-030 y ART-034 prevalidados; HF-115, HF-116 para el lote de cierre; auditoría de los insumos.
+- **Bitácora:** —
+
+## INT-031 · Auditor independiente (edf-curation) · insumos · `curation_flow`
+
+- **Cuándo:** 2026-11-29T13:53:31-05:00
+- **Pedido:** Auditar ART-030 y ART-034 contra HU/spec 1.0.3, insumos aprobados, edf-curation, steering 11 y Motor-Oxigen.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

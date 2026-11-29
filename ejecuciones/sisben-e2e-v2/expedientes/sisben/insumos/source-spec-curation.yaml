@@ -1,0 +1,224 @@
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# Insumo de la etapa Curation (Flow y Stock) · ingesta `sisben` · lo consume `edf-curation`
+# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.0.0 · fecha 2026-11-29
+# Fuentes: fuentes/spec-sisben.md 1.0.3 §1, §2, §9.4, §10.1 a §10.4, §11; fuentes/hu-sisben.md 1.0.3 R-05, R-09,
+#          R-18, R-23, §5.3; insumos/source-spec-validation.yaml v1.2.0 (códigos por campo, nombres EDF);
+#          insumos/source-spec-acceptance.yaml v1.1.0 (regla de registro: solo llegan registros sin sev. 1 ni
+#          OxygenDuplicate); analisis/mapeo-campos.md §1 y §2 (nombres curados literales de spec §10.1).
+# Esquema: .kiro/skills/edf-curation/assets/schema/source-spec.schema.yaml. El ejemplo SISBEN de la skill es solo
+#   forma (otra versión de SISBEN): ningún valor se copió de él.
+#
+# Leyenda de marcadores (steering 05 §3): [C] confirmado · [P] propuesto (por un agente, sin aprobación) ·
+#   [A:<ID>] abierto · [PM] pendiente-manual (el equipo lo completa a mano) · [S] superado.
+#   En `campos_curados[].estado` de la skill: cerrado = [C] (spec §10.1); inferido/supuesto = [P].
+#
+# Desviación respecto a spec §10.1:
+#   D-C01 (SUP-APR-04, PA-008) parametros.omitir_si_nulas = [standardizedIdType, standardizedIdNumber,
+#         standardizedIdName]. Spec §10.1 dice que standardizedIdName es «nulo si todos faltan» y §10.4 que «ninguna
+#         clave de §10.1 se omite»; con D-C01 una clave de identidad nula se OMITE del evento (ausente, nunca null).
+#         Causa: contrato Curation → Pinning (steering 11 §3 [C], AUD-C4) y riesgo [P] de que un null explícito
+#         detenga el job compartido de Pinning de Colombia (edf-pinning/references/comportamiento-colombia-matcher.md
+#         §5). Las demás claves de §10.1 siguen saliendo con null (spec §10.4; niveles_anular: []).
+#
+# Advertencia HF-86 [P]: un evento con HOMOLOGACION_PENDIENTE sale sin standardizedIdType; ColombiaIdentityMatcher
+#   lo descarta por la regla 0 y recibe un PIN NUEVO duplicado (comportamiento-colombia-matcher.md §2, §4 punto 3).
+#   Con el catálogo completo de spec §9.4 solo el tipo 7 está pendiente y Validation lo rechaza (SISBEN_ERR_023, HU
+#   R-17): no debería llegar a Curation. El fixture lo prueba de forma defensiva (evt-0007).
+#
+# Notas:
+#   - Carga delta (contexto-ingesta.md §1; spec §10.3): Curation no infiere ni cura borrados; Stock recura todos los
+#     deltas aceptados (RG-009).
+#   - Catálogos: Curation solo registra la tabla 202 (homologación). [PM] HF-54: Validation registra la misma tabla en
+#     lookups-sisben.conf con `fileFormat = "csv"`; si el oxygen-lookup-inner.conf del fork es común, dejar una sola
+#     entrada equivalente.
+#   - filePattern: el de spec §2. Curation elige el processor con lineage.fileName (SparkCurator.scala:275) y la ruta
+#     del aceptado sin extensión (:188). A Curation solo llegan archivos aceptados, que tienen marca de tiempo: no
+#     necesita la ampliación D-05 de Validation.
+# DATOS SINTÉTICOS: fixture-curation/ (eventos y marca de los lookups) es sintético; base_registro es el registro_base
+#   del fixture de spec Anexo A.
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+schema_version: "1.0"
+
+supuestos_resueltos:
+  - {id: CUR-PA04, fuente: "spec-sisben.md §1 (event type 30)"}
+  - {id: C-CUR-03, fuente: "spec-sisben.md §10.2 (la Ñ se conserva)"}
+  - {id: C-CUR-04, fuente: "hu-sisben.md R-23 y spec-sisben.md §10.1 (epoch UTC ms del inicio del día en America/Bogota)"}
+  - {id: C-CUR-08, fuente: "spec-sisben.md §10.1 y hu-sisben.md R-18 (misma regla de documento para todos los tipos)"}
+  - {id: CUR-PT05, fuente: "spec-sisben.md §10.1 (advertenciasCuracion)"}
+  - {id: F-07, fuente: "spec-sisben.md §2 (solo REGULAR; RT y EP fuera de alcance)"}
+  - {id: F-12, fuente: "spec-sisben.md §9.4 (cod_sisben;cod_experian;descripcion, llave cod_sisben, delimitador ;)"}
+  - {id: D8, fuente: "spec-sisben.md §2 (nombre con marca de tiempo, sin prefijos)"}
+
+meta:
+  version_skill: "0.1.0"
+  etapa: curation
+  framework: EDF/Oxygen
+  compilacion: no_certificada        # F-01
+
+fuente:                               # [C] spec §1
+  Fuente: SISBEN
+  fuente: sisben
+  descripcion: SISBEN IV (DNP), archivo mensual delta
+  datasource: DNP
+  subscriber: "999722"
+  output_event_type: 30
+  output_event_type_estado: cerrado
+
+paquetes:                             # [P] convención de la skill (CUR-PT01)
+  fuente: com.experian.edf.oxygen.curation.source.sisben
+  compartido: com.experian.edf.oxygen.curation.source.common
+  compartido_estado: supuesto
+
+processor:
+  nombre_clase: SISBENCurationProcessor
+
+archivo:
+  convencion: "SISBEN_EXPERIAN_AAAAMM.yyyyMMddHHmmss±ZZZZ.txt (txt o TXT)"   # [C] spec §2
+  estado: cerrado
+  file_pattern: '.*SISBEN_EXPERIAN_\d{6}\.\d{14}[+-]\d{4}\.(txt|TXT)'      # [C] spec §2
+  regex_derivacion: '()SISBEN_EXPERIAN_(\d{6})\.\d{14}[+-]\d{4}'           # grupo 1 prefijo (siempre vacío), grupo 2 periodo (spec §2)
+  tipo_por_prefijo:
+    "": REGULAR                       # [C] spec §2: siempre REGULAR
+  ejemplos_sinteticos:
+    - SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    - SISBEN_EXPERIAN_202601.20260205093000-0500.TXT
+  contraejemplos_sinteticos:
+    - SISBEN_EXPERIAN_202601.txt
+    - OTRA_FUENTE_202601.20260205093000-0500.txt
+
+parametros:
+  zona_horaria_fechas: America/Bogota          # [C] HU R-23; spec §10.1
+  zona_horaria_fechas_origen: requisito
+  zona_asofdate_etapa_anterior: America/Bogota # [C] spec §3 guard-rails (asOfDate del inicio del día en Bogotá)
+  formatos_fecha: ["dd/MM/uuuu", "uuuu-MM-dd"] # [C] HU R-05; spec §3
+  conservar_enie: true                         # [C] spec §10.2 paso 2
+  niveles_no_almacenar: []                     # [C] spec §10.4
+  niveles_anular: []                           # [C] spec §10.4
+  campo_advertencias: advertenciasCuracion     # [C] spec §10.1
+  omitir_si_nulas: [standardizedIdType, standardizedIdNumber, standardizedIdName]   # D-C01 · SUP-APR-04 [P]
+
+campos_entrada: [ID_FICHA_ORIGEN, ID_HOGAR, COD_DPTO, NOM_DPTO, COD_MPIO, NOM_MPIO, ID_CLASE, ID_PERSONA_ORDEN,
+                 ID_NACIONAL, PRI_APELLIDO, SEG_APELLIDO, PRI_NOMBRE, SEG_NOMBRE, TIP_DOCUMENTO, NUM_DOCUMENTO,
+                 ID_GRUPO, ID_NIVEL, FECHA_DIGITACION, FECHA_ACTUALIZACION_PERSONA, ID_MARCA, ID_ESTADO,
+                 FECHA_ACTUALIZACION_CNS]      # [C] spec §3 (nombres EDF), insumo de Validation v1.2.0
+
+codigos_error:                                 # [C] spec §3, §4, §8; insumo de Validation v1.2.0
+  SISBEN_INC_001: ID_FICHA_ORIGEN
+  SISBEN_INC_002: ID_HOGAR
+  SISBEN_ERR_003: COD_DPTO
+  SISBEN_ERR_004: NOM_DPTO
+  SISBEN_ERR_005: COD_MPIO
+  SISBEN_ERR_006: NOM_MPIO
+  SISBEN_ERR_007: ID_CLASE
+  SISBEN_INC_008: ID_PERSONA_ORDEN
+  SISBEN_INC_009: ID_NACIONAL
+  SISBEN_ERR_010: PRI_APELLIDO
+  SISBEN_INC_011: SEG_APELLIDO
+  SISBEN_ERR_012: PRI_NOMBRE
+  SISBEN_INC_013: SEG_NOMBRE
+  SISBEN_ERR_014: TIP_DOCUMENTO
+  SISBEN_ERR_015: NUM_DOCUMENTO
+  SISBEN_ERR_016: ID_GRUPO
+  SISBEN_ERR_017: ID_NIVEL
+  SISBEN_INC_018: FECHA_DIGITACION
+  SISBEN_INC_019: FECHA_ACTUALIZACION_PERSONA
+  SISBEN_INC_020: ID_MARCA
+  SISBEN_ERR_021: ID_ESTADO
+  SISBEN_ERR_022: FECHA_ACTUALIZACION_CNS
+  SISBEN_ERR_023: TIP_DOCUMENTO
+  SISBEN_ERR_028: COD_DPTO
+  SISBEN_ERR_029: NUM_DOCUMENTO
+
+homologacion_tipo_documento:                   # [C] spec §9.4 (contenido completo)
+  campo_origen: TIP_DOCUMENTO
+  estado: cerrado
+  catalogo:
+    tabla: 202_SISBEN_PROCESS_ID_TYPE_HO
+    columna_clave: cod_sisben
+    columna_valor: cod_experian
+  tabla:
+    "1": "10"
+    "2": "7"
+    "3": "1"
+    "4": "4"
+    "5": "8"
+    "6": "5"
+    "7": null                                  # sin código Experian (spec §9.4; HU R-17)
+    "8": "9"
+    "PPT": "11"
+  pendientes: ["7"]
+
+reglas_documento:                              # [C] spec §10.1 numeroDocumento; HU R-18: igual para todos los tipos
+  campo_tipo: TIP_DOCUMENTO
+  estado: cerrado
+  por_defecto: {quitar_ceros_izquierda: true, solo_digitos: false, conservar_original: false, padding: null}
+  por_tipo: {}
+
+catalogos:                                     # [C] spec §9.4 (columnas, llave, delimitador ;)
+  - tabla: 202_SISBEN_PROCESS_ID_TYPE_HO
+    archivo: 202_SISBEN_PROCESS_ID_TYPE_HO.csv
+    delimitador: ";"
+    columnas: [cod_sisben, cod_experian, descripcion]
+    claves: [cod_sisben]
+    uso_curation: homologar
+    registrar_en_curation: true
+
+# Lista completa de spec §10.1, en su orden (copia_de y concatenacion solo sobre campos anteriores). [C] salvo nota.
+campos_curados:
+  - {destino: idFichaOrigen, origen: ID_FICHA_ORIGEN, transformacion: {tipo: texto}, tipo_salida: texto, estado: cerrado}
+  - {destino: idHogar, origen: ID_HOGAR, transformacion: {tipo: texto}, tipo_salida: texto, estado: cerrado}
+  - {destino: codDepartamentoSisben, origen: COD_DPTO, transformacion: {tipo: texto}, tipo_salida: texto, estado: cerrado}
+  - {destino: nomDepartamento, origen: NOM_DPTO, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
+  - {destino: codMunicipioSisben, origen: COD_MPIO, transformacion: {tipo: texto}, tipo_salida: texto, estado: cerrado}
+  - {destino: nomMunicipio, origen: NOM_MPIO, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
+  - {destino: idClase, origen: ID_CLASE, transformacion: {tipo: texto}, tipo_salida: entero, estado: cerrado}
+  - {destino: idPersonaOrden, origen: ID_PERSONA_ORDEN, transformacion: {tipo: texto}, tipo_salida: texto, estado: cerrado}
+  - {destino: idNacional, origen: ID_NACIONAL, transformacion: {tipo: texto}, tipo_salida: texto, estado: cerrado}
+  - {destino: primerApellido, origen: PRI_APELLIDO, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
+  - {destino: segundoApellido, origen: SEG_APELLIDO, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
+  - {destino: primerNombre, origen: PRI_NOMBRE, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
+  - {destino: segundoNombre, origen: SEG_NOMBRE, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
+  - {destino: tipoDocumento, origen: TIP_DOCUMENTO, transformacion: {tipo: homologacion}, tipo_salida: entero, catalogo: {tabla: 202_SISBEN_PROCESS_ID_TYPE_HO, columna: cod_experian}, estado: cerrado}
+  - {destino: tipoDocumentoSisben, origen: TIP_DOCUMENTO, transformacion: {tipo: original}, tipo_salida: texto, estado: cerrado}
+  - {destino: numeroDocumento, origen: NUM_DOCUMENTO, transformacion: {tipo: documento}, tipo_salida: texto, estado: cerrado}
+  - {destino: numeroDocumentoOriginal, origen: NUM_DOCUMENTO, transformacion: {tipo: original}, tipo_salida: texto, estado: cerrado}
+  - {destino: grupoSisben, origen: ID_GRUPO, transformacion: {tipo: texto}, tipo_salida: texto, estado: cerrado}
+  - {destino: nivelSisben, origen: ID_NIVEL, transformacion: {tipo: texto}, tipo_salida: entero, estado: cerrado}
+  - {destino: fechaDigitacion, origen: FECHA_DIGITACION, transformacion: {tipo: fecha_epoch}, tipo_salida: largo, estado: cerrado}
+  - {destino: fechaActualizacionPersona, origen: FECHA_ACTUALIZACION_PERSONA, transformacion: {tipo: fecha_epoch}, tipo_salida: largo, estado: cerrado}
+  - {destino: idMarca, origen: ID_MARCA, transformacion: {tipo: texto}, tipo_salida: entero, estado: cerrado}
+  - {destino: idEstado, origen: ID_ESTADO, transformacion: {tipo: texto}, tipo_salida: entero, estado: cerrado}
+  - {destino: fechaActualizacionCns, origen: FECHA_ACTUALIZACION_CNS, transformacion: {tipo: fecha_epoch}, tipo_salida: largo, estado: cerrado}
+  - {destino: fechaCorte, origen: "", transformacion: {tipo: desde_archivo, atributo: fecha_corte}, tipo_salida: largo, estado: cerrado}
+  - {destino: tipoArchivo, origen: "", transformacion: {tipo: constante, valor: "REGULAR"}, tipo_salida: texto, estado: cerrado}
+  - {destino: standardizedIdType, origen: "", transformacion: {tipo: copia_de, campo: tipoDocumento}, tipo_salida: entero, estado: cerrado}
+  - {destino: standardizedIdNumber, origen: "", transformacion: {tipo: copia_de, campo: numeroDocumento}, tipo_salida: texto, estado: cerrado}
+  - {destino: standardizedIdName, origen: "", transformacion: {tipo: concatenacion, campos: [primerNombre, segundoNombre, primerApellido, segundoApellido], separador: " "}, tipo_salida: texto, estado: cerrado}
+  - {destino: currentPartyType, origen: "", transformacion: {tipo: copia_de, campo: tipoDocumento}, tipo_salida: entero, estado: cerrado}
+  - {destino: currentPartyIdNumber, origen: "", transformacion: {tipo: copia_de, campo: numeroDocumento}, tipo_salida: texto, estado: cerrado}
+  - {destino: subscriberBlockStatus, origen: "", transformacion: {tipo: constante, valor: "NO_BLOQUEADO"}, tipo_salida: texto, estado: cerrado}
+  - {destino: subscriberBlockReason, origen: "", transformacion: {tipo: constante, valor: null}, tipo_salida: texto, estado: cerrado}
+
+campos_abiertos: []                            # spec §10.1: «lista completa»; no hay campos sin definir
+
+extension_subscriber_relation:                 # [C] spec §10.1: <standardizedIdType>_<standardizedIdNumber> (D14)
+  estado: cerrado
+  consumido_por_generador: true
+  campos: [standardizedIdType, standardizedIdNumber]
+  separador: "_"
+
+rutas_destino:                                 # [P] convención de la skill (steering 07 §6; aditivo en el inner)
+  raiz_fuente: "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/"
+  raiz_tests: "src/test/scala/com/experian/edf/oxygen/curation/source/sisben/"
+  raiz_compartido: "src/main/scala/com/experian/edf/oxygen/curation/source/common/"
+  raiz_tests_compartido: "src/test/scala/com/experian/edf/oxygen/curation/source/common/"
+  hocon: "env/application-conf/innersource/curation-common-application-inner.conf"
+  lookups_conf: "env/application-conf/innersource/oxygen-lookup-inner.conf"
+  domain_dictionary: "colombia-domain-dictionary-inner.json"
+  test_resources: "src/test/resources/sisben/"
+
+fixture:
+  entrada: fixture-curation/accepted-events.input.yaml
+  lookups_dir: lookups
+  sintetico: true

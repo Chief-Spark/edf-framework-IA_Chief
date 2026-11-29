@@ -1,0 +1,96 @@
+# FIXTURE SINTÉTICO de Curation para SISBEN (insumo de edf-analisis). Ningún dato corresponde a una persona real.
+# Eventos TaggedValidatedEvent ya ACEPTADOS (salida de Acceptance, insumo v1.1.0). base_registro = registro_base del
+# fixture de spec-sisben.md Anexo A (sintético); cada evento cambia solo lo que prueba. Casos de HU §5.3 y spec §10.
+base_registro:
+  ID_FICHA_ORIGEN: "0900000101"
+  ID_HOGAR: "1"
+  COD_DPTO: "05"
+  NOM_DPTO: "ANTIOQUIA"
+  COD_MPIO: "05001"
+  NOM_MPIO: "MEDELLIN"
+  ID_CLASE: "1"
+  ID_PERSONA_ORDEN: "1"
+  ID_NACIONAL: "9300000101"
+  PRI_APELLIDO: "PRUEBAUNO"
+  SEG_APELLIDO: "APELLIDOUNO"
+  PRI_NOMBRE: "NOMBREUNO"
+  SEG_NOMBRE: "SEGUNDOUNO"
+  TIP_DOCUMENTO: "3"
+  NUM_DOCUMENTO: "1000000101"
+  ID_GRUPO: "A"
+  ID_NIVEL: "1"
+  FECHA_DIGITACION: "15/11/2025"
+  FECHA_ACTUALIZACION_PERSONA: "20/12/2025"
+  ID_MARCA: "0"
+  ID_ESTADO: "0"
+  FECHA_ACTUALIZACION_CNS: "10/01/2026"
+
+eventos:
+  - id: evt-0001
+    caso: "HU §5.3: CC 3 -> 1; número con espacio y ceros a la izquierda -> 1000000101; original sin cambios; fechas a epoch; fechaCorte y tipoArchivo"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {NUM_DOCUMENTO: " 0001000000101"}
+    errores: []
+  - id: evt-0002
+    caso: "HU §5.3: estandarización de nombres (García-López -> GARCIA LOPEZ, josé -> JOSE)"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {PRI_APELLIDO: "García-López", PRI_NOMBRE: "josé", NUM_DOCUMENTO: "1000000102"}
+    errores: []
+  - id: evt-0003
+    caso: "HU §5.3: nombre completo ANA + vacío + PEÑA + RUIZ -> ANA PEÑA RUIZ (la Ñ se conserva)"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {PRI_NOMBRE: "ANA", SEG_NOMBRE: "", PRI_APELLIDO: "PEÑA", SEG_APELLIDO: "RUIZ", NUM_DOCUMENTO: "1000000103"}
+    errores: []
+  - id: evt-0004
+    caso: "HU §5.3: pri_apellido !!! -> primerApellido nulo y primerApellido:NO_NORMALIZABLE; el registro sigue"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {PRI_APELLIDO: "!!!", NUM_DOCUMENTO: "1000000104"}
+    errores: []
+  - id: evt-0005
+    caso: "HU §5.3 / spec §10.4: marca N (SISBEN_INC_020) -> idMarca nulo e idMarca:FORMATO_INVALIDO; seg_apellido Ruíz (SISBEN_INC_011) -> RUIZ"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {ID_MARCA: "N", SEG_APELLIDO: "Ruíz", NUM_DOCUMENTO: "1000000105"}
+    errores:
+      - {codigo: SISBEN_INC_020, nivel: "3"}
+      - {codigo: SISBEN_INC_011, nivel: "3"}
+  - id: evt-0006
+    caso: "SUP-APR-04: las cuatro partes del nombre quedan vacías al estandarizar -> cuatro NO_NORMALIZABLE y standardizedIdName ausente (nunca null)"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {PRI_APELLIDO: "!!!", SEG_APELLIDO: "***", PRI_NOMBRE: "123", SEG_NOMBRE: "...", NUM_DOCUMENTO: "1000000106"}
+    errores: []
+  - id: evt-0007
+    caso: "Defensivo (F-08, HF-86): tipo 7 llega sin homologación -> tipoDocumento nulo y tipoDocumento:HOMOLOGACION_PENDIENTE; standardizedIdType ausente; subscriberRelation:COMPONENTE_FALTANTE. En Pinning recibe PIN nuevo duplicado"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {TIP_DOCUMENTO: "7", NUM_DOCUMENTO: "1000000107"}
+    errores: []
+  - id: evt-0008
+    caso: "spec §9.4: PPT -> 11"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {TIP_DOCUMENTO: "PPT", NUM_DOCUMENTO: "1000000108"}
+    errores: []
+  - id: evt-0009
+    caso: "spec §9.4 y §10.1: pasaporte 6 -> 5; número alfanumérico en mayúsculas"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {TIP_DOCUMENTO: "6", NUM_DOCUMENTO: "pa1000109"}
+    errores: []
+  - id: evt-0010
+    caso: "HU R-05: fechas en yyyy-MM-dd dan el mismo epoch que dd/MM/yyyy"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {FECHA_DIGITACION: "2025-11-15", FECHA_ACTUALIZACION_PERSONA: "2025-12-20", FECHA_ACTUALIZACION_CNS: "2026-01-10", NUM_DOCUMENTO: "1000000110"}
+    errores: []
+  - id: evt-0011
+    caso: "Fec_digitacion vacía -> fechaDigitacion nula sin advertencia; fec_actualizacion_persona 31/02/2025 (SISBEN_INC_019) -> nula y FORMATO_INVALIDO"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {FECHA_DIGITACION: "", FECHA_ACTUALIZACION_PERSONA: "31/02/2025", NUM_DOCUMENTO: "1000000111"}
+    errores:
+      - {codigo: SISBEN_INC_019, nivel: "3"}
+  - id: evt-0012
+    caso: "Salida por cambio de estado (HU R-26): Estado 10 y marca 10 se publican como dato"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {ID_ESTADO: "10", ID_MARCA: "10", NUM_DOCUMENTO: "1000000112"}
+    errores: []
+  - id: evt-0013
+    caso: "spec §10.1: idHogar de 20 dígitos e idFichaOrigen con cero inicial se publican como texto"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {ID_HOGAR: "12345678901234567890", ID_FICHA_ORIGEN: "0000000001", NUM_DOCUMENTO: "1000000113"}
+    errores: []

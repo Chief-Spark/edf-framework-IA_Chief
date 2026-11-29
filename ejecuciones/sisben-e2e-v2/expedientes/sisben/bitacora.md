@@ -2177,3 +2177,54 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0128 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-030 registrado como prevalidado (insumos/source-spec-curation.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:53:31-05:00 |
+| **Por qué** | Analista (INT-030): v1.0.0; D-C01 omitir_si_nulas (SUP-APR-04); --solo-verificar OK (33 campos); generación 12 artefactos; hocon OK; suite 141; verificar-claves coherente; fixture con nombre vacío y HOMOLOGACION_PENDIENTE |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-030 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0129 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-034 registrado como prevalidado (insumos/contrato-curation-pinning.md) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:53:31-05:00 |
+| **Por qué** | Analista (INT-030): v1.0.0; D-C01 omitir_si_nulas (SUP-APR-04); --solo-verificar OK (33 campos); generación 12 artefactos; hocon OK; suite 141; verificar-claves coherente; fixture con nombre vacío y HOMOLOGACION_PENDIENTE |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0130 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:53:31-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---
