@@ -78,8 +78,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T12:58:04-05:00
 - **Pedido:** Lote 1.9.18: columnas sin efecto, contrastar fixture con esperado, aviso de filtrados sin contar, nombres fuera del file_pattern, pruebas generadas, insumo en el manifest.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** HF-101..HF-106 corregidos con pruebas: error con columnas >= campos; contraste del fixture con su esperado; aviso de filtrados sin contar; aviso de nombres fuera del file_pattern; pruebas generadas con valores del nombre, causa y RQS; insumo en el manifest; bloquea: entrada|aprobacion y regla 5b. tests 321, validation 237, acceptance 170, curation 141.
+- **Decisión:** Commit f48df0f (1.9.18).
 - **Bitácora:** —
 
 ## INT-011 · Aprobador simulado SIM-DEV-01 (v2) · `validation`
@@ -110,6 +110,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:05:52-05:00
 - **Pedido:** §3c pasos 3-4: re-aprobar ART-010 v1.2.0 y la transición analisis → validation.
+- **Respuesta:** Re-aprueba ART-010 v1.2.0 (medio, 6 condiciones) y la nueva transición analisis → validation (medio; c1..c4 cumplen; condición 2: AUD-V-12/HF-107 frena el insumo de Acceptance; condición 4: conciliar AUD-V-04/PA-012 con el auditor antes de aprobar la etapa).
+- **Decisión:** Registradas APR-005 y APR-006; ref_aprobacion de analisis = APR-006; validation en_progreso; regenerar ART-011..015 con 1.9.18.
+- **Bitácora:** —
+
+## INT-015 · Generador (edf-validation) · regeneración con ART-010 v1.2.0 y 1.9.18 · `validation`
+
+- **Cuándo:** 2026-11-29T13:07:45-05:00
+- **Pedido:** Regenerar propuestas/validation/ con el insumo v1.2.0 y el framework 1.9.18; mismas verificaciones.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

@@ -1208,3 +1208,105 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0071 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Re-aprobación de ART-010 v1.2.0 por §3c (revisión sustantiva: filePattern desplegable) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:07:45-05:00 |
+| **Por qué** | AUD-V-01 (TRUNCADA_23) y D-05 (PA-011, SUP-APR-02); re-auditoría APROBADO (auditorias/validation.md §9, INT-013) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-010 |
+| **Trazabilidad** | references/03 §3c paso 3 |
+| **Corrige** | APR-003 |
+
+---
+
+## BIT-0072 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-005 (artefacto): Re-aprobación de ART-010 v1.2.0 (references/03 §3c) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:07:45-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Re-auditoría §9.1 APROBADO sin P0/P1 en el insumo; R2: solo cambian dos líneas no comentario; R4: entre los desplegables solo las tres filePattern; R7: el archivo sin marca recibe ERR_024; R9: RT_/EP_ siguen rechazados; R11 muestra = §15; R12 fixture 26/26; AUD-V-01 y AUD-V-03 cerrados en el insumo (§9.3). Mismo riesgo que APR-003 (medio). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-010 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0073 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-006 (transicion): Nueva aprobación de la transición analisis → validation (references/03 §3c paso 4) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:07:45-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado: c1 cumple (APR-002; la etapa no se repite, §3c paso 4); c2 cumple con esta aprobación, posterior a APR-005 (huella §3c, regla 7g); c3 cumple (ART-010 v1.2.0 aprobado); c4 cumple (bloqueantes abiertas en state_calculation, curation_flow y pinning; PA-012/PA-013 no bloqueantes; PA-011 resuelta); c5 y c6 no aplican. AUD-V-12 cae fuera del insumo de Validation: frena el insumo de Acceptance (condición 2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-010 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0074 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `analisis` → estado `aprobada` · transicion_habilitada=True |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:07:45-05:00 |
+| **Por qué** | §3c paso 4: nueva aprobación de la transición (APR-006); regla 7a |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0075 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `validation` → estado `en_progreso` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:07:45-05:00 |
+| **Por qué** | Transición re-habilitada (APR-006) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0076 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:07:45-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

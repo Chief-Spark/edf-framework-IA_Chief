@@ -1,6 +1,6 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T13:05:52-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T13:07:45-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
@@ -9,14 +9,14 @@
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 70 eventos, último BIT-0070 |
+| Bitácora | 76 eventos, último BIT-0076 |
 
 ## Etapas
 
 | # | Etapa | Estado | Riesgo | Artefactos aprobados | Aprobación | Transición |
 |---|---|---|---|---|---|---|
-| 0 | Analisis de Requerimiento y Contexto | `aprobada` | bajo | 4/4 | APR-004 | 🔒 |
-| 1 | Validation | `no_iniciada` | medio | 0/6 | — | 🔒 |
+| 0 | Analisis de Requerimiento y Contexto | `aprobada` | bajo | 4/4 | APR-006 | ✅ |
+| 1 | Validation | `en_progreso` | medio | 1/6 | — | 🔒 |
 | 2 | Acceptance | `no_iniciada` | medio | 0/4 | — | 🔒 |
 | 3 | Curation - Flow | `no_iniciada` | medio | 0/5 | — | 🔒 |
 | 4 | Curation - Stock | `no_iniciada` | medio | 0/1 | — | 🔒 |
@@ -32,7 +32,7 @@
 | analisis | ART-002 | mapeo-campos.md (todos los campos) | `aprobado` | sha256:739291c83f2b |
 | analisis | ART-003 | dependencias.md | `aprobado` | sha256:a562aeb9274f |
 | analisis | ART-004 | plan-de-ruta.md | `aprobado` | sha256:736315a33e02 |
-| validation | ART-010 | insumo: source-spec-validation.yaml (edf-analisis) | `prevalidado` | sha256:0b373e6536aa |
+| validation | ART-010 | insumo: source-spec-validation.yaml (edf-analisis) | `aprobado` | sha256:541b1a70c7de |
 | validation | ART-011 | SISBENValidationProcessor.scala + Spec, ValidatedEvent, FileMetadata | `prevalidado` | — |
 | validation | ART-012 | Capa A: FieldSpec, FieldValidators, FieldValidatorsSpec | `prevalidado` | — |
 | validation | ART-013 | SISBENValidationProcessorSpec + fixture y catalogos sinteticos + codigos-error-<fuente>.csv | `prevalidado` | — |
@@ -68,6 +68,8 @@
 | APR-002 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | bajo | BIT-0039 |
 | APR-003 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0040 |
 | APR-004 | transicion | analisis → validation | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0041 |
+| APR-005 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0072 |
+| APR-006 | transicion | analisis → validation | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0073 |
 
 ## Preguntas abiertas
 
