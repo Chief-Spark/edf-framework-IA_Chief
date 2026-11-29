@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T16:45:08-05:00",
-    "vista_md_regenerada_en": "2026-11-29T16:45:08-05:00"
+    "actualizado_en": "2026-11-29T16:46:07-05:00",
+    "vista_md_regenerada_en": "2026-11-29T16:46:07-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -40,7 +40,7 @@
       "joblogs": "s3://colombia-data/sisben/reports/logs/"
     }
   },
-  "etapa_actual": "curation_flow",
+  "etapa_actual": "pinning",
   "etapas": [
     {
       "id": "analisis",
@@ -490,13 +490,13 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": "APR-019",
+      "ref_aprobacion": "APR-028",
       "preguntas_abiertas": [],
       "riesgos": [
         "RG-015",
         "RG-016"
       ],
-      "transicion_habilitada": false,
+      "transicion_habilitada": true,
       "nota_regla_de_corte": null,
       "checklist_bloqueo": {
         "c1_etapa_previa_aprobada": true,
@@ -520,7 +520,7 @@
       "dag_airflow": "collection-stock",
       "clasificacion_compromiso": "exito",
       "riesgo_tipico": "medio",
-      "estado": "en_progreso",
+      "estado": "aprobada",
       "depende_de": [
         "acceptance"
       ],
@@ -549,15 +549,17 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": null,
+      "ref_aprobacion": "APR-027",
       "preguntas_abiertas": [],
       "riesgos": [
         "RG-009",
-        "RG-020"
+        "RG-020",
+        "RG-021"
       ],
-      "transicion_habilitada": false,
+      "transicion_habilitada": true,
       "nota_regla_de_corte": null,
-      "iniciada_en": "2026-11-29T16:44:55-05:00"
+      "iniciada_en": "2026-11-29T16:44:55-05:00",
+      "cerrada_en": "2026-11-29T16:45:56-05:00"
     },
     {
       "id": "pinning",
@@ -567,7 +569,7 @@
       "dag_airflow": "state-generation",
       "clasificacion_compromiso": "exito",
       "riesgo_tipico": "alto",
-      "estado": "no_iniciada",
+      "estado": "en_progreso",
       "depende_de": [
         "curation_flow",
         "curation_stock"
@@ -631,7 +633,19 @@
         "RG-017"
       ],
       "transicion_habilitada": false,
-      "nota_regla_de_corte": null
+      "nota_regla_de_corte": null,
+      "checklist_bloqueo": {
+        "c1_etapa_previa_aprobada": true,
+        "c2_aprobacion_registrada": true,
+        "c3_dependencias_satisfechas": true,
+        "c4_sin_preguntas_bloqueantes": true,
+        "c5_evidencia_pipeline": true,
+        "c6_justificacion_si_riesgo_alto": true,
+        "resultado": "habilitada",
+        "condiciones_fallidas": [],
+        "evaluado_en": "2026-11-29T16:45:56-05:00"
+      },
+      "iniciada_en": "2026-11-29T16:45:57-05:00"
     },
     {
       "id": "synthesis",
@@ -1462,6 +1476,79 @@
       ],
       "resultado": "aplicado",
       "ref_bitacora": "BIT-0211"
+    },
+    {
+      "id": "APR-026",
+      "tipo": "contexto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-040"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T16:45:56-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Curation stock se aprueba con evidencia diferida: sin pipeline ni fork. Su único artefacto obligatorio, ART-040, está aprobado por referencia (APR-021); §3b solo excluye state_calculation; sin preguntas bloqueantes. Lo distinto es que el job es compartido: RG-021 y RG-020 son condición de integración, no de aprobación (curation.md §9). Riesgo alto con justificación escrita.",
+      "condiciones": [
+        "El auditor de Curation confirma que curation.md §9.4 es el criterio de cierre de la evidencia diferida (§3b), no un requisito previo (INT-059)",
+        "RG-021 y RG-020 bloquean la integración al inner compartido de producción y la certificación; las corridas de prueba del criterio 1 se hacen en un ambiente de prueba con datos sintéticos ([A:OQ-07(a)])",
+        "Puntos [PM] de §9.4: búsqueda de OxygenProcessorCache y solapamiento de patrones (PA-013), formato de escritura, omisión de claves nulas (RG-015), HF-54 y HF-119"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0217"
+    },
+    {
+      "id": "APR-027",
+      "tipo": "transicion",
+      "desde_etapa": "curation_stock",
+      "hacia_etapa": "pinning",
+      "artefactos": [
+        "ART-050"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T16:45:56-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Checklist: c1 cumple (curation_flow APR-019 y curation_stock APR-026); c2 con esta aprobación; c3 cumple (dependencias aprobadas; ART-050 aprobado, APR-023); c4 cumple (pinning, curation_flow y curation_stock sin preguntas abiertas; PA-009 resuelta, SUP-APR-05); c5 por §3b (RG-016 y RG-021 abiertos); c6: impacto en otras ingestas: job compartido de Pinning de Colombia sin configuración propia de SISBEN; reversión: retirar a SISBEN de la entrada del job; no afectación pendiente en RG-003 y RG-004.",
+      "condiciones": [
+        "Se registra después de aprobar curation_stock (APR-026)",
+        "Evidencia diferida: RG-016 y RG-021 siguen abiertos",
+        "Ningún artefacto ART-051..053 se aprueba sin la auditoría de su generación; ART-034 v1.1.2 (AUD-C-20) va antes de auditar ART-053"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0220"
+    },
+    {
+      "id": "APR-028",
+      "tipo": "transicion",
+      "desde_etapa": "curation_flow",
+      "hacia_etapa": "pinning",
+      "artefactos": [
+        "ART-050"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T16:46:07-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Pinning depende de curation_flow y de curation_stock; la regla 7a exige que el ref_aprobacion de cada etapa previa sea una transición desde ella, así que la misma decisión de APR-027 se registra también para la arista curation_flow → pinning. Checklist idéntico al de APR-027.",
+      "condiciones": [
+        "Misma decisión y condiciones que APR-027 (INT-058): evidencia diferida con RG-016 y RG-021 abiertos; ningún artefacto ART-051..053 se aprueba sin la auditoría de su generación; ART-034 v1.1.2 (AUD-C-20) antes de auditar ART-053"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0225"
     }
   ],
   "preguntas_abiertas": [
@@ -1843,14 +1930,22 @@
       "etapa_afectada": "curation_stock",
       "mitigacion": "El processor captura NonFatal por evento y el motor descarta el evento si algo se escapa (SparkCurator.scala:277-284); queda un LinkageError o la clase ausente en el JAR, que tumbarían el job de todas las fuentes (AUD-C-19): compilar y probar en el fork, correr flow antes de entrar al Stock, desplegar el JAR con el bloque y revertirlos juntos; evidencia: DAG collection-stock compartido con SISBEN y otra fuente sin «Full curation FAILED», evento ilegible que no tumbe el job, reversión probada",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-021",
+      "descripcion": "Evidencia diferida de curation_stock: SISBEN aprobado en el Stock compartido sin ejecución de pipeline (observada null)",
+      "nivel": "alto",
+      "etapa_afectada": "curation_stock",
+      "mitigacion": "Cierre con el prompt 05, después de RG-016 (curation.md §9.4): (1) DAG collection-stock sobre un ACCEPTED_DIRECTORY de prueba con al menos dos deltas sintéticos de SISBEN y otra fuente: sin «Full curation FAILED», conteo de SISBEN en curatedDir/stock = suma de aceptados e igual a expected, salida de la otra fuente igual a la de una corrida sin SISBEN, flow/ archivado; (2) un evento ilegible de SISBEN no tumba el job; (3) antes: compilación y mvn test del fork en verde, evidencia de curation_flow (RG-016) y el JAR en la misma entrega que el bloque; (4) reversión probada (retirar bloque y lookup sin tocar a las demás fuentes). Bloquea la integración al inner compartido de producción",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0215",
-    "eventos_totales": 215,
+    "ultimo_evento": "BIT-0227",
+    "eventos_totales": 227,
     "append_only": true,
     "retencion_meses": 24
   }

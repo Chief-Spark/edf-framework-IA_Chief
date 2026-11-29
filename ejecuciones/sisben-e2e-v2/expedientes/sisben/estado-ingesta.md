@@ -1,15 +1,15 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T16:45:08-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T16:46:07-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
 |---|---|
-| Etapa actual | `curation_flow` |
+| Etapa actual | `pinning` |
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 215 eventos, último BIT-0215 |
+| Bitácora | 227 eventos, último BIT-0227 |
 
 ## Etapas
 
@@ -18,9 +18,9 @@
 | 0 | Analisis de Requerimiento y Contexto | `aprobada` | bajo | 4/4 | APR-006 | ✅ |
 | 1 | Validation | `aprobada` | medio | 6/6 | APR-010 | ✅ |
 | 2 | Acceptance | `aprobada` | medio | 4/4 | APR-016 | ✅ |
-| 3 | Curation - Flow | `aprobada` | medio | 5/5 | APR-019 | 🔒 |
-| 4 | Curation - Stock | `en_progreso` | medio | 1/1 | — | 🔒 |
-| 5 | Pinning | `no_iniciada` | alto | 1/4 | — | 🔒 |
+| 3 | Curation - Flow | `aprobada` | medio | 5/5 | APR-028 | ✅ |
+| 4 | Curation - Stock | `aprobada` | medio | 1/1 | APR-027 | ✅ |
+| 5 | Pinning | `en_progreso` | alto | 1/4 | — | 🔒 |
 | 6 | Synthesis / Consistency | `no_iniciada` | alto | 1/3 | — | 🔒 |
 | 7 | State Calculation | `no_iniciada` | critico | 1/4 | — | 🔒 |
 
@@ -89,6 +89,9 @@
 | APR-023 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0209 |
 | APR-024 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0210 |
 | APR-025 | artefacto | — → — | aprobada | PO `SIM-PO-01` | critico | BIT-0211 |
+| APR-026 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0217 |
+| APR-027 | transicion | curation_stock → pinning | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0220 |
+| APR-028 | transicion | curation_flow → pinning | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0225 |
 
 ## Preguntas abiertas
 
@@ -135,3 +138,4 @@
 | RG-018 | alto | state_calculation | abierto | Un registro que el DNP marca como excluido de publicación (marca = 1) es visible en el XPM (PA-005) |
 | RG-019 | alto | state_calculation | abierto | Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true |
 | RG-020 | alto | curation_stock | abierto | SISBEN entra al Curation Stock compartido de Colombia: una excepción no controlada del processor de SISBEN haría fallar la curación completa de todas las fuentes («Full curation FAILED», SparkCurator.scala:144-149) |
+| RG-021 | alto | curation_stock | abierto | Evidencia diferida de curation_stock: SISBEN aprobado en el Stock compartido sin ejecución de pipeline (observada null) |

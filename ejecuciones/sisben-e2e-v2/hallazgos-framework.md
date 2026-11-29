@@ -62,6 +62,7 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-137 (AUD-SC-F6) | state_calculation | P3. El aviso de HF-130 dice «el valor no nulo de la primera queda», pero queda el último escrito (`FoundationStateCalculator.scala:56`); el hallazgo «ya existe en el foundation compartido» sale una vez por entrada | `tools/verificar-artefactos-etapa.py` | pendiente | pendiente |
 | HF-138 (AUD-P-12) | pinning | P2. El control de marcadores de HF-125 no revisa `instruccion_generacion`: un `[C]` sobre comportamiento no ejecutado ahí pasa sin aviso | `tools/verificar-insumo-pinning.py` | pendiente | pendiente |
 | HF-139 (AUD-P-13) | orquestador | P2. §3d-bis (d) no tiene una excepción como la de HF-83 para cuando una pregunta resuelta pasa a ser el riesgo §3e del mismo hecho: la regla admite dos lecturas (§3d-bis o §3c) | `references/03` §3d-bis (d) | pendiente | pendiente |
+| HF-140 (Orquestador, BIT-0224) | orquestador | P3. Una etapa con dos dependencias (pinning ← curation_flow + curation_stock) necesita una aprobación de transición por arista: la regla 7a exige que el `ref_aprobacion` de cada etapa previa sea una transición desde ella. Una sola decisión queda registrada dos veces (APR-027 y APR-028); el prompt 02/03 no lo documenta | `validar-expediente.py` regla 7a; prompts 02 y 03 | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

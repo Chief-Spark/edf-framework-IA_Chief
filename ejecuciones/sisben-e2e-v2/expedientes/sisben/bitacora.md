@@ -3673,3 +3673,207 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0216 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_stock` → estado `pendiente_evidencia` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:45:56-05:00 |
+| **Por qué** | ART-040 aprobado por referencia (APR-021); no hay pipeline: aprobación con evidencia diferida (references/03 §3b paso 1); el auditor confirma que §9.4 es el criterio de cierre (INT-059). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0217 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-026 (contexto): Aprobación de la etapa curation_stock con evidencia diferida (references/03 §3b paso 1) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:45:56-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Curation stock se aprueba con evidencia diferida: sin pipeline ni fork. Su único artefacto obligatorio, ART-040, está aprobado por referencia (APR-021); §3b solo excluye state_calculation; sin preguntas bloqueantes. Lo distinto es que el job es compartido: RG-021 y RG-020 son condición de integración, no de aprobación (curation.md §9). Riesgo alto con justificación escrita. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-040 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0218 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-021 (alto, curation_stock): Evidencia diferida de curation_stock: SISBEN aprobado en el Stock compartido sin ejecución de pipeline (observada null) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:45:56-05:00 |
+| **Por qué** | APR-026, references/03 §3b paso 1 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0219 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_stock` → estado `aprobada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:45:56-05:00 |
+| **Por qué** | Aplica APR-026 (SIMULADO, SIM-DEV-01, INT-058/INT-059): aprobada con evidencia diferida. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0220 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-027 (transicion): Transición curation_flow + curation_stock → pinning con evidencia diferida (references/03 §3b paso 3) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:45:56-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist: c1 cumple (curation_flow APR-019 y curation_stock APR-026); c2 con esta aprobación; c3 cumple (dependencias aprobadas; ART-050 aprobado, APR-023); c4 cumple (pinning, curation_flow y curation_stock sin preguntas abiertas; PA-009 resuelta, SUP-APR-05); c5 por §3b (RG-016 y RG-021 abiertos); c6: impacto en otras ingestas: job compartido de Pinning de Colombia sin configuración propia de SISBEN; reversión: retirar a SISBEN de la entrada del job; no afectación pendiente en RG-003 y RG-004. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-050 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 3 |
+| **Corrige** | — |
+
+---
+
+## BIT-0221 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_flow` → estado `aprobada` · transicion_habilitada=True |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:45:56-05:00 |
+| **Por qué** | Transición hacia pinning aprobada (APR-027, diferida); regla 7a |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0222 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_stock` → estado `aprobada` · transicion_habilitada=True |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:45:57-05:00 |
+| **Por qué** | Transición hacia pinning aprobada (APR-027, diferida); regla 7a |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0223 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `pinning` → estado `en_progreso` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:45:57-05:00 |
+| **Por qué** | Transición habilitada (APR-027) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0224 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:45:57-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0225 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-028 (transicion): Transición curation_flow → pinning (misma decisión que APR-027, registrada por arista; references/03 §3b paso 3) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:46:07-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Pinning depende de curation_flow y de curation_stock; la regla 7a exige que el ref_aprobacion de cada etapa previa sea una transición desde ella, así que la misma decisión de APR-027 se registra también para la arista curation_flow → pinning. Checklist idéntico al de APR-027. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-050 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 3 |
+| **Corrige** | — |
+
+---
+
+## BIT-0226 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_flow` → estado `aprobada` · transicion_habilitada=True |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:46:07-05:00 |
+| **Por qué** | La transición desde curation_flow es APR-028 (regla 7a) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | BIT-0221 |
+
+---
+
+## BIT-0227 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:46:07-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

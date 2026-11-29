@@ -470,6 +470,22 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:45:08-05:00
 - **Pedido:** Confirmar si §9.4 es el criterio de cierre de la evidencia diferida (§3b) o un requisito previo a aprobar curation_stock.
+- **Respuesta:** Lectura (1): §9.4 es el criterio de cierre de la evidencia diferida; curation_stock se puede aprobar ya con RG-021; RG-021 y RG-020 son condición de integración al inner compartido de producción, no de aprobación.
+- **Decisión:** Registradas APR-026 (curation_stock, diferida), RG-021, APR-027 y APR-028 (transición hacia pinning, una por arista, HF-140); pinning en_progreso.
+- **Bitácora:** —
+
+## INT-060 · Generador (edf-pinning) · modo Colombia · `pinning`
+
+- **Cuándo:** 2026-11-29T16:46:17-05:00
+- **Pedido:** Generar ART-053 (bloque de verificación en modo Colombia) desde ART-050 v1.1.0 con render_bloque_colombia.py; ART-051/052 no aplican.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-061 · Analista (edf-analisis) · ART-034 v1.1.2 (AUD-C-20) · `curation_flow`
+
+- **Cuándo:** 2026-11-29T16:46:17-05:00
+- **Pedido:** Ruta de entrada a Pinning [C] → [PM] por PA-017 (directorios compartidos); AUD-P-11 en ART-050 si aplica.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
