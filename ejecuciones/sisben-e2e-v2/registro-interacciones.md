@@ -374,8 +374,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:46:34-05:00
 - **Pedido:** Auditar ART-060 contra HU/spec 1.0.3, decisiones del expediente, la skill y Motor-Oxigen.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-060 AJUSTES, sin P0: delta sin shouldFilterDeletedEvents; sin claves compartidas ni CONS-* propias; GDD de 34 LFP igual a Curation; RG-010 [PM]; verificador OK y controles negativos fallan. Ruta de shouldFilterDeletedEvents: prefijo [P], nombre [PM] (AUD-S-06). P1 AUD-S-01 (ordenSisben en el GDD) solo si se mantenía SUP-APR-07. P2 AUD-S-02..07 (AUD-S-03: ART-061 duplica los 34 nombres del fragmento de Curation). Framework: AUD-S-F1 (P1), F2..F4.
+- **Decisión:** AUD-S-01 cerrado por SUP-APR-08 (no hay ordenSisben); HF-132..HF-135 al lote 1.9.23; ajustes P2 de ART-060 al analista.
 - **Bitácora:** —
 
 ## INT-048 · Auditor independiente (edf-statecalc) · insumo · `state_calculation`

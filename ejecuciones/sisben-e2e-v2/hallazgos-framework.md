@@ -54,6 +54,10 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-129 (AUD-SC F2) | state_calculation | P3. El esquema de referencia y la plantilla de la sección no incluyen `plugin`, aunque el DTO lo tiene | `esquema-foundation-calculation.md`; plantilla; `CalculationSection.java:46` | pendiente | pendiente |
 | HF-130 (AUD-SC F3) | state_calculation | P3. La regla de `name` repetido bloquea dos lecturas idénticas de la misma clave, que el motor admite (`FoundationStateConfiguration.java:15`, `ContextUtils.scala:18`, `FoundationStateCalculator.scala:52-59`) | `verificar-artefactos-etapa.py`; `SKILL.md` | pendiente | pendiente |
 | HF-131 (AUD-SC F4) | state_calculation | P2. La lista del fork no pide verificar la deserialización de `plugin.recentBy` (`MostRecentValueConfig` es clase interna; ningún fixture ni test del motor usa `plugin`) | `modo-colombia.md` (lista del fork) | pendiente | pendiente |
+| HF-132 (AUD-S-F1) | synthesis, state_calculation | P1. `verificar-claves.py` no comprueba que las claves que lee State Calculation estén en el GDD de Synthesis: el motor solo copia al sintetizado los campos del GDD (`EventSynthesizer.scala:105-141`); una clave ausente llega con su defaultValue sin error | `tools/verificar-claves.py` | pendiente | pendiente |
+| HF-133 (AUD-S-F2) | synthesis | P2. La lista de claves por verificar del modo Colombia no incluye `shouldFilterDeletedEvents`, `deltaMode`, `deltaModeAccountLevel` ni `paths.consistencyReferenceDir`, que el motor lee | `edf-synthesis` (modo Colombia) | pendiente | pendiente |
+| HF-134 (AUD-S-F3) | synthesis, curation | P2. `edf-curation` y `edf-synthesis` generan entradas para el mismo GDD compartido y ninguna regla dice cuál se integra; `edf-synthesis` no cita HF-119 ni puede cruzar con el GDD compartido | `edf-synthesis/SKILL.md`; verificador | pendiente | pendiente |
+| HF-135 (AUD-S-F4) | synthesis | P2. La regla «solo campos [C] en `fields[]`» no prevé una clave [P] creada por una decisión registrada que otra etapa necesita: la omitiría sin aviso | `edf-synthesis/SKILL.md` | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 
