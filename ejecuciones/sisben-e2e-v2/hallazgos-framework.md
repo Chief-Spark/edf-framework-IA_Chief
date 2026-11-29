@@ -30,6 +30,7 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-105 (AUD-V-09) | validation | P2. `manifest.json` no registra de qué insumo salió (ruta, sha256) | `render_templates.py` (manifest) | 1.9.18 | f48df0f |
 | HF-106 (Orquestador, BIT-0053/0054) | orquestador | P2. Una pregunta que surge en la auditoría de una etapa ya iniciada y que debe responderse antes de **aprobar** la etapa (no antes de entrar) no tiene representación: marcarla bloqueante dispara la cond. 4 sobre la transición ya habilitada (habría que suspenderla, §3c) | `validar-expediente.py` cond. 4; `references/03` §1 | 1.9.18 | f48df0f |
 | HF-107 (AUD-V-12) | validation, acceptance | P1. El marcador de Validation solo llega a `rejected/files/` si el `filePattern` de Acceptance acepta el mismo nombre (`SparkAcceptor.scala:131`); `verificar-claves.py` no compara los dos patrones | `verificar-claves.py`; ejemplo de Acceptance | pendiente | pendiente |
+| HF-108 (INT-015) | validation | P2. El manifiesto guardaba la ruta del insumo tal como se pasó (absoluta del entorno), contra la nota d1 del checklist; el sha256 del manifiesto dependía de la invocación | `render_templates.py:1239` | Ruta portable (`insumos/<archivo>` o nombre); prueba | 1.9.19 · 4035dc3 |
 
 ## Herramienta de la corrida (HC)
 

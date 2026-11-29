@@ -118,6 +118,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:07:45-05:00
 - **Pedido:** Regenerar propuestas/validation/ con el insumo v1.2.0 y el framework 1.9.18; mismas verificaciones.
+- **Respuesta:** Regenerado con v1.2.0 y 1.9.18: --solo-verificar sin avisos; controles nuevos comprobados (columnas 23 → error; esperado alterado → aviso; filePattern viejo → aviso HF-103); reproducible; HOCON OK; muestra = §15; fixture 26/26 (TRUNCADA_23 con 23 columnas); cambian 4 archivos (filePattern D-05, fixture, Spec con HF-104, manifest con insumo). Sigue abierto el contador de menores (PA-012). Defecto: el manifiesto guarda la ruta absoluta del insumo.
+- **Decisión:** HF-108 corregido en 4035dc3 (1.9.19); regenerar una vez más (solo cambia manifest.json).
+- **Bitácora:** —
+
+## INT-016 · Generador (edf-validation) · regeneración con 1.9.19 · `validation`
+
+- **Cuándo:** 2026-11-29T13:11:08-05:00
+- **Pedido:** Regenerar con 1.9.19 (ruta portable del insumo en el manifest).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
