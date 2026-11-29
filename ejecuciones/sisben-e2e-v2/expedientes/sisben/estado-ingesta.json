@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T16:40:30-05:00",
-    "vista_md_regenerada_en": "2026-11-29T16:40:30-05:00"
+    "actualizado_en": "2026-11-29T16:40:43-05:00",
+    "vista_md_regenerada_en": "2026-11-29T16:40:43-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -531,11 +531,11 @@
           "nombre": "mismo processor de curation_flow corriendo en runMode stock (evidencia del DAG collection-stock)",
           "ruta": "propuestas/curation/src/main/",
           "obligatorio": true,
-          "estado_artefacto": "ausente",
+          "estado_artefacto": "prevalidado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-curation (INT-036): --solo-verificar OK; 12 artefactos; hocon OK; verificar-claves 34 coherentes; suite 141; reproducible; HU §5.3 8/8; Spec = expected 16/16",
+            "reportada_por": "Auditor de Curation (INT-057): ART-040 por referencia a ART-031 (d904d033…) y ART-032 (9c0ae574…) en el Stock compartido de Colombia (PA-017); selección por lineage.fileName (SparkCurator.scala:269-276); NonFatal capturado; lambdaSync no aplica",
             "reportada_en": "2026-11-29"
           }
         }
@@ -1677,7 +1677,7 @@
       "descripcion": "SISBEN entra al Curation Stock compartido de Colombia: una excepción no controlada del processor de SISBEN haría fallar la curación completa de todas las fuentes («Full curation FAILED», SparkCurator.scala:144-149)",
       "nivel": "alto",
       "etapa_afectada": "curation_stock",
-      "mitigacion": "El processor captura NonFatal por evento (auditado, curation.md §7); en el fork: corrida del DAG collection-stock compartido con los aceptados sintéticos de SISBEN junto a los de otra fuente, sin error y con la salida de las demás fuentes igual; plan de reversión: retirar el bloque filePattern de SISBEN del conf compartido",
+      "mitigacion": "El processor captura NonFatal por evento y el motor descarta el evento si algo se escapa (SparkCurator.scala:277-284); queda un LinkageError o la clase ausente en el JAR, que tumbarían el job de todas las fuentes (AUD-C-19): compilar y probar en el fork, correr flow antes de entrar al Stock, desplegar el JAR con el bloque y revertirlos juntos; evidencia: DAG collection-stock compartido con SISBEN y otra fuente sin «Full curation FAILED», evento ilegible que no tumbe el job, reversión probada",
       "estado": "abierto"
     }
   ],
@@ -1685,8 +1685,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0199",
-    "eventos_totales": 199,
+    "ultimo_evento": "BIT-0202",
+    "eventos_totales": 202,
     "append_only": true,
     "retencion_meses": 24
   }

@@ -454,6 +454,6 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:37:50-05:00
 - **Pedido:** Re-auditoría por diferencia.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-040 APROBADO por referencia a ART-031/ART-032 con evidencia diferida (§9): selección por lineage.fileName confirmada (SparkCurator.scala:269-276); NonFatal capturado y el motor descarta el evento (:277-284); lambdaSync no afecta. RG-020 reducido no cerrado (AUD-C-19: LinkageError o clase ausente tumban el job). Evidencia a pedir: DAG collection-stock compartido con SISBEN y otra fuente, evento ilegible, compilación y flow, reversión probada. Nuevo AUD-C-20 (P2: spec §14 da rutas propias y ART-034 marca [C] la ruta de entrada a Pinning).
+- **Decisión:** ART-040 prevalidado; RG-020 con AUD-C-19; AUD-C-20 al dueño de la spec y como [PM] en la próxima versión de ART-034; aprobación de curation_stock al aprobador.
 - **Bitácora:** —
