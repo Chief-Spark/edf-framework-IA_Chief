@@ -133,3 +133,57 @@ Ningún hallazgo es P0. Hay tres P1 que caen fuera de los artefactos generados: 
 2. `edf-analisis` emite el insumo v1.2.0 con AUD-V-01 y, si aplica, AUD-V-07, más la `file_pattern` de la decisión de AUD-V-03. Pasa por aprobación.
 3. Se regenera la propuesta y se repiten V2 a V10: `diff -r` limpio, 26 de 26 en el fixture y muestra = spec §15.
 4. AUD-V-02, 05, 06, 08 y 09 entran a `hallazgos-framework.md` (AUD-V-02 ya está como HF-101).
+
+## 9. Re-auditoría del insumo v1.2.0 (§3c, paso 3)
+
+| Campo | Valor |
+|---|---|
+| Fecha | 2026-11-29 |
+| Objeto | Solo el insumo `EXP/insumos/source-spec-validation.yaml` v1.2.0 (`sha256:541b1a70c7debea4386088bfe35e9eb6ae3463828d6f7b93380882d7669edb1f`), contra la v1.1.0 aprobada en APR-003 (`git show 53dd2f1:…`, `0b373e65…`). Los artefactos ART-011..015 no se dictaminan aquí: se regeneran después |
+| Cambios declarados | AUD-V-01 (TRUNCADA_23 con `columnas_extra: ["X"]`) y D-05 (PA-011, SUP-APR-02 [simulado], opción a: `filePattern` `.*SISBEN_EXPERIAN_\d{6}(\.\d{14}[+-]\d{4})?\.(txt\|TXT)`; la regex de RA-01 no cambia) |
+| Estado del expediente | `analisis` aprobada con `transicion_habilitada = false`; `validation` en `no_iniciada`; ART-010 en `prevalidado` |
+| Scratchpad | `SCR/reaud/` |
+
+### 9.1 Dictamen
+
+**Insumo v1.2.0: APROBADO.** D-05 cambia solo las tres líneas de `filePattern` del HOCON, y AUD-V-01 cambia solo el fixture y su prueba. El motor selecciona el bloque con el patrón nuevo y el processor rechaza con `SISBEN_ERR_024` el archivo sin marca y las variantes `RT_`/`EP_`. El patrón no captura ningún nombre ajeno conocido. La muestra sigue igual a §15 y el fixture da 26 de 26.
+
+El insumo no tiene hallazgos P0 ni P1. Queda un P1 fuera de él (AUD-V-12, contrato con Acceptance), que es condición para cumplir HU §5.1 de punta a punta. AUD-V-04 (spec, contador de menores) sigue abierto y bloquea el cierre de la etapa, no el insumo.
+
+### 9.2 Verificaciones
+
+| # | Verificación | Comando o evidencia | Resultado |
+|---|---|---|---|
+| R1 | Hash | `sha256sum EXP/insumos/source-spec-validation.yaml` | `541b1a70…edb1f` = el reportado |
+| R2 | Diferencia del insumo | `diff SCR/reaud/v110.yaml EXP/insumos/…` (`SCR/reaud/diff-insumo.txt`) | Fuera de los comentarios cambian dos líneas: `file_pattern` (`:79`) y TRUNCADA_23 (`:235`). Nada más |
+| R3 | `--solo-verificar` | `render_templates.py --spec … --solo-verificar` | `source-spec OK (22 campos, 29 códigos).` rc 0, sin avisos |
+| R4 | Efecto aislado de D-05 en lo desplegable | Variante v1.2.0 con el `file_pattern` de v1.1.0 (`SCR/reaud/v120-sin-D05.yaml`), generada con el mismo generador y comparada con `diff -r` contra la generación de v1.2.0 | Solo cambian `validation-configs-sisben.conf:14, :29, :39` (las tres `filePattern`) y los hashes del manifiesto. Ningún `.scala`, catálogo ni lookup cambia |
+| R5 | Efecto de AUD-V-01 | `diff -r SCR/gen SCR/reaud/gen` | Fixture `:24` con 23 columnas (`…;10/01/2026;X`). Hay más cambios en la prueba y el manifiesto (aserciones HF-104 y un bloque `insumo` en el manifiesto) que vienen del **generador actualizado**, no del insumo: con el generador actual, la v1.1.0 ya no pasa (`rc 2`, «columnas = 23 no recorta nada… (HF-101)»), lo que cierra AUD-V-02 |
+| R6 | Selección en el motor | `SparkValidator.scala:176` (`fullPathFileName matches` el `filePattern` del bloque) | Con la ruta completa en `s3://colombia-data/sisben/preparation/prepared/`, el nombre sin marca cumple el patrón nuevo y no cumplía el anterior (`SCR/reaud/nombres.txt`) |
+| R7 | Rechazo por el processor | Recorrido del motor: `:324-331` (instancia el processor; `SISBENFileMetadata` no lanza con un nombre que no cumple, `:298-310`); `:360-366` (cuerpo no vacío); `:384-401` (`validateFilename` → `errorlevelNotIn("1")` falso → marcador `errorInFileName`, −1002, con los `errors` en el evento, `:294-316`); `:1092` (en `validated/` como `<nombre>.errorInFileName.<fileId>`). Réplica: `prevalidar_archivo.py` sobre la muestra renombrada (`SCR/reaud/sin-marca/`) | `MARCADOR errorInFileName`, sin registros leídos, con el código `codigos_especiales.nombre_archivo` = `SISBEN_ERR_024` (`FieldValidators.scala:231-232`). Cumple HU §5.1 («no se lee ningún registro») y RA-01 |
+| R8 | Llegada a `rejected/files/` | `SparkAcceptor.scala:131` (selección por `removeFileExtension(ruta) matches filePattern`), `:153-157`, `:159-183` (rechazo automático del marcador), `:193-200`, `:544-555` (`moveFileToRejected` a `REJECTED_FILES_DIRECTORY`, `:54`) | Ocurre **solo si** el `filePattern` de Acceptance acepta `…/SISBEN_EXPERIAN_202601.txt`. Si no lo acepta: «No acceptance configuration found» (`:144-146`) y el marcador se queda en `validated/` → AUD-V-12 |
+| R9 | `RT_`, `EP_` y otros prefijos | `nombres.py` (replica `info_nombre`/`nombre_valido_el_dia` del generador): 19 nombres | Los `RT_`/`EP_`/`QP_`, con y sin marca, cumplen el `filePattern` (por el `.*`) y **el regex los rechaza** (`SISBEN_ERR_024`): el grupo 1 `()` está vacío y `matches()` se aplica al nombre sin ruta (`FieldValidators.scala:200-204`). Los nombres con periodo de 7 dígitos, otra extensión, `.zip`, marca sin offset, `.inprocess`, `SISBEN_202601.txt` u otra fuente no se seleccionan |
+| R10 | Otras ingestas | Búsqueda de nombres `*SISBEN_EXPERIAN*` en el repositorio | Ninguna otra ingesta usa nombres que terminen en `SISBEN_EXPERIAN_AAAAMM[.marca].txt`. No puedo verificar el orden de los bloques en el inner del fork (`find` toma el primero, `:176`), porque no está en el repositorio (AUD-V-13) |
+| R11 | Muestra frente a §15 | `prevalidar_archivo.py … --hoy 2026-11-17` y `2026-11-29` | 21 / 1 filtrado / 20 / 1 sev. 1 (`ERR_016`) / 0 duplicados / RQS 0.95 / acepta 19: **igual a §15** |
+| R12 | Fixture frente a `esperado` | Generación v1.2.0 + `prevalidar_archivo.py --lookups … --hoy 2026-02-05 --detalle` + `comparar_fixture.py` (`SCR/reaud/comparacion-fixture.txt`) | **26 de 26 OK**; TRUNCADA_23 con 23 columnas → `SISBEN_ERR_026` |
+| R13 | HOCON | `verificar_hocon.py --generado SCR/reaud/gen …` (pyhocon desde los wheels por `PYTHONPATH`) | `HOCON OK`; `filePattern` nuevo en el bloque, `validate[]` y `metrics[]` |
+| R14 | Suite de la skill | `python3 -m pytest -q -p no:cacheprovider .kiro/skills/edf-validation` (con pyhocon) | 244 passed |
+
+### 9.3 Estado de los hallazgos anteriores
+
+| ID | Estado |
+|---|---|
+| AUD-V-01 | **Cerrado** en el insumo (R5, R12). Falta regenerar ART-013/015 |
+| AUD-V-02 | **Cerrado** en el framework: el generador rechaza la v1.1.0 con la cita HF-101 (R5) |
+| AUD-V-03 | **Cerrado** en el insumo por D-05 (R6, R7, R9). El cierre de punta a punta depende de AUD-V-12. La decisión es SUP-APR-02 [simulada]; el dueño de la spec debe confirmarla y llevar D-05 al Anexo A (insumo `:28-34`) |
+| AUD-V-04 | **Abierto** (spec). No es objeto de este insumo; sigue bloqueando el cierre de la etapa |
+| AUD-V-07 | Abierto (P2): VAL-SP01 y VAL-PA04 siguen sin `supuestos_resueltos` en la v1.2.0 |
+| AUD-V-05, 06, 08, 09 | Del framework: los resuelve el lote del framework, no el insumo. La aserción HF-104 y el bloque `insumo` del manifiesto (R5) apuntan a AUD-V-08 y AUD-V-09 |
+
+### 9.4 Hallazgos nuevos
+
+| ID | Clasificación | Sev. | Hallazgo | Evidencia | Corrección propuesta |
+|---|---|:-:|---|---|---|
+| AUD-V-12 | framework | P1 | Contrato Validation → Acceptance. Con D-05, el marcador del archivo sin marca llega a Acceptance como `…/SISBEN_EXPERIAN_202601.txt.errorInFileName.<fileId>`, y el motor lo cruza con el `filePattern` de Acceptance después de quitarle dos extensiones, es decir, como `…/SISBEN_EXPERIAN_202601.txt`. La forma de ejemplo de la skill de Acceptance (`.*<NOMBRE>_\d{6}\.\d{14}[+-]\d{4}\.txt`) no lo acepta, y entonces el archivo nunca llega a `rejected/files/`. Ni `tools/verificar-claves.py` ni la skill de Acceptance cruzan el `filePattern` entre etapas | `SparkValidator.scala:309`, `:1092`; `SparkAcceptor.scala:131`, `:144-146`, `:153-157`, `:544-555`; `.kiro/skills/edf-acceptance/SKILL.md:144`; `tools/verificar-claves.py` (sin `filePattern`) | El insumo de Acceptance debe llevar D-05 (marca opcional y `TXT`) y un caso de prueba con el marcador sin marca de tiempo. El framework debe agregar a `verificar-claves.py` que el `filePattern` de Acceptance acepte todo nombre que acepta el de Validation |
+| AUD-V-13 | spec | P2 | El `.*` inicial y la marca opcional hacen que SISBEN reciba y rechace con `SISBEN_ERR_024` cualquier archivo cuyo nombre termine en `SISBEN_EXPERIAN_AAAAMM.txt`, incluido un posible `QP_…` del proceso QP (otra ingesta, HU §2), cuyo nombre las fuentes no fijan. Antes el riesgo ya existía para los nombres con marca; D-05 lo extiende a los nombres sin marca. Además, el primer bloque del inner que coincida gana (`SparkValidator.scala:176`), y el inner del fork no está disponible | R9, R10; `hu-sisben.md:29`; `SparkValidator.scala:176` | El dueño de la spec confirma el nombre de los archivos QP y que no llegan a `sisben/preparation/prepared/`. Si llegan, anclar el `filePattern` a la ruta de entrada de spec §14. El ingeniero revisa el orden de los bloques al fusionar el inner |
+| AUD-V-14 | framework | P2 | Registro del expediente. ART-010 está en `prevalidado` con el texto de la v1.2.0 (`541b1a70…`), pero su `hash` sigue siendo el de la v1.1.0 (`0b373e65…`), así que el registro no dice qué versión se va a aprobar | `EXP/estado-ingesta.json` (ART-010); `EXP/bitacora.md:1080` | El Orquestador registra el hash propuesto (`541b1a70…`) y conserva `0b373e65…` solo en APR-003 |

@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T13:01:46-05:00",
-    "vista_md_regenerada_en": "2026-11-29T13:00:22-05:00"
+    "actualizado_en": "2026-11-29T13:05:52-05:00",
+    "vista_md_regenerada_en": "2026-11-29T13:05:52-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -884,6 +884,18 @@
       "resuelta_en": null,
       "respuesta": "[SIMULADO · SIM-DEV-01, parcial] El contador no es salida de Validation: Log_Sisben es reporting estándar (spec §14, HU R-27, §2); el paso «el log incrementa» de HU §5.1 no se verifica en Validation (desviación aceptada). Queda abierto cómo separa el reporting los menores de las líneas vacías (el motor no los distingue; un indicador «filtrados» no cumple RF-02 y cambiaría spec §5/§14). Dueños: PO, dueño del reporting estándar y dueño de la spec. Sin cambios al motor.",
       "ref_bitacora": "BIT-0054"
+    },
+    {
+      "id": "PA-013",
+      "pregunta": "Con el filePattern ampliado (D-05), un archivo QP_SISBEN_EXPERIAN_AAAAMM.txt (si QP usara ese nombre) se seleccionaría como SISBEN y se rechazaría con ERR_024. ¿Cuál es el nombre de los archivos de QP, o se ancla el patrón a la ruta de entrada de spec §14?",
+      "origen": "Auditor de Validation (INT-013): AUD-V-13",
+      "etapa_afectada": "validation",
+      "bloqueante": false,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T13:05:52-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0068"
     }
   ],
   "riesgos": [
@@ -980,8 +992,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0067",
-    "eventos_totales": 67,
+    "ultimo_evento": "BIT-0070",
+    "eventos_totales": 70,
     "append_only": true,
     "retencion_meses": 24
   }

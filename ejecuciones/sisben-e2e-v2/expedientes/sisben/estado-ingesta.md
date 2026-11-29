@@ -1,6 +1,6 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T13:00:22-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T13:05:52-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
@@ -9,7 +9,7 @@
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 66 eventos, último BIT-0066 |
+| Bitácora | 70 eventos, último BIT-0070 |
 
 ## Etapas
 
@@ -32,7 +32,7 @@
 | analisis | ART-002 | mapeo-campos.md (todos los campos) | `aprobado` | sha256:739291c83f2b |
 | analisis | ART-003 | dependencias.md | `aprobado` | sha256:a562aeb9274f |
 | analisis | ART-004 | plan-de-ruta.md | `aprobado` | sha256:736315a33e02 |
-| validation | ART-010 | insumo: source-spec-validation.yaml (edf-analisis) | `propuesto` | sha256:0b373e6536aa |
+| validation | ART-010 | insumo: source-spec-validation.yaml (edf-analisis) | `prevalidado` | sha256:0b373e6536aa |
 | validation | ART-011 | SISBENValidationProcessor.scala + Spec, ValidatedEvent, FileMetadata | `prevalidado` | — |
 | validation | ART-012 | Capa A: FieldSpec, FieldValidators, FieldValidatorsSpec | `prevalidado` | — |
 | validation | ART-013 | SISBENValidationProcessorSpec + fixture y catalogos sinteticos + codigos-error-<fuente>.csv | `prevalidado` | — |
@@ -83,6 +83,7 @@
 - PA-010 (abierta, no bloqueante): Si Acceptance rechaza un delta (FQS < 0,90) o un registro, ¿el DNP reenvía esas novedades? Los archivos RT están fuera de alcance.
 - PA-011 (resuelta, no bloqueante): Archivo sin marca de tiempo (SISBEN_EXPERIAN_202601.txt): no cumple el filePattern de spec §2, el motor no lo procesa ni emite ERR_024 y queda en prepared/; HU R-01 y §5.1 se contradicen. ¿(a) se amplía el filePattern para que el processor lo rechace con ERR_024, o (b) se reescribe el escenario de HU §5.1?
 - PA-012 (abierta, no bloqueante): Contador «REGISTROS MENORES DE EDAD» (HU §5.1, spec §5 RF-02 y §14): el motor descarta las filas filtradas sin contarlas y ningún artefacto lo produce. ¿De dónde sale el contador: reporting estándar con un indicador «filtrados» (menores + líneas vacías), una separación definida por la spec, o una extensión del motor?
+- PA-013 (abierta, no bloqueante): Con el filePattern ampliado (D-05), un archivo QP_SISBEN_EXPERIAN_AAAAMM.txt (si QP usara ese nombre) se seleccionaría como SISBEN y se rechazaría con ERR_024. ¿Cuál es el nombre de los archivos de QP, o se ancla el patrón a la ruta de entrada de spec §14?
 
 ## Riesgos
 

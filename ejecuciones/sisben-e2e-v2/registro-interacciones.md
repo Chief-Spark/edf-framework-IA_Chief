@@ -102,6 +102,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:01:46-05:00
 - **Pedido:** Re-auditar el insumo v1.2.0: AUD-V-01 y D-05 (filePattern).
+- **Respuesta:** ART-010 v1.2.0 APROBADO (§9): solo cambian file_pattern y TRUNCADA_23; entre los desplegables solo las 3 líneas filePattern; el archivo sin marca se selecciona (SparkValidator.scala:176) y recibe marcador errorInFileName con SISBEN_ERR_024; RT_/EP_/QP_ pasan el filePattern y los rechaza RA-01; muestra = §15; fixture 26/26; suite 244. Nuevos: AUD-V-12 (P1 framework: el filePattern de Acceptance debe cubrir el de Validation; verificar-claves no lo cruza), AUD-V-13 (P2 spec: nombre del archivo QP), AUD-V-14 (P2: el hash registrado es el de la v1.1.0 hasta la nueva aprobación, §3c paso 1). Siguen AUD-V-04 y AUD-V-07.
+- **Decisión:** AUD-V-12 → HF-107 (y condición para el insumo de Acceptance); AUD-V-13 a pregunta no bloqueante; pasar al aprobador la re-aprobación del insumo y la transición (§3c pasos 3-4).
+- **Bitácora:** —
+
+## INT-014 · Aprobador simulado SIM-DEV-01 (v2) · `validation`
+
+- **Cuándo:** 2026-11-29T13:05:52-05:00
+- **Pedido:** §3c pasos 3-4: re-aprobar ART-010 v1.2.0 y la transición analisis → validation.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
