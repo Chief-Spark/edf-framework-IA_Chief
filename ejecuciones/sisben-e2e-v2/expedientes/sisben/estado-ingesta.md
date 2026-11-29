@@ -1,23 +1,23 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T13:35:13-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T13:36:33-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
 |---|---|
-| Etapa actual | `validation` |
+| Etapa actual | `acceptance` |
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 103 eventos, último BIT-0103 |
+| Bitácora | 109 eventos, último BIT-0109 |
 
 ## Etapas
 
 | # | Etapa | Estado | Riesgo | Artefactos aprobados | Aprobación | Transición |
 |---|---|---|---|---|---|---|
 | 0 | Analisis de Requerimiento y Contexto | `aprobada` | bajo | 4/4 | APR-006 | ✅ |
-| 1 | Validation | `aprobada` | medio | 6/6 | APR-008 | 🔒 |
-| 2 | Acceptance | `no_iniciada` | medio | 0/4 | — | 🔒 |
+| 1 | Validation | `aprobada` | medio | 6/6 | APR-010 | ✅ |
+| 2 | Acceptance | `en_progreso` | medio | 1/4 | — | 🔒 |
 | 3 | Curation - Flow | `no_iniciada` | medio | 0/5 | — | 🔒 |
 | 4 | Curation - Stock | `no_iniciada` | medio | 0/1 | — | 🔒 |
 | 5 | Pinning | `no_iniciada` | alto | 0/4 | — | 🔒 |
@@ -38,7 +38,7 @@
 | validation | ART-013 | SISBENValidationProcessorSpec + fixture y catalogos sinteticos + codigos-error-<fuente>.csv | `aprobado` | sha256:143e90a3433b |
 | validation | ART-014 | HOCON aditivo: validation-configs-<fuente>.conf, lookups-<fuente>.conf | `aprobado` | sha256:189a7f050511 |
 | validation | ART-015 | manifest.json | `aprobado` | sha256:a8acf157b69d |
-| acceptance | ART-020 | insumo: source-spec-acceptance.yaml (edf-analisis) | `prevalidado` | — |
+| acceptance | ART-020 | insumo: source-spec-acceptance.yaml (edf-analisis) | `aprobado` | sha256:cdba97f1eb49 |
 | acceptance | ART-021 | bloque HOCON de la ingesta (fileActions, recordAcceptance; umbral 0.90 parametrizable) | `ausente` | — |
 | acceptance | ART-022 | condiciones con nombre (fileConditions[]) | `ausente` | — |
 | acceptance | ART-023 | AcceptanceExpressionsSpec + fixture de eventos validados sinteticos | `ausente` | — |
@@ -72,6 +72,8 @@
 | APR-006 | transicion | analisis → validation | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0073 |
 | APR-007 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0085 |
 | APR-008 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0087 |
+| APR-009 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0105 |
+| APR-010 | transicion | validation → acceptance | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0106 |
 
 ## Preguntas abiertas
 

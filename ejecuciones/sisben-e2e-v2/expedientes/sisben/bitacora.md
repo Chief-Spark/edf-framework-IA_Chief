@@ -1769,3 +1769,105 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0104 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | preguntas_abiertas de acceptance: PA-010, PA-015 y PA-016 (no bloqueantes), para que la etapa muestre sus preguntas vigentes |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:36:32-05:00 |
+| **Por qué** | AUD-A-11; condición 2 del aprobador (INT-026) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 |
+| **Corrige** | BIT-0102 |
+
+---
+
+## BIT-0105 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-009 (artefacto): ART-020 source-spec-acceptance.yaml v1.1.0 (insumo de Acceptance) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:36:32-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] §6.1: ningún valor desplegable cambia frente a la v1.0.0; HOCON igual byte a byte (§6.2); simulación 9/9 y 2/2; cruce HF-107 150/150 (condición 2 de APR-006 cumplida); verificar-claves coherente; fixture sintético sin PII. Re-auditoría §6.5 APROBADO sin P0/P1. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-020 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0106 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-010 (transicion): Transición validation → acceptance con evidencia diferida de Validation (references/03 §3b paso 3) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:36:32-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist: c1 cumple (APR-008, diferida); c2 con esta aprobación; c3 cumple (ART-020 aprobado, APR-009); c4 cumple (en validation PA-012/PA-013 y en acceptance PA-010/015/016, ninguna bloqueante; PA-014 resuelta); c5 cumple por §3b (observada null, RG-012 abierto); c6 cumple: Validation no se ejecutó en el pipeline y se avanza con evidencia diferida; impacto en otras ingestas: solo un bloque aditivo con filePattern limitado a SISBEN_EXPERIAN_ (QP en PA-013); reversión: retirar el bloque o §3c; no afectación estática por el cruce 150/150, dinámica pendiente en RG-012. Sin elevadores nuevos (reusePin y umbral 0.90 sin cambios). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-020 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 3 |
+| **Corrige** | — |
+
+---
+
+## BIT-0107 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `validation` → estado `aprobada` · transicion_habilitada=True |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:36:33-05:00 |
+| **Por qué** | Transición validation → acceptance aprobada (APR-010, diferida); regla 7a |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0108 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `acceptance` → estado `en_progreso` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:36:33-05:00 |
+| **Por qué** | Transición habilitada (APR-010) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0109 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:36:33-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

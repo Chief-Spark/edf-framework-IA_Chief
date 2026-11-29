@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T13:35:13-05:00",
-    "vista_md_regenerada_en": "2026-11-29T13:35:13-05:00"
+    "actualizado_en": "2026-11-29T13:36:33-05:00",
+    "vista_md_regenerada_en": "2026-11-29T13:36:33-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -40,7 +40,7 @@
       "joblogs": "s3://colombia-data/sisben/reports/logs/"
     }
   },
-  "etapa_actual": "validation",
+  "etapa_actual": "acceptance",
   "etapas": [
     {
       "id": "analisis",
@@ -250,7 +250,7 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": "APR-008",
+      "ref_aprobacion": "APR-010",
       "preguntas_abiertas": [],
       "riesgos": [
         "RG-005",
@@ -258,7 +258,7 @@
         "RG-011",
         "RG-012"
       ],
-      "transicion_habilitada": false,
+      "transicion_habilitada": true,
       "checklist_bloqueo": {
         "c1_etapa_previa_aprobada": true,
         "c2_aprobacion_registrada": true,
@@ -281,7 +281,7 @@
       "dag_airflow": "acceptance-curation-flow",
       "clasificacion_compromiso": "aceptacion",
       "riesgo_tipico": "medio",
-      "estado": "no_iniciada",
+      "estado": "en_progreso",
       "depende_de": [
         "validation"
       ],
@@ -292,14 +292,15 @@
           "nombre": "insumo: source-spec-acceptance.yaml (edf-analisis)",
           "ruta": "insumos/source-spec-acceptance.yaml",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "riesgo": "medio",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Analista (INT-023): v1.1.0 (cdba97f1…): SUP-APR-03, AUD-A-05/08/09, caso solo menores; HOCON igual a v1.0.0; --audit rc 0; simular_decision 9/9 y 2/2; muestra acepta 19; hocon_check OK; verificar-claves coherente; suite 170",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:cdba97f1eb49679b6e1a40764aadce66c4b6209498a3ef1993c42658febaab72"
         },
         {
           "id": "ART-021",
@@ -341,12 +342,28 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [],
+      "preguntas_abiertas": [
+        "PA-010",
+        "PA-015",
+        "PA-016"
+      ],
       "riesgos": [
         "RG-006",
         "RG-013"
       ],
-      "transicion_habilitada": false
+      "transicion_habilitada": false,
+      "checklist_bloqueo": {
+        "c1_etapa_previa_aprobada": true,
+        "c2_aprobacion_registrada": true,
+        "c3_dependencias_satisfechas": true,
+        "c4_sin_preguntas_bloqueantes": true,
+        "c5_evidencia_pipeline": true,
+        "c6_justificacion_si_riesgo_alto": true,
+        "resultado": "habilitada",
+        "condiciones_fallidas": [],
+        "evaluado_en": "2026-11-29T13:36:32-05:00"
+      },
+      "iniciada_en": "2026-11-29T13:36:33-05:00"
     },
     {
       "id": "curation_flow",
@@ -876,6 +893,61 @@
       ],
       "resultado": "aplicado",
       "ref_bitacora": "BIT-0087"
+    },
+    {
+      "id": "APR-009",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-020"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T13:36:32-05:00",
+      "riesgo": "medio",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] §6.1: ningún valor desplegable cambia frente a la v1.0.0; HOCON igual byte a byte (§6.2); simulación 9/9 y 2/2; cruce HF-107 150/150 (condición 2 de APR-006 cumplida); verificar-claves coherente; fixture sintético sin PII. Re-auditoría §6.5 APROBADO sin P0/P1.",
+      "condiciones": [
+        "La aprobación cita el hash sha256:cdba97f1eb49679b6e1a40764aadce66c4b6209498a3ef1993c42658febaab72, registrado en ART-020 antes de aprobar (AUD-A-10)",
+        "D-A01 (filePattern igual al de Validation) depende de SUP-APR-02; si el dueño de la spec elige (b) en PA-011, D-A01 se revierte junto con D-05 por §3c en los dos insumos",
+        "SUP-T2-001 depende de SUP-APR-03 (PA-014, opción a); si el PO elige (b), §3c con riesgo alto porque cambia accept (06 §2.2)",
+        "PA-015 y PA-016 (no bloqueantes), RG-006 y RG-013 siguen abiertos; HF-109..111 los corrigió 1.9.21 (9574ae6); si cambia la generación, se revisa por §3d o §3d-bis",
+        "SUP-T2-002 y SUP-T2-003 (en comentarios, HF-110) se copian en la entrega con su dueño"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0105"
+    },
+    {
+      "id": "APR-010",
+      "tipo": "transicion",
+      "desde_etapa": "validation",
+      "hacia_etapa": "acceptance",
+      "artefactos": [
+        "ART-020"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T13:36:32-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Checklist: c1 cumple (APR-008, diferida); c2 con esta aprobación; c3 cumple (ART-020 aprobado, APR-009); c4 cumple (en validation PA-012/PA-013 y en acceptance PA-010/015/016, ninguna bloqueante; PA-014 resuelta); c5 cumple por §3b (observada null, RG-012 abierto); c6 cumple: Validation no se ejecutó en el pipeline y se avanza con evidencia diferida; impacto en otras ingestas: solo un bloque aditivo con filePattern limitado a SISBEN_EXPERIAN_ (QP en PA-013); reversión: retirar el bloque o §3c; no afectación estática por el cruce 150/150, dinámica pendiente en RG-012. Sin elevadores nuevos (reusePin y umbral 0.90 sin cambios).",
+      "condiciones": [
+        "Evidencia diferida: se habilita porque Validation se aprobó con evidencia diferida (APR-008); RG-012 sigue abierto y bloquea la integración al fork y la certificación de Validation y de Acceptance, que lo citan",
+        "Se registra después de la aprobación de ART-020 (APR-009) y de la corrección de AUD-A-11; acceptance pasa a en_progreso",
+        "Ningún artefacto ART-021..023 se aprueba sin la auditoría de su generación",
+        "PA-013: antes de fusionar el inner, el ingeniero verifica el orden de los bloques (APR-006, condición 3)",
+        "SUP-APR-02 y SUP-APR-03 [simulados] los confirman sus dueños reales antes de certificar",
+        "RG-005, RG-007 y RG-011 (Validation) y RG-006 y RG-013 (Acceptance) se citan en la aprobación de la etapa acceptance"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0106"
     }
   ],
   "preguntas_abiertas": [
@@ -1182,8 +1254,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0103",
-    "eventos_totales": 103,
+    "ultimo_evento": "BIT-0109",
+    "eventos_totales": 109,
     "append_only": true,
     "retencion_meses": 24
   }

@@ -206,6 +206,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:35:13-05:00
 - **Pedido:** Aprobar ART-020 v1.1.0 y la transición validation → acceptance (alto, §3b paso 3).
+- **Respuesta:** Aprueba ART-020 v1.1.0 (medio, 5 condiciones) y la transición validation → acceptance (alto, §3b paso 3; c1..c6 cumplen; c6 con impacto, reversión y no afectación).
+- **Decisión:** AUD-A-11 corregido (BIT-0104); APR-009 y APR-010 registradas; acceptance en_progreso; generación de Acceptance.
+- **Bitácora:** —
+
+## INT-027 · Generador (edf-acceptance) · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:36:42-05:00
+- **Pedido:** Generar propuestas/acceptance/ desde ART-020 v1.1.0 con 1.9.21; --audit, simulador, hocon_check, checklist, reproducibilidad, HU §5.2.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
