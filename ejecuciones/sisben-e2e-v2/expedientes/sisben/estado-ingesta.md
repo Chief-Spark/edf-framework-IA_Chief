@@ -1,6 +1,6 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T12:04:11-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T12:18:52-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
@@ -9,7 +9,7 @@
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 9 eventos, último BIT-0009 |
+| Bitácora | 23 eventos, último BIT-0023 |
 
 ## Etapas
 
@@ -28,11 +28,11 @@
 
 | Etapa | ID | Nombre | Estado | Hash |
 |---|---|---|---|---|
-| analisis | ART-001 | contexto-ingesta.md | `ausente` | — |
-| analisis | ART-002 | mapeo-campos.md (todos los campos) | `ausente` | — |
-| analisis | ART-003 | dependencias.md | `ausente` | — |
-| analisis | ART-004 | plan-de-ruta.md | `ausente` | — |
-| validation | ART-010 | insumo: source-spec-validation.yaml (edf-analisis) | `ausente` | — |
+| analisis | ART-001 | contexto-ingesta.md | `prevalidado` | — |
+| analisis | ART-002 | mapeo-campos.md (todos los campos) | `prevalidado` | — |
+| analisis | ART-003 | dependencias.md | `prevalidado` | — |
+| analisis | ART-004 | plan-de-ruta.md | `prevalidado` | — |
+| validation | ART-010 | insumo: source-spec-validation.yaml (edf-analisis) | `prevalidado` | — |
 | validation | ART-011 | SISBENValidationProcessor.scala + Spec, ValidatedEvent, FileMetadata | `ausente` | — |
 | validation | ART-012 | Capa A: FieldSpec, FieldValidators, FieldValidatorsSpec | `ausente` | — |
 | validation | ART-013 | SISBENValidationProcessorSpec + fixture y catalogos sinteticos + codigos-error-<fuente>.csv | `ausente` | — |
@@ -70,6 +70,13 @@
 - PA-001 (resuelta, no bloqueante): Pinning de SISBEN (spec §11 y R-24 1.0.2): ¿la «prioridad 2 por nombre con NearNeighborKeys» describe al ColombiaIdentityMatcher?
 - PA-002 (resuelta, no bloqueante): Herencia de PIN de SISBEN: ¿job propio con reusePin = false, job compartido de Colombia o reusePin = true con pinnedReferenceDir propio?
 - PA-003 (resuelta, no bloqueante): R-26 (1.0.2): ¿cómo se cumple que la sección #sisben solo exista para los PIN del archivo vigente, si quien deja de venir no genera eventos? (opciones A inferDelete, B voidIndicator, C fuera de Oxygen, D enricher)
+- PA-004 (abierta, bloqueante): ¿#sisben debe publicar idEstado para que el XPM muestre una salida (Estado = 10, 40-91), o la salida solo se ve como actualización de los 6 atributos de §13?
+- PA-005 (abierta, bloqueante): ¿Un registro con marca = 1 (EXCLUIDO DE PUBLICACION) llega a #sisben como cualquier otro, o es una salida que el XPM debe reflejar u ocultar? (R-02 lo cuenta como cambio de estado; el catálogo 203 lo define como MARCA; R-11: la marca no filtra)
+- PA-006 (abierta, bloqueante): Sin where (JDK 17), ¿qué campo que solo emite SISBEN ordena la sección (plugin.recentBy con defaultValue), u otro mecanismo de separación por fuente que decida el PO?
+- PA-007 (abierta, bloqueante): Sin where, un PIN sin eventos SISBEN recibe #sisben con nulos, pero §13 dice «para todo PIN con eventos SISBEN». ¿Es aceptable o se exige que no la reciban?
+- PA-008 (abierta, bloqueante): Si standardizedIdName queda nulo, ¿se publica null (spec §10.1/§10.4) o se omite la clave (steering 11 §3)?
+- PA-009 (abierta, bloqueante): ¿Quién hace la validación BDIIREGI → PENDIENTE_VALIDACION_REGIS / compra RNEC (HU §5.4, spec §11)? No está en la condición de unión ni en el matcher.
+- PA-010 (abierta, no bloqueante): Si Acceptance rechaza un delta (FQS < 0,90) o un registro, ¿el DNP reenvía esas novedades? Los archivos RT están fuera de alcance.
 
 ## Riesgos
 
@@ -77,3 +84,9 @@
 |---|---|---|---|---|
 | RG-001 | alto | analisis | abierto | El analisis produce un mapeo incompleto por specs ambiguas; el contexto defectuoso se arrastra a las etapas siguientes. |
 | RG-002 | alto | pinning | abierto | reusePIN mal declarado en una ingesta nueva corrompe la asignacion de PIN. |
+| RG-003 | alto | pinning | abierto | Mismo documento con un nombre que no coincide ni parcialmente → PIN nuevo duplicado (brief §6.3); medirlo en demo |
+| RG-004 | alto | pinning | abierto | Verificación diferida del matcher de Colombia: su comportamiento es [P], leído en código fuera del repositorio y nunca ejecutado (references/03 §3e) |
+| RG-005 | medio | validation | abierto | Una salida sin Grupo/Nivel (ambos sev. 1) se rechazaría y no llegaría al XPM; ni la muestra ni el fixture tienen un Estado válido distinto de 0 |
+| RG-006 | alto | acceptance | abierto | En un delta, una novedad rechazada no la repone el archivo siguiente (PA-010) |
+| RG-007 | medio | validation | abierto | ~28M registros por archivo (spec §1) es el tamaño de toda la población y no cuadra con un delta |
+| RG-008 | alto | state_calculation | abierto | Choques de nombres en el foundation y el calculation compartidos; NAMES/BEST NAME «sin cambios» depende de las claves que lea la configuración del fork |

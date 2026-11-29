@@ -15,6 +15,13 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-90 (fusión) | acceptance | P0. Nada impedía `inferDelete` habilitado con archivo delta (borraría a los ausentes) | `Pregunta-R26.md` §7 | Error del generador con `delta` o sin `tipo_carga` | 4909846 |
 | HF-91 (fusión) | synthesis | P1. Igual para `shouldFilterDeletedEvents = true` | ídem | Hallazgo del verificador; ruta HOCON [PM] | 4909846 |
 | HF-92 (fusión) | analisis, acceptance | P2. Fuentes «Full Load / no hay delta» y «se supone inferDelete» vigentes | `curation-pinning-sisben.md`, `especificacion-sisben.md` | Marcadas [S]; QP en el glosario | 4909846 |
+| HF-93 (INT-001 #1) | orquestador | P1. La semilla aún dice «CALCULATED solo sobre campos Foundation (HF-77)» en ART-071 y cita «Nashorn OQ-TR-2» en ART-073, contra HF-88 | `estado-ingesta.seed.json:504,521` | pendiente | pendiente |
+| HF-94 (INT-001 #2) | steering | P1. `reusePIN = false` como regla [C] para toda ingesta nueva, contra un job compartido con `reusePin = true` | `02-lexico-edf.md:152`, `03-pipeline.md:121`, `07-contratos-frontera.md:127`, prompt `00:24` | pendiente | pendiente |
+| HF-95 (INT-001 #3) | steering | P2. `07:126` da [C] la validación binaria contra BDIIREGI; `edf-pinning/references/decisiones-pendientes.md:27` dice que no hay implementación | `07:126` | pendiente | pendiente |
+| HF-96 (INT-001 #4) | analisis | P2. `deteccion-ambiguedades.md` no tiene paso para JDK 17 (separación por fuente sin `where`, secciones nulas) | `:116-117` | pendiente | pendiente |
+| HF-97 (INT-001 #5) | analisis | P2. La plantilla de contexto omite columnas de supuestos (04 §6) y nivel/etapa de riesgos | `contexto-ingesta.md.tpl:49,59` | pendiente | pendiente |
+| HF-98 (INT-001 #6) | analisis | P2. La plantilla de mapeo no tiene sitio para los campos que agrega el proceso | `mapeo-campos.md.tpl:9,27` | pendiente | pendiente |
+| HF-99 (INT-001 #7) | analisis | P2. `SKILL.md` indica `verificar-*.py <ingesta-id>` sin `--dir` (corrida fuera de la raíz) | `edf-analisis/SKILL.md:105-106` | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

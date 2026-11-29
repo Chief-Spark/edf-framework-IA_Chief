@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T12:04:11-05:00",
-    "vista_md_regenerada_en": "2026-11-29T12:04:11-05:00"
+    "actualizado_en": "2026-11-29T12:18:52-05:00",
+    "vista_md_regenerada_en": "2026-11-29T12:18:52-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -61,9 +61,15 @@
           "nombre": "contexto-ingesta.md",
           "ruta": "analisis/contexto-ingesta.md",
           "obligatorio": true,
-          "estado_artefacto": "ausente",
+          "estado_artefacto": "prevalidado",
           "riesgo": null,
-          "hash": null
+          "hash": null,
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Analista (INT-001): plantillas de edf-analisis; detección de ambigüedades con las preguntas de 1.9.16; verificar-insumos-etapa0 OK",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-002",
@@ -71,9 +77,15 @@
           "nombre": "mapeo-campos.md (todos los campos)",
           "ruta": "analisis/mapeo-campos.md",
           "obligatorio": true,
-          "estado_artefacto": "ausente",
+          "estado_artefacto": "prevalidado",
           "riesgo": null,
-          "hash": null
+          "hash": null,
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Analista (INT-001): plantillas de edf-analisis; detección de ambigüedades con las preguntas de 1.9.16; verificar-insumos-etapa0 OK",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-003",
@@ -81,9 +93,15 @@
           "nombre": "dependencias.md",
           "ruta": "analisis/dependencias.md",
           "obligatorio": true,
-          "estado_artefacto": "ausente",
+          "estado_artefacto": "prevalidado",
           "riesgo": null,
-          "hash": null
+          "hash": null,
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Analista (INT-001): plantillas de edf-analisis; detección de ambigüedades con las preguntas de 1.9.16; verificar-insumos-etapa0 OK",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-004",
@@ -91,9 +109,15 @@
           "nombre": "plan-de-ruta.md",
           "ruta": "analisis/plan-de-ruta.md",
           "obligatorio": true,
-          "estado_artefacto": "ausente",
+          "estado_artefacto": "prevalidado",
           "riesgo": null,
-          "hash": null
+          "hash": null,
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Analista (INT-001): plantillas de edf-analisis; detección de ambigüedades con las preguntas de 1.9.16; verificar-insumos-etapa0 OK",
+            "reportada_en": "2026-11-29"
+          }
         }
       ],
       "evidencia_pipeline": {
@@ -130,7 +154,14 @@
           "nombre": "insumo: source-spec-validation.yaml (edf-analisis)",
           "ruta": "insumos/source-spec-validation.yaml",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "riesgo": "medio",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Analista (INT-001): Anexo A byte a byte; --solo-verificar OK (22 campos, 29 códigos); prevalidar_archivo coincide con spec §15 (21/1/20, RQS 0.95, 19 aceptados)",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-011",
@@ -191,7 +222,10 @@
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
       "preguntas_abiertas": [],
-      "riesgos": [],
+      "riesgos": [
+        "RG-005",
+        "RG-007"
+      ],
       "transicion_habilitada": false
     },
     {
@@ -256,7 +290,9 @@
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
       "preguntas_abiertas": [],
-      "riesgos": [],
+      "riesgos": [
+        "RG-006"
+      ],
       "transicion_habilitada": false
     },
     {
@@ -322,7 +358,9 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [],
+      "preguntas_abiertas": [
+        "PA-008"
+      ],
       "riesgos": [],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null
@@ -418,9 +456,13 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [],
+      "preguntas_abiertas": [
+        "PA-009"
+      ],
       "riesgos": [
-        "RG-002"
+        "RG-002",
+        "RG-003",
+        "RG-004"
       ],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null
@@ -533,8 +575,15 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [],
-      "riesgos": [],
+      "preguntas_abiertas": [
+        "PA-004",
+        "PA-005",
+        "PA-006",
+        "PA-007"
+      ],
+      "riesgos": [
+        "RG-008"
+      ],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null
     }
@@ -576,6 +625,90 @@
       "resuelta_en": "2026-11-29T12:04:10-05:00",
       "respuesta": "Ninguna opción: el archivo mensual es un delta (solo registros nuevos o modificados). Cada corte agrega o modifica; no quita. Quien no viene conserva lo último cargado hasta que un archivo posterior lo modifique o un proceso QP lo bloquee. Las salidas del DNP llegan como cambio de Estado (10, 40 a 91). QP (bloqueos permanentes o temporales) es otra ingesta, fuera de alcance. Restricción ya decidida: State Calculation corre en JDK 17 (sin CALCULATED ni where). HU/spec 1.0.3 lo recogen.",
       "ref_bitacora": "BIT-0007"
+    },
+    {
+      "id": "PA-004",
+      "pregunta": "¿#sisben debe publicar idEstado para que el XPM muestre una salida (Estado = 10, 40-91), o la salida solo se ve como actualización de los 6 atributos de §13?",
+      "origen": "Analista (edf-analisis), INT-001: R-02, R-26 y §13 de la spec 1.0.3",
+      "etapa_afectada": "state_calculation",
+      "bloqueante": true,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T12:18:51-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0010"
+    },
+    {
+      "id": "PA-005",
+      "pregunta": "¿Un registro con marca = 1 (EXCLUIDO DE PUBLICACION) llega a #sisben como cualquier otro, o es una salida que el XPM debe reflejar u ocultar? (R-02 lo cuenta como cambio de estado; el catálogo 203 lo define como MARCA; R-11: la marca no filtra)",
+      "origen": "Analista (edf-analisis), INT-001",
+      "etapa_afectada": "state_calculation",
+      "bloqueante": true,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T12:18:52-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0011"
+    },
+    {
+      "id": "PA-006",
+      "pregunta": "Sin where (JDK 17), ¿qué campo que solo emite SISBEN ordena la sección (plugin.recentBy con defaultValue), u otro mecanismo de separación por fuente que decida el PO?",
+      "origen": "Analista (edf-analisis), INT-001: spec §13; edf-statecalc 1.9.16 (HF-88)",
+      "etapa_afectada": "state_calculation",
+      "bloqueante": true,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T12:18:52-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0012"
+    },
+    {
+      "id": "PA-007",
+      "pregunta": "Sin where, un PIN sin eventos SISBEN recibe #sisben con nulos, pero §13 dice «para todo PIN con eventos SISBEN». ¿Es aceptable o se exige que no la reciban?",
+      "origen": "Analista (edf-analisis), INT-001",
+      "etapa_afectada": "state_calculation",
+      "bloqueante": true,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T12:18:52-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0013"
+    },
+    {
+      "id": "PA-008",
+      "pregunta": "Si standardizedIdName queda nulo, ¿se publica null (spec §10.1/§10.4) o se omite la clave (steering 11 §3)?",
+      "origen": "Analista (edf-analisis), INT-001",
+      "etapa_afectada": "curation_flow",
+      "bloqueante": true,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T12:18:52-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0014"
+    },
+    {
+      "id": "PA-009",
+      "pregunta": "¿Quién hace la validación BDIIREGI → PENDIENTE_VALIDACION_REGIS / compra RNEC (HU §5.4, spec §11)? No está en la condición de unión ni en el matcher.",
+      "origen": "Analista (edf-analisis), INT-001",
+      "etapa_afectada": "pinning",
+      "bloqueante": true,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T12:18:52-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0015"
+    },
+    {
+      "id": "PA-010",
+      "pregunta": "Si Acceptance rechaza un delta (FQS < 0,90) o un registro, ¿el DNP reenvía esas novedades? Los archivos RT están fuera de alcance.",
+      "origen": "Analista (edf-analisis), INT-001",
+      "etapa_afectada": "acceptance",
+      "bloqueante": false,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T12:18:52-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0016"
     }
   ],
   "riesgos": [
@@ -594,14 +727,62 @@
       "etapa_afectada": "pinning",
       "mitigacion": "reusePIN es artefacto obligatorio de Pinning y elevador automatico de riesgo a alto.",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-003",
+      "descripcion": "Mismo documento con un nombre que no coincide ni parcialmente → PIN nuevo duplicado (brief §6.3); medirlo en demo",
+      "nivel": "alto",
+      "etapa_afectada": "pinning",
+      "mitigacion": "Medir en demo los PIN nuevos con documento ya existente en EDF",
+      "estado": "abierto"
+    },
+    {
+      "id": "RG-004",
+      "descripcion": "Verificación diferida del matcher de Colombia: su comportamiento es [P], leído en código fuera del repositorio y nunca ejecutado (references/03 §3e)",
+      "nivel": "alto",
+      "etapa_afectada": "pinning",
+      "mitigacion": "Verificar en el fork antes de certificar",
+      "estado": "abierto"
+    },
+    {
+      "id": "RG-005",
+      "descripcion": "Una salida sin Grupo/Nivel (ambos sev. 1) se rechazaría y no llegaría al XPM; ni la muestra ni el fixture tienen un Estado válido distinto de 0",
+      "nivel": "medio",
+      "etapa_afectada": "validation",
+      "mitigacion": "Caso de prueba de salida en la muestra o en el fork",
+      "estado": "abierto"
+    },
+    {
+      "id": "RG-006",
+      "descripcion": "En un delta, una novedad rechazada no la repone el archivo siguiente (PA-010)",
+      "nivel": "alto",
+      "etapa_afectada": "acceptance",
+      "mitigacion": "Procedimiento operativo de reenvío con el DNP",
+      "estado": "abierto"
+    },
+    {
+      "id": "RG-007",
+      "descripcion": "~28M registros por archivo (spec §1) es el tamaño de toda la población y no cuadra con un delta",
+      "nivel": "medio",
+      "etapa_afectada": "validation",
+      "mitigacion": "Confirmar el volumen esperado del delta con el DNP",
+      "estado": "abierto"
+    },
+    {
+      "id": "RG-008",
+      "descripcion": "Choques de nombres en el foundation y el calculation compartidos; NAMES/BEST NAME «sin cambios» depende de las claves que lea la configuración del fork",
+      "nivel": "alto",
+      "etapa_afectada": "state_calculation",
+      "mitigacion": "Lista de verificación del fork de State Calculation",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0009",
-    "eventos_totales": 9,
+    "ultimo_evento": "BIT-0023",
+    "eventos_totales": 23,
     "append_only": true,
     "retencion_meses": 24
   }
