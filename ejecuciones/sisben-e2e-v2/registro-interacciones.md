@@ -382,8 +382,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:46:34-05:00
 - **Pedido:** Auditar ART-070 contra HU/spec 1.0.3, decisiones del expediente, la skill y Motor-Oxigen.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-070 AJUSTES (lo esencial correcto). Condición de SUP-APR-07: SÍ hay alternativas sin cambiar Curation: (A) dos DERIVED con la misma clave fechaActualizacionCns (uno con defaultValue 0 sin alias para recentBy, otro sin defaultValue con alias fechaModificacion), que el motor admite pero choca con la regla de name repetido; (B) recentBy = fechaCorte, ya publicada ([PM] que ninguna otra fuente la emita; orden por corte). Base de SUP-APR-07 confirmada [P]. P1: AUD-SC-01 (ART-070 anterior a SUP-APR-07), AUD-SC-02 (PA-018 con opciones incompletas; con el 0 ninguna sección queda toda nula). P2 AUD-SC-03 (deserialización de plugin.recentBy). Framework F1..F4.
+- **Decisión:** HF-128..HF-131; el PO simulado vuelve a decidir PA-018 con las alternativas A y B antes de abrir §3c de Curation.
 - **Bitácora:** —
 
 ## INT-049 · Aprobador simulado SIM-PO-01 (v2) · `state_calculation`
@@ -392,4 +392,12 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Pedido:** Decidir PA-018 (defaultValue 0 del campo de orden).
 - **Respuesta:** SUP-APR-07 [P], opción (b): clave técnica ordenSisben (LONG) solo para ordenar; recentBy ordenSisben con defaultValue 0 fuera de la sección; fechaModificacion sin defaultValue → seis nulos. Descarta (a) (dato inventado en el XPM) y (c) (sin candidato). Implica §3c de Curation, §3d de ART-002 y GDD. Condición: el §3c espera la revisión del auditor de State Calculation.
 - **Decisión:** PA-018 resuelta (condicionada); RG-019; se reanudan los tres auditores de insumos, cortados por el límite de uso.
+- **Bitácora:** —
+
+## INT-050 · Aprobador simulado SIM-PO-01 (v2) · `state_calculation`
+
+- **Cuándo:** 2026-11-29T16:17:35-05:00
+- **Pedido:** Revisar PA-018 con las alternativas A y B del auditor (condición 2 de SUP-APR-07).
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
 - **Bitácora:** —
