@@ -302,6 +302,22 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:20:30-05:00
 - **Pedido:** Lote 1.9.22: HF-112..HF-121 (Acceptance, Analisis y Curation).
+- **Respuesta:** HF-112..HF-121 corregidos con pruebas (tests 326, validation 238, acceptance 181, curation 147). Con los insumos de la corrida: Acceptance cambia solo la cita en dos comentarios del Spec (ART-023); Curation cambia Transformaciones.scala (NFC), TransformacionesSpec.scala (caso nuevo) y MANIFEST; expected/ y fragmentos iguales; aviso HF-119 de siete nombres comunes.
+- **Decisión:** Commit c4aead3 (1.9.22). Regenerar Curation (no aprobada) y ART-023 de Acceptance por §3d; re-auditar por diferencia.
+- **Bitácora:** —
+
+## INT-039 · Generador (edf-acceptance) · §3d de ART-023 con 1.9.22 · `acceptance`
+
+- **Cuándo:** 2026-11-29T14:30:24-05:00
+- **Pedido:** Regenerar propuestas/acceptance/ con 1.9.22 (solo cambia la cita del Spec).
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-040 · Generador (edf-curation) · regeneración con 1.9.22 · `curation_flow`
+
+- **Cuándo:** 2026-11-29T14:30:24-05:00
+- **Pedido:** Regenerar propuestas/curation/ con 1.9.22 (NFC).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
