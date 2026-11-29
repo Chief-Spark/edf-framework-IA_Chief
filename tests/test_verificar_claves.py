@@ -318,3 +318,58 @@ def test_hf71_fixture_jurad_usa_name_y_description():
     assert all(c.get("description") and "nombre_en_gdd" not in c for c in gen)
     assert vc.avisos_synthesis(fixture) == []
     assert {n for _, n, _ in vc.citas_synthesis(fixture)} >= {"filingDate", "caseStatus", "caseNumber"}
+
+
+# ── HF-107 (AUD-V-12): contrato de nombres Validation -> Acceptance ──
+
+VAL_107 = {"archivo": {"file_pattern": r".*SINT_PROV_\d{6}(\.\d{14}[+-]\d{4})?\.(txt|TXT)",
+                       "nombre": {"file_tag_por_prefijo": {"": "REGULAR"}}},
+           "fixture": {"nombre_archivo": "SINT_PROV_202601.20260205093000-0500.txt",
+                       "nombres_invalidos": ["SINT_PROV_202601.txt", "OTRA_FUENTE_202601.txt"]}}
+ACC_ESTRICTO = {"archivo": {"filePattern": r".*SINT_PROV_\d{6}\.\d{14}[+-]\d{4}\.txt"}}
+ACC_AMPLIO = {"archivo": {"filePattern": r".*SINT_PROV_\d{6}(\.\d{14}[+-]\d{4})?\.(txt|TXT)"}}
+
+
+def test_hf107_replica_de_remove_file_extension():
+    assert vc.remove_file_extension("/v/X_202601.txt.900001") == "/v/X_202601.txt"
+    assert vc.remove_file_extension("/v/X_202601.txt.errorInFileName.900001") == "/v/X_202601.txt"
+    assert vc.remove_extension("/v.d/sin_punto") == "/v.d/sin_punto"           # el punto del directorio no cuenta
+    nombres = vc.nombres_de_prueba_validation(VAL_107)
+    assert "SINT_PROV_202601.TXT" in nombres and "SINT_PROV_202601.txt" in nombres
+
+
+def test_hf107_acceptance_que_no_acepta_el_marcador_es_error(tmp_path, capsys):
+    escribir(tmp_path, "source-spec-validation.yaml", VAL_107)
+    escribir(tmp_path, "source-spec-acceptance.yaml", ACC_ESTRICTO)
+    codigo, out = correr(tmp_path, capsys)
+    assert codigo == 1 and "X FILEPATTERN  'SINT_PROV_202601.txt'" in out and "rejected/files/" in out
+    assert "SparkAcceptor.scala:152-157" in out and "HF-107" in out
+    assert "OTRA_FUENTE" not in out                    # Validation no lo selecciona: no llega a Acceptance
+    errores, revisados = vc.cruce_file_pattern(VAL_107, ACC_ESTRICTO)
+    assert revisados == 4 and {n for n, _ in errores} == {"SINT_PROV_202601.20260205093000-0500.TXT",
+                                                         "SINT_PROV_202601.txt", "SINT_PROV_202601.TXT"}
+
+
+def test_hf107_patrones_coherentes_pasan_y_con_curation_tambien_falla(tmp_path, base, capsys):
+    escribir(tmp_path, "source-spec-validation.yaml", VAL_107)
+    escribir(tmp_path, "source-spec-acceptance.yaml", ACC_AMPLIO)
+    codigo, out = correr(tmp_path, capsys)
+    assert codigo == 0 and "coherente" in out and "X FILEPATTERN" not in out
+    # Con el resto de insumos (Curation) el error también cambia la salida.
+    escribir(base, "source-spec-validation.yaml", VAL_107)
+    escribir(base, "source-spec-acceptance.yaml", ACC_ESTRICTO)
+    codigo, out = correr(base, capsys)
+    assert codigo == 1 and "X FILEPATTERN" in out and "(HF-107)" in out
+
+
+def test_hf107_ejemplos_de_las_skills_son_coherentes_y_documentado(tmp_path, capsys):
+    sk = RAIZ / ".kiro" / "skills"
+    (tmp_path / "source-spec-validation.yaml").write_bytes(
+        (sk / "edf-validation/assets/examples/sisben/source-spec.sisben.yaml").read_bytes())
+    (tmp_path / "source-spec-acceptance.yaml").write_bytes(
+        (sk / "edf-acceptance/assets/examples/sisben/source-spec.sisben.yaml").read_bytes())
+    codigo, out = correr(tmp_path, capsys)
+    assert codigo == 0 and "X FILEPATTERN" not in out
+    for ruta in ("edf-acceptance/SKILL.md", "edf-acceptance/assets/checklist-entrega.md", "edf-analisis/SKILL.md"):
+        texto = (sk / ruta).read_text(encoding="utf-8")
+        assert "HF-107" in texto and "SparkAcceptor.scala" in texto, ruta

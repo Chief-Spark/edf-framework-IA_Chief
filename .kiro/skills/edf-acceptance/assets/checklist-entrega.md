@@ -8,6 +8,10 @@ Marque cada punto antes de presentar la propuesta. Un punto en rojo bloquea la e
 - [ ] Todo hueco de las plantillas está definido en el schema y lleno en la spec (ramas activas).
 - [ ] Ningún `{{` / `}}` en los archivos generados.
 - [ ] `filePattern` empieza con `.*` y coincide con la ruta sin extensión **y** con `lineage.fileName` (ACC-R03).
+- [ ] `filePattern` acepta todo nombre que el `file_pattern` de Validation selecciona, incluidos los de sus
+      marcadores (`<nombre>.errorIn<...>.<fileId>` sin dos extensiones, `SparkAcceptor.scala:152-157`): si no, el
+      marcador no llega a `rejected/files/`. `python3 tools/verificar-claves.py --dir <insumos>` no da `X FILEPATTERN`
+      (HF-107).
 - [ ] Umbral con una sola escala en `accept` y en las condiciones, y `calidad.umbral` en [0, 1] (regla "umbral en [0, 1]", AC-04).
 - [ ] `reject` en sintaxis nueva y solo cita condiciones definidas (ACC-P09).
 - [ ] Códigos y niveles de `recordAcceptance` existen en IN-05; niveles de un carácter; ningún código subcadena de otro (ACC-R01).

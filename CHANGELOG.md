@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.9.20 — 2026-11-29
+
+HF-107 (P1, AUD-V-12 de la re-auditoría de Validation de la corrida E2E SISBEN v2, `auditorias/validation.md` §9): contrato de nombres Validation → Acceptance. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.
+
+### tools/verificar-claves.py
+- Si la carpeta de insumos trae `source-spec-validation.yaml` y `source-spec-acceptance.yaml`, cruza los dos patrones. Los nombres de prueba son:
+  - `fixture.nombre_archivo` y `fixture.nombres_invalidos`;
+  - sus variantes con la extensión en mayúsculas y en minúsculas;
+  - cada prefijo de `archivo.nombre.file_tag_por_prefijo`.
+- Para cada nombre que el `file_pattern` de Validation selecciona (ruta completa, `SparkValidator.scala:176`):
+  - arma las salidas de Validation: `<nombre>.<fileId>` y `<nombre>.errorIn<...>.<fileId>` (`:1092`);
+  - les quita las extensiones como el motor, con réplicas de `FilenameUtils.removeExtension` y `SparkAcceptor.removeFileExtension`: una extensión, o dos si contiene «errorIn» (`SparkAcceptor.scala:152-157`);
+  - exige que el `archivo.filePattern` de Acceptance acepte el resultado (`matches`, `:131`).
+- Si no lo acepta, sale `X FILEPATTERN` con la explicación («No acceptance configuration found», `:144-146`; el marcador no llega a `rejected/files/`, `:544-555`) y la salida es 1.
+  - Sin `source-spec-curation.yaml`, el cruce también da su resultado.
+  - Sin los dos insumos de Validation y Acceptance, nada cambia.
+- Con el insumo de Validation v1.2.0 de la corrida (D-05: marca de tiempo opcional y `TXT`) y la forma de ejemplo de Acceptance, el cruce reproduce AUD-V-12: `SISBEN_EXPERIAN_202601.txt` y las variantes `TXT` no las acepta Acceptance.
+
+### Documentación
+- `edf-acceptance/SKILL.md` (fila E3) y `assets/checklist-entrega.md`: el `filePattern` de Acceptance acepta todo nombre que selecciona el de Validation, incluida la salida de un marcador; se verifica con `verificar-claves.py`.
+- `edf-analisis/SKILL.md`, Modo 2, paso 4: verificación del insumo de Acceptance contra el de Validation, y un caso de `claves_de_prueba` con la ruta del marcador.
+
+### Pruebas
+- `tests/test_verificar_claves.py`: cuatro pruebas nuevas.
+  - Réplica de `removeExtension` y `removeFileExtension`.
+  - Acceptance que no acepta el nombre sin marca ni las variantes `TXT`: error, y el nombre de otra fuente no cuenta.
+  - Patrones coherentes que pasan, y el error también cuando hay Curation.
+  - Los ejemplos de las skills son coherentes y el cambio está documentado.
+- Resultados: tests 325; validation 238; acceptance 170; curation 141; `tools/auditar-skills.py`: AUDITORIA OK.
+
 ## 1.9.19 — 2026-11-29
 
 - `edf-validation/scripts/render_templates.py`: el bloque `insumo` del manifiesto guarda una ruta portable (`insumos/<archivo>` o solo el nombre), no la ruta tal como se escribió; así no queda ninguna ruta absoluta del entorno en la salida (checklist, nota d1) y el sha256 del manifiesto no depende de cómo se invocó el generador (HF-108, corrida E2E v2 SISBEN). Prueba: `test_correcciones_1918.py::test_hf108_*`.

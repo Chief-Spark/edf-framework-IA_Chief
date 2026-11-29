@@ -27,6 +27,16 @@ Lee (de expedientes/<ingesta-id>/insumos/ o de --dir):
                                    DERIVED de mapeo_campos): el motor lee un DERIVED por `name`
                                    (FoundationFunctions.scala:24-35); `value` no se usa (aviso si viene)
 
+Contrato Validation -> Acceptance (HF-107, AUD-V-12): con source-spec-validation.yaml y source-spec-acceptance.yaml en
+la carpeta, todo nombre de prueba que archivo.file_pattern de Validation selecciona (fixture.nombre_archivo,
+fixture.nombres_invalidos y variantes: extensión en mayúsculas o minúsculas y cada prefijo de
+archivo.nombre.file_tag_por_prefijo) debe llegar a Acceptance. Validation escribe `<nombre>.<fileId>` o, si emite un
+marcador, `<nombre>.errorIn<...>.<fileId>` (SparkValidator.scala:1092); Acceptance quita una extensión, o dos si la
+ruta contiene «errorIn» (SparkAcceptor.scala:152-157), y busca la configuración cuyo filePattern cumple esa ruta
+(`matches`, :131). Si ninguna la cumple, el archivo no se procesa: «No acceptance configuration found» (:144-146) y el
+marcador no llega a rejected/files/ (:544-555). Un nombre que no cumple el archivo.filePattern de Acceptance es error
+(«X FILEPATTERN»).
+
 Referencias field.X de los scripts CALCULATED (HF-74): en un CALCULATED `field` es el registro Foundation
 (FoundationStateCalculator.scala:52-63), no el evento curado. Cada field.X se cruza con los campos Foundation del
 insumo (DERIVED de campos_a_generar y de mapeo_campos, no DERIVED declarados antes, alias con aviso) y los que inyecta
@@ -40,7 +50,7 @@ errado no da error en el motor: Synthesis pierde el handler del campo y State Ca
 por defecto (AUD-S2, AUD-SC1). Las claves declaradas en campos_abiertos se informan como pendientes, y las
 citas de entradas no confirmadas ([P], nivel B) como avisos, sin cambiar la salida.
 Salida: 0 si todo coincide (o si la carpeta de insumos existe y no hay nada que cruzar), 1 si hay claves
-inexistentes, 2 si falta PyYAML, si no existe el expediente o la carpeta de insumos (HF-70: antes daba «nada que
+inexistentes o un X FILEPATTERN (HF-107), 2 si falta PyYAML, si no existe el expediente o la carpeta de insumos (HF-70: antes daba «nada que
 cruzar» con 0, un falso verde) o si hay citas aguas abajo sin el source-spec de Curation para cruzarlas.
 """
 import pathlib
@@ -235,6 +245,61 @@ def claves_contrato(texto):
     return [m.group(1) for m in map(FILA_CLAVE.match, bloque) if m]
 
 
+MARCADORES_VALIDATION = ("errorInFileName", "errorInHeader", "errorInFooter", "errorInEmptyFileBody")
+FILE_ID_SINTETICO = "900001"
+
+
+def remove_extension(ruta):
+    """Réplica de FilenameUtils.removeExtension: quita desde el último punto si está después del último separador."""
+    sep = max(ruta.rfind("/"), ruta.rfind("\\"))
+    punto = ruta.rfind(".")
+    return ruta if punto <= sep else ruta[:punto]
+
+
+def remove_file_extension(ruta):
+    """Réplica de SparkAcceptor.removeFileExtension (SparkAcceptor.scala:152-157)."""
+    return remove_extension(remove_extension(ruta)) if "errorIn" in ruta else remove_extension(ruta)
+
+
+def nombres_de_prueba_validation(val):
+    """Nombres del fixture de Validation y variantes razonables (extensión en otra caja, prefijos de fileTag)."""
+    archivo = val.get("archivo") or {}
+    fixture = val.get("fixture") or {}
+    base = [n for n in [fixture.get("nombre_archivo")] + list(fixture.get("nombres_invalidos") or []) if n]
+    prefijos = [p for p in ((archivo.get("nombre") or {}).get("file_tag_por_prefijo") or {}) if p]
+    nombres = []
+    for n in base:
+        variantes = [n]
+        raiz, punto, ext = n.rpartition(".")
+        if punto and ext:
+            variantes += [f"{raiz}.{ext.upper()}", f"{raiz}.{ext.lower()}"]
+        variantes += [p + v for p in prefijos for v in list(variantes) if not v.startswith(p)]
+        for v in variantes:
+            if v not in nombres:
+                nombres.append(v)
+    return nombres
+
+
+def cruce_file_pattern(val, acc):
+    """HF-107: (errores, nombres revisados que Validation selecciona). Cada error es (nombre, ruta que ve Acceptance)."""
+    try:
+        patron_val = re.compile(str((val.get("archivo") or {}).get("file_pattern") or ""))
+        patron_acc = re.compile(str((acc.get("archivo") or {}).get("filePattern") or ""))
+    except re.error as exc:
+        return [("<regex>", f"filePattern inválido: {exc}")], 0
+    errores, revisados = [], 0
+    for nombre in nombres_de_prueba_validation(val):
+        if not patron_val.fullmatch("/ruta/sintetica/prepared/" + nombre):
+            continue  # Validation no lo selecciona (SparkValidator.scala:176): no llega nada a Acceptance
+        revisados += 1
+        for salida in [nombre] + [f"{nombre}.{m}" for m in MARCADORES_VALIDATION]:
+            ruta = remove_file_extension(f"/ruta/sintetica/validated/{salida}.{FILE_ID_SINTETICO}")
+            if not patron_acc.fullmatch(ruta):
+                errores.append((nombre, ruta))
+                break
+    return errores, revisados
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     if not args:
@@ -257,12 +322,28 @@ def main(argv=None):
                   "En una corrida fuera de la raíz usa --dir <expediente>/insumos (no es un resultado verde).")
             return 2
 
+    # HF-107: contrato de nombres Validation -> Acceptance.
+    val, acc = cargar(base / "source-spec-validation.yaml"), cargar(base / "source-spec-acceptance.yaml")
+    errores_patron = []
+    if val and acc:
+        errores_patron, revisados = cruce_file_pattern(val, acc)
+        print(f"filePattern Validation -> Acceptance: {revisados} nombre(s) de prueba seleccionados por Validation")
+        for nombre, ruta in errores_patron:
+            print(f"  X FILEPATTERN  {nombre!r}: Validation lo selecciona y su salida llega a Acceptance como {ruta!r} "
+                  "(se quita una extensión, o dos con «errorIn», SparkAcceptor.scala:152-157), que el filePattern de "
+                  "Acceptance no acepta: «No acceptance configuration found» (:144-146) y el marcador no llega a "
+                  "rejected/files/ (:544-555). Amplía archivo.filePattern de Acceptance (HF-107)")
+
     spec = cargar(base / "source-spec-curation.yaml")
     if spec is None:
         aguas_abajo = [n for n in ("yaml-skill-pinning.yaml", "yaml-skill-synthesis.yaml", "yaml-skill-statecalc.yaml",
                                    "contrato-curation-pinning.md") if (base / n).is_file()]
         if not aguas_abajo:
-            print("Aún no hay source-spec-curation.yaml ni insumos aguas abajo: nada que cruzar.")
+            if errores_patron:
+                print("RESULTADO: filePattern de Acceptance incoherente con el de Validation (HF-107).")
+                return 1
+            print("Aún no hay source-spec-curation.yaml ni insumos aguas abajo: nada que cruzar."
+                  + (" filePattern Validation -> Acceptance coherente." if val and acc else ""))
             return 0
         print(f"Falta {base / 'source-spec-curation.yaml'}: es la fuente de las claves publicadas y hacen falta "
               f"para cruzar {', '.join(aguas_abajo)}.")
@@ -339,6 +420,9 @@ def main(argv=None):
         print(f"  X NO ES CAMPO FOUNDATION  {ref!r} leída como field.{ref} en {archivo}: `field` es el registro Foundation "
               "(FoundationStateCalculator.scala:52-63), no el evento curado; declara el DERIVED "
               f"{ref!r} (si es una clave publicada) o usa un campo inyectado (pin, dataSource…). Sin él vale null")
+    if errores_patron:
+        print("RESULTADO: filePattern de Acceptance incoherente con el de Validation (HF-107).")
+        return 1
     if sin_foundation and not faltan:
         print("RESULTADO: referencias field.X sin campo Foundation. Declarar el DERIVED en campos_a_generar.")
         return 1
