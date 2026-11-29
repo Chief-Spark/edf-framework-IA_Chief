@@ -102,7 +102,7 @@ def test_hf66_genera_desde_el_insumo_y_es_reproducible(rb):
     assert bloque == rb.generar(FIXTURE_COL)  # mismo insumo → mismo archivo
     assert rb.verificar_bloque(bloque) == []
     assert "COLSINT" in bloque and "identifying-attributes-new.json" in bloque and "ColombiaIdentityMatcher" in bloque
-    assert "reusePIN = false (spec sintética §11" in bloque and "{{" not in bloque
+    assert "reusePIN = false (spec sintética §11" in rb._normal(bloque) and "{{" not in bloque  # HF-141: ajustado a 78
     assert not [l for l in bloque.splitlines() if l.strip() and not l.lstrip().startswith("#")]
     assert seccion_colombia().splitlines()[0].split("── Modo Colombia")[1] in bloque
 

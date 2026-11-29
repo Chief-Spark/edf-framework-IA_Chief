@@ -56,10 +56,10 @@
         "{{NOMBRE_CAMPO_FOUNDATION_1}}"
         // -- solo campos con cadena de mapeo confirmada --
       ],
-      "groupBy": [
-        "{{NOMBRE_CAMPO_FOUNDATION_1}}"
-        // -- el "grain" de agrupación, confirmado por el usuario o por la fuente de negocio --
-      ],
+      // "groupBy": ["{{NOMBRE_CAMPO_FOUNDATION_1}}"],   // HF-148: OPCIONAL. Sin groupBy la sección es un objeto
+      //   (withoutGrouping, CalculationStateCalculator.scala:116, :146-163); con groupBy es una LISTA con un elemento por
+      //   grupo (:123-143). En modo Colombia, solo con decisión del PO registrada en el insumo (HF-150). Omítelo si el
+      //   insumo trae groupBy vacío.
       // "plugin": { "recentBy": "{{CAMPO_ORDEN}}" },   // HF-129: MOST_RECENT_VALUE; en modo Colombia, obligatorio
       //   para separar por fuente (references/modo-colombia.md §3). El campo de orden NO va en "select" si lleva
       //   defaultValue (HF-128): se publica con un alias de una entrada sin defaultValue (HF-130).

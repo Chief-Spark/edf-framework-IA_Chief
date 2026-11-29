@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Verifica los artefactos de Synthesis y State Calculation contra reglas del motor (1.9.0, auditoría).
+"""Verifica los artefactos de Synthesis y State Calculation contra reglas del motor (desde 1.9.0; la versión vigente
+la imprime --help desde VERSION, HF-145).
 
 Complementa los verificadores PowerShell de cada skill (`evals/verificar-artefacto.ps1`) con las reglas que
 encontró la auditoría y que el motor no reporta como error claro:
@@ -107,6 +108,12 @@ BASE_STATECALC = {"dataSource", "subscriber", "subscriberRelation", "asOfPeriod"
 SUFIJO_JS = re.compile(r"^[A-Za-z0-9_$]+$")
 REF_FIELD = re.compile(r"\bfield\.([A-Za-z_$][A-Za-z0-9_$]*)|\bfield\[\s*[\"']([^\"']+)[\"']\s*\]")
 CAMPOS_FUENTE = ("dataSource", "subscriber")   # campos base que identifican la fuente (FoundationStateCalculator.scala:47-48)
+
+
+def version() -> str:
+    """HF-145: versión del framework, de VERSION en la raíz (no un literal en el código)."""
+    ruta = Path(__file__).resolve().parent.parent / "VERSION"
+    return ruta.read_text(encoding="utf-8").strip() if ruta.is_file() else "desconocida"
 
 
 class ErrorArchivo(Exception):
@@ -295,6 +302,9 @@ def repetido_admitido(entradas: list[dict], selects: set[str] | None, campos_exi
         return "no leen la misma clave curada (`name` distinto)", None
     if len({str(e.get("dataType") or "STRING").upper() for e in entradas}) != 1:
         return "tienen distinto dataType", None
+    if sum(1 for e in entradas if e.get("defaultValue") not in (None, "")) > 1:
+        # HF-136: con dos defaultValue, el valor de orden dependería del orden de las entradas (gana la última escritura).
+        return "más de una entrada lleva defaultValue (a lo sumo una, HF-136)", None
     bases = [_sin_variables(e) for e in entradas]
     if any(b != bases[0] for b in bases[1:]):
         return "difieren en algo más que defaultValue o aliases", None
@@ -305,9 +315,9 @@ def repetido_admitido(entradas: list[dict], selects: set[str] | None, campos_exi
     if campos_existentes is not None and final in campos_existentes:
         return f"`{final}` ya existe en el foundation compartido", None
     aviso = (f"Foundation: `{final}` repetido admitido (HF-130, PA-018): mismas entradas DERIVED salvo defaultValue/"
-             "aliases y fuera de todo select. [P] el motor procesa las dos (ContextUtils.scala:15-19; "
-             "FoundationStateCalculator.scala:52-58): el valor no nulo de la primera queda y una entrada sin valor no "
-             "escribe (:55); los alias solo se escriben con valor (:103-105)")
+             "aliases y fuera de todo select. [P] el motor procesa las dos en orden (ContextUtils.scala:15-19; "
+             "FoundationStateCalculator.scala:52-58): queda el ÚLTIMO valor no nulo escrito (put, :56) y una entrada sin "
+             "valor no escribe (:55); los alias solo se escriben con valor (:103-105) (HF-137)")
     if modo == "colombia" and campos_existentes is None:
         aviso += ". [PM] comprobar que el name no existe en el foundation compartido (--campos-existentes)"
     return None, aviso
@@ -406,6 +416,13 @@ def separacion_por_fuente(s: dict, foundation: dict | None, decisiones: dict[str
         avisos.append(f"sección `{sn}`: separación por fuente declarada como decisión del PO en el insumo "
                       f"({decisiones[sn]}); se acepta sin recentBy (HF-88)")
         return out, avisos
+    if s.get("groupBy"):
+        # HF-150: un groupBy convierte la sección en una lista con un elemento por grupo (CalculationStateCalculator.scala
+        # :116-143): cambia la forma del XPM. Solo con decisión del PO registrada en el insumo.
+        out.append(f"sección `{sn}`: groupBy {list(s['groupBy'])} en modo Colombia sin decisión del PO registrada en el "
+                   "insumo: convierte la sección en una lista con un elemento por grupo (CalculationStateCalculator.scala"
+                   ":116-143). Quítalo (MOST_RECENT_VALUE con plugin.recentBy) o declara la decisión en "
+                   "modo_colombia.separacion_por_fuente.decisiones_po (HF-150)")
     if tipo != "MOST_RECENT_VALUE" or not recent:
         motivo = ("sin plugin.recentBy" if tipo == "MOST_RECENT_VALUE" else
                   f"de tipo {tipo or '?'} (plugin.recentBy solo existe en MOST_RECENT_VALUE)")
@@ -552,10 +569,12 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
             avisos.append("modo Colombia sin --campos-existentes: no se comprobó el choque de nombres con el foundation "
                           "compartido de Colombia (queda en la lista de verificación del fork)")
         else:
+            ya = set()   # HF-137: un hallazgo por name, no uno por entrada repetida
             for f in modelo_foundation(foundation)[0]:
                 final = nombre_registro(f["name"]) if es_derived(f) else f["name"]
                 for n in [final] + list(f.get("aliases") or []):
-                    if n in campos_existentes:
+                    if n in campos_existentes and n not in ya:
+                        ya.add(n)
                         out.append(f"Foundation: `{n}` ya existe en el foundation compartido de Colombia; un nombre "
                                    "duplicado se procesa dos veces y el último gana para todas las fuentes "
                                    "(ContextUtils.scala:15-19; FoundationStateCalculator.scala:52-59). Reutiliza el "
@@ -571,7 +590,7 @@ def verificar_calculation(calc: dict, foundation: dict | None = None, **kw) -> l
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Verifica artefactos de Synthesis y State Calculation (1.9.0).")
+    ap = argparse.ArgumentParser(description=f"Verifica artefactos de Synthesis y State Calculation (framework {version()}).")
     sub = ap.add_subparsers(dest="etapa", required=True)
     syn = sub.add_parser("synthesis")
     syn.add_argument("--gdd", type=Path)

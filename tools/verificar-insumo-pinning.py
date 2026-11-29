@@ -25,7 +25,7 @@ Errores (salida 1):
                    slots nationalId/firstName/…/cellPhone): con eventos de Colombia colapsan todo en un PIN (HF-58);
                  - valor_resultante o reglas_matching_por_campo.reglas no vacíos (no se regenera la lista ni hay pesos);
                  - reusePin.valor_vigente_esperado que no es el texto "true" o "false" (HF-85: dato a verificar);
-                 - (HF-125) un «[C]» en comportamiento_del_motor_a_tener_en_cuenta o en
+                 - (HF-125, HF-138) un «[C]» en comportamiento_del_motor_a_tener_en_cuenta, instruccion_generacion o en
                    modo_colombia.umbral_y_matcher_determinista que no es una decisión con cita (lo leído en código sin
                    ejecutar es [P]; lo que se confirma en el fork, [PM]);
                  - modo_colombia.umbral_y_matcher_determinista.texto_spec con una prioridad o un bloqueo por nombre
@@ -221,9 +221,9 @@ def verificar(insumo: dict, texto: str, contrato: str | None) -> tuple[list[str]
 
     # 6. HF-125 (AUD-P-08): marcadores del comportamiento del motor y del matcher. Lo leído en código (copia del motor
     # o matcher del bureau) sin ejecutar es [P]; lo que debe confirmarse en el fork, [PM]; [C] solo una decisión con cita.
-    for ruta, cadena in _cadenas(insumo.get("comportamiento_del_motor_a_tener_en_cuenta"),
-                                 "comportamiento_del_motor_a_tener_en_cuenta"):
-        errores += [_error_c(ruta, frag) for frag in c_sin_decision(cadena)]
+    for seccion in ("comportamiento_del_motor_a_tener_en_cuenta", "instruccion_generacion"):   # HF-138
+        for ruta, cadena in _cadenas(insumo.get(seccion), seccion):
+            errores += [_error_c(ruta, frag) for frag in c_sin_decision(cadena)]
     if isinstance(mc, dict):
         umbral = mc.get("umbral_y_matcher_determinista") or {}
         for ruta, cadena in _cadenas(umbral, "modo_colombia.umbral_y_matcher_determinista"):

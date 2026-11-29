@@ -100,7 +100,7 @@ instruccion_generacion:
     valor_resultante: []
     excluidos_hasta_resolver: []
     advertencia_consecuencia: "Nunca dejar ISIdentityMatcher ni la lista de ejemplo como arranque: colapso en un PIN (HF-58)"
-    estado: "[C]"
+    estado: "[C] decisión de la spec sintética §11: se reutiliza la lista compartida"   # HF-138: [C] solo con su cita
 
 claves_configuracion_pinning:
   bloque_oxygen_stage_pinning:

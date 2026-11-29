@@ -1,5 +1,43 @@
 # Changelog
 
+## [1.9.24] — Cierre de la corrida SISBEN v2: HF-136 a HF-150
+
+### State Calculation (verificador)
+- HF-136: la excepción de nombre repetido (HF-130) exige que a lo sumo una de las entradas lleve `defaultValue`.
+- HF-137: el aviso dice que queda el último valor no nulo escrito (`put`, `:56`). El hallazgo «ya existe en el foundation compartido» sale una vez por `name`.
+- HF-150: en modo Colombia, un `groupBy` en MRV sin decisión del PO registrada en el insumo es hallazgo (`CalculationStateCalculator.scala:116-143`).
+
+### Pinning
+- HF-138: el control de marcadores de HF-125 también revisa `instruccion_generacion`. Se ajustó el fixture sintético.
+- HF-141: `render_bloque_colombia.py` ajusta a 78 columnas las líneas con huecos dentro de la línea. Respeta la sangría de VERIFICAR y no parte FQCN ni rutas.
+- HF-142: queda una cita canónica del lector en el steering 11: `PinningIOUtils.scala:23-31`, con las ramas en `:24-25` y `:27-28`.
+
+### Orquestador
+- HF-139: en references/03 §3d-bis (d) se añade una excepción, como la de HF-83. No cuenta como cambio de dependencias que una PA resuelta pase a ser el riesgo §3e del mismo hecho, ya registrado y aprobado. Si el riesgo es nuevo, aplica §3c.
+- HF-140: los prompts 02 y 03 documentan la aprobación por arista en las etapas con varias dependencias (regla 7a, HF-124).
+
+### Herramientas
+- HF-143: `verificar-claves.py --help` funciona.
+- HF-144: el cruce de HF-132 acepta el GDD generado. Usa `--gdd-generado` o, si existe, `propuestas/synthesis/domaindictionary.json`.
+- HF-145: `verificar-artefactos-etapa.py` toma la versión de `VERSION`.
+
+### Generadores (nuevos)
+- HF-146: `edf-synthesis/scripts/render_synthesis_colombia.py` genera ART-061 y ART-062.
+- HF-149: `edf-statecalc/scripts/render_statecalc_colombia.py` genera ART-071 y ART-072.
+- Los dos leen las plantillas (sin el assert de `//`) y verifican su salida con el verificador antes de escribir.
+- Cada uno escribe `generacion.json` con la procedencia: script y su sha256, framework, insumo y su sha256, y archivos.
+- El conf de ART-062 lleva en la cabecera el nombre y el hash del script.
+- Los SKILL.md fijan los nombres de los archivos.
+
+### Plantillas
+- HF-147: la regla de `shouldFilterDeletedEvents` es ahora la del insumo, en la plantilla y en el SKILL.md de Synthesis. La clave es compartida. Con delta se confirma `[PM]` que ningún evento llega con `inferredAsDeleted`; si alguno llega, N4.
+- HF-148: el `groupBy` de la Opción A de la plantilla de sección queda opcional y comentado, con su aviso.
+
+### Pruebas
+- Nuevo `tests/test_regresion_hf136_hf150.py`.
+- Casos nuevos HF-136, HF-137 y HF-150 en `tests/test_verificar_artefactos_etapa.py`.
+- Se ajustaron `test_hf88` (any) y `test_hf66` (texto normalizado tras HF-141).
+
 ## 1.9.23 — 2026-11-29
 
 Lote de las auditorías de Curation, Pinning, State Calculation y Synthesis de la corrida E2E SISBEN v2: HF-122 a HF-135. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.

@@ -9,6 +9,9 @@ Orquestador: quiero avanzar de <etapa N> a <etapa N+1>.
 ```
 Variantes: `habilita <etapa>`, `ya terminé <etapa>`, `pasemos a <etapa>`.
 
+
+**Etapa con varias dependencias (HF-140, regla 7a del validador):** si la etapa N+1 depende de dos o más etapas (p. ej. `pinning` ← `curation_flow` y `curation_stock`), la habilitación necesita **una aprobación `tipo: transicion` por arista**, una desde cada etapa previa (`desde_etapa`: cada una; `hacia_etapa`: N+1), aunque sea una sola decisión del aprobador. Cada etapa previa lleva en `ref_aprobacion` su propia aprobación (regla 7a: la aprobación que habilita la transición sale de esa etapa). La decisión se registra una vez en la bitácora y las aprobaciones se citan entre sí en `justificacion` (precedente: APR-027 y APR-028 de la corrida SISBEN v2). `transicion_habilitada` es por etapa; la arista la dice `hacia_etapa` (HF-124).
+
 ## Qué debe hacer el Orquestador
 
 0. **Verificar el insumo** de la etapa N (`references/04`): el `source-spec-*.yaml` o `yaml-skill-*.yaml` producido por `edf-analisis` debe existir en `insumos/` y estar `aprobado`. Si no → bloquear e indicar al Desarrollador que lo pida a `edf-analisis`.

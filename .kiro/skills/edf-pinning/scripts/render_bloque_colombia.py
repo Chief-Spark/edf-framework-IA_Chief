@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bloque de Pinning en modo Colombia: generador mínimo y verificador mecánico (HF-66, HF-67, HF-81, HF-82, HF-85).
+"""Bloque de Pinning en modo Colombia: generador mínimo y verificador mecánico (HF-66, HF-67, HF-81, HF-82, HF-85, HF-141).
 
 En modo Colombia (bureau.colombia_innersource) el bloque HOCON de la ingesta NO tiene claves: es la lista VERIFICAR
 de la sección «Modo Colombia» de assets/pinning-application-block.conf.template contra el conf compartido. Este script
@@ -258,8 +258,28 @@ def rellenar(seccion: str, datos: dict) -> str:
             continue
         if any(f"{{{{{h}}}}}" in linea for h in HUECOS_PARRAFO):
             raise ValueError(f"plantilla: un hueco de párrafo va solo en su línea de comentario: {linea!r}")
-        salida.append(HUECO.sub(lambda mm: datos[mm.group(1)], linea))
+        relleno = HUECO.sub(lambda mm: datos[mm.group(1)], linea)
+        salida.append(_ajustar(relleno) if HUECO.search(linea) else relleno)
     return "\n".join(salida)
+
+
+SANGRIA_VERIFICAR = "#" + " " * 13
+
+
+def _ajustar(linea: str) -> str:
+    """HF-141: una línea de comentario con un hueco dentro de línea que, rellena, pasa de ANCHO columnas se ajusta a
+    ANCHO, sin cortar palabras ni [PM]/RG-nnn. Dentro de un VERIFICAR (líneas «#   VERIFICAR …» o «#             …») la
+    continuación va con la sangría de 13 espacios de la plantilla; fuera, con la misma sangría más dos espacios."""
+    if len(linea) <= ANCHO or not es_comentario(linea):
+        return linea
+    m = re.match(r"(#\s*)", linea)
+    prefijo = m.group(1)
+    if linea.startswith("#   VERIFICAR") or linea.startswith(SANGRIA_VERIFICAR):
+        sangria = SANGRIA_VERIFICAR
+    else:
+        sangria = prefijo + "  "
+    return textwrap.fill(linea[len(prefijo):], ANCHO, initial_indent=prefijo, subsequent_indent=sangria,
+                         break_long_words=False, break_on_hyphens=False)
 
 
 def _normal(texto: str) -> str:

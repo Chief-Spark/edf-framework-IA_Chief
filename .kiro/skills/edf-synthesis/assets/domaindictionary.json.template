@@ -25,6 +25,7 @@
     // --- Un objeto por campo con handler CONFIRMADO ---
     {
       "name": "{{NOMBRE_CAMPO_GDD_1}}",
+      "description": "{{DESCRIPCION_1}}",   // texto de la entrada (GDD v2: name + description, HF-71)
       "handler": "{{HANDLER_1}}"   // "EUC" | "LAP" -- omitir esta clave por completo si es LFP
       // "periodicity": true,       // omitir salvo que el usuario confirme false explícitamente
       // "synthesizer": "{{FQCN_SYNTHESIZER}}"  // solo si el usuario confirma lógica custom (ver decisiones-pendientes.md)

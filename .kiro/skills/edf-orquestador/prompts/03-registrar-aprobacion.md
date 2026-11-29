@@ -26,6 +26,9 @@ Para el insumo: verificar que el artefacto esté `propuesto` o `prevalidado` (pr
 - evento `correccion` en la bitácora que cite la aprobación anterior.
 Sin el marcador (o con él en un insumo crítico), `validar-expediente.py` lo marca con la regla 7g.
 
+
+**Etapa con varias dependencias (HF-140, regla 7a del validador):** si la etapa N+1 depende de dos o más etapas (p. ej. `pinning` ← `curation_flow` y `curation_stock`), la habilitación necesita **una aprobación `tipo: transicion` por arista**, una desde cada etapa previa (`desde_etapa`: cada una; `hacia_etapa`: N+1), aunque sea una sola decisión del aprobador. Cada etapa previa lleva en `ref_aprobacion` su propia aprobación (regla 7a: la aprobación que habilita la transición sale de esa etapa). La decisión se registra una vez en la bitácora y las aprobaciones se citan entre sí en `justificacion` (precedente: APR-027 y APR-028 de la corrida SISBEN v2). `transicion_habilitada` es por etapa; la arista la dice `hacia_etapa` (HF-124).
+
 ## Qué debe hacer el Orquestador (transición)
 
 1. **Verificar que exista una propuesta** en estado `pendiente_aprobacion` para esa transición. Si no existe → no registrar nada y remitir al prompt 02.

@@ -59,7 +59,11 @@
 #             valor vigente; actúa sobre todos los eventos del HC (:250-253).
 #   VERIFICAR oxygen.stage.consistencyCheck.shouldFilterDeletedEvents = valor vigente
 #             (HF-133; SparkConsistencyChecker.scala:51, ConsistencyCheckOps.scala:113; ruta
-#             [PM]). Con tipo_carga = delta debe ser false (HF-91): si es true, escalar.
+#             [PM]). Es compartido: no se escribe. Con true el motor solo descarta los
+#             eventos con inferredAsDeleted y los anteriores de su relación [P]. Con
+#             tipo_carga = delta, confirmar [PM] que ningún evento de la ingesta llega con
+#             inferredAsDeleted (Acceptance sin inferDelete no los produce); si llega,
+#             N4 (HF-147).
 #   VERIFICAR oxygen.stage.consistencyCheck.deltaMode = valor vigente (HF-133; :201,
 #             :227, :343; configMap, por defecto false).
 #   VERIFICAR oxygen.stage.consistencyCheck.deltaModeAccountLevel = valor vigente

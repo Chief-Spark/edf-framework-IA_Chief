@@ -106,6 +106,8 @@ Si el insumo de una etapa que ya empezó o ya está aprobada (con sucesoras apro
   - **No** cuenta como cambio el marcador que solo califica la **evidencia citada** (no la decisión), cuando copia un estado que el expediente **ya aprobó** para ese hecho en otra aprobación vigente, por ejemplo la mitigación de un riesgo o el insumo de otra etapa. Es alineación con lo aprobado, no una decisión nueva. La justificación debe nombrar esa aprobación (`APR-nnn` o `RG-nnn`) y decir que la decisión conserva su marcador (HF-83).
   - Si el expediente no tiene esa aprobación previa, o si el marcador de la decisión cambia, falla (c).
 - **(d)** El insumo no gana ni pierde dependencias de preguntas abiertas ni de riesgos.
+  - **No** cuenta como cambio de dependencias (HF-139, como HF-83 en (c)) que una pregunta ya **resuelta** se sustituya por el riesgo de **verificación diferida** del **mismo hecho** (§3e), cuando ese riesgo ya está registrado y aprobado en el expediente. Es la misma dependencia con otro nombre, no una dependencia nueva. La justificación nombra la pregunta resuelta (`PA-nnn`), el riesgo (`RG-nnn`) y la aprobación que lo registró (`APR-nnn`), y dice que el hecho es el mismo.
+  - Si el riesgo es nuevo, cubre otro hecho o no está aprobado, falla (d) y aplica §3c.
 
 Si falla una, o si el insumo es de riesgo `critico` (incluido el de `state_calculation`), aplica §3c sin excepción.
 

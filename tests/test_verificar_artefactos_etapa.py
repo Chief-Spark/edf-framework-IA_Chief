@@ -285,7 +285,7 @@ def test_hf88_colombia_mrv_sin_mecanismo_es_hallazgo():
     assert "FoundationStateCalculator.scala:37-42" in hall[0]
     # sin where y con groupBy [dataSource], sin decisión declarada: también hallazgo
     hall = va.verificar_calculation(col(plugin=None, groupBy=["dataSource"]), F_COL, modo="colombia")
-    assert len(hall) == 1 and "decisión del PO" in hall[0]
+    assert any("decisión del PO" in h for h in hall) and any("HF-150" in h for h in hall)
     # recentBy sobre un campo inyectado no separa
     hall = va.verificar_calculation(col(plugin={"recentBy": "asOfPeriod"}), F_COL, modo="colombia")
     assert any("inyecta el motor" in h for h in hall)
@@ -475,3 +475,33 @@ def test_hf129_hf131_documentado():
     mc = " ".join((sc / "references/modo-colombia.md").read_text(encoding="utf-8").split())
     assert "**deserialización de `plugin.recentBy` a `MostRecentValueConfig` (HF-131):**" in mc
     assert "(HF-130, PA-018 / SUP-APR-08)" in mc and "**El campo de orden con `defaultValue` no va en `select` (HF-128):**" in mc
+
+
+# ── HF-136 / HF-137 / HF-150 (1.9.24) ──
+
+def test_hf136_dos_default_value_no_se_admiten():
+    f = f_orden(defaultValue="1")
+    hall = va.verificar_calculation(c_orden(), f, modo="colombia", campos_existentes=set())
+    assert any("más de una entrada lleva defaultValue" in h and "HF-136" in h for h in hall), hall
+
+
+def test_hf137_aviso_ultimo_valor_y_hallazgo_una_vez_por_name():
+    _, avisos = va.verificar_statecalc(c_orden(), f_orden(), modo="colombia", campos_existentes=set(),
+                                       secciones_existentes=set())
+    aviso = next(a for a in avisos if "repetido admitido" in a)
+    assert "queda el ÚLTIMO valor no nulo escrito (put, :56)" in aviso and "la primera queda" not in aviso
+    hall = va.verificar_calculation(c_orden(), f_orden(), modo="colombia", campos_existentes={"fechaActualizacionCns"})
+    assert sum("ya existe en el foundation compartido de Colombia" in h for h in hall) == 1, hall
+
+
+def test_hf150_group_by_sin_decision_en_colombia_es_hallazgo():
+    hall = va.verificar_calculation(c_orden() | {}, f_orden(), modo="colombia")
+    assert not any("HF-150" in h for h in hall)
+    con = c_orden()
+    con["calculations"][0]["groupBy"] = ["dataSource"]
+    hall = va.verificar_calculation(con, f_orden(), modo="colombia")
+    assert any("HF-150" in h and "CalculationStateCalculator.scala:116-143" in h for h in hall), hall
+    decision = {"sisben": "groupBy [dataSource]; [C] decisión del PO; acta sintética"}
+    hall = va.verificar_calculation(con, f_orden(), modo="colombia", decisiones=decision)
+    assert not any("HF-150" in h for h in hall)
+    assert not any("HF-150" in h for h in va.verificar_calculation(con, f_orden()))   # modo propio: no aplica

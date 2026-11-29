@@ -24,7 +24,7 @@ disco (INPUT_REF_DIR si está definido y no vacío; si no, curatedDir/*/*)
                  └─ curatedRecordJson: Map[String, Any]   ← claves = nombres publicados por CuratedEvent.write
 ```
 
-- Lectura: `curatedDir/*/*` (incluye `flow` y `stock`), salvo que `INPUT_REF_DIR` esté definido y no vacío: entonces se lee esa ruta (`PinningIOUtils.scala:24-25`).
+- Lectura: `curatedDir/*/*` (incluye `flow` y `stock`), salvo que `INPUT_REF_DIR` esté definido y no vacío: entonces se lee esa ruta (`PinningIOUtils.scala:24-25`). Cita canónica del lector (HF-142): `PinningIOUtils.scala:23-31` (función `readCuratedEvents`, de la firma a la llave de cierre); `:24-25` es la rama de `INPUT_REF_DIR` y `:27-28` la de `curatedDir/*/*`.
 - El mapa `curatedRecordJson` lo produce `<Fuente>CuratedEvent.write` en Curation.
 - Fuente del lector (HF-60): `oxygen-pinning` está en el workspace (`Motor-Oxigen/oxygen-pinning/`) y trae el lector: `SparkPinner.scala:348` → `:1237-1238` → `PinningIOUtils.readCuratedEvents` (`PinningIOUtils.scala:23-46`) → `OxygenIOReaderUtils.taggedCuratedEventsFromWritable` (`OxygenIOReaderUtils.scala:72-75`). `[C]`
 - Lo que no consta en el workspace vive en oxygen-core: `TaggedWritableEvent.toTaggedCuratedEvent` y la construcción de `TaggedIdentity` / `Identity` (`TaggedIdentity.createWithTaggedCuratedEventWithMap`, llamada en `SparkPinner.scala:1760`) → `[A:oxygen-core]` (§6 #2).

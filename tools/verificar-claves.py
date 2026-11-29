@@ -43,7 +43,9 @@ el campo de plugin.recentBy, resuelto a su DERIVED si es un alias) debe estar en
 (instruccion_generacion_gdd.contenido_a_escribir.campos_a_generar[].name y los nombre_en_gdd [C]). El motor solo copia
 al sintetizado los campos del GDD (EventSynthesizer.scala:105-141): una clave que falte llega con su defaultValue (o
 null) sin error. Falta = «X NO ESTÁ EN EL GDD» (salida 1). En modo Colombia el GDD es compartido: con
---gdd-compartido <dictionary JSON | nombres.txt> los nombres que ya están en él cuentan como presentes.
+--gdd-compartido <dictionary JSON | nombres.txt> los nombres que ya están en él cuentan como presentes. HF-144: con
+--gdd-generado <domaindictionary.json> (o, si existe, ../propuestas/synthesis/domaindictionary.json junto a la carpeta de
+insumos) se cruza contra el GDD generado (ART-061) en lugar del insumo. --help imprime esta ayuda (HF-143).
 
 Referencias field.X de los scripts CALCULATED (HF-74): en un CALCULATED `field` es el registro Foundation
 (FoundationStateCalculator.scala:52-63), no el evento curado. Cada field.X se cruza con los campos Foundation del
@@ -386,6 +388,17 @@ def leer_nombres(ruta):
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] in ("-h", "--help"):   # HF-143
+        print(__doc__)
+        return 0
+    gdd_generado = None
+    if "--gdd-generado" in args:   # HF-144
+        i = args.index("--gdd-generado")
+        if i + 1 >= len(args) or not pathlib.Path(args[i + 1]).is_file():
+            print("--gdd-generado necesita el domaindictionary.json generado (ART-061).")
+            return 2
+        gdd_generado = pathlib.Path(args[i + 1])
+        del args[i:i + 2]
     gdd_compartido = set()
     if "--gdd-compartido" in args:
         i = args.index("--gdd-compartido")
@@ -429,7 +442,14 @@ def main(argv=None):
     # HF-132: contrato Synthesis -> State Calculation.
     syn_132, sc_132 = cargar(base / "yaml-skill-synthesis.yaml"), cargar(base / "yaml-skill-statecalc.yaml")
     fuera_gdd = []
-    if syn_132 and sc_132:
+    if gdd_generado is None and (base.parent / "propuestas" / "synthesis" / "domaindictionary.json").is_file():
+        gdd_generado = base.parent / "propuestas" / "synthesis" / "domaindictionary.json"   # HF-144
+    if gdd_generado is not None and sc_132:
+        # HF-144: con el GDD generado (ART-061) se cruza contra él, que es lo que lee el motor; si no, contra el insumo.
+        en_gdd = leer_nombres(gdd_generado) | gdd_compartido
+        print(f"GDD de Synthesis para el cruce HF-132: {gdd_generado} (generado, ART-061)")
+        fuera_gdd = [(c, o) for c, o in claves_statecalc_para_gdd(sc_132) if c not in en_gdd]
+    elif syn_132 and sc_132:
         en_gdd = nombres_gdd_synthesis(syn_132) | gdd_compartido
         fuera_gdd = [(c, o) for c, o in claves_statecalc_para_gdd(sc_132) if c not in en_gdd]
     sin_decision = sin_decision_synthesis(syn_132) if syn_132 else []
