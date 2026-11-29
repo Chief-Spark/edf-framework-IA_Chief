@@ -1,5 +1,85 @@
 # Changelog
 
+## 1.9.23 — 2026-11-29
+
+Lote de las auditorías de Curation, Pinning, State Calculation y Synthesis de la corrida E2E SISBEN v2: HF-122 a HF-135. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.
+
+### State Calculation (`tools/verificar-artefactos-etapa.py`, `edf-statecalc`)
+- **HF-130 (prioridad; PA-018 / SUP-APR-08).** Excepción estrecha a «`name` repetido en `fields[]` es hallazgo». Se admite solo si se cumplen todas las condiciones (`repetido_admitido`):
+  1. todas las entradas son DERIVED de la ingesta;
+  2. leen la misma clave curada (`name` literal igual) con el mismo `dataType`;
+  3. difieren solo en `defaultValue` o `aliases`;
+  4. el `name` no está en el `select` de ninguna sección (sí puede estar en `plugin.recentBy`);
+  5. el `name` no existe en el foundation compartido (sin `--campos-existentes` en modo Colombia, aviso `[PM]`).
+
+  Cualquier otro repetido sigue siendo hallazgo, con la condición que falla. El aviso cita el comportamiento del motor como `[P]`: fusión con `addAll` (`ContextUtils.scala:15-19`), las dos entradas procesadas (`FoundationStateCalculator.scala:52-58`), una entrada sin valor que no escribe (`:55`) y alias solo con valor (`:103-105`). Caso de uso, documentado en `references/modo-colombia.md` §3 y en `SKILL.md`: separar el campo de orden (con `defaultValue`, en `plugin.recentBy`) del campo publicado (sin `defaultValue`, cuyo alias va en `select`). `separacion_por_fuente` toma como campo de orden la entrada con `defaultValue`.
+- **HF-128:** hallazgo si el `name` del campo de `recentBy` con `defaultValue`, o un alias de una entrada con `defaultValue`, está en `select`: publicaría el defecto en lugar de `null` (`FoundationStateCalculator.scala:54-57`, `:103-105`). Lo explican `modo-colombia.md` y la plantilla.
+- **HF-129:** `plugin` en el esquema de referencia (`esquema-foundation-calculation.md`, `CalculationSection.java:46`) y en la plantilla de la sección.
+- **HF-131:** la lista del fork pide verificar la deserialización de `plugin.recentBy` a `MostRecentValueConfig` (clase interna, `MostRecentValue.scala:29`; `CalculationStateCalculator.scala:66-72`, `type` exacto en `:68`; ningún fixture ni prueba del motor usa `plugin`), como `[PM]`.
+
+### edf-curation
+- **HF-122:** el aviso HF-119 también queda en `MANIFEST.json["advertencias"]`. Con `--dictionary-compartido`, la generación lo calcula contra el dictionary real. `SKILL.md` §3 lo explica.
+- **HF-123:**
+  - el comentario del fragmento del domain dictionary dice «NO DUPLICAR (HF-119, HF-123)»;
+  - el paso 3 del runbook remite a HF-54 (no duplicar la tabla de lookup);
+  - ejemplo regenerado (fragmento y MANIFEST).
+- **HF-134 (con Synthesis):** `SKILL.md` fija qué se integra en el GDD compartido y quién lo integra:
+  - lo integra el ingeniero del fork, en un solo paso;
+  - una entrada por `name`; si las dos skills traen el mismo `name`, gana la de Synthesis (lleva el `handler`);
+  - un `name` existente en el fork se conserva.
+
+### edf-orquestador
+- **HF-124:** `transicion_habilitada` es por etapa, no por arista. En `tools/validar-expediente.py`, cond. 4 (5c):
+  - si hay aprobaciones `tipo: transicion` aprobadas desde N con `hacia_etapa`, la cond. 4 de N → M solo se evalúa para las M aprobadas;
+  - sin `hacia_etapa` (expedientes anteriores), se evalúan todas las dependientes, como antes.
+
+  Se documenta en `references/03` §3 cond. 4 y en la descripción del esquema. Los expedientes de `ejecuciones/sisben-e2e` y `ejecuciones/sisben-e2e-v2` siguen en `EXPEDIENTE VALIDO` con `--cruzado`.
+
+### edf-pinning, edf-analisis y steering
+- **HF-125:** reglas de marcado.
+  - Lo leído en código sin ejecutarlo (copia de `Motor-Oxigen` o matcher del bureau) es `[P]`.
+  - Lo que debe confirmarse en el fork es `[PM]` (RG-nnn).
+  - `[C]` solo una decisión registrada con su cita.
+  - Cabecera común (`marcado_heredado`) y `yaml-skill-pinning.yaml.tpl` coherentes.
+  - `tools/verificar-insumo-pinning.py` da error si un segmento con `[C]` de `comportamiento_del_motor_a_tener_en_cuenta` o de `modo_colombia.umbral_y_matcher_determinista` no cita un ID de decisión (PA-, APR-, SUP-, INT-) ni la sección (§) de la spec, la HU o un documento de decisión.
+- **HF-126:** `edf-pinning/SKILL.md` y steering `11` §6 #6: OQ-TR-6 solo bloquea a la ingesta cuya spec no la resuelve (SISBEN la resolvió: sin bandera).
+- **HF-127:** valor único de una bandera de fuente ausente: `""` `[P]`.
+  - Evidencia: `IdentityMatcher.scala:46-49`, el único código del workspace.
+  - `pinning-muric.md` (nivel 3) dice `"false"`; en los dos casos no vale `"true"` y la regla 1 no aplica.
+  - Corregido en `comportamiento-colombia-matcher.md` (§0 y §1) y en steering `11` §2.1.
+
+### Synthesis
+- **HF-132 (P1):** `tools/verificar-claves.py` cruza las claves que lee State Calculation con el GDD del insumo de Synthesis (`campos_a_generar` y `nombre_en_gdd` `[C]`):
+  - qué claves: los DERIVED de `campos_a_generar`, los orígenes de nivel A y `plugin.recentBy` resuelto a su DERIVED;
+  - el motor solo copia al sintetizado los campos del GDD (`EventSynthesizer.scala:105-141`), así que una clave que falta es `X NO ESTÁ EN EL GDD` (salida 1);
+  - en modo Colombia, `--gdd-compartido <dictionary | nombres.txt>` cuenta los nombres del GDD compartido.
+- **HF-133:** la lista VERIFICAR del modo Colombia (verificador, plantilla, `SKILL.md` y la lista de datos de `verificar-artefacto.ps1`) suma cuatro claves, de 11 a 15:
+  - `shouldFilterDeletedEvents` (`:51`; ruta `[PM]`; con delta, `false`);
+  - `deltaMode` (`:201`);
+  - `deltaModeAccountLevel` (`:200`);
+  - `paths.consistencyReferenceDir` (`:356-362`).
+- **HF-134:** `edf-synthesis/SKILL.md` fija la integración del GDD compartido y cita HF-119. `verificar-artefactos-etapa.py synthesis --dictionary-compartido <dictionary | nombres.txt>` da hallazgo por cada `name` del GDD de la ingesta que ya existe en el compartido.
+- **HF-135:** `edf-synthesis/SKILL.md` admite en `fields[]` una clave `[P]` creada por una decisión registrada que otra etapa necesita, con `decision_ref`.
+  - Campo nuevo en `yaml-skill-synthesis.yaml.tpl`.
+  - `verificar-claves.py` da `X SIN DECISIÓN` si una entrada no `[C]` de `campos_a_generar` no cita la decisión.
+
+### Pruebas
+- Nuevas:
+  - `tests/test_regresion_hf124_hf135.py` (10);
+  - `edf-curation/scripts/tests/test_correcciones_1923.py` (3);
+  - en `tests/test_verificar_artefactos_etapa.py`, ocho pruebas de HF-128 a HF-131: HF-130 positiva, una negativa por cada condición que falla, `select` y foundation compartido, HF-128 y documentación.
+- Ajustadas:
+  - `tests/test_regresion_e2e_synthesis.py`: 15 VERIFICAR;
+  - `edf-curation/scripts/tests/test_render_templates.py`: `advertencias` del MANIFEST con HF-119.
+- Resultados: tests 347; validation 238; acceptance 181; curation 150; `tools/auditar-skills.py`: AUDITORIA OK.
+
+### Efecto en la corrida v2
+- `verificar-insumo-pinning.py --dir EXP/insumos` da ahora dos errores HF-125 en el insumo de Pinning: `comportamientos_fail_silent[2]` y `[3]` marcan `[C]` un comportamiento leído en código (`SparkPinner.scala:409`, HF-58). Deben pasar a `[P]`.
+- `verificar-claves.py --dir EXP/insumos`: claves coherentes, sin error HF-132.
+
+### Pendientes
+- `verificar-artefacto.ps1` de Synthesis: solo se actualizó su lista de datos (15 claves); no se ejecutó (sin PowerShell).
+
 ## 1.9.22 — 2026-11-29
 
 Lote de las auditorías de Acceptance (§5-§7) y de Curation (§2-§7) de la corrida E2E SISBEN v2: HF-112 a HF-121. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.

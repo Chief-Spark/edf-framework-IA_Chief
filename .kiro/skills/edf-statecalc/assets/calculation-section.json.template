@@ -60,6 +60,9 @@
         "{{NOMBRE_CAMPO_FOUNDATION_1}}"
         // -- el "grain" de agrupación, confirmado por el usuario o por la fuente de negocio --
       ],
+      // "plugin": { "recentBy": "{{CAMPO_ORDEN}}" },   // HF-129: MOST_RECENT_VALUE; en modo Colombia, obligatorio
+      //   para separar por fuente (references/modo-colombia.md §3). El campo de orden NO va en "select" si lleva
+      //   defaultValue (HF-128): se publica con un alias de una entrada sin defaultValue (HF-130).
       "enabled": true,
       "transient": false
     }

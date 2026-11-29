@@ -34,7 +34,7 @@ alcance:
   # el valor cambia después de aprobar el insumo y dejarlo escrito lo desactualiza (HF-79, igual que HF-32).
 
 marcado_heredado:
-  nota: "Todo valor con marcador distinto de [C] en logica-{{etapa}}.md se transcribe con su marcador original. Ningún [A:*] se resuelve en este YAML."
+  nota: "Todo valor con marcador distinto de [C] en logica-{{etapa}}.md se transcribe con su marcador original. Ningún [A:*] se resuelve en este YAML. HF-125: el comportamiento leído en código sin ejecutarlo (la copia de Motor-Oxigen o el matcher del bureau) es [P]; si un valor o una decisión del insumo depende de confirmarlo en el fork, ese hecho es [PM] (RG-nnn) (edf-orquestador references/03 §3e); [C] solo una decisión registrada con su cita."
 
 trazabilidad:
   citas_formato: "archivo §sección | ruta/archivo::símbolo"

@@ -37,6 +37,14 @@ ruta contiene «errorIn» (SparkAcceptor.scala:152-157), y busca la configuraci�
 marcador no llega a rejected/files/ (:544-555). Un nombre que no cumple el archivo.filePattern de Acceptance es error
 («X FILEPATTERN»).
 
+Contrato Synthesis -> State Calculation (HF-132): con yaml-skill-statecalc.yaml y yaml-skill-synthesis.yaml, cada clave
+curada que lee State Calculation (el `name` de los DERIVED de campos_a_generar, los orígenes de nivel A de mapeo_campos y
+el campo de plugin.recentBy, resuelto a su DERIVED si es un alias) debe estar en el GDD de Synthesis
+(instruccion_generacion_gdd.contenido_a_escribir.campos_a_generar[].name y los nombre_en_gdd [C]). El motor solo copia
+al sintetizado los campos del GDD (EventSynthesizer.scala:105-141): una clave que falte llega con su defaultValue (o
+null) sin error. Falta = «X NO ESTÁ EN EL GDD» (salida 1). En modo Colombia el GDD es compartido: con
+--gdd-compartido <dictionary JSON | nombres.txt> los nombres que ya están en él cuentan como presentes.
+
 Referencias field.X de los scripts CALCULATED (HF-74): en un CALCULATED `field` es el registro Foundation
 (FoundationStateCalculator.scala:52-63), no el evento curado. Cada field.X se cruza con los campos Foundation del
 insumo (DERIVED de campos_a_generar y de mapeo_campos, no DERIVED declarados antes, alias con aviso) y los que inyecta
@@ -300,8 +308,92 @@ def cruce_file_pattern(val, acc):
     return errores, revisados
 
 
+def _recent_by(nodo):
+    """Valores de plugin.recentBy en cualquier parte de una estructura del insumo."""
+    out = []
+    if isinstance(nodo, dict):
+        plugin = nodo.get("plugin")
+        if isinstance(plugin, dict) and isinstance(plugin.get("recentBy"), str):
+            out.append(plugin["recentBy"].strip())
+        for v in nodo.values():
+            out += _recent_by(v)
+    elif isinstance(nodo, list):
+        for v in nodo:
+            out += _recent_by(v)
+    return out
+
+
+def claves_statecalc_para_gdd(sc):
+    """HF-132: (clave curada, de dónde sale) que State Calculation lee del sintetizado."""
+    out, alias_de = [], {}
+    for c in _gen_statecalc(sc):
+        nombre = c.get("name")
+        if es_derived(c.get("type")) and isinstance(nombre, str) and concreto(clave_leida(nombre)):
+            out.append((clave_leida(nombre), "foundation DERIVED name"))
+            for a in c.get("aliases") or []:
+                alias_de[str(a)] = clave_leida(nombre)
+            alias_de[nombre_registro(nombre)] = clave_leida(nombre)
+    for c in ((sc.get("mapeo_campos") or {}).get("campos") or []):
+        origen = campo_curado(c, "_origen")
+        if str(c.get("nivel_confianza")) == "A" and origen and concreto(origen):
+            out.append((origen.strip(), "mapeo_campos nivel A"))
+    for r in _recent_by(sc.get("instruccion_generacion_calculation") or {}):
+        if concreto(r):
+            out.append((alias_de.get(r, r), f"plugin.recentBy = {r}"))
+    vistos, unicas = set(), []
+    for clave, origen in out:
+        if clave not in vistos and clave not in INYECTADOS and clave not in BASE_FOUNDATION:
+            vistos.add(clave)
+            unicas.append((clave, origen))
+    return unicas
+
+
+def nombres_gdd_synthesis(syn):
+    """HF-132: nombres del GDD que genera Synthesis (campos_a_generar y nombre_en_gdd confirmados)."""
+    return {clave for archivo, clave, ok in citas_synthesis(syn)
+            if ok and ("campos_a_generar" in archivo or "nombre_en_gdd" in archivo)}
+
+
+def sin_decision_synthesis(syn):
+    """HF-135: nombres de campos_a_generar cuya entrada de mapeo_campos_handler no es [C] y no cita una decisión
+    registrada (`decision_ref`, en la entrada del mapeo o en la de campos_a_generar)."""
+    mapeo = {}
+    for c in ((syn.get("mapeo_campos_handler") or {}).get("campos_con_mapeo_confirmado") or []):
+        for n in (c.get("nombre_en_gdd"), campo_curado(c)):
+            if concreto(n):
+                mapeo.setdefault(n.strip(), c)
+    out = []
+    gen = (((syn.get("instruccion_generacion_gdd") or {}).get("contenido_a_escribir") or {})
+           .get("campos_a_generar") or [])
+    for c in gen:
+        nombre = nombre_a_generar(c)
+        entrada = mapeo.get(str(nombre or "").strip())
+        if entrada is None or confirmado(entrada.get("estado")):
+            continue
+        if not str(entrada.get("decision_ref") or (c.get("decision_ref") if isinstance(c, dict) else "") or "").strip():
+            out.append(nombre.strip())
+    return out
+
+
+def leer_nombres(ruta):
+    """`name` de fields[] de un dictionary JSON, o un nombre por línea."""
+    texto = ruta.read_text(encoding="utf-8")
+    if ruta.suffix.lower() == ".json":
+        import json
+        return {f["name"] for f in (json.loads(texto).get("fields") or []) if isinstance(f, dict) and f.get("name")}
+    return {l.strip() for l in texto.splitlines() if l.strip() and not l.lstrip().startswith("#")}
+
+
 def main(argv=None):
-    args = sys.argv[1:] if argv is None else argv
+    args = list(sys.argv[1:] if argv is None else argv)
+    gdd_compartido = set()
+    if "--gdd-compartido" in args:
+        i = args.index("--gdd-compartido")
+        if i + 1 >= len(args) or not pathlib.Path(args[i + 1]).is_file():
+            print("--gdd-compartido necesita un archivo existente (dictionary JSON o un nombre por línea).")
+            return 2
+        gdd_compartido = leer_nombres(pathlib.Path(args[i + 1]))
+        del args[i:i + 2]
     if not args:
         print(__doc__)
         return 2
@@ -333,6 +425,14 @@ def main(argv=None):
                   "(se quita una extensión, o dos con «errorIn», SparkAcceptor.scala:152-157), que el filePattern de "
                   "Acceptance no acepta: «No acceptance configuration found» (:144-146) y el marcador no llega a "
                   "rejected/files/ (:544-555). Amplía archivo.filePattern de Acceptance (HF-107)")
+
+    # HF-132: contrato Synthesis -> State Calculation.
+    syn_132, sc_132 = cargar(base / "yaml-skill-synthesis.yaml"), cargar(base / "yaml-skill-statecalc.yaml")
+    fuera_gdd = []
+    if syn_132 and sc_132:
+        en_gdd = nombres_gdd_synthesis(syn_132) | gdd_compartido
+        fuera_gdd = [(c, o) for c, o in claves_statecalc_para_gdd(sc_132) if c not in en_gdd]
+    sin_decision = sin_decision_synthesis(syn_132) if syn_132 else []
 
     spec = cargar(base / "source-spec-curation.yaml")
     if spec is None:
@@ -420,8 +520,20 @@ def main(argv=None):
         print(f"  X NO ES CAMPO FOUNDATION  {ref!r} leída como field.{ref} en {archivo}: `field` es el registro Foundation "
               "(FoundationStateCalculator.scala:52-63), no el evento curado; declara el DERIVED "
               f"{ref!r} (si es una clave publicada) o usa un campo inyectado (pin, dataSource…). Sin él vale null")
+    for clave, origen in fuera_gdd:
+        print(f"  X NO ESTÁ EN EL GDD  {clave!r} ({origen} en yaml-skill-statecalc.yaml): State Calculation la lee del "
+              "sintetizado, pero no está en el GDD de yaml-skill-synthesis.yaml (ni en --gdd-compartido). El motor solo "
+              "copia al sintetizado los campos del GDD (EventSynthesizer.scala:105-141): llegaría con su defaultValue o "
+              "null, sin error (HF-132)")
+    for nombre in sin_decision:
+        print(f"  X SIN DECISIÓN  {nombre!r} en campos_a_generar de yaml-skill-synthesis.yaml: su entrada de "
+              "mapeo_campos_handler no es [C] y no cita la decisión registrada que la crea (decision_ref). Solo una "
+              "clave [P] creada por una decisión registrada que otra etapa necesita entra al GDD (HF-135)")
     if errores_patron:
         print("RESULTADO: filePattern de Acceptance incoherente con el de Validation (HF-107).")
+        return 1
+    if fuera_gdd or sin_decision:
+        print("RESULTADO: claves de State Calculation fuera del GDD de Synthesis (HF-132) o [P] sin decisión (HF-135).")
         return 1
     if sin_foundation and not faltan:
         print("RESULTADO: referencias field.X sin campo Foundation. Declarar el DERIVED en campos_a_generar.")

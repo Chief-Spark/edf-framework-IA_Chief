@@ -211,7 +211,11 @@ if ($HoconPath) {
                 "oxygen.stage.consistencyCheck.fieldHandlerHashFunction",
                 "oxygen.stage.consistencyCheck.orchestration",
                 "oxygen.stage.consistencyCheck.datasetFormat",
-                "oxygen.stage.consistencyCheck.relationshipMigrationProcessorClassName"
+                "oxygen.stage.consistencyCheck.relationshipMigrationProcessorClassName",
+                "oxygen.stage.consistencyCheck.shouldFilterDeletedEvents",
+                "oxygen.stage.consistencyCheck.deltaMode",
+                "oxygen.stage.consistencyCheck.deltaModeAccountLevel",
+                "oxygen.stage.consistencyCheck.paths.consistencyReferenceDir"
             )
             $lineas = $hocon -split "`r?`n"
             $esComentario = { param($l) $l.Trim().StartsWith("#") -or $l.Trim().StartsWith("//") }

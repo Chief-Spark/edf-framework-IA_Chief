@@ -351,9 +351,10 @@ def test_zona_distinta_de_asofdate_advierte(tmp_path, capsys, rendered):
     assert len(stdout) == 1
     assert stdout[0].startswith("OK: 12 artefactos") and stdout[0].endswith("(compilación no_certificada)")
     m = json.loads(leer(tmp_path / "out/MANIFEST.json"))
-    assert m["advertencias"] == [ADVERTENCIA_SISBEN]
+    sin119 = lambda xs: [x for x in xs if not x.startswith("ADVERTENCIA HF-119")]  # noqa: E731 (HF-122)
+    assert sin119(m["advertencias"]) == [ADVERTENCIA_SISBEN] and len(m["advertencias"]) == 2
     assert m["zona_horaria_fechas"] == {"valor": "UTC", "origen": "supuesto"}
-    assert rendered[1]["advertencias"] == [ADVERTENCIA_SISBEN]  # también en render()
+    assert sin119(rendered[1]["advertencias"]) == [ADVERTENCIA_SISBEN]  # también en render()
 
 
 def test_zona_igual_no_advierte(tmp_path, capsys, spec):
@@ -363,7 +364,7 @@ def test_zona_igual_no_advierte(tmp_path, capsys, spec):
     assert [l for l in cap.err.splitlines() if not l.startswith("ADVERTENCIA HF-119")] == []
     assert cap.out.startswith("OK: 12 artefactos")
     m = json.loads(leer(tmp_path / "out/MANIFEST.json"))
-    assert m["advertencias"] == []
+    assert [a for a in m["advertencias"] if not a.startswith("ADVERTENCIA HF-119")] == []
     assert m["zona_horaria_fechas"]["valor"] == "America/Bogota"
     # asOfDate no depende de zona_horaria_fechas: es el mismo con UTC y con Bogotá
     bogota = json.loads(leer(tmp_path / "out/expected/curated-events.json"))

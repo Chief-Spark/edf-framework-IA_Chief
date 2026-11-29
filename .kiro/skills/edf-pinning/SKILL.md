@@ -27,7 +27,7 @@ Para ingestas del bureau de Colombia (`bureau.colombia_innersource`), **no gener
 | Lista de atributos compartida (`identifying-attributes-new.json`) | Verificar que el conf compartido de Colombia ya la referencia en `identifyingAttributesFile`. No la regeneras ni redefines la clave |
 | Matcher compartido (`ColombiaIdentityMatcher`; `IdentityImpl` según otra fuente, steering `11` §6 #7) | Verificar que el conf compartido ya lo referencia en `identityMatcher`. No lo modificas ni redefines la clave |
 | Claves que debe traer el evento curado | Verificar que `standardizedIdType` y `standardizedIdNumber` existan en `source-spec-curation.yaml` (las exige la regla 0 del matcher) |
-| Bandera de fuente de la regla 1 | Depende de `OQ-TR-6`. Mientras esté abierta: **detente** en este punto y repórtalo como bloqueo; no elijas `isOfficialSource` ni propongas una bandera nueva por tu cuenta |
+| Bandera de fuente de la regla 1 | Depende de `OQ-TR-6`. Si la spec de la ingesta la resuelve (p. ej. SISBEN: sin bandera, regla 2; steering `11` §6), usa esa decisión con su cita y **no** te detengas (HF-126). Si la spec no la resuelve y OQ-TR-6 sigue abierta: **detente** en este punto y repórtalo como bloqueo; no elijas `isOfficialSource` ni propongas una bandera nueva por tu cuenta |
 
 Si `OQ-TR-6` se resuelve con una bandera **nueva**, el cambio toca tres piezas compartidas (`identifying-attributes-new.json`, `IdentityAttributesKey`, `doesMatch`): riesgo N3 fijo (steering `06` §2.2). Solo entregas el diff como propuesta en `propuestas/pinning/`; lo aplica una persona en el repo.
 

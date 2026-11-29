@@ -47,7 +47,9 @@ mapeo_campos_handler:
       handler_propuesto: ""                         # LFP | LAP | EUC
       justificacion: ""
       nivel_confianza: ""                           # cita textual de fuente | propuesta razonada (NO genera)
-      estado: ""                                    # solo [C] se genera
+      estado: ""                                    # solo [C] se genera, salvo HF-135: una clave [P] creada por una decisión
+                                                    # registrada que otra etapa necesita, con decision_ref
+      decision_ref: null                            # HF-135: id de la decisión registrada (APR-nnn / PA-nnn) si estado no es [C]
       fuente: ""
   campos_propuestos_en_bloque_sin_desglose:
     descripcion: ""

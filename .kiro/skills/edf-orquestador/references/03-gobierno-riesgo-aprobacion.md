@@ -51,6 +51,10 @@ Antes de habilitar la etapa `N+1`, el Orquestador verifica **todas** estas condi
        (una pregunta sin `etapa_afectada` cuenta para todas las etapas). Para N+1 solo cuentan las de
        `bloquea: entrada` (el valor por defecto); las de `bloquea: aprobacion` bloquean aprobar su etapa,
        no entrar en ella (§3f, HF-106).
+       `transicion_habilitada` es por etapa, no por arista (HF-124): cuando N tiene varias sucesoras, la
+       condición 4 de N → M se evalúa solo para las M con una aprobación `tipo: transicion` aprobada
+       `desde_etapa: N`, `hacia_etapa: M`. Una pregunta de entrada de una etapa hermana no se evalúa
+       contra la transición de la otra rama. Toda aprobación de transición lleva `hacia_etapa`.
 [ ] 5. Si la transición exige evidencia de pipeline, `evidencia_pipeline.observada != null`,
        o la etapa N fue aprobada con evidencia **diferida** (§3b).
 [ ] 6. Si el riesgo es `alto` o `critico`, la aprobación trae `justificacion` no vacía

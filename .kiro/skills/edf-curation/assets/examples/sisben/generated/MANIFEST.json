@@ -44,7 +44,7 @@
       "plantilla": "CUR-TPL-08",
       "archivo": "fragmentos/colombia-domain-dictionary-inner.sisben.json",
       "fusionar": true,
-      "sha256": "907b9bb429702f85647ad821a35462dc7a3c72c22ee74a3f83b18de86053d57d"
+      "sha256": "49d338227350f35d45f531bde64dd508dbade2a66bc06656af95b733c9ae7d32"
     },
     {
       "plantilla": "CUR-TPL-12",
@@ -102,6 +102,7 @@
     "origen": "supuesto"
   },
   "advertencias": [
-    "ADVERTENCIA: zona_horaria_fechas (UTC) difiere de la zona de asOfDate de la etapa anterior (America/Bogota) (C-CUR-04)"
+    "ADVERTENCIA: zona_horaria_fechas (UTC) difiere de la zona de asOfDate de la etapa anterior (America/Bogota) (C-CUR-04)",
+    "ADVERTENCIA HF-119: currentPartyType, currentPartyIdNumber, subscriberBlockStatus, subscriberBlockReason son nombres comunes del domain dictionary de Colombia (prefijos standardizedId, currentParty, subscriberBlock; lista conocida, no exhaustiva: pase --dictionary-compartido para cruzar el real). Synthesis indexa por name (DomainDictionaryInternal.scala:47): una entrada repetida pisa sin error la de otra fuente. Antes de fusionar el fragmento, busque cada nombre en el dictionary del fork y, si ya existe, conserve la entrada existente (no agregue la del fragmento)"
   ]
 }

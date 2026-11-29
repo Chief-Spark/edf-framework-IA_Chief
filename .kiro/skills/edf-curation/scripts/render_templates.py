@@ -1058,7 +1058,7 @@ def verificar(spec_path: Path, schema_path: Path, templates: Path) -> str:
 
 
 def render(spec_path: Path, out: Path, templates: Path, schema_path: Path,
-           write_expected: Path | None = None) -> dict[str, Any]:
+           write_expected: Path | None = None, dictionary_existentes: set[str] | None = None) -> dict[str, Any]:
     # Todo o nada: se calcula todo antes de tocar --out.
     ctx = preparar(spec_path, templates, schema_path)
     spec, curados, resumen = ctx["spec"], ctx["curados"], ctx["resumen"]
@@ -1102,7 +1102,8 @@ def render(spec_path: Path, out: Path, templates: Path, schema_path: Path,
     # en stderr).
     manifest["zona_horaria_fechas"] = {"valor": spec["parametros"]["zona_horaria_fechas"],
                                        "origen": origen_zona_fechas(spec)}
-    manifest["advertencias"] = advertencias_zona(spec)
+    # HF-122: el aviso HF-119 (nombres del domain dictionary compartido) también queda en el manifiesto.
+    manifest["advertencias"] = advertencias_zona(spec) + avisos_dictionary(spec, dictionary_existentes)
     if ctx["resueltos"]:  # HF-36: solo con la clave en la spec; sin ella el manifest no cambia
         manifest["supuestos_resueltos"] = [{"id": i, "fuente": ctx["resueltos"][i]} for i in sorted(ctx["resueltos"])]
     if write_expected is not None:
@@ -1132,9 +1133,7 @@ def main(argv: list[str] | None = None) -> int:
             for a in avisos_dictionary(cargar_yaml(args.spec), existentes):
                 print(a, file=sys.stderr)
             return 0
-        manifest = render(args.spec, args.out, args.templates, args.schema, args.write_expected)
-        for a in avisos_dictionary(cargar_yaml(args.spec), existentes):
-            print(a, file=sys.stderr)  # stderr, como las advertencias de zona: el MANIFEST no cambia
+        manifest = render(args.spec, args.out, args.templates, args.schema, args.write_expected, existentes)
     except (RenderError, OSError, yaml.YAMLError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

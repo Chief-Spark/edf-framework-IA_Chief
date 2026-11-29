@@ -15,6 +15,9 @@ Verifica:
   5. Condicion 4 (1.9.1, por etapa): una pregunta bloqueante abierta detiene solo su `etapa_afectada`
      (sin `etapa_afectada`, todas). Ninguna etapa aprobada con bloqueantes abiertas de esa etapa, y
      ninguna transicion N -> N+1 habilitada con bloqueantes abiertas de N o de N+1.
+     5c. (1.9.23, HF-124) `transicion_habilitada` es por etapa: con aprobaciones `tipo: transicion` aprobadas desde N
+     con `hacia_etapa`, la cond. 4 de N -> M solo se evalua para las M aprobadas (una pregunta `bloquea: entrada` de
+     una etapa hermana no dispara la cond. 4 sobre la otra rama). Sin `hacia_etapa`, todas las dependientes.
      5b. (1.9.18, HF-106, references/03 §3f) `bloquea: aprobacion`: la pregunta surge en la auditoria de una etapa
      ya iniciada y bloquea solo APROBARLA. No cuenta para la transicion hacia su etapa (no hay que suspenderla), si
      para la etapa aprobada y para una aprobacion `tipo: contexto` `aprobada` de esa etapa (`desde_etapa`,
@@ -287,7 +290,15 @@ def reglas_preguntas(estado):
                 fallos.append(f"5. [cond. 4] Etapa `{eid}` aprobada con preguntas bloqueantes abiertas de la etapa: "
                               f"{', '.join(pend)}.")
         if et.get("transicion_habilitada"):
+            # HF-124: transicion_habilitada es por etapa, no por arista. Si hay aprobaciones `tipo: transicion`
+            # aprobadas desde `eid` con `hacia_etapa`, solo cuentan las aristas aprobadas; sin ninguna con
+            # `hacia_etapa` (expedientes anteriores) cuentan todas las dependientes, como antes.
+            hacia = {a.get("hacia_etapa") for a in estado.get("aprobaciones", [])
+                     if a.get("tipo") == "transicion" and a.get("decision") == "aprobada"
+                     and a.get("desde_etapa") == eid and a.get("hacia_etapa")}
             for m, e2 in etapas.items():
+                if hacia and m not in hacia:
+                    continue
                 if eid in (e2.get("depende_de") or []):
                     # Las de N ya se reportan arriba si N esta aprobada; aqui las de N+1 (y las de N si se omitio).
                     ya = set(de(eid)) if et.get("estado") in ("aprobada", "completada_manualmente") else set()

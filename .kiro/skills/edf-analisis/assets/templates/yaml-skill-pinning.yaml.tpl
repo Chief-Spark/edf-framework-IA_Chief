@@ -33,7 +33,8 @@ modo_colombia:
     estado: ""                                      # [A:<ID>] mientras la pregunta <ID> siga abierta y bloquee la etapa;
                                                     # con verificación diferida (edf-orquestador references/03 §3e: ningún
                                                     # artefacto depende del hecho), "[PM] (RG-nnn)" con el riesgo alto
-                                                    # que la registra; [C] solo con el código del fork citado (HF-64)
+                                                    # que la registra. HF-125: lo leído del matcher del bureau es [P]; [C]
+                                                    # solo una decisión registrada con su cita (verificar-insumo-pinning.py)
 
 mapeo_identidad:
   decision_origen:
@@ -127,6 +128,8 @@ artefactos_salida_hacia_synthesis:
     estado: ""
     fuente: "07-contratos-frontera.md §4"
 
-comportamiento_del_motor_a_tener_en_cuenta:
+comportamiento_del_motor_a_tener_en_cuenta:            # HF-125: código de Motor-Oxigen o del matcher leído sin ejecutar = [P];
+                                                       # lo que debe confirmarse en el fork = [PM] (RG-nnn); [C] solo una
+                                                       # decisión registrada con su cita (lo comprueba verificar-insumo-pinning.py)
   comportamientos_fail_fast: []
   comportamientos_fail_silent: []

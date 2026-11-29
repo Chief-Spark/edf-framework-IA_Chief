@@ -25,6 +25,9 @@ Errores (salida 1):
                    slots nationalId/firstName/…/cellPhone): con eventos de Colombia colapsan todo en un PIN (HF-58);
                  - valor_resultante o reglas_matching_por_campo.reglas no vacíos (no se regenera la lista ni hay pesos);
                  - reusePin.valor_vigente_esperado que no es el texto "true" o "false" (HF-85: dato a verificar);
+                 - (HF-125) un «[C]» en comportamiento_del_motor_a_tener_en_cuenta o en
+                   modo_colombia.umbral_y_matcher_determinista que no es una decisión con cita (lo leído en código sin
+                   ejecutar es [P]; lo que se confirma en el fork, [PM]);
                  - modo_colombia.umbral_y_matcher_determinista.texto_spec con una prioridad o un bloqueo por nombre
                    («prioridad 2», «por nombre», NearNeighborKeys con el nombre) sin `diferencia` o con estado [C]:
                    el matcher no la tiene, es una ambigüedad (HF-87).
@@ -104,6 +107,41 @@ def no_se_escribe(valor) -> bool:
     return isinstance(valor, str) and NO_SE_ESCRIBE.match(valor.strip()) is not None
 
 
+# HF-125: una decisión registrada se cita por su ID (pregunta, aprobación, supuesto o interacción) o por la sección de la
+# spec / HU que la fija. Una cita de código (archivo.scala:nn) o de un hallazgo (HF-nn) no es una decisión.
+ID_DECISION = re.compile(r"\b(PA|APR|SUP|INT)-[A-Z0-9-]*\d")
+
+
+def _cadenas(nodo, ruta=""):
+    """(ruta, texto) de cada cadena de una estructura del insumo."""
+    if isinstance(nodo, dict):
+        for k, v in nodo.items():
+            yield from _cadenas(v, f"{ruta}.{k}")
+    elif isinstance(nodo, list):
+        for i, v in enumerate(nodo):
+            yield from _cadenas(v, f"{ruta}[{i}]")
+    elif isinstance(nodo, str):
+        yield ruta, nodo
+
+
+def c_sin_decision(texto: str) -> list[str]:
+    """HF-125: segmentos (separados por «·») con «[C]» que no son una decisión con cita: un ID de decisión (PA-, APR-,
+    SUP-, INT-) o la sección (§) de la spec, la HU o un documento de decisión (`.md §`)."""
+    out = []
+    for seg in texto.split("·"):
+        if "[C]" not in seg:
+            continue
+        if not (ID_DECISION.search(seg) or (re.search(r"decisi[oó]n|\bspec\b|\bHU\b|\.md\b", seg, re.I) and "§" in seg)):
+            out.append(seg.strip()[:80])
+    return out
+
+
+def _error_c(ruta: str, frag: str) -> str:
+    return (f"marcado: {ruta} marca {frag!r} como [C] sin ser una decisión con cita. El comportamiento leído en código "
+            "(copia del motor o matcher del bureau) sin ejecutar es [P]; lo que debe confirmarse en el fork, [PM] "
+            "(RG-nnn); [C] solo una decisión registrada con su cita (HF-125)")
+
+
 def verificar(insumo: dict, texto: str, contrato: str | None) -> tuple[list[str], list[str]]:
     errores: list[str] = []
     avisos: list[str] = []
@@ -180,6 +218,16 @@ def verificar(insumo: dict, texto: str, contrato: str | None) -> tuple[list[str]
                                "references/comportamiento-colombia-matcher.md §4)")
         if (insumo.get("reglas_matching_por_campo") or {}).get("reglas"):
             errores.append("Colombia: reglas_matching_por_campo.reglas debe ser [] (matcher determinista, sin pesos)")
+
+    # 6. HF-125 (AUD-P-08): marcadores del comportamiento del motor y del matcher. Lo leído en código (copia del motor
+    # o matcher del bureau) sin ejecutar es [P]; lo que debe confirmarse en el fork, [PM]; [C] solo una decisión con cita.
+    for ruta, cadena in _cadenas(insumo.get("comportamiento_del_motor_a_tener_en_cuenta"),
+                                 "comportamiento_del_motor_a_tener_en_cuenta"):
+        errores += [_error_c(ruta, frag) for frag in c_sin_decision(cadena)]
+    if isinstance(mc, dict):
+        umbral = mc.get("umbral_y_matcher_determinista") or {}
+        for ruta, cadena in _cadenas(umbral, "modo_colombia.umbral_y_matcher_determinista"):
+            errores += [_error_c(ruta, frag) for frag in c_sin_decision(cadena)]
 
     # 5. Coherencia con el contrato Curation → Pinning.
     citadas: list[tuple[str, str]] = []

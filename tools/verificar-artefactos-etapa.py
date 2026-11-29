@@ -96,6 +96,11 @@ CLAVES_VERIFICAR_COLOMBIA = (
     "oxygen.stage.consistencyCheck.orchestration",                 # orchestration.get, :68-69
     "oxygen.stage.consistencyCheck.datasetFormat",                 # readWriteFormat.get, SynthesisIOUtils.scala:129
     "oxygen.stage.consistencyCheck.relationshipMigrationProcessorClassName",  # :197, :250-253
+    # HF-133 (auditoría de Synthesis, corrida SISBEN v2): borrado y modo delta, compartidos en Colombia.
+    "oxygen.stage.consistencyCheck.shouldFilterDeletedEvents",     # :51; ConsistencyCheckOps.scala:113 (ruta [PM])
+    "oxygen.stage.consistencyCheck.deltaMode",                     # :201, :227, :343
+    "oxygen.stage.consistencyCheck.deltaModeAccountLevel",         # :200, :224, :341
+    "oxygen.stage.consistencyCheck.paths.consistencyReferenceDir", # :356-362 (con delta)
 )
 BASE_STATECALC = {"dataSource", "subscriber", "subscriberRelation", "asOfPeriod", "pin", "parentEventIds"}
 # HF-77: el nombre de una sección con `where` y el de un CALCULATED son el sufijo de una función JavaScript.
@@ -184,6 +189,14 @@ def verificar_hocon_synthesis(texto: str, modo: str = "propio") -> list[str]:
     return out
 
 
+def cruce_gdd_compartido(gdd: dict, existentes: set[str]) -> list[str]:
+    """HF-134 / HF-119: un `name` del GDD de la ingesta que ya existe en el domain dictionary compartido de Colombia
+    pisaría sin error la entrada de otra fuente (Synthesis indexa por name, DomainDictionaryInternal.scala:47)."""
+    nombres = [c.get("name") for c in (gdd.get("fields") or []) if isinstance(c, dict) and c.get("name")]
+    return [f"`{n}` ya existe en el domain dictionary compartido: se conserva la entrada existente y no se agrega la "
+            "de la ingesta (HF-119, HF-134; DomainDictionaryInternal.scala:47)" for n in nombres if n in existentes]
+
+
 FILTRO_BORRADOS = re.compile(r"\bshouldFilterDeletedEvents\s*[=:]\s*true\b")
 
 
@@ -257,18 +270,71 @@ def modelo_foundation(foundation: dict):
     return campos, registro, alias
 
 
-def verificar_foundation(foundation: dict, publicadas: set[str] | None = None) -> tuple[list[str], list[str]]:
-    """HF-73/HF-74/HF-75: DERIVED por `name`, `field.X` de un CALCULATED contra el registro Foundation."""
+CAMPOS_QUE_PUEDEN_DIFERIR = {"defaultValue", "aliases"}
+
+
+def _sin_variables(f: dict) -> dict:
+    """Entrada DERIVED sin lo que puede diferir en un `name` repetido admitido (HF-130), con dataType normalizado."""
+    base = {k: v for k, v in f.items() if k not in CAMPOS_QUE_PUEDEN_DIFERIR and k != "type"}
+    base["dataType"] = str(f.get("dataType") or "STRING").upper()
+    return base
+
+
+def repetido_admitido(entradas: list[dict], selects: set[str] | None, campos_existentes: set[str] | None,
+                      modo: str) -> tuple[str | None, str | None]:
+    """HF-130 (PA-018 / SUP-APR-08 de la corrida SISBEN v2): excepción ESTRECHA a la regla de `name` repetido.
+
+    Se admite solo si: (1) todas las entradas son DERIVED (del foundation de la ingesta); (2) leen la misma clave curada
+    (`name` literal igual) con el mismo dataType; (3) difieren solo en defaultValue o aliases; (4) el `name` no está en
+    el `select` de ninguna sección (sí puede ser plugin.recentBy); (5) el `name` no existe en el foundation compartido
+    (en modo Colombia sin --campos-existentes queda [PM]). Devuelve (motivo del rechazo | None, aviso | None)."""
+    final = nombre_registro(entradas[0]["name"])
+    if not all(es_derived(e) for e in entradas):
+        return "no todas las entradas son DERIVED", None
+    if len({e["name"] for e in entradas}) != 1:
+        return "no leen la misma clave curada (`name` distinto)", None
+    if len({str(e.get("dataType") or "STRING").upper() for e in entradas}) != 1:
+        return "tienen distinto dataType", None
+    bases = [_sin_variables(e) for e in entradas]
+    if any(b != bases[0] for b in bases[1:]):
+        return "difieren en algo más que defaultValue o aliases", None
+    if selects is None:
+        return "no se pudo comprobar el select de las secciones (sin calculation)", None
+    if final in selects:
+        return f"`{final}` está en el select de una sección (llevaría el defaultValue a la salida)", None
+    if campos_existentes is not None and final in campos_existentes:
+        return f"`{final}` ya existe en el foundation compartido", None
+    aviso = (f"Foundation: `{final}` repetido admitido (HF-130, PA-018): mismas entradas DERIVED salvo defaultValue/"
+             "aliases y fuera de todo select. [P] el motor procesa las dos (ContextUtils.scala:15-19; "
+             "FoundationStateCalculator.scala:52-58): el valor no nulo de la primera queda y una entrada sin valor no "
+             "escribe (:55); los alias solo se escriben con valor (:103-105)")
+    if modo == "colombia" and campos_existentes is None:
+        aviso += ". [PM] comprobar que el name no existe en el foundation compartido (--campos-existentes)"
+    return None, aviso
+
+
+def verificar_foundation(foundation: dict, publicadas: set[str] | None = None, *, selects: set[str] | None = None,
+                         campos_existentes: set[str] | None = None, modo: str = "propio") -> tuple[list[str], list[str]]:
+    """HF-73/HF-74/HF-75: DERIVED por `name`, `field.X` de un CALCULATED contra el registro Foundation. HF-130: un
+    `name` repetido es hallazgo salvo la excepción estrecha de repetido_admitido."""
     out, avisos = [], []
     campos, _, alias = modelo_foundation(foundation)
     derivados = {nombre_registro(f["name"]) for f in campos if es_derived(f)}
-    vistos, previos = set(), []
+    previos = []
+    grupos: dict[str, list[dict]] = {}
+    for f in campos:
+        grupos.setdefault(nombre_registro(f["name"]) if es_derived(f) else f["name"], []).append(f)
+    for final, entradas in grupos.items():
+        if len(entradas) < 2:
+            continue
+        motivo, aviso = repetido_admitido(entradas, selects, campos_existentes, modo)
+        if motivo:
+            out.append(f"Foundation: `{final}` repetido en fields[]: se procesa dos veces y el último valor gana; la "
+                       f"excepción HF-130 no aplica: {motivo}")
+        else:
+            avisos.append(aviso)
     for f in campos:
         n = f["name"]
-        final = nombre_registro(n) if es_derived(f) else n
-        if final in vistos:
-            out.append(f"Foundation: `{final}` repetido en fields[]: se procesa dos veces y el último valor gana")
-        vistos.add(final)
         if es_derived(f):
             if f.get("value") not in (None, ""):
                 avisos.append(f"Foundation: el DERIVED `{n}` trae `value` ({f['value']!r}), que el motor no usa: "
@@ -358,8 +424,24 @@ def separacion_por_fuente(s: dict, foundation: dict | None, decisiones: dict[str
         avisos.append(f"sección `{sn}`: plugin.recentBy = `{recent}` sin --foundation: no se comprobó su defaultValue "
                       "(sin él la etapa falla con NPE, MostRecentValue.scala:22)")
         return out, avisos
-    campo = next((f for f in (foundation.get("fields") or []) if isinstance(f, dict) and es_derived(f)
-                  and recent in [nombre_registro(f.get("name") or "")] + list(f.get("aliases") or [])), None)
+    candidatos = [f for f in (foundation.get("fields") or []) if isinstance(f, dict) and es_derived(f)
+                  and recent in [nombre_registro(f.get("name") or "")] + list(f.get("aliases") or [])]
+    # HF-130: con un name repetido admitido, el campo de orden es la entrada que lleva defaultValue.
+    campo = next((f for f in candidatos if f.get("defaultValue") not in (None, "")), candidatos[0] if candidatos else None)
+    if campo is not None and campo.get("defaultValue") not in (None, ""):
+        # HF-128: el defaultValue del campo de orden sale en la sección si ese campo (su name) o un alias de una entrada
+        # con defaultValue está en select: los registros de otras fuentes traen el defecto (FoundationStateCalculator.scala:54-57,
+        # :103-105). Publicar el valor con un alias de una entrada SIN defaultValue (HF-130).
+        final = nombre_registro(campo["name"])
+        con_defecto = [f for f in (foundation.get("fields") or []) if isinstance(f, dict) and es_derived(f)
+                       and nombre_registro(f.get("name") or "") == final and f.get("defaultValue") not in (None, "")]
+        llevan_defecto = {final} | {a for f in con_defecto for a in (f.get("aliases") or [])}
+        en_select = sorted(llevan_defecto & set(s.get("select") or []))
+        if en_select:
+            out.append(f"sección `{sn}`: {', '.join(en_select)} en select lleva el defaultValue "
+                       f"{campo.get('defaultValue')!r} del campo de orden `{recent}`: los registros sin el campo publican el "
+                       "defecto en lugar de null (FoundationStateCalculator.scala:54-57, :103-105). Publica el valor con un "
+                       "alias de una entrada SIN defaultValue (HF-128, HF-130)")
     if campo is None:
         out.append(f"sección `{sn}`: plugin.recentBy = `{recent}` no es un DERIVED de fields[] de la ingesta (HF-88)")
         return out, avisos
@@ -407,7 +489,9 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
     registro = alias = None
     if foundation is not None:
         _, registro, alias = modelo_foundation(foundation)
-        h, a = verificar_foundation(foundation, publicadas)
+        selects = {x for s in secciones if isinstance(s, dict) for x in (s.get("select") or [])}
+        h, a = verificar_foundation(foundation, publicadas, selects=selects, campos_existentes=campos_existentes,
+                                    modo=modo)
         out += h
         avisos += a
     del campos_fuente  # HF-88: sin `where` ya no hay predicado que lea un campo de fuente (se acepta por compatibilidad)
@@ -492,6 +576,9 @@ def main(argv: list[str] | None = None) -> int:
     syn = sub.add_parser("synthesis")
     syn.add_argument("--gdd", type=Path)
     syn.add_argument("--hocon", type=Path)
+    syn.add_argument("--dictionary-compartido", type=Path,
+                     help="HF-134: domain dictionary compartido del fork (JSON con fields[] o un nombre por línea): "
+                          "un name del GDD de la ingesta que ya existe en él es hallazgo (HF-119)")
     syn.add_argument("--tipo-carga", choices=("completa", "delta"),
                      help="HF-91: tipo de carga (si no se da, se lee de carga.tipo_carga de --insumo)")
     syn.add_argument("--insumo", type=Path, help="HF-91: yaml-skill-synthesis.yaml (carga.tipo_carga y decision_ref)")
@@ -522,7 +609,11 @@ def main(argv: list[str] | None = None) -> int:
             if not (args.gdd or args.hocon):
                 ap.error("synthesis requiere --gdd y/o --hocon")
             if args.gdd:
-                hallazgos += [f"GDD: {h}" for h in verificar_gdd(leer_json(args.gdd))]
+                gdd = leer_json(args.gdd)
+                hallazgos += [f"GDD: {h}" for h in verificar_gdd(gdd)]
+                if args.dictionary_compartido:
+                    hallazgos += [f"GDD: {h}" for h in cruce_gdd_compartido(gdd, nombres_de(args.dictionary_compartido,
+                                                                                            "fields"))]
             if args.hocon:
                 if not args.hocon.is_file():
                     raise ErrorArchivo(f"no existe {args.hocon}")

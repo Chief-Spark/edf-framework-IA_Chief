@@ -55,6 +55,7 @@ Cada elemento de `calculations[]` (DTO `CalculationSection`):
 | `return` (clave JSON) | enum | no | `KEY_VALUE` | `KEY_VALUE` \| `VALUE` |
 | `aggregates` | lista de `{function, field, name}` | solo si `type=AGGREGATES` | — | `name` es opcional, si es `null` el resultado usa `field` como nombre de salida |
 | `handler` | objeto `{class}` | solo si `type=CUSTOM_ON_SECTION` | — | FQCN cargado por reflexión, constructor sin argumentos |
+| `plugin` | objeto | no | — | configuración del tipo registrado (`CalculationSection.java:46`, `PluggableConfiguration`). Se convierte al modelo del tipo (`CalculationStateCalculator.scala:66-72`); para MOST_RECENT_VALUE, `{"recentBy": "<campo>"}` (`MostRecentValueConfig`, `MostRecentValue.scala:29`; por defecto `asOfPeriod`). La deserialización no tiene fixture ni prueba en el motor: `[PM]` en el fork (HF-129, HF-131) |
 
 **Este skill solo genera secciones `type=MOST_RECENT_VALUE`, `AGGREGATES` o `DISTINCT`/`ALL` sin `handler`.** Nunca genera `CUSTOM_ON_SECTION` — requiere una clase Scala que este skill no produce.
 

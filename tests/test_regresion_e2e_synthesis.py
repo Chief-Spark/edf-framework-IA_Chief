@@ -68,7 +68,7 @@ def test_hf68_plantilla_del_bloque_tiene_seccion_colombia_solo_de_comentarios():
     assert all(not l.strip() or l.lstrip().startswith("#") for l in colombia.splitlines()[1:])
     assert "SparkConsistencyChecker.scala:241-245" in colombia and "--modo colombia" in colombia
     verificar = [l for l in colombia.splitlines() if "VERIFICAR oxygen.stage.consistencyCheck." in l]
-    assert len(verificar) == 11
+    assert len(verificar) == 15   # HF-133: + shouldFilterDeletedEvents, deltaMode, deltaModeAccountLevel, consistencyReferenceDir
     fuera = texto[texto.index("── Fuera de modo Colombia"):]
     assert re.search(r"^oxygen\.stage\.consistencyCheck \{", fuera, re.M)
 

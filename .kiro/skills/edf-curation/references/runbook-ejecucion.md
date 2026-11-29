@@ -41,6 +41,9 @@ spec SISBEN (`UTC`) aparece siempre mientras C-CUR-04 siga abierta (ADR-G4).
    `oxygen.stage.curation.configs` del inner (agregar el elemento; no reemplazar la lista).
 3. Fusionar `oxygen-lookup-inner.sisben.conf` en `oxygen.lookups` y subir
    `202_SISBEN_PROCESS_ID_TYPE_HO.csv` (real, no el sintético) a la ruta que dice su `file`.
+   **No dupliques la tabla (HF-54, HF-123):** si Validation ya registró el mismo `tableName` en el
+   `oxygen-lookup-inner.conf` compartido, la segunda entrada pisa a la primera sin error
+   (`SparkOxygenLookup.scala:30`): deja una sola, equivalente (archivo, `delimiter`, `keys`).
    La ruta del CSV la manda el fragmento (HF-120): `file = ${oxygen.application.paths.lookupHome}"/<catalogos[].archivo>"`. El motor lee exactamente esa ruta (`LookupFileReadInfo.fileName` → `spark.read…csv(fileName)`, `oxygen-acceptance/…/lookup/SparkOxygenLookup.scala:32-38`; la clase que usa Curation vive en oxygen-global, fuera de la copia, y se asume igual `[P]`), así que el CSV va en `lookupHome/` más la ruta de `catalogos[].archivo` del insumo: en el ejemplo de la skill, `lookupHome/sisben/`; con un `archivo` sin carpeta (p. ej. el insumo de la corrida SISBEN v2), en la raíz de `lookupHome`. Si hay que moverlo, se cambia `catalogos[].archivo` en el insumo y se regenera; nunca se edita el fragmento a mano.
 4. Agregar las entradas de `fields[]` de `colombia-domain-dictionary-inner.sisben.json` al dictionary del
    inner (solo `name` y `description`; `dataType` y `handler` los fija Synthesis, C-CUR-06).

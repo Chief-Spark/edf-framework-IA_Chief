@@ -408,3 +408,70 @@ def test_hf91_cli_lee_el_tipo_de_carga_del_insumo(tmp_path, capsys):
     assert va.main(base) == 1                                                # sin tipo de carga
     b.write_text(HOCON_OK, encoding="utf-8")
     assert va.main(base + ["--tipo-carga", "delta"]) == 0
+
+
+# ── HF-128 / HF-130 (1.9.23, PA-018 / SUP-APR-08): campo de orden separado del publicado ──
+
+def f_orden(**cambios):
+    """Dos entradas DERIVED de la misma clave: la de orden (defaultValue) y la publicada (alias, sin defaultValue)."""
+    orden = {"name": "fechaActualizacionCns", "dataType": "LONG", "defaultValue": "0"}
+    publicada = {"name": "fechaActualizacionCns", "dataType": "LONG", "aliases": ["fechaModificacion"]}
+    publicada.update(cambios)
+    return {"fields": [{"name": "grupoSisben"}, orden, publicada]}
+
+
+def c_orden(select=("grupoSisben", "fechaModificacion")):
+    return {"domain": "d", "calculations": [{"name": "sisben", "type": "MOST_RECENT_VALUE", "select": list(select),
+                                             "plugin": {"recentBy": "fechaActualizacionCns"}}]}
+
+
+def test_hf130_repetido_admitido_positivo():
+    hall, avisos = va.verificar_statecalc(c_orden(), f_orden(), modo="colombia", campos_existentes={"otro"},
+                                          secciones_existentes=set())
+    assert hall == [], hall
+    assert any("repetido admitido (HF-130" in a and "FoundationStateCalculator.scala:52-58" in a and "[P]" in a
+               for a in avisos)
+    # sin poder comprobar el foundation compartido: queda [PM]
+    _, avisos = va.verificar_statecalc(c_orden(), f_orden(), modo="colombia")
+    assert any("repetido admitido" in a and "[PM]" in a for a in avisos)
+
+
+@pytest.mark.parametrize("cambio,motivo", [
+    ({"type": "CALCULATED", "value": "return 1"}, "no todas las entradas son DERIVED"),
+    ({"name": "otro.fechaActualizacionCns"}, "no leen la misma clave curada"),
+    ({"dataType": "INTEGER"}, "distinto dataType"),
+    ({"nullable": False}, "algo más que defaultValue o aliases"),
+])
+def test_hf130_repetido_no_admitido_por_condicion(cambio, motivo):
+    hall = va.verificar_calculation(c_orden(), f_orden(**cambio), modo="colombia", campos_existentes=set())
+    assert any("repetido en fields[]" in h and motivo in h for h in hall), hall
+
+
+def test_hf130_repetido_en_select_o_en_el_compartido_no_se_admite():
+    hall = va.verificar_calculation(c_orden(select=("fechaActualizacionCns",)), f_orden(), modo="colombia",
+                                    campos_existentes=set())
+    assert any("repetido en fields[]" in h and "está en el select" in h for h in hall), hall
+    hall = va.verificar_calculation(c_orden(), f_orden(), modo="colombia", campos_existentes={"fechaActualizacionCns"})
+    assert any("repetido en fields[]" in h and "ya existe en el foundation compartido" in h for h in hall), hall
+    # modo propio, sin calculation que mirar: la regla absoluta de siempre
+    assert any("repetido en fields[]" in h for h in va.verificar_foundation(f_orden())[0])
+
+
+def test_hf128_campo_de_orden_o_su_alias_en_select_es_hallazgo():
+    f = {"fields": [{"name": "grupoSisben"},
+                    {"name": "fechaActualizacionCns", "dataType": "LONG", "defaultValue": "0", "aliases": ["orden"]}]}
+    for sel in (("grupoSisben", "fechaActualizacionCns"), ("grupoSisben", "orden")):
+        hall = va.verificar_calculation(c_orden(select=sel), f, modo="colombia")
+        assert any("lleva el defaultValue" in h and "HF-128" in h for h in hall), (sel, hall)
+    assert not any("lleva el defaultValue" in h for h in va.verificar_calculation(c_orden(select=("grupoSisben",)), f,
+                                                                                   modo="colombia"))
+
+
+def test_hf129_hf131_documentado():
+    sc = RAIZ / ".kiro/skills/edf-statecalc"
+    esquema = (sc / "references/esquema-foundation-calculation.md").read_text(encoding="utf-8")
+    assert "| `plugin` | objeto |" in esquema and "CalculationSection.java:46" in esquema
+    assert '"plugin": { "recentBy"' in (sc / "assets/calculation-section.json.template").read_text(encoding="utf-8")
+    mc = " ".join((sc / "references/modo-colombia.md").read_text(encoding="utf-8").split())
+    assert "**deserialización de `plugin.recentBy` a `MostRecentValueConfig` (HF-131):**" in mc
+    assert "(HF-130, PA-018 / SUP-APR-08)" in mc and "**El campo de orden con `defaultValue` no va en `select` (HF-128):**" in mc

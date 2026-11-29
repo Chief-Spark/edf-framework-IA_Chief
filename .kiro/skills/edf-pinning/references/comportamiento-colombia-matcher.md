@@ -22,7 +22,7 @@ riesgo `alto` «verificación diferida del matcher de Colombia» (regla 2 y 3 de
 - Por cada clave de `identifying-attributes-new.json`: si el evento curado la trae, toma su valor como texto; si no la
   trae, guarda `""`. La identidad siempre tiene todas las claves de la lista, más `subscriber` y `subscriberRelation`.
 - Por eso un atributo **ausente** nunca llega como `null` al matcher: llega como `""` y cuenta como vacío. Una bandera
-  ausente vale `""`, no `"true"`. Coincide con lo que ya asume este framework (`IdentityMatcher.scala:46-49` de la copia
+  ausente vale `""`, no `"true"` (HF-127: el mismo valor que en la tabla de §1). Coincide con lo que ya asume este framework (`IdentityMatcher.scala:46-49` de la copia
   del motor; `edf-curation` AUD-C4).
 - `identityId` es un hash de todos los valores, incluidos `subscriber` y `subscriberRelation`: dos eventos con los
   mismos atributos pero distinta relación son identidades distintas.
@@ -39,7 +39,7 @@ Deben existir con el mismo nombre en `identifying-attributes-new.json`. Que la l
 | `standardizedIdNumber` | Regla 0, todas las reglas y `nearNeighborKeys` | Vacía → no hay match y no entra a ningún bloque |
 | `standardizedIdName` | Confirmación por nombre (regla 2) | Vacía → el nombre no confirma el par. Presente con `null` → §5 |
 | Teléfonos y direcciones estandarizados | Confirmación alternativa (regla 2) | Sin efecto |
-| Banderas de fuente (`isOfficialSource` y las demás) | Regla 1 | Valen `"false"` |
+| Banderas de fuente (`isOfficialSource` y las demás) | Regla 1 | Valen `""` `[P]` (HF-127): es lo que deja la construcción de la identidad para todo atributo ausente (`Motor-Oxigen/oxygen-pinning/.../util/IdentityMatcher.scala:46-49`, el único código del workspace; el matcher del bureau lo confirma, §0). `pinning-muric.md` dice `"false"` (nivel 3): en los dos casos la bandera no vale `"true"` y la regla 1 no aplica |
 | `pinningKeySSR` | Regla 3 | Vale `""` |
 
 ## 2. Reglas de `doesMatch`, en orden `[P]`

@@ -175,7 +175,7 @@
         "riesgos": { "type": "array", "items": { "type": "string", "pattern": "^RG-\\d{3,}$" } },
         "transicion_habilitada": {
           "type": "boolean",
-          "description": "Solo el Orquestador lo pone en true, y SOLO si pasan las 6 condiciones del checklist de bloqueo (references/03-gobierno-riesgo-aprobacion.md §3). Por defecto false. Las skills de etapa lo leen en su Paso 0."
+          "description": "Solo el Orquestador lo pone en true, y SOLO si pasan las 6 condiciones del checklist de bloqueo (references/03-gobierno-riesgo-aprobacion.md §3). Por defecto false. Las skills de etapa lo leen en su Paso 0. HF-124: es por etapa, no por arista; las aristas habilitadas son las aprobaciones tipo transicion aprobadas con desde_etapa = esta etapa y su hacia_etapa."
         },
         "checklist_bloqueo": { "$ref": "#/$defs/checklistBloqueo" },
         "nota_regla_de_corte": { "type": ["string", "null"], "description": "Obligatoria si estado = completada_manualmente. Solo permitida en etapas de clasificacion_compromiso = exito." },

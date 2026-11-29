@@ -172,7 +172,13 @@ python3 scripts/render_templates.py --spec <source-spec.yaml> --out <carpeta-sal
 `zona_asofdate_etapa_anterior`, el generador escribe en **stderr** `ADVERTENCIA: zona_horaria_fechas (<z1>)
 difiere de la zona de asOfDate de la etapa anterior (<z2>) (C-CUR-04)` y la guarda en
 `MANIFEST.json["advertencias"]`; stdout sigue terminando en `OK: …` (con la spec SISBEN, `UTC`, sale siempre
-mientras C-CUR-04 siga abierta). Sin `--out` se escribe en
+mientras C-CUR-04 siga abierta). **Nombres del domain dictionary (HF-119, HF-122):** también escribe en stderr y en
+`MANIFEST.json["advertencias"]` una `ADVERTENCIA HF-119` con los nombres del fragmento que pueden existir en el
+dictionary compartido de Colombia: con `--dictionary-compartido <dictionary del fork (JSON) | nombres.txt>` cruza el
+real; sin él, usa la lista de nombres comunes conocidos (`standardizedId*`, `currentParty*`, `subscriberBlock*`).
+Antes de fusionar, cada nombre se busca en el fork y, si existe, se conserva la entrada existente.
+
+**GDD compartido de Colombia: qué se integra y quién (HF-134).** `edf-curation` (fragmento `colombia-domain-dictionary-inner.<fuente>.json`: `name` + `description` de cada clave curada) y `edf-synthesis` (ART-061: entradas `fields[]` con `name`, `description` y `handler`) aportan entradas al **mismo** domain dictionary compartido. Las integra **una persona, el ingeniero del fork**, en un solo paso y después de aprobadas las dos etapas: una sola entrada por `name`. Si Synthesis trae la entrada, gana la de Synthesis (lleva el `handler`); la de Curation solo se usa para un `name` que Synthesis no trae. Un `name` que ya existe en el dictionary del fork se conserva tal cual y no se agrega ninguna de las dos (HF-119). Ninguna skill escribe en el dictionary del fork. Sin `--out` se escribe en
 `assets/examples/sisben/generated`. La generación es todo o nada: si algo falla, sale con código 1, dice
 qué falta y no toca `--out`.
 
