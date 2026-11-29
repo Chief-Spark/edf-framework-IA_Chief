@@ -174,6 +174,6 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:20:12-05:00
 - **Pedido:** Decidir PA-014 (delta sin novedades: rechazar o aceptar vacío).
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** SUP-APR-03 [P]: opción (a), rechazar el cuerpo vacío; sin cambios desplegables en ART-020; solo SUP-T2-001 pasa de [A:PA-014] a [P] SUP-APR-03; condiciones: el PO confirma antes de certificar; si elige (b), §3c alto; RG-013 con mitigación de reporting; sin reenvío; el fixture agrega el caso «solo menores».
+- **Decisión:** PA-014 resuelta (supuesto); RG-013 con mitigación; ajustes de ART-020 al analista junto con lo que pida el auditor.
 - **Bitácora:** —

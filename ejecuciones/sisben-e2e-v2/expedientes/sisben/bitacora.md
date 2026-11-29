@@ -1616,3 +1616,54 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0095 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-014 resuelta: SUP-APR-03 [P]: opción (a), Acceptance rechaza el archivo de cuerpo vacío (aceptar_cuerpo_vacio: false; accept sin cambios). Las fuentes no definen FQS 0/0 (HU R-21/R-22; spec RQ-02, RQ-03, RQ-05, §5); por PA-003 (a) y (b) no cambian los datos; (a) es el comportamiento del motor y conserva la alarma ante un error real de extracción; (b) cambiaría el criterio de aceptación (N3). Mismo trato si todas las filas son filtradas. Dueño real: el PO con el dueño de la spec; si elige (b), §3c con riesgo alto. |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:21:25-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] INT-022 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0096 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-013 (medio, acceptance): Con carga delta, un mes sin novedades daría un rechazo de archivo en falso que se reportaría al DNP |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:21:25-05:00 |
+| **Por qué** | Condición 3 de PA-014 (INT-022) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | medio |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0097 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:21:25-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---
