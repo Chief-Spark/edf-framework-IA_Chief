@@ -20,6 +20,11 @@ Marque cada punto antes de presentar la propuesta. Un punto en rojo bloquea la e
 - [ ] HOCON generado parsea con el subconjunto local (`hocon_check.py`) y, si está instalado, con pyhocon. (El parse con
       Typesafe Config 1.3.4 era de las pruebas del generador Java deprecado: histórico.)
 - [ ] El simulador reproduce `expected-output.yaml` / las decisiones esperadas del fixture.
+- [ ] `accept` y `rechazo_automatico.aceptar_cuerpo_vacio` dicen lo mismo (decisión del insumo, HF-109): con `true`,
+      `accept = "isEmptyBodyFile or <condición>"`; con `false`, sin `isEmptyBodyFile`.
+- [ ] Cada directorio del fixture encuentra configuración por `filePattern` (simulador y prueba generada, HF-111).
+- [ ] Los supuestos del analista (`SUP-…`) están en el bloque `supuestos` con su dueño y su marcador, y `--audit` los
+      imprime (HF-110).
 - [ ] `--audit` lista una línea `supuesto  S-ACC-xx  impacto=…` por cada supuesto del bloque `supuestos` de la spec, y la entrega
       declara los supuestos que imprime el generador para esa spec, con su ID e impacto. Cada ID está en el catálogo de
       `decisiones-y-abiertos.md`; el texto puede concretar los datos de la spec y una spec puede no declarar todos los del

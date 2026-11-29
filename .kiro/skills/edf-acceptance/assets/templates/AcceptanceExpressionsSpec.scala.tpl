@@ -34,6 +34,8 @@ class {{Fuente}}AcceptanceExpressionsSpec extends AnyFunSuite with BeforeAndAfte
   private val QualityScoreNames = Seq("{{calidad.quality_score}}")
   private val AutomaticMarkers = Seq("errorInHeader", "errorInFooter", "errorInFileName", "errorInHistoricAttribute")
   private val CustomReasonForAutomaticRejection = {{rechazo_automatico.customReasonForAutomaticRejectionEnabled}}
+  /** HF-109: decisión del insumo (rechazo_automatico.aceptar_cuerpo_vacio), no un valor del framework. */
+  private val AceptarCuerpoVacio = {{rechazo_automatico.aceptar_cuerpo_vacio}}
 
   // HF-33 (AUD-A-16): el motor construye AcceptanceCondition con 5 argumentos (AcceptanceAST.scala:75,
   // SparkDatasetAcceptor.scala:284); el quinto (result) va explícito en false, sin suponer un valor por defecto.
@@ -143,9 +145,21 @@ class {{Fuente}}AcceptanceExpressionsSpec extends AnyFunSuite with BeforeAndAfte
     assert(cited.subsetOf(conditions.keySet), "condiciones no definidas: " + (cited -- conditions.keySet))
   }
 
-  test("accept usa la sintaxis antigua y no acepta cuerpos vacíos (RF-ACC-02)") {
+  test("accept usa la sintaxis antigua y acepta el cuerpo vacío solo si el insumo lo decide (aceptar_cuerpo_vacio, HF-109)") {
     assert(AcceptanceLexer(FileAccept).isEmpty)
-    assert(!FileAccept.contains("isEmptyBodyFile"))
+    assert(FileAccept.contains("isEmptyBodyFile") == AceptarCuerpoVacio,
+      "accept y rechazo_automatico.aceptar_cuerpo_vacio no dicen lo mismo")
+    if (AceptarCuerpoVacio) assert(FileAccept.startsWith("isEmptyBodyFile or "), "forma esperada: isEmptyBodyFile or <condición>")
+    // SparkAcceptor.shouldAutomaticReject (:190-198): el marcador de cuerpo vacío se rechaza solo si accept no lo acepta.
+    assert(automaticReject("SINTETICO.txt.errorInEmptyFileBody.000001") == !AceptarCuerpoVacio)
+  }
+
+  test("cada directorio del fixture encuentra configuración por filePattern (E3, HF-111)") {
+    // Como el motor (SparkAcceptor.scala:131, :152-157): sin coincidencia el archivo no se procesa (:144-146).
+    expectedFiles.map(_._1).distinct.foreach { dir =>
+      val key = engineFileKey("/ruta/sintetica/validated/" + dir)
+      assert(key.matches(FilePattern), dir + ": " + key + " no coincide con el filePattern; el motor no lo procesaría")
+    }
   }
 
 {{#si fileActions.manualReview?}}

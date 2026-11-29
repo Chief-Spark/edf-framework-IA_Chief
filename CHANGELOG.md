@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.9.21 — 2026-11-29
+
+Lote de la auditoría de Acceptance de la corrida E2E SISBEN v2 (`auditorias/acceptance.md`, AUD-A-02, -03 y -04): HF-109 a HF-111, todos en `edf-acceptance`. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.
+
+### HF-109 (AUD-A-02): el cuerpo vacío es una decisión del insumo
+- **`SKILL.md`:**
+  - el contrato de salida ya no fija «Cuerpo vacío: no se acepta para SISBEN», que era un valor del ejemplo sin fuente; ahora depende de `rechazo_automatico.aceptar_cuerpo_vacio` del insumo;
+  - la fila E4 nombra las dos formas;
+  - el esquema lo describe en `rechazo_automatico`.
+- **`render_templates.verify_spec` (`cuerpo_vacio_coherente`)** verifica los dos sentidos:
+  - `isEmptyBodyFile` en `accept` con `false` es error, como antes;
+  - con `true`, `accept` debe empezar por `isEmptyBodyFile or ` (sintaxis antigua; el motor detecta la palabra por subcadena, `SparkAcceptor.scala:198`) y no repetirla.
+- **Generación con `true`:** sale `accept = "isEmptyBodyFile or <condición>"`.
+- **Prueba generada (`AcceptanceExpressionsSpec.scala.tpl`):** en vez de afirmar siempre `!contains("isEmptyBodyFile")`, afirma lo que diga el insumo con `AceptarCuerpoVacio`:
+  - la forma de `accept`;
+  - que el marcador de cuerpo vacío se rechaza automáticamente solo si el insumo no lo acepta.
+- **`simular_decision.py`:** evalúa `isEmptyBodyFile or <agg>` (verdadero para el marcador de cuerpo vacío).
+- **Ejemplo SISBEN:** `SISBENAcceptanceExpressionsSpec.scala` regenerado. El insumo de ejemplo no cambia: sigue con `false`.
+
+### HF-110 (AUD-A-03): supuestos del analista
+- **Esquema:** `supuestos[].id` admite `S-ACC-nn` y `SUP-<tipo>-<NNN>` (steering `04` §6), con `dueno`, `estado` (marcador) y `fuente` opcionales.
+- **`--audit` y el reporte** imprimen todos los supuestos, con esos campos si vienen (guardrail 8).
+
+### HF-111 (AUD-A-04): configuración por `filePattern`
+- **`simular_decision.py`:** cada directorio del fixture pasa por `removeFileExtension` (una extensión, o dos con `errorIn`) y por `filePattern`, como el motor (`SparkAcceptor.scala:131`, `:152-157`). Si no coincide, la decisión es `sin_configuracion` y el caso no coincide con lo esperado.
+- **Prueba generada:** prueba nueva, «cada directorio del fixture encuentra configuración por filePattern (E3, HF-111)».
+- **Checklist:** tres casillas nuevas, para HF-109, HF-110 y HF-111.
+
+### Pruebas
+- Nueva: `edf-acceptance/scripts/tests/test_correcciones_1921.py` (8).
+- Resultados: tests 325; validation 238; acceptance 177; curation 141; `tools/auditar-skills.py`: AUDITORIA OK.
+- Pendiente `[PM]` en el fork: que el parser real de `accept` (sintaxis antigua) evalúe `isEmptyBodyFile or …` en la prueba de decisión de archivo con un marcador de cuerpo vacío. Sin compilar no se puede verificar aquí.
+
 ## 1.9.20 — 2026-11-29
 
 HF-107 (P1, AUD-V-12 de la re-auditoría de Validation de la corrida E2E SISBEN v2, `auditorias/validation.md` §9): contrato de nombres Validation → Acceptance. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.

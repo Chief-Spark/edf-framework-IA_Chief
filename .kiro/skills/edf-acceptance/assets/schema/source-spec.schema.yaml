@@ -151,7 +151,10 @@ properties:
       recordAcceptance: {type: string, minLength: 1}
       estado: {$ref: "#/$defs/estado"}
   rechazo_automatico:
-    description: IN-06
+    description: >-
+      IN-06. aceptar_cuerpo_vacio es una decisión del insumo (spec de la ingesta), no un valor del framework: con true,
+      accept empieza por `isEmptyBodyFile or ` y el marcador errorInEmptyFileBody se acepta; con false, accept no lo
+      contiene y el marcador se rechaza automáticamente (HF-109).
     type: object
     additionalProperties: false
     required: [customReasonForAutomaticRejectionEnabled, aceptar_cuerpo_vacio, estado]
@@ -244,17 +247,23 @@ properties:
   # G-03, G-05 y G-06). No es un hueco de plantilla: lo lee RenderTemplates.run, que lo lista con --audit
   # (después de los huecos) y en el reporte normal (después de generado/omitido).
   supuestos:
-    description: Supuestos propios del skill (S-ACC-xx) con su impacto; los mismos de references/decisiones-y-abiertos.md
+    description: >-
+      Supuestos con su impacto: los propios del skill (S-ACC-xx, los mismos de references/decisiones-y-abiertos.md) y,
+      desde 1.9.21 (HF-110, AUD-A-03), los del analista con ID propio (SUP-<tipo>-<NNN>, steering 04 §6), con su dueño,
+      su marcador (estado) y su fuente. --audit y el reporte los imprimen todos (guardrail 8).
     type: array
     items:
       type: object
       additionalProperties: false
       required: [id, supuesto, impacto, donde]
       properties:
-        id: {type: string, pattern: "^S-ACC-\\d{2}$"}
+        id: {type: string, pattern: "^(S-ACC-\\d{2}|SUP-[A-Z0-9]+(-[A-Z0-9]+)*)$"}
         supuesto: {type: string, minLength: 1}
         impacto: {type: string, minLength: 1}
         donde: {type: string, minLength: 1}
+        dueno: {type: string, minLength: 1, description: "HF-110: quién lo confirma (supuesto del analista)"}
+        estado: {type: string, minLength: 1, description: "HF-110: marcador del supuesto ([A:…], [PM], [C] con cita)"}
+        fuente: {type: string, minLength: 1}
   fixture:
     description: ACC-TPL-06 (SOLO datos sintéticos)
     type: object

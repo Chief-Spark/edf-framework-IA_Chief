@@ -306,12 +306,17 @@ def supuestos(spec: Any) -> list[dict]:
     if isinstance(spec, dict) and isinstance(spec.get("supuestos"), list):
         for item in spec["supuestos"]:
             if isinstance(item, dict):
-                out.append({k: _una_linea(item.get(k)) for k in ("id", "supuesto", "impacto", "donde")})
+                s = {k: _una_linea(item.get(k)) for k in ("id", "supuesto", "impacto", "donde")}
+                for k in ("dueno", "estado", "fuente"):   # HF-110: supuestos del analista (SUP-…)
+                    if item.get(k):
+                        s[k] = _una_linea(item.get(k))
+                out.append(s)
     return out
 
 
 def linea_supuesto(s: dict) -> str:
-    return f"supuesto  {s['id']}  impacto={s['impacto']}  donde={s['donde']}  texto={s['supuesto']}"
+    extra = "".join(f"  {k}={s[k]}" for k in ("dueno", "estado", "fuente") if s.get(k))
+    return f"supuesto  {s['id']}  impacto={s['impacto']}  donde={s['donde']}  texto={s['supuesto']}{extra}"
 
 
 # --------------------------------------------------------------------------- verificaciones
@@ -381,8 +386,7 @@ def verify_spec(spec: dict) -> list[str]:
     qs = spec["calidad"]["quality_score"]
     if f'average("qs.{qs}")' not in spec["fileActions"]["accept"]:
         errors.append("accept no agrega el quality score declarado")
-    if "isEmptyBodyFile" in spec["fileActions"]["accept"] and not spec["rechazo_automatico"]["aceptar_cuerpo_vacio"]:
-        errors.append("accept contiene isEmptyBodyFile pero aceptar_cuerpo_vacio es false")
+    errors += cuerpo_vacio_coherente(spec)
 
     names = [c["nombre"] for c in spec["condiciones"]]
     codes = [c["reasonCode"] for c in spec["condiciones"]]
@@ -475,6 +479,26 @@ def umbrales_alternativos_coherentes(spec: dict) -> list[str]:
             if caso["registros_validos"] > caso["registros_totales"]:
                 errors.append(f"{donde}: caso {caso['id']}: registros_validos > registros_totales")
     return errors
+
+
+ACEPTA_CUERPO_VACIO = "isEmptyBodyFile or "
+
+
+def cuerpo_vacio_coherente(spec: dict) -> list[str]:
+    """HF-109 (AUD-A-02): `accept` y rechazo_automatico.aceptar_cuerpo_vacio dicen lo mismo, en los dos sentidos. Es
+    una decisión del insumo (de la spec de la ingesta), no un valor del framework. El motor detecta isEmptyBodyFile
+    por subcadena en accept (SparkAcceptor.scala:198); la forma que se genera es `isEmptyBodyFile or <condición>`."""
+    accept = spec["fileActions"]["accept"]
+    acepta = spec["rechazo_automatico"]["aceptar_cuerpo_vacio"]
+    if "isEmptyBodyFile" in accept and not acepta:
+        return ["accept contiene isEmptyBodyFile pero aceptar_cuerpo_vacio es false"]
+    if acepta and not accept.startswith(ACEPTA_CUERPO_VACIO):
+        return [f"aceptar_cuerpo_vacio es true y accept no empieza por {ACEPTA_CUERPO_VACIO!r}: escriba "
+                f"accept = '{ACEPTA_CUERPO_VACIO}<condición>' (sintaxis antigua; el marcador errorInEmptyFileBody se "
+                "acepta en lugar de rechazarse automáticamente) (HF-109)"]
+    if acepta and accept.count("isEmptyBodyFile") != 1:
+        return ["accept repite isEmptyBodyFile (HF-109)"]
+    return []
 
 
 def tipo_carga_coherente(spec: dict) -> list[str]:

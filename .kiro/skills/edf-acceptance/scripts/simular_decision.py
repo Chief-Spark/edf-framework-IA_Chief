@@ -3,8 +3,10 @@
 
 Reproduce, para el SUBCONJUNTO de expresiones que genera este skill, la semántica verificada del
 motor SparkAcceptor:
+  - E3 (HF-111): el directorio solo se procesa si removeFileExtension(ruta) cumple archivo.filePattern
+        (SparkAcceptor.scala:131, :152-157); si no, la decisión es `sin_configuracion` y el caso no coincide.
   - E4: rechazo automático si el nombre contiene errorInHeader/Footer/FileName/HistoricAttribute, o
-        errorInEmptyFileBody y accept no contiene isEmptyBodyFile.
+        errorInEmptyFileBody y accept no contiene isEmptyBodyFile (con `isEmptyBodyFile or <agg>` se acepta, HF-109).
   - E8: reject en sintaxis nueva anyOf/allOf sobre fileConditions; una condición que falla vale false.
   - E9: accept en sintaxis antigua; si falla vale false (archivo pendiente).
   - E10: recordAcceptance con errorlevel(Not)In / errorcode(Not)In unidos por and/or; comparación
@@ -129,11 +131,44 @@ def eval_reject(stmt: str, conditions: dict, events: list[dict]) -> tuple[bool, 
     return decided, logged
 
 
+def remove_extension(path: str) -> str:
+    """FilenameUtils.removeExtension: quita desde el último punto si está después del último separador."""
+    sep = max(path.rfind("/"), path.rfind("\\"))
+    dot = path.rfind(".")
+    return path[:dot] if dot > sep else path
+
+
+def engine_file_key(path: str) -> str:
+    """SparkAcceptor.removeFileExtension (SparkAcceptor.scala:152-157): una extensión menos; dos con errorIn."""
+    stripped = remove_extension(path)
+    return remove_extension(stripped) if "errorIn" in path else stripped
+
+
+def encuentra_configuracion(spec: dict, directorio: str) -> bool:
+    """HF-111 (AUD-A-04): como el motor (SparkAcceptor.scala:131), el directorio de validados solo se procesa si
+    removeFileExtension(ruta) cumple el filePattern (coincidencia total); si no, «No acceptance configuration found»
+    (:144-146)."""
+    return re.fullmatch(spec["archivo"]["filePattern"], engine_file_key("/ruta/sintetica/validated/" + directorio)) is not None
+
+
+def eval_accept(accept: str, name: str, events: list[dict]) -> bool:
+    """accept en sintaxis antigua: la agregación o, con aceptar_cuerpo_vacio (HF-109), `isEmptyBodyFile or <agg>`:
+    verdadero para el marcador de cuerpo vacío."""
+    prefijo = "isEmptyBodyFile or "
+    if accept.startswith(prefijo):
+        if "errorInEmptyFileBody" in name:
+            return True
+        accept = accept[len(prefijo):]
+    return eval_aggregate(accept, events)
+
+
 def decide_file(spec: dict, archivo: dict) -> dict:
     _exigir_qs_binarios(spec, [archivo])
     accept = spec["fileActions"]["accept"]
     name = archivo["directorio"]
     events = archivo["eventos"]
+    if not encuentra_configuracion(spec, name):
+        return {"decision": "sin_configuracion", "reason_codes": [], "aceptados": 0, "rechazados": 0}
     if any(mk in name for mk in AUTO_MARKERS) or ("errorInEmptyFileBody" in name and "isEmptyBodyFile" not in accept):
         return {"decision": "rechazo_automatico", "reason_codes": [], "aceptados": 0, "rechazados": 0}
     conditions = {c["nombre"]: c for c in spec["condiciones"]}
@@ -141,7 +176,7 @@ def decide_file(spec: dict, archivo: dict) -> dict:
     if rejected:
         return {"decision": "rechazado", "reason_codes": logged, "aceptados": 0, "rechazados": 0}
     try:
-        accepted = eval_aggregate(accept, events)
+        accepted = eval_accept(accept, name, events)
     except EvalError:
         accepted = False
     if not accepted:

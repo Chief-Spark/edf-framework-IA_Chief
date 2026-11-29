@@ -142,7 +142,7 @@ de la HU y la spec de la ingesta, a través del insumo aprobado (Paso 1).
 | Etapa | Qué se configura | Ejemplo de forma (no es fuente) |
 |---|---|---|
 | E3 | `filePattern` (ruta sin extensión y `lineage.fileName`) | `.*<NOMBRE>_\d{6}\.\d{14}[+-]\d{4}\.txt` (prefijos y extensiones, los de la spec de la ingesta). **Contrato con Validation (HF-107):** debe aceptar todo nombre que selecciona el `file_pattern` de Validation, también el de un marcador. Acceptance compara la ruta del validado sin una extensión, o sin dos si contiene `errorIn` (`SparkAcceptor.scala:131`, `:152-157`): `…/X.txt.errorInFileName.<fileId>` se compara como `…/X.txt`. Si no la acepta, el archivo no se procesa (`:144-146`) y el marcador nunca llega a `rejected/files/` (`:544-555`). Si Validation acepta, p. ej., un nombre sin marca de tiempo para rechazarlo, Acceptance también lo debe aceptar. Lo verifica `tools/verificar-claves.py` con los dos insumos en la carpeta |
-| E4 | Rechazo automático por marcadores; `customReasonForAutomaticRejectionEnabled` | `true`; `accept` sin `isEmptyBodyFile`. Con `true` el motor evalúa además `reject` sobre los eventos del marcador: registra el `reasonCode` solo si alguna condición es verdadera sobre ellos (sin el QS, no registra ninguno) |
+| E4 | Rechazo automático por marcadores; `customReasonForAutomaticRejectionEnabled` | `true`; `accept` sin `isEmptyBodyFile` (o `isEmptyBodyFile or <condición>` si el insumo decide `aceptar_cuerpo_vacio: true`, HF-109). Con `true` el motor evalúa además `reject` sobre los eventos del marcador: registra el `reasonCode` solo si alguna condición es verdadera sobre ellos (sin el QS, no registra ninguno) |
 | E5/E7 | `manualReject` / `manualAccept` | no se configuran |
 | E8 | `reject` en sintaxis nueva sobre `fileConditions` | `anyOf(RQS_BAJO_UMBRAL_SISBEN)`; condición `average("qs.RQS") < 0.90`, `SISBFA00001` |
 | E9 | `accept` en sintaxis antigua, misma escala | `average("qs.RQS") >= 0.90` |
@@ -244,7 +244,7 @@ contrastando con la simulación del Paso 3), pero no los ejecuta.
 | Garantías SISBEN | Sin errores de nivel `"1"`, sin `OxygenDuplicate`; pueden traer avisos de nivel `"3"` que Curation limpia |
 | No pasa | Archivos rechazados o pendientes; registros rechazados (`rejected/records`) |
 | Borrados | `inferred-<archivo>-asDeleted.<id>` solo si D2 se decide |
-| Cuerpo vacío | No se acepta para SISBEN; Curation de todos modos omite `errorInEmptyFileBody` |
+| Cuerpo vacío | Según `rechazo_automatico.aceptar_cuerpo_vacio` del insumo (decisión de la spec de la ingesta, no del framework; HF-109): con `false`, `accept` no contiene `isEmptyBodyFile` y el marcador `errorInEmptyFileBody` se rechaza automáticamente; con `true`, `accept = "isEmptyBodyFile or <condición>"` y el marcador se acepta. Curation omite `errorInEmptyFileBody` en los dos casos |
 
 ## Qué NO hacer
 
