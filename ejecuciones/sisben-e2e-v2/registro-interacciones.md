@@ -582,6 +582,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T18:47:41-05:00
 - **Pedido:** Regenerar ART-053 y ART-061/062 en propuestas con los insumos alineados.
+- **Respuesta:** ART-053 (e473d34e…): solo comentarios (cabecera v1.2.0, curatedDir compartido PA-017, tres líneas ajustadas); BLOQUE OK, 0 líneas activas, reproducible. ART-061 idéntico (65d9e32a…); ART-062 (5f2a9538…) solo comentarios (cabecera con script y hash, HF-147, pie con los pendientes); generacion.json (6175178a…); verificadores OK y control negativo de HF-132 detecta la clave ausente.
+- **Decisión:** Re-auditoría por diferencia: Pinning (ART-050, ART-034, ART-053) y Synthesis (ART-060, ART-062).
+- **Bitácora:** —
+
+## INT-074 · Auditores (edf-pinning, edf-synthesis) · re-auditoría de la alineación con 1.9.24 · `pinning`
+
+- **Cuándo:** 2026-11-29T18:49:02-05:00
+- **Pedido:** Re-auditar por diferencia ART-050 v1.2.0, ART-034 v1.1.3, ART-053 (e473d34e…), ART-060 v1.2.0 y ART-062 (5f2a9538…).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
