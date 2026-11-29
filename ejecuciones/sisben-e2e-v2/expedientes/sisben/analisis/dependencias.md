@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ingesta | `sisben` |
-| Versión / Fecha | 1.0.0 / 2026-11-29 |
+| Versión / Fecha | 1.1.0 / 2026-11-29 (AUD-E0-07: retención de `accepted/` y Data Provisioning) |
 | Fuentes | `fuentes/spec-sisben.md` 1.0.3; `fuentes/hu-sisben.md` 1.0.3; `decisiones-externas/` (PA-001..PA-003); steering `07`; `edf-statecalc/references/modo-colombia.md` |
 
 **Objetivo y alcance.** Lista lo que la ingesta necesita de fuera de sus artefactos: catálogos, configuración compartida, decisiones de personas y lo que pasa entre etapas. Columna `Bloquea`: «sí» si la etapa no puede aprobarse sin resolverla. Dueño `[PM]` cuando las fuentes no lo nombran.
@@ -41,6 +41,8 @@
 | 12 | Runtime JDK 17 de State Calculation (sin Nashorn) | State Calculation | Experian | `[C]` (`spec-sisben.md §13`; `Pregunta-R26.md §2`) | No |
 | 13 | Descarte de secciones con todos sus valores nulos en el XPM o en Hydration | State Calculation | Equipo del XPM / Hydration `[PM]` | `[A:PA-007]` | Sí (State Calculation) |
 | 14 | Reporting estándar de EDF (`Log_Sisben`, `RPT_SISBEN_*`) | Transversal | Plataforma `[PM]` | `[C]` fuera de las skills (`spec-sisben.md §14`; `hu-sisben.md` R-27) | No |
+| 15 | Retención de `s3://colombia-data/sisben/acceptance/accepted/`: todos los deltas aceptados, sin expiración, para que Curation Stock reconstruya el estado completo | Curation Stock | Plataforma `[PM]` | `[C]` ruta (`spec-sisben.md §14`) · `[PM]` política de retención (RG-009) | Sí (Curation Stock) |
+| 16 | Data Provisioning, consulta online y batch de `#sisben`, y dónde aplica QP sus bloqueos frente a `subscriberBlockStatus = NO_BLOQUEADO` | State Calculation (CA1), Synthesis | Dueño de Data Provisioning y dueño de QP `[PM]` | `[C]` consulta online y batch (`hu-sisben.md §5.6`) · `[PM]` aplicación de bloqueos (RG-010) | No |
 
 ## 3. Dependencias de personas y decisiones
 

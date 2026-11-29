@@ -443,3 +443,54 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | BIT-0021 |
 
 ---
+
+## BIT-0026 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-003 (alto, pinning): Mismo documento con un nombre que no coincide ni parcialmente: el job compartido crea un PIN nuevo con el mismo tipo y número (brief §6.3; HU §5.4). Identidad duplicada; incumple la certificación de unicidad 0 % (steering 07 §5.7) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:36:52-05:00 |
+| **Por qué** | Analista (INT-003), AUD-E0-07 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0027 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-009 (medio, curation_stock): Con carga delta, Curation Stock solo reconstruye el estado completo si entran todos los deltas aceptados desde el primero; si accepted/ no los retiene, una recuración pierde personas y su #sisben |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:36:52-05:00 |
+| **Por qué** | Analista (INT-003), AUD-E0-07 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | medio |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0028 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-010 (alto, synthesis): subscriberBlockStatus = NO_BLOQUEADO constante (spec §10.1) con LFP (§12): un delta posterior podría revertir un bloqueo de QP, incluso permanente, según dónde aplique QP el bloqueo |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:36:52-05:00 |
+| **Por qué** | Analista (INT-003), AUD-E0-07 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---

@@ -3,7 +3,7 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T12:32:50-05:00",
+    "actualizado_en": "2026-11-29T12:36:52-05:00",
     "vista_md_regenerada_en": "2026-11-29T12:18:52-05:00"
   },
   "ingesta": {
@@ -396,7 +396,9 @@
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
       "preguntas_abiertas": [],
-      "riesgos": [],
+      "riesgos": [
+        "RG-009"
+      ],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null
     },
@@ -515,7 +517,9 @@
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
       "preguntas_abiertas": [],
-      "riesgos": [],
+      "riesgos": [
+        "RG-010"
+      ],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null
     },
@@ -730,10 +734,10 @@
     },
     {
       "id": "RG-003",
-      "descripcion": "Mismo documento con un nombre que no coincide ni parcialmente → PIN nuevo duplicado (brief §6.3); medirlo en demo",
+      "descripcion": "Mismo documento con un nombre que no coincide ni parcialmente: el job compartido crea un PIN nuevo con el mismo tipo y número (brief §6.3; HU §5.4). Identidad duplicada; incumple la certificación de unicidad 0 % (steering 07 §5.7)",
       "nivel": "alto",
       "etapa_afectada": "pinning",
-      "mitigacion": "Medir en demo los PIN nuevos con documento ya existente en EDF",
+      "mitigacion": "Medir en demo los PIN nuevos con documento ya existente y llevarlo a la certificación de 4 dimensiones; > 0 % lo decide el PO antes de producción",
       "estado": "abierto"
     },
     {
@@ -775,14 +779,30 @@
       "etapa_afectada": "state_calculation",
       "mitigacion": "Lista de verificación del fork de State Calculation",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-009",
+      "descripcion": "Con carga delta, Curation Stock solo reconstruye el estado completo si entran todos los deltas aceptados desde el primero; si accepted/ no los retiene, una recuración pierde personas y su #sisben",
+      "nivel": "medio",
+      "etapa_afectada": "curation_stock",
+      "mitigacion": "Confirmar con plataforma la retención de acceptance/accepted/ (todos los deltas, sin expiración) antes de aprobar Curation Stock",
+      "estado": "abierto"
+    },
+    {
+      "id": "RG-010",
+      "descripcion": "subscriberBlockStatus = NO_BLOQUEADO constante (spec §10.1) con LFP (§12): un delta posterior podría revertir un bloqueo de QP, incluso permanente, según dónde aplique QP el bloqueo",
+      "nivel": "alto",
+      "etapa_afectada": "synthesis",
+      "mitigacion": "Confirmar con el dueño de QP y de Data Provisioning (online y batch) dónde se aplica el bloqueo; QP fuera de alcance, no bloquea etapas",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0025",
-    "eventos_totales": 25,
+    "ultimo_evento": "BIT-0028",
+    "eventos_totales": 28,
     "append_only": true,
     "retencion_meses": 24
   }

@@ -22,14 +22,22 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T12:32:50-05:00
 - **Pedido:** AUD-E0-01..08: claves de fecha, solo_ceros, supuestos_resueltos, fixture, alternativas, RG-009/010, marcadores; checklist-entrega §1-§2.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-010 v1.1.0 (0b373e65…) con desviaciones D-01..D-04 (claves de fecha, solo_ceros, supuestos_resueltos con F-12, fixture ampliado); ART-001 v1.1.0 (31209840…), ART-002 (739291c8…), ART-003 (a562aeb9…), ART-004 (736315a3…). --solo-verificar OK; generación 18 archivos; muestra = §15; V5 y V7 repetidos ahora rechazan; checklist §1-§2 aplicado (casilla de ASSUMPTION [PM] para el técnico). RG-003 ampliado, RG-009 y RG-010 nuevos.
+- **Decisión:** Registrar RG-003/009/010; re-auditoría por diferencia.
 - **Bitácora:** —
 
 ## INT-004 · Corrector del framework (HF-93..HF-100) · `analisis`
 
 - **Cuándo:** 2026-11-29T12:32:50-05:00
 - **Pedido:** Lote 1.9.17: semilla, reusePIN en steering, BDIIREGI, paso JDK 17, plantillas de contexto y mapeo, --dir, checklist en Modo 2 y avisos de --solo-verificar.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-005 · Auditor independiente · re-auditoría etapa 0 · `analisis`
+
+- **Cuándo:** 2026-11-29T12:36:52-05:00
+- **Pedido:** Re-auditar por diferencia ART-001..004 y ART-010 v1.1.0.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

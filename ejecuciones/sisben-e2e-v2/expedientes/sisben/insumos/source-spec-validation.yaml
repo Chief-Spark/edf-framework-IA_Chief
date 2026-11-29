@@ -1,27 +1,50 @@
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Insumo de la etapa Validation · ingesta `sisben` · lo consume `edf-validation`
-# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.0.0 · fecha 2026-11-29
-# Fuentes: expedientes/sisben/fuentes/spec-sisben.md 1.0.3, Anexo A (contenido literal) y §2 a §9, §15;
+# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.1.0 · fecha 2026-11-29
+# Fuentes: expedientes/sisben/fuentes/spec-sisben.md 1.0.3, Anexo A (base) y §2 a §9, §15;
 #          expedientes/sisben/fuentes/hu-sisben.md 1.0.3 §4.1 a §4.4 y §5.1.
 # Esquema: .kiro/skills/edf-validation/assets/schema/source-spec.schema.yaml (draft 2020-12).
 # Análisis de etapa 0 que lo respalda: analisis/mapeo-campos.md (22 de 22 campos).
 #
 # Leyenda de marcadores (steering 05 §3): [C] confirmado · [P] propuesto (por un agente, sin aprobación) ·
 #   [A:<ID>] abierto · [PM] pendiente-manual (el equipo lo completa a mano) · [S] superado.
-#   Todo el contenido de abajo es [C]: es el Anexo A de la spec 1.0.3, transcrito sin cambios. Ningún valor
-#   depende de una pregunta abierta con etapa_afectada `validation` (ver analisis/contexto-ingesta.md §6).
+#   Todo el contenido es [C]: el Anexo A de la spec 1.0.3 más las desviaciones de abajo, cada una con la regla
+#   de la spec o de la HU que la exige. Ningún valor depende de una pregunta abierta con etapa_afectada
+#   `validation` (analisis/contexto-ingesta.md §6).
 #
-# Desviaciones respecto al Anexo A: ninguna. El bloque YAML es copia byte a byte del Anexo A.
+# Desviaciones respecto al Anexo A (auditoría de la etapa 0, auditorias/analisis.md §8):
+#   D-01 (AUD-E0-01) archivo.nombre: periodo_no_futuro, recepcion_no_futura y recepcion_desde_inicio_periodo
+#        en true. Causa: spec §2 RA-02, RA-03 y RA-04; HU §5.1 «Periodo futuro o recepción anterior al
+#        periodo se rechaza». Sin ellas el generador deja las tres reglas inactivas (SISBENSpec.scala).
+#   D-02 (AUD-E0-02) RV-SIS-05: tipo solo_ceros en lugar de la lista literal de 1 a 15 ceros. Causa: HU R-18 y
+#        spec §3 pos. 15 («primero se quitan espacios») y §4 RV-SIS-05: con la lista, «00 00» o 16 ceros
+#        pasaban sin código. Mismo campo, código, severidad y causa.
+#   D-03 (AUD-E0-03) supuestos_resueltos: F-07, F-09, F-11, F-12, F-14, VAL-SP03 y VAL-SP07, cada uno con la
+#        sección de la spec que fija su valor.
+#   D-04 (AUD-E0-04) fixture (sintético): casos nuevos ESTADO_10 (registro válido con Estado = 10, RG-005) y
+#        TRUNCADA_23 (fila con 23 columnas, HU §5.1); DUP_RECIENTE usa «0001000000199», el valor de
+#        HU §5.1 (duplicado con ceros a la izquierda), en lugar de «1000000199»; nombres_invalidos con
+#        nombres sintéticos que prueban RA-01 a RA-04 (HU §5.1). Los demás casos no cambian.
+#   El dueño de la spec debe llevar D-01 a D-04 al Anexo A (propuesta en la entrega al Orquestador).
 # Notas de lectura (no son desviaciones):
 #   - `spec_version: "sisben-iv-1.0.0"` es el valor literal del Anexo A; la versión del documento fuente es
-#     1.0.3. La 1.0.3 no cambió Validation (spec-sisben.md, cabecera «Cambios en 1.0.3»: §2, §10.3, §11, §13).
+#     1.0.3. La 1.0.3 no cambió Validation (spec-sisben.md, cabecera «Cambios en 1.0.3»).
 #   - `encoding: null` = ruta textFile UTF-8 del esquema; la spec §2 dice UTF-8 con BOM inicial ignorado.
 #   - La 1.0.3 declara la carga como delta (spec §2, §10.3): no cambia ninguna regla de Validation.
-# DATOS SINTÉTICOS: `fixture` y `catalogos[].filas_sinteticas` son sintéticos (spec-sisben.md cabecera
-#   «Datos»); los códigos DIVIPOLA son los del DANE.
+# DATOS SINTÉTICOS: `fixture`, `nombres_invalidos` y `catalogos[].filas_sinteticas` son sintéticos
+#   (spec-sisben.md cabecera «Datos»); los códigos DIVIPOLA son los del DANE.
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # source-spec de Validation derivado de spec-sisben.md y hu-sisben.md. DATOS SINTÉTICOS.
 spec_version: "sisben-iv-1.0.0"
+
+supuestos_resueltos:   # D-03
+  - {id: F-07, fuente: "spec-sisben.md §2 (tipo de archivo siempre REGULAR; RT y EP fuera de alcance)"}
+  - {id: F-09, fuente: "spec-sisben.md §8 (SISBEN_ERR_026, fila con distinto de 22 columnas)"}
+  - {id: F-11, fuente: "spec-sisben.md §2 RA-01 y RA-05, §7 RQ-05 y §8 (SISBEN_ERR_024 y SISBEN_ERR_025)"}
+  - {id: F-12, fuente: "spec-sisben.md §9 (seis catálogos con nombre, columnas, llave, delimitador ; y header)"}
+  - {id: F-14, fuente: "spec-sisben.md §6 (mayor fec_actualizacion_cns; empate, mayor eventId)"}
+  - {id: VAL-SP03, fuente: "spec-sisben.md §6 (un registro sin tipo o sin número no se agrupa)"}
+  - {id: VAL-SP07, fuente: "spec-sisben.md §2 (fileAsOfDate = último día del periodo AAAAMM)"}
 
 fuente:
   Fuente: SISBEN
@@ -49,6 +72,9 @@ archivo:
     grupos: {prefijo: 1, periodo: 2, marca_tiempo: 3, offset: 4}
     file_tag_por_prefijo: {"": REGULAR}
     file_as_of_date: ultimo_dia_periodo
+    periodo_no_futuro: true                 # D-01 · RA-02
+    recepcion_no_futura: true               # D-01 · RA-03
+    recepcion_desde_inicio_periodo: true    # D-01 · RA-04
 
 guard_rails:
   subscriber_relation: NUM_DOCUMENTO
@@ -84,7 +110,7 @@ reglas_entre_campos:
   - {id: RV-SIS-02, tipo: correspondencia_catalogo, campo_codigo: COD_MPIO, campo_nombre: NOM_MPIO, tabla: 2_DANE_DIVIPOLA_CITIES_CODES_NH, columna_clave: cod_mpio, columna_nombre: nom_mpio, codigo: SISBEN_ERR_006, severidad: "1"}
   - {id: RV-SIS-03, tipo: correspondencia_catalogo, campo_codigo: COD_MPIO, campo_nombre: COD_DPTO, tabla: 2_DANE_DIVIPOLA_CITIES_CODES_NH, columna_clave: cod_mpio, columna_nombre: cod_dpto, codigo: SISBEN_ERR_028, severidad: "1"}
   - {id: RV-SIS-04, tipo: valor_con_codigo_propio, campo: TIP_DOCUMENTO, valores: ["7"], codigo: SISBEN_ERR_023, severidad: "1", causa: TIPO_PENDIENTE_CREACION}
-  - {id: RV-SIS-05, tipo: valor_con_codigo_propio, campo: NUM_DOCUMENTO, valores: ["0", "00", "000", "0000", "00000", "000000", "0000000", "00000000", "000000000", "0000000000", "00000000000", "000000000000", "0000000000000", "00000000000000", "000000000000000"], codigo: SISBEN_ERR_029, severidad: "1", causa: DOCUMENTO_CERO}
+  - {id: RV-SIS-05, tipo: solo_ceros, campo: NUM_DOCUMENTO, codigo: SISBEN_ERR_029, severidad: "1", causa: DOCUMENTO_CERO}   # D-02
 
 filtro_filas:
   lineas_vacias: true
@@ -164,6 +190,12 @@ handoff_acceptance:
 
 fixture:
   nombre_archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+  nombres_invalidos:   # D-04 · RA-01 a RA-04 (sintéticos)
+    - SISBEN_EXPERIAN_202601.txt
+    - RT_SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    - SISBEN_EXPERIAN_202603.20260205093000-0500.txt
+    - SISBEN_EXPERIAN_202601.20260301093000-0500.txt
+    - SISBEN_EXPERIAN_202601.20251231093000-0500.txt
   fecha_referencia: "2026-02-05"
   registro_base: ["0900000101","1","05","ANTIOQUIA","05001","MEDELLIN","1","1","9300000101","PRUEBAUNO","APELLIDOUNO","NOMBREUNO","SEGUNDOUNO","3","1000000101","A","1","15/11/2025","20/12/2025","0","0","10/01/2026"]
   casos:
@@ -189,5 +221,7 @@ fixture:
     - {id: MARCA_TEXTO, descripcion: "marca textual: inconsistencia", cambios: {ID_MARCA: "N", NUM_DOCUMENTO: "1000000118"}, esperado: {codigos: [SISBEN_INC_020]}}
     - {id: NOMBRE_TILDES, descripcion: "nombres con Ñ y tildes válidos", cambios: {PRI_APELLIDO: "MUÑOZ", PRI_NOMBRE: "JOSÉ", NUM_DOCUMENTO: "1000000119"}, esperado: {codigos: []}}
     - {id: TRUNCADA, descripcion: "fila con 10 columnas", cambios: {NUM_DOCUMENTO: "1000000120"}, columnas: 10, esperado: {codigos: [SISBEN_ERR_026]}}
+    - {id: TRUNCADA_23, descripcion: "fila con 23 columnas", cambios: {NUM_DOCUMENTO: "1000000122"}, columnas: 23, esperado: {codigos: [SISBEN_ERR_026]}}   # D-04
+    - {id: ESTADO_10, descripcion: "estado 10 (excluido fallecido) es válido", cambios: {ID_ESTADO: "10", NUM_DOCUMENTO: "1000000121"}, esperado: {codigos: []}}   # D-04
     - {id: DUP_ANTIGUO, descripcion: "duplicado más antiguo: se marca", cambios: {NUM_DOCUMENTO: "1000000199", FECHA_ACTUALIZACION_CNS: "01/01/2026"}, esperado: {codigos: [], duplicado: true}}
-    - {id: DUP_RECIENTE, descripcion: "duplicado más reciente: se conserva", cambios: {NUM_DOCUMENTO: "1000000199", FECHA_ACTUALIZACION_CNS: "15/01/2026"}, esperado: {codigos: [], duplicado: false}}
+    - {id: DUP_RECIENTE, descripcion: "duplicado más reciente con ceros a la izquierda: se conserva", cambios: {NUM_DOCUMENTO: "0001000000199", FECHA_ACTUALIZACION_CNS: "15/01/2026"}, esperado: {codigos: [], duplicado: false}}

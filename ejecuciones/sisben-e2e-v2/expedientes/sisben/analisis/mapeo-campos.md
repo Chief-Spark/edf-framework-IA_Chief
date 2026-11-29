@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ingesta | `sisben` |
-| Versión / Fecha | 1.0.0 / 2026-11-29 |
+| Versión / Fecha | 1.1.0 / 2026-11-29 (AUD-E0-08: marcador de D1) |
 | Fuentes | `fuentes/spec-sisben.md` 1.0.3 §3 a §6, §9, §10, §12; `fuentes/hu-sisben.md` 1.0.3 §4 |
 | Cobertura | **22 de 22** campos del contrato del archivo (`spec-sisben.md §2`, §3). Además, 10 campos que agrega el proceso (§2 de este documento; steering `07` §2.1) |
 
@@ -51,7 +51,7 @@ Lista completa del evento curado (`spec-sisben.md §10.1`: «no hay campos inter
 
 | # | Origen | Nombre curado | Público / PII | Tipo → destino | Regla de transformación | Catálogo | Obligatorio (y qué pasa si falta) | Efecto de la violación (`07` §5.1) | ¿Llave de identidad? | Field Handler | Estado | Fuente |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| D1 | Nombre del archivo | `fechaCorte` | Público | periodo `AAAAMM` → largo | EPOCH del último día del periodo (inicio del día en Bogotá) | — | Siempre presente (RA-01 rechaza el archivo sin nombre válido) | Nulo con advertencia; motivo `ARCHIVO_NO_RECONOCIDO` `[P]` (§10.1 lista el motivo sin asociarlo a un campo) | No | LFP (por defecto) | `[P]` | `spec-sisben.md §2`, §10.1; `hu-sisben.md §5.3` |
+| D1 | Nombre del archivo | `fechaCorte` | Público | periodo `AAAAMM` → largo | EPOCH del último día del periodo (inicio del día en Bogotá) | — | Siempre presente (RA-01 rechaza el archivo sin nombre válido) | — (RA-01 garantiza un nombre válido antes de leer registros) | No | LFP (por defecto) | `[C]` | `spec-sisben.md §2`, §10.1; `hu-sisben.md §5.3` |
 | D2 | Nombre del archivo | `tipoArchivo` | Público | → texto | Constante `REGULAR` | — | Siempre presente | — | No | LFP (por defecto) | `[C]` | `spec-sisben.md §2`, §10.1 |
 | D3 | `tipoDocumento` | `standardizedIdType` | **PII** | → entero | = `tipoDocumento` | `202_…` (vía `tipoDocumento`) | Presente si el tipo homologa; con el catálogo de §9.4 todo tipo válido homologa | Nulo con advertencia (`HOMOLOGACION_PENDIENTE`) si no homologa: no se une con nadie y recibe PIN nuevo (§11) | **Sí** (condición de unión) | LFP (por defecto) | `[C]` | `spec-sisben.md §9.4`, §10.1, §11 |
 | D4 | `numeroDocumento` | `standardizedIdNumber` | **PII** | → texto | = `numeroDocumento` | — | Siempre presente (número obligatorio y distinto de ceros en Validation) | — | **Sí** (condición de unión; única llave de bloqueo) | LFP (por defecto) | `[C]` | `spec-sisben.md §10.1`, §11 |
@@ -69,7 +69,7 @@ Atributo del evento curado, no clave de §10.1: `subscriberRelation = <standardi
 - **#14 `tip_documento`.** El tipo `7` no tiene código Experian (`cod_experian` vacío) y se rechaza hasta que exista su tipo `[C]` (`hu-sisben.md` R-17; `spec-sisben.md §9.4`). Creación del tipo en Experian: dependencia `[A:OQ-TR-2b]` del framework (steering `07` §5.7), no bloquea esta ingesta porque el registro se rechaza.
 - **#14 y D3.** La equivalencia «1 y 2» de la condición de unión es entre códigos **Experian** (`standardizedIdType`), no entre los códigos SISBEN `1` y `2`, que son de menores y se filtran `[C]` (`spec-sisben.md §9.4`, §11). Ningún `cod_experian` del catálogo 202 vale `2` `[C]` (`spec-sisben.md §9.4`).
 - **#15 `num_documento`.** El escenario de duplicados de la HU usa `1000000199` y `0001000000199`; el fixture del Anexo A usa el mismo número normalizado en los dos casos. Las dos formas caen en la misma clave `[C]` (`hu-sisben.md §5.1`; `spec-sisben.md §6`).
-- **#16 y #17 `Grupo`, `Nivel`.** Obligatorios con rechazo. Si los registros de salida del DNP no los traen, la salida no llega (RG-005). La muestra y el fixture solo tienen `Estado = 0` como valor válido `[C]` (muestra, columna 21; `spec-sisben.md` Anexo A, `registro_base`).
+- **#16 y #17 `Grupo`, `Nivel`.** Obligatorios con rechazo. Si los registros de salida del DNP no los traen, la salida no llega (RG-005). La muestra y el fixture del Anexo A solo tienen `Estado = 0` como valor válido `[C]` (muestra, columna 21; `spec-sisben.md` Anexo A, `registro_base`); el insumo de Validation agrega el caso `ESTADO_10` como desviación D-04.
 - **#18 `Fec_digitacion`.** Con LFP gana el valor del evento más reciente, también si ese valor es nulo: un evento posterior sin `Fec_digitacion` deja `fechaDigitacion` nula `[C]` (`spec-sisben.md §12`; `hu-sisben.md §5.6`, «Fecha de encuesta ausente»).
 - **#20 `marca`.** El mapeo del campo es `[C]`. Cómo se trata `marca = 1` en el XPM es PA-005 (State Calculation), no cambia esta fila.
 - **#21 `Estado`.** El mapeo del campo es `[C]`. Si el XPM debe mostrar el estado es PA-004 (State Calculation), no cambia esta fila.

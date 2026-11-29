@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Ingesta (`id` del expediente) | `sisben` |
-| Versión | 1.0.0 |
+| Versión | 1.1.0 (ajustes de la auditoría de la etapa 0, `auditorias/analisis.md` §8: AUD-E0-01, 02, 05 a 08) |
 | Fecha | 2026-11-29 |
 | Fuentes | HU: `fuentes/hu-sisben.md` 1.0.3 (obligatoria) · Spec: `fuentes/spec-sisben.md` 1.0.3 (obligatoria) · Muestra sintética: `fuentes/muestra/SISBEN_EXPERIAN_202601.20260205093000-0500.txt` (opcional) · Layout: no hay documento aparte; el layout es spec §3. Decisiones humanas ya registradas (contexto, no fuente de la ingesta): `ejecuciones/sisben-e2e-v2/decisiones-externas/` (PA-001..PA-003) |
 | Skill | `edf-analisis` (modo etapa 0, tipo T1) |
@@ -31,7 +31,7 @@ Rutas relativas a `ejecuciones/sisben-e2e-v2/expedientes/sisben/`. Citas: `hu-si
 | Regla de identidad frente al matcher (HF-87) | La 1.0.3 ya no habla de «prioridad 1 / prioridad 2 por nombre»: describe la **condición de unión** del matcher (mismo tipo, 1 y 2 equivalentes; mismo número; nombre igual o Jaro-Winkler ≥ 0,75; bloqueo solo por `standardizedIdNumber`). Sin diferencia con `edf-pinning/references/comportamiento-colombia-matcher.md` §2-§4. El comportamiento del código del matcher sigue siendo `[P]` (verificación diferida, RG-004) | `[C]` | `spec-sisben.md §11`; `hu-sisben.md` R-24; decisión PA-001 (`decisiones-externas/propuesta-correccion-spec-11.md §6`) |
 | Modo de Synthesis | **Colombia**: sin handlers propios, sin `SynthesisProcessor` ni `ConsistencyCheckProcessor` propios; la entrada es la salida HC del job compartido de Pinning | `[C]` | `spec-sisben.md §11`, §12; `hu-sisben.md` R-25, §6 |
 | Modo de State Calculation | **Colombia**: configuración compartida de Colombia (un foundation y un calculation para todas las fuentes); SISBEN además alimenta NAMES, BEST NAME, IDENTIFICATIONS y BEST IDENTIFICATIONS con la configuración estándar, sin cambios | `[C]` | `spec-sisben.md §13`; steering `07` §5.7 |
-| Runtime de State Calculation (HF-88) | **JDK 17**: no se usan campos `CALCULATED` ni filtros `where` (dependen de Nashorn). Consecuencias abiertas: separación por fuente sin `where` (PA-006) y sección con nulos para PIN sin eventos SISBEN (PA-007) | `[C]` | `spec-sisben.md §13`; `Pregunta-R26.md §2` («Restricción ya decidida») |
+| Runtime de State Calculation (HF-88) | **JDK 17**: no se usan campos `CALCULATED` ni filtros `where` (dependen de Nashorn) `[C]`. Consecuencias abiertas: separación por fuente sin `where` `[A:PA-006]`; sección con nulos para PIN sin eventos SISBEN `[A:PA-007]` | `[C]` JDK 17 · `[A:PA-006]` · `[A:PA-007]` | `spec-sisben.md §13`; `Pregunta-R26.md §2` («Restricción ya decidida») |
 | Zona horaria | `America/Bogota` | `[C]` | `spec-sisben.md §1` |
 
 ## 2. Contrato del archivo (las seis dimensiones de `04` §4.2)
@@ -55,7 +55,7 @@ Las reglas se citan; su texto completo vive en la HU y la spec (`05` §7). Valid
 |---|---|---|---|---|
 | 1 | Validation solo procesa archivos con la marca de tiempo que agrega la recepción | Validation | `[C]` | `hu-sisben.md` R-01; `spec-sisben.md §2` RA-01 |
 | 2 | Un solo tipo de archivo, `REGULAR` (delta); `RT_` y `EP_` fuera de alcance y rechazados | Validation | `[C]` | `hu-sisben.md` R-02; `spec-sisben.md §2` |
-| 3 | Reglas de archivo RA-01 a RA-05: si una falla, el archivo se rechaza sin leer registros (`SISBEN_ERR_024`, `SISBEN_ERR_025`) | Validation | `[C]` | `spec-sisben.md §2` |
+| 3 | Reglas de archivo RA-01 a RA-05: si una falla, el archivo se rechaza sin leer registros (`SISBEN_ERR_024`, `SISBEN_ERR_025`). El Anexo A no activa RA-02 a RA-04: el insumo las activa como desviación D-01 (`archivo.nombre`), y RV-SIS-05 va como `solo_ceros` (D-02) | Validation | `[C]` | `spec-sisben.md §2`, §4; `hu-sisben.md §5.1`; `insumos/source-spec-validation.yaml` (cabecera, D-01 y D-02) |
 | 4 | 22 columnas; fila con otro número → `SISBEN_ERR_026` (sev. 1) | Validation | `[C]` | `hu-sisben.md` R-03, §5.1; `spec-sisben.md §8` |
 | 5 | Códigos DIVIPOLA con 2 y 5 dígitos | Validation | `[C]` | `hu-sisben.md` R-04 |
 | 6 | Fechas en `yyyy-MM-dd` o `dd/MM/yyyy`; `Fec_digitacion` es texto con formato de fecha | Validation | `[C]` | `hu-sisben.md` R-05 |
@@ -87,13 +87,14 @@ Conteo real de reglas (`04` §6): 28 reglas R-xx de la HU, 5 reglas de archivo (
 
 ## 4. Contradicciones entre fuentes (no se resuelven aquí)
 
+PA-004 no figura aquí: spec §13 sí responde (seis atributos) y R-26 se cumple con ellos; es una confirmación de producto N4, no una contradicción (AUD-E0-06).
+
 | # | Fuente A dice | Fuente B dice | Pregunta abierta |
 |---|---|---|---|
-| 1 | `hu-sisben.md` R-26: «Las salidas que reporta el DNP llegan como cambio de `Estado` (…) y actualizan el registro de esa persona»; `Pregunta-R26.md §7` Num1: «actualizan el registro de esa persona en el XPM» | `spec-sisben.md §13`: la sección publica seis atributos y ninguno es `idEstado` | PA-004 |
-| 2 | `hu-sisben.md` R-02: «incluidas las personas que cambian de estado (fallecido, en verificación, excluido de publicación)» | `spec-sisben.md §9.6`: «`1` · MARCA · EXCLUIDO DE PUBLICACION»; el dominio de `Estado` (§3) no tiene `1`; `hu-sisben.md` R-11: «`marca` (…) no filtra registros»; §13 no publica `idMarca` | PA-005 |
-| 3 | `spec-sisben.md §13`: «La sección se genera para todo PIN con eventos SISBEN» | Motor sin `where`: a la sección entran todos los registros del PIN de todas las fuentes y un PIN sin eventos SISBEN también la recibe, con nulos (`edf-statecalc/references/modo-colombia.md` §2, `[P]`) | PA-007 |
-| 4 | `spec-sisben.md §10.1`: `standardizedIdName` «nulo si todos faltan»; §10.4: «Ninguna clave de §10.1 se omite del evento curado por tener severidad 3»; `hu-sisben.md §5.3`: «el evento curado tiene todas las claves de spec-sisben.md §10.1» | Steering `11` §3 `[C]`: «Curation omite del evento las claves de identidad cuyo valor es nulo (…) por defecto todo `standardizedId*`» | PA-008 |
-| 5 | `hu-sisben.md §5.4` y `spec-sisben.md §11`: CC sin coincidencia en BDIIREGI → `PENDIENTE_VALIDACION_REGIS` y compra nocturna RNEC | `spec-sisben.md §11` (condición de unión) y `comportamiento-colombia-matcher.md` §2 no incluyen esa validación; `edf-pinning/references/decisiones-pendientes.md` (línea 27): sin implementación en el código | PA-009 |
+| 1 | `hu-sisben.md` R-02: «incluidas las personas que cambian de estado (fallecido, en verificación, excluido de publicación)» | `spec-sisben.md §9.6`: «`1` · MARCA · EXCLUIDO DE PUBLICACION»; el dominio de `Estado` (§3) no tiene `1`; `hu-sisben.md` R-11: «`marca` (…) no filtra registros»; §13 no publica `idMarca` | PA-005 |
+| 2 | `spec-sisben.md §13`: «La sección se genera para todo PIN con eventos SISBEN» | Motor sin `where`: a la sección entran todos los registros del PIN de todas las fuentes y un PIN sin eventos SISBEN también la recibe, con nulos (`edf-statecalc/references/modo-colombia.md` §2, `[P]`) | PA-007 |
+| 3 | `spec-sisben.md §10.1`: `standardizedIdName` «nulo si todos faltan»; §10.4: «Ninguna clave de §10.1 se omite del evento curado por tener severidad 3»; `hu-sisben.md §5.3`: «el evento curado tiene todas las claves de spec-sisben.md §10.1» | Steering `11` §3 `[C]`: «Curation omite del evento las claves de identidad cuyo valor es nulo (…) por defecto todo `standardizedId*`» | PA-008 |
+| 4 | `hu-sisben.md §5.4` y `spec-sisben.md §11`: CC sin coincidencia en BDIIREGI → `PENDIENTE_VALIDACION_REGIS` y compra nocturna RNEC | `spec-sisben.md §11` (condición de unión) y `comportamiento-colombia-matcher.md` §2 no incluyen esa validación; `edf-pinning/references/decisiones-pendientes.md` (línea 27): sin implementación en el código | PA-009 |
 
 ## 5. Supuestos
 
@@ -115,19 +116,19 @@ PA-001 a PA-003 están **resueltas** por decisión humana (BIT-0003, BIT-0005, B
 | PA-009 | ¿La validación contra Registraduría (BDIIREGI → `PENDIENTE_VALIDACION_REGIS` y compra nocturna RNEC) la hace el job compartido de Pinning de Colombia, otro proceso fuera de EDF, o no aplica a SISBEN? | `pinning` | sí | `hu-sisben.md §5.4`; `spec-sisben.md §11` |
 | PA-010 | Si Acceptance rechaza un archivo delta completo (FQS < 0,90) o un registro con error de severidad 1, ¿el DNP vuelve a enviar esas novedades en el delta siguiente? | `acceptance` | no | `hu-sisben.md` R-22, §2; `spec-sisben.md §7` RQ-03, §2 |
 
-**Gate de la etapa 0** (`references/deteccion-ambiguedades.md` §4): ninguna pregunta bloqueante tiene `etapa_afectada` ∈ {`analisis`, `validation`}. Las bloqueantes frenan su etapa, no la etapa 0.
+**Gate de la etapa 0** (`references/deteccion-ambiguedades.md` §4): ninguna pregunta bloqueante tiene `etapa_afectada` ∈ {`analisis`, `validation`}. Las bloqueantes frenan su etapa, no la etapa 0. Lo que el Anexo A no implementaba (RA-02 a RA-04, RV-SIS-05 con espacios internos o más de 15 ceros) lo resuelven la HU y la spec: se corrigió en el insumo como desviación declarada (D-01, D-02), no como pregunta.
 
 ### PA-004 · ¿La sección `#sisben` debe publicar `idEstado` para que el XPM muestre una salida, o la salida solo se ve como la actualización de los seis atributos de §13?
 
 | Dato de la ficha | Contenido |
 |---|---|
-| Patrón | 2 (contradicción entre fuentes) |
-| Bloqueante | sí |
+| Patrón | 1 (dato no confirmado): spec §13 responde con seis atributos y R-26 se cumple con ellos; falta que el PO confirme la consecuencia de producto |
+| Bloqueante | sí: el producto es N4 y rige la regla de la duda (`deteccion-ambiguedades.md` §4) |
 | Campo o atributo afectado | `Estado` → `idEstado` (`mapeo-campos.md` #21) |
 | Etapa afectada | `state_calculation` |
 | Qué dice cada fuente | HU R-26: «Las salidas que reporta el DNP llegan como cambio de `Estado` (p. ej. `10`, excluido fallecido, o los estados de verificación `40` a `91`) y actualizan el registro de esa persona» · HU §5.6: «Given un PIN presente en 202512 que llega en 202601 con Estado = 10 / Then el registro de ese PIN se actualiza con los valores del corte 202601 (R-25)» · Spec §13: seis atributos (`grupoSisben`, `nivelSisben`, `fechaEncuesta`, `fechaModificacion`, `codDepartamentoSisben`, `codMunicipioSisben`) · Spec §10.1: `idEstado`, entero, público |
-| Por qué no la resuelvo | Agregar un atributo al XPM es mapear a XPM (`04` §4.4) y decidir el producto N4 visible al cliente. Con §13 tal como está, una persona con `Estado = 10` sigue mostrando su grupo y su subgrupo; solo cambia `fechaModificacion`. Nada en la sección distingue la salida |
-| Alternativas | (a) Publicar `idEstado` en `#sisben`: un DERIVED más en el insumo de State Calculation y cambio de spec §13. (b) Mantener seis atributos: el consumidor no ve la salida; un fallecido conserva su clasificación visible. (c) Que la salida retire o anule la sección: sin `where` ni `CALCULATED` no hay mecanismo de configuración; sería código propio (`[A:CQ-006]`) o QP, fuera de alcance |
+| Por qué no la resuelvo | Agregar un atributo al XPM es mapear a XPM (`04` §4.4) y decidir el producto N4 visible al cliente. Con §13 tal como está, una persona con `Estado = 10` sigue mostrando su grupo y su subgrupo; solo cambia `fechaModificacion`. Nada en la sección distingue la salida `[P]` (lectura de spec §13 y §10.1) |
+| Alternativas | (a) Publicar `idEstado` en `#sisben`: un DERIVED más en el insumo de State Calculation y cambio de spec §13. (b) Mantener seis atributos: el consumidor no ve la salida; un fallecido conserva su clasificación visible. ~~(c) Que la salida retire o anule la sección~~: **excluida por PA-003** (el corte «no quita información»; quitarla «correspondería a un QP», `Pregunta-R26.md §7` Num1 y Num4) |
 | Dirigida a | Desarrollador, que escala al PO (`06` §5) |
 | Qué desbloquea | Lista de campos y secciones de `yaml-skill-statecalc.yaml`; escenario «Cambio de estado» de HU §5.6 |
 
@@ -141,7 +142,7 @@ PA-001 a PA-003 están **resueltas** por decisión humana (BIT-0003, BIT-0005, B
 | Etapa afectada | `state_calculation` |
 | Qué dice cada fuente | HU R-02: «incluidas las personas que cambian de estado (fallecido, en verificación, excluido de publicación)» · Spec §9.6: código `1`, tipo `MARCA`, «EXCLUIDO DE PUBLICACION»; el dominio de `Estado` (§3) no incluye `1` · HU R-11: «`marca` (…) es opcional (sev. 3) y no filtra registros» · Spec §13: no publica `idMarca` |
 | Por qué no la resuelvo | La HU cuenta la exclusión de publicación entre los cambios de estado; el catálogo la define como marca, que no filtra. Elegir una lectura decide si un dato que el proveedor excluye de publicación llega al XPM visible al cliente. Validation no cambia: el dominio de `Estado` y el de `marca` son `[C]` en spec §3 y en el Anexo A |
-| Alternativas | (a) `marca = 1` es solo un dato: el registro llega a `#sisben` igual (R-11), sin cambios. (b) Publicar `idMarca` en `#sisben` para que el consumidor decida. (c) Ocultar o retirar la sección: no hay mecanismo de configuración sin `where`; código propio (`[A:CQ-006]`) o QP |
+| Alternativas | (a) `marca = 1` es solo un dato: el registro llega a `#sisben` igual (R-11), sin cambios. (b) Publicar `idMarca` en `#sisben` para que el consumidor decida. ~~(c) Ocultar o retirar la sección~~: **excluida por PA-003** (`Pregunta-R26.md §7` Num1 y Num4) |
 | Dirigida a | Desarrollador, que escala al PO |
 | Qué desbloquea | Campos de `yaml-skill-statecalc.yaml`; caso de prueba de CA1 (ART-073) |
 
@@ -155,7 +156,7 @@ PA-001 a PA-003 están **resueltas** por decisión humana (BIT-0003, BIT-0005, B
 | Etapa afectada | `state_calculation` |
 | Qué dice cada fuente | Spec §13: «State Calculation corre en JDK 17: no se usan campos `CALCULATED` ni filtros `where`»; «toma el valor más reciente de cada campo (§12)». La spec no nombra un campo de orden ni un mecanismo de separación · HU §5.6: sin mención · Framework: en modo Colombia toda sección lleva separación por fuente; sin ella MOST_RECENT_VALUE toma el evento más reciente de **cualquier** fuente y la sección sale con nulos sin error; «La elección del campo sale de la spec o del PO» (`edf-statecalc/references/modo-colombia.md` §3) |
 | Por qué no la resuelvo | Elegir el campo cambia el significado de «más reciente» y es un valor del producto N4. No hay fuente que lo fije |
-| Alternativas | (a) `recentBy` sobre `fechaActualizacionCns` (largo, obligatorio en SISBEN; es el `asOfDate`). (b) `recentBy` sobre `fechaCorte` (largo, constante por archivo; empates dentro del mismo corte). (c) `groupBy [dataSource]`: la sección pasa a ser una lista con un elemento por fuente. (d) Aceptar la sección con nulos cuando el evento más reciente es de otra fuente (decisión del PO). En (a) y (b) queda `[PM]` que el campo solo lo emite SISBEN |
+| Alternativas | (a) `recentBy` sobre `fechaActualizacionCns` (largo, obligatorio en SISBEN; es el `asOfDate`). (b) `recentBy` sobre `fechaCorte` (largo, constante por archivo; empates dentro del mismo corte). (c) `groupBy [dataSource]`: la sección pasa a ser una lista con un elemento por fuente. ~~(d) Aceptar la sección con nulos cuando el evento más reciente es de otra fuente~~: **incompatible con R-26** (el PIN conserva «el valor más reciente que haya llegado») y con el escenario «Persona que no viene en el corte» de HU §5.6. En (a) y (b) queda `[PM]` que el campo solo lo emite SISBEN |
 | Dirigida a | Desarrollador, que escala al PO |
 | Qué desbloquea | ART-071 (campo de orden con `defaultValue`) y ART-072 (sección con su separación) |
 
@@ -182,7 +183,7 @@ PA-001 a PA-003 están **resueltas** por decisión humana (BIT-0003, BIT-0005, B
 | Campo o atributo afectado | `standardizedIdName` (derivado de `pri_nombre`, `seg_nombre`, `pri_apellido`, `seg_apellido`; `mapeo-campos.md` D5). Por extensión, `standardizedIdType` si llegara nulo |
 | Etapa afectada | `curation_flow` |
 | Qué dice cada fuente | Spec §10.1: «nulo si todos faltan» · Spec §10.4: «Ninguna clave de §10.1 se omite del evento curado por tener severidad 3» · HU §5.3: «el evento curado tiene todas las claves de spec-sisben.md §10.1» · Spec §10.2 paso 5 y HU §5.3: un nombre que queda vacío al estandarizar sale nulo (`pri_apellido "!!!"`) · Steering `11` §3 `[C]`: «Curation omite del evento las claves de identidad cuyo valor es nulo: `parametros.omitir_si_nulas` (…) por defecto todo `standardizedId*`» · `comportamiento-colombia-matcher.md` §5 `[P]`: una clave presente con `null` detendría el job compartido |
-| Por qué no la resuelvo | Es una contradicción directa entre la letra de la spec y el contrato `[C]` del framework (`04` §4.4). `primerNombre` y `primerApellido` son obligatorios en Validation, pero pueden quedar nulos al estandarizar; si las cuatro partes quedan nulas, el nombre es nulo |
+| Por qué no la resuelvo | Es una contradicción directa entre la letra de la spec y el contrato `[C]` del framework (`04` §4.4). `primerNombre` y `primerApellido` son obligatorios en Validation, pero pueden quedar nulos al estandarizar; si las cuatro partes quedan nulas, el nombre es nulo. Precedente: en la corrida anterior la omisión quedó como desviación aceptada RG-019 (`comportamiento-colombia-matcher.md` §5) |
 | Alternativas | (a) Omitir la clave (contrato del framework): desviación de la letra de §10.1, a registrar. (b) Publicar `null`: riesgo `[P]` de detener el job compartido de Pinning de Colombia para todas las fuentes |
 | Dirigida a | Desarrollador, que escala al dueño de la spec y al dueño del job de Pinning |
 | Qué desbloquea | `parametros.omitir_si_nulas` de `source-spec-curation.yaml`; tabla §1 de `contrato-curation-pinning.md` |
@@ -221,12 +222,14 @@ RG-001 (mapeo incompleto por specs ambiguas, `analisis`) y RG-002 (`reusePIN` ma
 
 | ID | Riesgo | Impacto | Mitigación |
 |---|---|---|---|
-| RG-003 | Mismo documento con un nombre que no coincide ni parcialmente (digitación, apellidos invertidos, nombres incompletos): el job compartido crea un PIN nuevo con el mismo tipo y número (`brief-herencia-pin.md §6.3`; `hu-sisben.md §5.4`) | Alto (N3) · `pinning`: identidad duplicada en EDF | Medir en demo cuántos registros SISBEN generan PIN nuevo con un documento que ya existe en EDF (`brief-herencia-pin.md §6.3`) |
+| RG-003 | Mismo documento con un nombre que no coincide ni parcialmente (digitación, apellidos invertidos, nombres incompletos): el job compartido crea un PIN nuevo con el mismo tipo y número (`brief-herencia-pin.md §6.3`; `hu-sisben.md §5.4`) | Alto (N3) · `pinning`: identidad duplicada en EDF; además incumple la certificación de **unicidad 0 % de duplicados por la llave de identidad** que se exige antes de producción (steering `07` §5.7) | Medir en demo cuántos registros SISBEN generan PIN nuevo con un documento que ya existe en EDF (`brief-herencia-pin.md §6.3`) y llevar ese conteo a la certificación de cuatro dimensiones; un resultado mayor que 0 % lo decide el PO antes de producción |
 | RG-004 | Verificación diferida del matcher de Colombia: la condición de unión es `[C]` como texto de la spec, pero el comportamiento del código es `[P]` (leído fuera de `Motor-Oxigen/`, sin compilar ni ejecutar) | Alto (N3) · `pinning` | Todo hecho del insumo de Pinning que dependa del comportamiento del código va `[PM]`; verificación en el fork antes de aprobar Pinning (`comportamiento-colombia-matcher.md`, «Verificación diferida») |
-| RG-005 | `Grupo` y `Nivel` son obligatorios (sev. 1). Si un registro de salida (`Estado = 10` o `40` a `91`) llega sin ellos, se rechaza y la salida no llega al XPM. La muestra y el fixture del Anexo A no tienen ningún registro válido con `Estado` ≠ `0` | Medio (N2) · `validation` | Confirmar con el DNP que los registros de salida traen `Grupo` y `Nivel`; proponer al dueño de la spec un caso válido con `Estado` ≠ `0` en el fixture (cambio de spec, no del insumo) |
+| RG-005 | `Grupo` y `Nivel` son obligatorios (sev. 1). Si un registro de salida (`Estado = 10` o `40` a `91`) llega sin ellos, se rechaza y la salida no llega al XPM. La muestra y el fixture del Anexo A no tienen ningún registro válido con `Estado` ≠ `0`; el insumo agrega el caso `ESTADO_10` (D-04) | Medio (N2) · `validation` | Confirmar con el DNP que los registros de salida traen `Grupo` y `Nivel`; proponer al dueño de la spec que lleve el caso `ESTADO_10` al Anexo A |
 | RG-006 | Con carga delta, una novedad rechazada (archivo con FQS < 0,90 o registro sev. 1) no la repone el archivo siguiente, salvo que el DNP la reenvíe; `RT` está fuera de alcance | Alto (N3) · `acceptance`: salidas y cambios que no llegan al XPM | PA-010; seguimiento de `RPT_SISBEN_ACCEPTANCE_RECHAZADOS` (spec §14) |
 | RG-007 | El volumen de referencia (~28 millones de registros por archivo, spec §1) es del orden de toda la población que cubre el archivo (steering `08`: «~28M personas»). O la cifra es de la base y no del delta, o el delta trae casi toda la base cada mes | Medio (N2) · `validation`: dimensionamiento de todas las etapas y del job compartido de Pinning | Confirmar con el DNP el volumen real de un delta mensual; no cambia `tipo_carga`, que es decisión humana (PA-003) |
 | RG-008 | Choque de nombres en el foundation y el calculation compartidos de Colombia: un `name` o alias repetido (p. ej. `fechaEncuesta`, `fechaModificacion`) gana para todas las fuentes. Además, «SISBEN alimenta NAMES, BEST NAME, IDENTIFICATIONS y BEST IDENTIFICATIONS (…) sin cambios» depende de que esa configuración lea claves que SISBEN publica | Alto (N3) · `state_calculation` (el producto de la etapa es N4) | Lista de verificación del fork `[PM]` antes de ART-071 y ART-072 (nombres existentes, claves que leen NAMES e IDENTIFICATIONS, `aliasEnabled`) |
+| RG-009 | Con carga delta, Curation Stock solo reconstruye el estado completo si entran **todos** los deltas aceptados desde el primero. Si `acceptance/accepted/` no los retiene todos, una recuración en stock pierde personas y su `#sisben`. Retirar un archivo de aceptación es la única forma de quitar información (`Pregunta-R26.md §7` Num1) | Medio (N2) · `curation_stock` | Confirmar con plataforma la retención de `accepted/` (todos los deltas, sin expiración) antes de aprobar Curation Stock (`dependencias.md` §2 #15) |
+| RG-010 | Curation publica `subscriberBlockStatus = NO_BLOQUEADO` como constante (spec §10.1) y Synthesis toma el valor del evento más reciente (LFP, spec §12). Si QP bloquea a una persona escribiendo ese atributo, un delta posterior de SISBEN podría revertir el bloqueo, incluso uno permanente (`Pregunta-R26.md §7` Num3). Depende de dónde aplica QP el bloqueo: en el evento sintetizado o en la consulta de Data Provisioning | Alto (N3) · `synthesis`: un bloqueo de QP que deja de verse en el XPM o en Data Provisioning | Confirmar con el dueño de QP y de Data Provisioning (online y batch, HU §5.6) dónde se aplica el bloqueo y si la constante de SISBEN compite con él (`dependencias.md` §2 #16). QP está fuera de alcance: no bloquea ninguna etapa |
 
 ## Checklist de cierre (`04` §4.3)
 
@@ -242,16 +245,17 @@ RG-001 (mapeo incompleto por specs ambiguas, `analisis`) y RG-002 (`reusePIN` ma
 - [x] Clasificación público/PII campo a campo completa (`mapeo-campos.md`).
 - [x] Solo fixtures sintéticos (spec, cabecera «Datos»; muestra sintética).
 - [x] Plan de ruta propuesto (`plan-de-ruta.md`).
-- [x] Riesgos con impacto y mitigación (§7).
+- [x] Riesgos con impacto y mitigación (§7: RG-003 a RG-010).
 
-Ninguna pregunta bloqueante afecta `analisis` ni `validation`: la etapa 0 queda lista para someterse a aprobación. Las bloqueantes PA-004 a PA-009 frenan `curation_flow`, `pinning` y `state_calculation`.
+Ninguna pregunta bloqueante afecta `analisis` ni `validation`, y el insumo de Validation implementa RA-02 a RA-04 y RV-SIS-05 (D-01, D-02): la etapa 0 queda lista para someterse a aprobación. Las bloqueantes PA-004 a PA-009 frenan `curation_flow`, `pinning` y `state_calculation`.
 
 ## Pendientes de este documento
 
 | # | Pendiente | Estado |
 |---|---|---|
-| 1 | Registro de PA-004 a PA-010 y RG-003 a RG-008 en el expediente | `[PM]` (Orquestador) |
+| 1 | Registro de PA-004 a PA-010 y RG-003 a RG-010 en el expediente | `[PM]` (Orquestador) |
 | 2 | Aprobación de la etapa 0 | `[PM]` (Desarrollador) |
+| 3 | Propuesta al dueño de la spec: llevar al Anexo A las desviaciones D-01 a D-04 del insumo de Validation y actualizar la cabecera de verificación (`render-templates.jar` está deprecado) | `[PM]` (dueño de la spec) |
 
 ## Pie de trazabilidad
 
