@@ -350,3 +350,80 @@ Falta, antes de aprobar `curation_stock`:
 | **ART-040** (`curation_stock`) | **AJUSTES** (en el registro) | No tiene contenido propio que auditar: el processor y el bloque sirven en stock sin cambios (§7.6). Pero el expediente lo da por `prevalidado` sin evidencia (AUD-C-17), y la etapa sigue bloqueada por RG-009 y los puntos 2 a 4 de §7.6 |
 
 No hay P0. El único P1 (AUD-C-14) es de framework y se cubre con una condición de integración. La integración al fork sigue bloqueada por RG-015, y la certificación por RG-004, RG-012 y RG-014.
+
+## 8. Re-auditoría por diferencia: la propuesta regenerada con 1.9.22 (HF-116..121)
+
+Comparo con la versión auditada en §7, que regeneré en `SCR/f2` con 1.9.21. La versión actual la regeneré en `SCR/f3` con 1.9.22 (`VERSION`) y el mismo insumo, ART-030 v1.1.0 (`95944b72…`, recalculado). Las reglas no cambian: no corregí nada y solo escribí en este informe y en `SCR`.
+
+### 8.1 Diferencia frente a la versión auditada
+
+| Carpeta | Hash 1.9.21 (§7) | Hash 1.9.22 (recalculado) | Cambio (`diff -r SCR/f2 PRO`) |
+|---|---|---|---|
+| `src/main` (ART-031) | `6a248797…` | `d904d033bb4d…` (coincide) | Solo `Transformaciones.scala:40-41`: `s1 = Normalizer.normalize(s0, NFC).toUpperCase(Locale.ROOT)` (HF-121), más un comentario |
+| `fragmentos` (ART-032) | `9c0ae574…` | `9c0ae574…` | Ninguno |
+| `src/test` (ART-033) | `28ba87bf…` | `b902ef99601607c2…` (coincide) | Solo `TransformacionesSpec.scala:25-31`: una prueba nueva con `"Prueban" + "̃" + "ez"`, que da `PRUEBAÑEZ` con `conservarEnie = true` y `PRUEBANEZ` con `false` |
+| `expected` | — | Igual (`diff -r SCR/f2/expected SCR/f3/expected` vacío) | Ninguno |
+| `MANIFEST.json` | `7faadd29…` | `5c8401af45a3…` (coincide) | Solo los dos `sha256` de CUR-TPL-01 y CUR-TPL-02. Todos los `sha256` coinciden con los archivos; `advertencias: []` |
+
+La regeneración limpia en `SCR/f3` es idéntica a `PRO` (`diff -r` vacío). También repetí las demás verificaciones:
+
+- `--solo-verificar`: OK, 16 eventos.
+- `hocon_check`: OK en los dos fragmentos.
+- `verificar-claves`: claves coherentes.
+- Suite: `147 passed, 2 skipped` (seis pruebas nuevas de 1.9.22).
+- `auditar-skills`: `AUDITORIA OK`.
+- `check_hu53.py`: 85 de 86 comprobaciones pasan. La que falla es el mismo error de mi script de §3.1 V9.
+
+### 8.2 NFC no cambia ningún valor esperado
+
+- **Razón formal.** NFC y NFD son equivalencias canónicas, así que `NFD(NFC(s)) = NFD(s)`. Lo único que se interpone entre las dos normalizaciones es la protección de la `Ñ` precompuesta. Por eso el resultado solo puede cambiar si la entrada trae `N` o `n` seguida de U+0303. La referencia Python aplica el mismo NFC (`SKC/scripts/curation_reference.py:123`), así que `expected` y la prueba Scala siguen alineados.
+- **Comprobación** (`SCR/scripts/nfc.py`):
+  - La muestra de spec §15 (`EXP/fuentes/muestra/SISBEN_EXPERIAN_202601.20260205093000-0500.txt`), `HU`, `SPEC` y `FIX` ya están en NFC y no contienen U+0303.
+  - En las 126 celdas de nombres, apellidos, departamento y municipio de la muestra (21 filas × 6 columnas), el resultado con la lógica de 1.9.21 es igual al de 1.9.22.
+  - Los 16 eventos de `expected` no cambian, y los 8 escenarios de HU §5.3 siguen cumpliéndose (§8.1).
+- **Corrección del caso límite.** La `Ñ` descompuesta ya se conserva: `nombre('PEÑA', True)` → `PEÑA`, y sin `conservarEnie` → `PENA`.
+
+### 8.3 Runbook, checklist y aviso (HF-119, HF-120, HF-122)
+
+| Corrección | Dónde | Estado |
+|---|---|---|
+| HF-119 (AUD-C-14): buscar cada `name` en el diccionario del fork y, si existe, conservar la entrada existente | `SKC/references/runbook-ejecucion.md:47` (paso 4: el motivo con `DomainDictionaryInternal.scala:47`, la regla, la lista no exhaustiva y `--dictionary-compartido`); `SKC/assets/checklist-entrega.md:41-44`; aviso en stderr de `render_templates.py:531-565` (reproducido: `ADVERTENCIA HF-119` con los siete nombres) | **Cumple** |
+| HF-120 (AUD-C-15): ruta del CSV | `runbook-ejecucion.md:41-44` (el CSV va a la ruta del `file`; para el insumo v2, que no trae carpeta, en la raíz de `lookupHome`; si hay que moverlo, se cambia el insumo y se regenera) y `:81-82`; `checklist-entrega.md:56-57`. El ejemplo `…/sisben/…` de `dsl-config-reference.md:74` está rotulado como «Ejemplo histórico» y el runbook lo explica | **Cumple** |
+| HF-122: el aviso no queda en `MANIFEST.json["advertencias"]` y `SKILL.md` no menciona HF-119 ni `--dictionary-compartido` | Confirmado: `advertencias: []` en `PRO/MANIFEST.json`, y no hay coincidencias en `SKC/SKILL.md` | Abierto (P2, framework). Como el manifiesto es lo que se entrega al Orquestador, el aviso se pierde si nadie lee stderr |
+
+### 8.4 ¿Bastan el runbook y la checklist de 1.9.22 para las condiciones de integración?
+
+**Sí, como procedimiento.** Las dos condiciones siguen siendo `[PM]` del ingeniero al fusionar: desde aquí no se pueden cerrar, porque el repositorio no tiene el inner ni el diccionario del fork.
+
+- **HF-119.** La cubren el paso 4 del runbook, la casilla de la checklist (`:41-44`) y el aviso del generador.
+  - Con `--dictionary-compartido <dictionary del fork>` el ingeniero obtiene los nombres que de verdad chocan.
+  - Sin ese argumento, el aviso siempre sale con la lista conocida. Por eso la casilla «sin avisos HF-119 sin resolver» solo se puede marcar cuando el cruce se hizo con el diccionario real o cuando se buscaron a mano los siete nombres.
+  - Hay un residuo (AUD-C-18). El `_generado_por` del fragmento, que es lo único que ve quien abre `PRO/fragmentos/colombia-domain-dictionary-inner.sisben.json`, sigue diciendo solo «no eliminar ni renombrar» y no «no duplicar». La plantilla `assets/templates/domain-dictionary.json.tpl:2` no cambió, lo que explica que `fragmentos` conserve su hash.
+- **HF-54.** La cubren `SKC/SKILL.md:125` (guardarraíl 1) y la checklist (`:59-60`). El paso 3 del runbook (`runbook-ejecucion.md:41-44`) explica la ruta del CSV, pero no remite a HF-54 (AUD-C-18). Quien siga solo el runbook agregaría la segunda entrada de la 202.
+- **Para que las condiciones queden registradas**, la aprobación de ART-032 debe citarlas igual que APR-014 (condición 4), con su verificación por el ingeniero.
+
+### 8.5 Estado de los hallazgos de §7 y uno nuevo
+
+| ID | Estado |
+|---|---|
+| AUD-C-14 (P1) / HF-119 | **Cerrado en el framework** (runbook, checklist y aviso). Queda como condición de integración `[PM]` de ART-032, con el residuo de AUD-C-18 |
+| AUD-C-15 / HF-120 | **Cerrado** |
+| AUD-C-16 / HF-121 | **Cerrado** (Scala, referencia y prueba) |
+| AUD-C-17 | **Cerrado a medias.** ART-040 ya está `ausente` en `EXP/estado-ingesta.json`, pero ART-031..033 siguen sin `hash`. Hay que registrar `d904d033…`, `9c0ae574…` y `b902ef99…` antes de aprobarlos |
+| HF-118 | La entrada de `hallazgos-framework.md:43` la marca corregida en 1.9.22. No forma parte del diff de la propuesta, porque las marcas `ASSUMPTION CUR-PT02` del processor no cambian |
+
+| ID | Clasificación | Sev. | Hallazgo | Evidencia | Corrección |
+|---|---|---|---|---|---|
+| AUD-C-18 | framework | P2 | Las dos condiciones de integración no se ven en todos los lugares que lee el ingeniero: (1) el `_generado_por` del fragmento del diccionario no dice «si el `name` ya existe, no lo agregues»; (2) el paso 3 del runbook, sobre lookups, no remite a HF-54. Las dos reglas sí están en la checklist y en el `SKILL.md` | `SKC/assets/templates/domain-dictionary.json.tpl:2`; `PRO/fragmentos/colombia-domain-dictionary-inner.sisben.json` (`_generado_por`); `SKC/references/runbook-ejecucion.md:41-44` | Agregar al `_generado_por` «si un `name` ya existe en el dictionary del fork, conserva la existente (HF-119)». Agregar al paso 3 «si el `tableName` ya está en el inner (Validation, HF-54), deja una sola entrada equivalente». Juntarlo con HF-122 en el lote. El primer cambio altera el hash de `fragmentos`, así que obliga a regenerar y a hacer una re-auditoría por diferencia |
+
+### 8.6 Dictamen por artefacto
+
+| Artefacto | Dictamen | Motivo |
+|---|---|---|
+| **ART-031** `src/main` (`d904d033…`) | **APROBADO** | La única diferencia es la NFC de HF-121, que no cambia ningún valor esperado (§8.2) y corrige el caso límite. El resto es lo aprobado en §7.8. La compilación sigue **no certificada** (F-01) |
+| **ART-032** `fragmentos` (`9c0ae574…`) | **APROBADO**, con sus dos condiciones de integración: HF-54 y HF-119 | Es byte a byte el artefacto de §7. Las condiciones son `[PM]` del ingeniero y están cubiertas por el runbook y la checklist de 1.9.22 (§8.4), con el residuo P2 de AUD-C-18 |
+| **ART-033** `src/test` (`b902ef99…`) | **APROBADO** | Agrega la prueba de la `Ñ` descompuesta; lo demás no cambia |
+| `MANIFEST.json` (`5c8401af…`) | **APROBADO** | Sus `sha256` son correctos y solo cambian los dos de CUR-TPL-01/02. No registra el aviso HF-119 (HF-122, P2, framework) |
+| **ART-040** | Sin cambio de dictamen de contenido | Ya está `ausente`, como pedía AUD-C-17. Sigue bloqueado por RG-009 y por los puntos 2 a 4 de §7.6 |
+
+No quedan P0 ni P1 abiertos. Antes de aprobar ART-031..033 falta registrar sus hashes (AUD-C-17). La integración al fork sigue bloqueada por RG-015, y la certificación por RG-004, RG-012 y RG-014.

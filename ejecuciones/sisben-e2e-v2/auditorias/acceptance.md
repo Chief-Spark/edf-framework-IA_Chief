@@ -292,3 +292,70 @@ En esta sección, `PROP` = `EXP/propuestas/acceptance` y `SPEC` = `PROP/src/test
 | P0 | — | — | — | — | — |
 | P1 | — | — | — | — | — |
 | P2 | — | AUD-A-12 | PA-015, PA-016 | AUD-A-13, 14, 15; HF-112 | — |
+
+## 8. Re-auditoría por diferencia de ART-023 (§3d, framework 1.9.22)
+
+| Campo | Valor |
+|---|---|
+| Objeto | `PROP` regenerada con 1.9.22 (HF-112..114) a partir del mismo insumo, ART-020 v1.1.0 `cdba97f1…`, que es igual en `25385c7` y en el árbol de trabajo |
+| Base | La generación aprobada en APR-011, leída del commit `25385c7` con `git archive` (solo lectura) y guardada en `SCR/f3/apr011/` |
+| Salidas | `SCR/f3/` |
+
+### 8.1 Qué cambió
+
+| Comprobación | Resultado |
+|---|---|
+| `diff -r` entre `SCR/f3/apr011/…/propuestas/acceptance` y `PROP` | **Solo dos líneas del Spec**, las dos en comentarios. La 251 (docstring de `automaticReject`) y la 306 (test HF-109) pasan de `SparkAcceptor.scala:190-198` a `:193-200`, que es la cita correcta (`SparkAcceptor.scala:193-200`, `shouldAutomaticReject`). No cambia ninguna línea de código Scala |
+| Los dos `.conf` (ART-021 y ART-022) | Sin cambios: `b06b642c…` y `50f964b8…` |
+| Fixture (9 `part-00000.json`) | Sin cambios |
+| Spec | `517682b7780261d812c934e9798c6a965931bc165f6bc0012829d828c10ee013`, antes `f7a66a03…` |
+| Árbol `src/test` (misma receta que APR-011) | `11776824555a8f693443aebbb5d08beb24f03699b0e94565bbce1df5a0306bb4`, antes `b9f283ea…`. Coincide con lo que informa el generador |
+| Regeneración limpia con 1.9.22 (`render_templates.py --spec SCR/f3/spec.yaml --out SCR/f3/gen --audit`) | rc 0; `diff -r PROP SCR/f3/gen` sin diferencias |
+
+### 8.2 Verificaciones repetidas
+
+| Verificación | Resultado |
+|---|---|
+| `simular_decision.py` (`SCR/f3/sim.json`) | **9/9 y 2/2**, rc 0. La salida JSON es idéntica a la de §7 (`SCR/f2/sim.json`) |
+| `hocon_check.py`, `verificar-claves.py`, cruce `hf107.py` | rc 0, coherente y 150/150 |
+| Suite de la skill 1.9.22 | 181 pasan y 1 se omite |
+
+### 8.3 HF-112: `--audit` ahora recorre todos los elementos
+
+Comparé `SCR/f2/render.txt` (1.9.21, 152 líneas) con `SCR/f3/render.txt` (1.9.22, 146 líneas):
+
+- **Faltan 8 filas** porque estaban repetidas en 1.9.21. Eran duplicados exactos de `eventId`, `identidad.subscriber`, `Fuente`, `nombre`, `fixture.archivos`, `directorio`, `fuente` y `fileActions.manualReview?`. No se pierde ningún hueco.
+- **Aparecen 2 filas nuevas**, con huecos que solo están vacíos o llenos en elementos que no son el primero:
+  1. `validated-events.json.tpl validatedRecordJson spec=nulo`. Es el evento de los marcadores (910004, 910005, 910006 y 910013), donde `validatedRecordJson: null` es lo correcto por contrato (`SV:303`, HF-26). El primer evento del primer archivo lo tenía lleno, y por eso antes no salía.
+  2. `AcceptanceExpressionsSpec.scala.tpl reason_code_esperado? spec=lleno`. Es el caso FQS_094, que lo declara. FQS_095, el primero, lo omite, y eso es válido porque se espera «aceptado».
+- **No sale nada que sea un defecto.** No hay ninguna fila `schema=False`. Todas las filas `ausente` y `nulo` corresponden a ramas inactivas: ACC-TPL-03 (`severidades.habilitado = false`), `manualReview`, `manual*` nulos (`intervencion_manual.habilitada = false`), ACC-TPL-04 sin decisión (`contextual_override`) y los opcionales ya citados.
+
+### 8.4 HF-114: `lineage.fileName` frente a `filePattern`
+
+| Punto | Evidencia | Evaluación |
+|---|---|---|
+| Generador | `SKA/scripts/render_templates.py:498-511` (`verify_spec`): cada directorio debe encontrar configuración (HF-111) y cada `nombre_lineage` debe cumplir el `filePattern` (`getAcceptanceInfo`, `SparkAcceptor.scala:596`) | Funciona. Controles negativos en `SCR/f3/neg/`: (a) con 910011 y `nombre_lineage: OTRA_FUENTE_…`, **rc 1** con el error HF-114; (b) con el `filePattern` de spec §2, **rc 1** con HF-111 y HF-114 en 910004. Así queda cerrada la parte (2) de AUD-A-15, porque el generador ya no genera un fixture sin configuración |
+| Simulador | `SKA/scripts/simular_decision.py:174-176`: `sin_configuracion_lineage` | En el control (a) da 8/9 y no coincide; detecta el caso |
+| Prueba por evento | El Spec no cambió en esto (§8.1) | Es suficiente. La plantilla escribe el `lineage.fileName` de **todos** los eventos de un archivo desde su `nombre_lineage` (`SKA/assets/templates/validated-events.json.tpl:2`), así que comprobarlo por archivo equivale a comprobarlo por evento en todo fixture generado |
+| Alcance | El simulador aplica la comprobación también a los marcadores, donde el motor no evalúa la regla de registro (rechazo automático antes de `:596`) | Es más conservador que el motor, pero sin falsos positivos. En Validation, el nombre del marcador y su `lineage.fileName` salen del mismo archivo (`SV:301`, `:309`) |
+| En la propuesta | Los 9 `nombre_lineage` cumplen `filePattern` (render rc 0); 910004 tiene `SISBEN_EXPERIAN_202601.txt` | Cumple |
+
+### 8.5 Estado de los hallazgos
+
+- **Cerrados:**
+  - AUD-A-14, por HF-113 (§8.1).
+  - AUD-A-15, por HF-114 (§8.4).
+  - AUD-A-12, por la condición 2 de APR-011, que reescribe la condición 5 de APR-009 con SUP-T2-001..003.
+  - AUD-A-13: los hashes quedaron registrados en APR-011.
+  - HF-112, comprobado (§8.3).
+- **Nuevo:**
+
+| ID | Clasif. | Sev. | Hallazgo | Evidencia | Corrección |
+|---|---|---|---|---|---|
+| AUD-A-16 | framework | P2 | ART-023 sigue registrado con el árbol aprobado en APR-011 (`b9f283ea…`), pero el árbol en disco ahora es `11776824…`, y la etapa ya está `aprobada` (APR-012) | `EXP/estado-ingesta.json`, etapa `acceptance`, ART-023 `hash`; §8.1 | El Orquestador registra la re-aprobación por §3d de ART-023 con `sha256:11776824555a8f693443aebbb5d08beb24f03699b0e94565bbce1df5a0306bb4` (misma receta) y el Spec `517682b7…`, y cita APR-011. ART-021 y ART-022 no cambian |
+
+### 8.6 Dictamen
+
+**ART-023 regenerado: APROBADO.** No hay P0 ni P1. La diferencia con lo aprobado en APR-011 son dos comentarios con la cita corregida. Los `.conf`, el fixture y el código del Spec no cambian, y la simulación es idéntica. HF-112 no destapa ningún hueco nuevo en las ramas activas, y HF-114 funciona en el generador y en el simulador.
+
+**Pendiente para el Orquestador:** registrar el hash nuevo (AUD-A-16). Las condiciones de APR-011 y APR-012 siguen vigentes, entre ellas F-01 y RG-014 (evidencia diferida).

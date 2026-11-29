@@ -326,8 +326,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:31:49-05:00
 - **Pedido:** Re-auditar por diferencia ART-023 regenerado con 1.9.22.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-023 (1.9.22) APROBADO (§8): solo cambian dos comentarios del Spec (cita :193-200); .conf y fixture sin cambios; Spec 517682b7…, árbol 11776824…; simulador 9/9 y 2/2; hf107 150/150; suite 181; HF-112 sin defectos nuevos; HF-114 detecta los dos controles negativos. AUD-A-12..15 cerrados; AUD-A-16: registrar la re-aprobación §3d con 11776824….
+- **Decisión:** Re-aprobación de ART-023 al aprobador junto con Curation.
 - **Bitácora:** —
 
 ## INT-042 · Auditor (edf-curation) · re-auditoría de la generación · `curation_flow`
