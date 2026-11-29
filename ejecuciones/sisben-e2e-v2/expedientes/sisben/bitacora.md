@@ -2313,3 +2313,139 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0136 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d de ART-002: v1.1.2 (511b96ed…) reemplaza la v1.1.0 aprobada en APR-001 (739291c8…); la v1.1.1 (d318bb9a…) nunca se aprobó |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:11:13-05:00 |
+| **Por qué** | AUD-C-09, AUD-C-12 y AUD-C-13: marcadores de PA-008 → SUP-APR-04 (D-C01, RG-015); adenda de auditorias/curation.md §6.5 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-002 |
+| **Trazabilidad** | references/03 §3d |
+| **Corrige** | APR-001 |
+
+---
+
+## BIT-0137 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-013 (artefacto): Nueva aprobación de ART-002 v1.1.2 (references/03 §3d) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T14:11:13-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Adenda §6.5 APROBADO: solo cambian :6, :76 y :87, ningún mapeo; [A:PA-008] ya solo aparece en el historial de la cabecera; AUD-C-09 y AUD-C-12 cerrados. Mismo riesgo que APR-001 (bajo). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | bajo |
+| **Artefactos** | ART-002 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3d |
+| **Corrige** | — |
+
+---
+
+## BIT-0138 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-014 (artefacto): ART-030 source-spec-curation.yaml v1.1.0 (insumo de Curation) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T14:11:13-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] D-C01 toca la llave de identidad y la frontera con el job compartido de Pinning: N3 (references/03 §1), criterio más alto (06 §2); coherente con ART-034 y RG-015. §6.1: ningún desplegable cambia frente a la v1.0.0; R1..R8 pasan (verificar-claves 34 claves coherentes). Impacto en otras ingestas: ninguno (aditivo); reversión: §3c; no afectación estática por verificar-claves, dinámica en RG-004 y RG-015. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-030 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0139 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-015 (artefacto): ART-034 contrato-curation-pinning.md v1.1.0 |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T14:11:13-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] §6.5 APROBADO; P1 AUD-C-01 cerrado (CON:22-24 coincide con INS:16); AUD-C-07 y AUD-C-08 cerrados; solo cambian marcadores y texto, las citas siguen correctas. N3: contrato de identidad con el job compartido (06 §2.1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0140 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-016 (transicion): Transición acceptance → curation_flow con evidencia diferida de Acceptance (references/03 §3b paso 3) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T14:11:14-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist: c1 cumple (APR-012, diferida); c2 con esta aprobación; c3 cumple (ART-030 APR-014 y ART-034 APR-015 aprobados); c4 cumple (curation_flow sin preguntas abiertas, PA-008 resuelta; PA-010/015/016 de acceptance no bloqueantes; bloqueantes en pinning y state_calculation); c5 por §3b (RG-014 abierto); c6: Acceptance no se ejecutó en el pipeline; impacto en otras ingestas: bloque y lookups aditivos, el riesgo de omisión en el job compartido está en RG-015; reversión: §3c sobre ART-030 y ART-034; no afectación estática por verificar-claves, dinámica en RG-004, RG-014 y RG-015. Sin elevadores nuevos. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-030, ART-034 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 3 |
+| **Corrige** | — |
+
+---
+
+## BIT-0141 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `acceptance` → estado `aprobada` · transicion_habilitada=True |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:11:14-05:00 |
+| **Por qué** | Transición acceptance → curation_flow aprobada (APR-016, diferida); regla 7a |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0142 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_flow` → estado `en_progreso` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:11:14-05:00 |
+| **Por qué** | Transición habilitada (APR-016) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0143 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:11:14-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

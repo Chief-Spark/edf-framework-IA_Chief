@@ -278,6 +278,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:09:37-05:00
 - **Pedido:** Aprobar ART-002 v1.1.2 (§3d), ART-030 y ART-034 v1.1.0 y la transición acceptance → curation_flow (alta, §3b paso 3).
+- **Respuesta:** Aprueba ART-002 v1.1.2 (§3d, bajo), ART-030 v1.1.0 (sube a alto por D-C01 y la frontera de identidad), ART-034 v1.1.0 (alto) y la transición acceptance → curation_flow (alto, §3b paso 3; c1..c6 cumplen).
+- **Decisión:** Registradas APR-013..APR-016 (BIT-0136..BIT-0142); curation_flow en_progreso; generación de Curation.
+- **Bitácora:** —
+
+## INT-036 · Generador (edf-curation) · `curation_flow`
+
+- **Cuándo:** 2026-11-29T14:11:22-05:00
+- **Pedido:** Generar propuestas/curation/ desde ART-030 v1.1.0 con 1.9.21; checklist, hocon_check, verificar-claves, reproducibilidad, HU §5.3.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

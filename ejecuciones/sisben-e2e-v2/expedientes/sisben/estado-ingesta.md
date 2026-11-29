@@ -1,15 +1,15 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T14:06:30-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T14:11:14-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
 |---|---|
-| Etapa actual | `acceptance` |
+| Etapa actual | `curation_flow` |
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 135 eventos, último BIT-0135 |
+| Bitácora | 143 eventos, último BIT-0143 |
 
 ## Etapas
 
@@ -17,8 +17,8 @@
 |---|---|---|---|---|---|---|
 | 0 | Analisis de Requerimiento y Contexto | `aprobada` | bajo | 4/4 | APR-006 | ✅ |
 | 1 | Validation | `aprobada` | medio | 6/6 | APR-010 | ✅ |
-| 2 | Acceptance | `aprobada` | medio | 4/4 | APR-012 | 🔒 |
-| 3 | Curation - Flow | `no_iniciada` | medio | 0/5 | — | 🔒 |
+| 2 | Acceptance | `aprobada` | medio | 4/4 | APR-016 | ✅ |
+| 3 | Curation - Flow | `en_progreso` | medio | 2/5 | — | 🔒 |
 | 4 | Curation - Stock | `no_iniciada` | medio | 0/1 | — | 🔒 |
 | 5 | Pinning | `no_iniciada` | alto | 0/4 | — | 🔒 |
 | 6 | Synthesis / Consistency | `no_iniciada` | alto | 0/3 | — | 🔒 |
@@ -29,7 +29,7 @@
 | Etapa | ID | Nombre | Estado | Hash |
 |---|---|---|---|---|
 | analisis | ART-001 | contexto-ingesta.md | `aprobado` | sha256:31209840ccfe |
-| analisis | ART-002 | mapeo-campos.md (todos los campos) | `aprobado` | sha256:739291c83f2b |
+| analisis | ART-002 | mapeo-campos.md (todos los campos) | `aprobado` | sha256:511b96edd25c |
 | analisis | ART-003 | dependencias.md | `aprobado` | sha256:a562aeb9274f |
 | analisis | ART-004 | plan-de-ruta.md | `aprobado` | sha256:736315a33e02 |
 | validation | ART-010 | insumo: source-spec-validation.yaml (edf-analisis) | `aprobado` | sha256:541b1a70c7de |
@@ -42,11 +42,11 @@
 | acceptance | ART-021 | bloque HOCON de la ingesta (fileActions, recordAcceptance; umbral 0.90 parametrizable) | `aprobado` | sha256:b06b642ce422 |
 | acceptance | ART-022 | condiciones con nombre (fileConditions[]) | `aprobado` | sha256:50f964b87537 |
 | acceptance | ART-023 | AcceptanceExpressionsSpec + fixture de eventos validados sinteticos | `aprobado` | sha256:b9f283eae762 |
-| curation_flow | ART-030 | insumo: source-spec-curation.yaml (edf-analisis) | `prevalidado` | — |
+| curation_flow | ART-030 | insumo: source-spec-curation.yaml (edf-analisis) | `aprobado` | sha256:95944b727dd7 |
 | curation_flow | ART-031 | SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado | `ausente` | — |
 | curation_flow | ART-032 | bloque HOCON (filePattern + processor), lookups, entradas del domain dictionary | `ausente` | — |
 | curation_flow | ART-033 | fixture sintetico y tests de curation | `ausente` | — |
-| curation_flow | ART-034 | contrato Curation -> Pinning de la ingesta (steering 11 §4) | `prevalidado` | — |
+| curation_flow | ART-034 | contrato Curation -> Pinning de la ingesta (steering 11 §4) | `aprobado` | sha256:8ca943ac8e50 |
 | curation_stock | ART-040 | mismo processor de curation_flow corriendo en runMode stock (evidencia del DAG collection-stock) | `ausente` | — |
 | pinning | ART-050 | insumo: yaml-skill-pinning.yaml (edf-analisis) | `ausente` | — |
 | pinning | ART-051 | SISBENIdentityMatcher.scala con la verificacion aritmetica del umbral (solo modo propio; no aplica en modo Colombia: se reutiliza el matcher compartido, edf-pinning SKILL «Modo Colombia») | `ausente` | — |
@@ -76,6 +76,10 @@
 | APR-010 | transicion | validation → acceptance | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0106 |
 | APR-011 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0119 |
 | APR-012 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0122 |
+| APR-013 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | bajo | BIT-0137 |
+| APR-014 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0138 |
+| APR-015 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0139 |
+| APR-016 | transicion | acceptance → curation_flow | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0140 |
 
 ## Preguntas abiertas
 
