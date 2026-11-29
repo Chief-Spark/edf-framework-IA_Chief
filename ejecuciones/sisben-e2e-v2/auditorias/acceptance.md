@@ -129,3 +129,78 @@ Observaciones del motor, que no son hallazgos del insumo:
 | P2 | AUD-A-05, 08, 09 | AUD-A-06, 07 | AUD-A-03, 04, 10 | — |
 
 La condición 2 de APR-006 (AUD-V-12 / HF-107) **se cumple** en el insumo y está comprobada en el código (§3.1). La condición 3 (PA-013) sigue a cargo del ingeniero al fusionar el `inner`.
+
+## 6. Re-auditoría por diferencia: ART-020 v1.1.0
+
+| Campo | Valor |
+|---|---|
+| Objeto | `INS` v1.1.0, sha256 `cdba97f1eb49679b6e1a40764aadce66c4b6209498a3ef1993c42658febaab72` (recalculado: coincide) |
+| Base | v1.0.0 (`a4592622…`), leída con `git show 0d4a214:…` (solo lectura) en `SCR/v110/v100.yaml` |
+| Método | `diff` de texto más comparación estructurada (YAML cargado) de todos los bloques y de cada evento del fixture; las verificaciones de §3 se repitieron sobre la v1.1.0, con salidas en `SCR/v110/` |
+
+En esta sección, `INS:nn` remite a la v1.1.0.
+
+### 6.1 Qué cambió
+
+| Bloque | Cambio | Evaluación |
+|---|---|---|
+| Valores desplegables (`archivo`, `calidad`, `condiciones`, `fileActions`, `registro`, `intervencion_manual`, `contextual_override`, `tipo_carga`, `diagnostico_validation`, `severidades`) | **Ninguno** (comparación estructurada) | — |
+| `rechazo_automatico` | Solo cambia `estado`: `abierto` → `cerrado` (`INS:122`). `aceptar_cuerpo_vacio: false` y `customReason…: false` no cambian | Correcto con SUP-APR-03, que eligió la opción (a) (`EXP/estado-ingesta.json:1041-1051`, PA-014 `resuelta`) |
+| Cabecera | SUP-T2-001 pasa a `[P] SUP-APR-03`, con las reglas que lo sostienen (`INS:26-31`). D-A01 declara que depende de SUP-APR-02 y que se revierte con D-05 (`INS:22-23`). Hay un registro de cambios (`INS:38-47`) | Correcto. `[P]` es el marcador adecuado: la decisión del aprobador está simulada y la confirma el dueño real |
+| `supuestos` | S-ACC-05 dice «nueve directorios» en vez de «seis» | Coherente con el fixture |
+| Fixture: marcadores | 910004 lleva `SISBEN_ERR_024` (nivel `1`) y 910005 lleva `SISBEN_ERR_025` (nivel `1`), los dos con `esperado_registro: false`. 910005 y 910006 pasan a `asOfDate = receivedDate`. 910006 sigue sin errores. Los demás campos no cambian | Igual que `SV:303-304` y `:626`. Con un código de nivel 1, el evento no cumple `recordAcceptance`, y eso no cambia la decisión del archivo, que es un rechazo automático. `errorCodeName`, `messageKey` y `errorType` son `[P]` (`INS:44`) y no los lee ninguna expresión |
+| Fixture: 910011 | 11 eventos: 10 con RQS 1, de ellos un duplicado (`SINT-D-10`, clave `6|1000000401`, sobreviviente `SINT-D-01`), y 1 con sev. 1 (`ERR_021`). FQS 10/11 ≈ 0.909 → aceptado, **9 aceptados** | Cubre HU §5.2 («sin marca OxygenDuplicate») con un archivo aceptado |
+| Fixture: 910012 | 100 eventos, 89 con RQS 1 → FQS 0.89 → rechazado con `SISBEN_ACC_001` | Frontera inferior con el umbral desplegado |
+| Fixture: 910013 | «Solo menores»: un evento −1005 con `asOfDate = receivedDate`, sin errores → rechazo automático | Documenta SUP-APR-03. Para el motor, 910013 y 910006 son indistinguibles (el mismo marcador, §3.4 punto 1): el caso prueba la decisión, no una ruta distinta |
+| Fixture: el resto | 910001..910003 y `umbrales_alternativos` no cambian | — |
+
+Datos sintéticos: los 118 eventos que cambiaron o son nuevos llevan `eventId` `SINT-*`, su `validatedRecordJson` solo trae `TIP_DOCUMENTO` y `NUM_DOCUMENTO` con documentos sintéticos, y no traen nombres. No hay PII.
+
+### 6.2 Verificaciones repetidas
+
+| Verificación | Resultado |
+|---|---|
+| `render_templates.py --audit` (`SCR/v110/render.txt`) | rc 0; ACC-TPL-01, 02, 05 y 06 (9 directorios); ACC-TPL-03 omitido; S-ACC-01/04/05 |
+| **El HOCON no cambia** | `diff -r SCR/gen/hocon SCR/v110/gen/hocon` sin diferencias. sha256 de `sisben-acc-tpl-01-acceptance-block.conf` `b06b642c…` y de `sisben-acc-tpl-02-file-conditions.conf` `50f964b8…`, los mismos de la v1.0.0 |
+| `hocon_check.py` (`SCR/v110/hocon.txt`) | rc 0 |
+| `simular_decision.py` (`SCR/v110/sim.json`) | **9/9 archivos y 2/2 umbrales alternativos coinciden**: 910001 acepta 19 (1 rechazado); 910003 acepta 9 (1 rechazado); 910011 acepta 9 (2 rechazados); 910002 y 910012 se rechazan con `SISBEN_ACC_001`; 910004/05/06/13, rechazo automático |
+| `tools/verificar-claves.py --dir EXP/insumos` (`SCR/v110/verificar-claves.txt`) | Coherente, 12 nombres, rc 0 |
+| Cruce propio HF-107 (`SCR/v110/hf107.py`, que ahora lee los patrones de los dos insumos; `SCR/v110/hf107.txt`) | 30 nombres seleccionados por Validation, **150 de 150** salidas con configuración en Acceptance; 50 fallarían con el patrón de spec §2. La condición 2 de APR-006 sigue cumplida |
+| Suite de la skill (`SCR/v110/pytest.txt`) | 170 pasan y 1 se omite |
+
+### 6.3 Estado de los hallazgos
+
+| ID | Estado | Motivo |
+|---|---|---|
+| AUD-A-01 | **Cerrado** | PA-014 resuelta (SUP-APR-03, opción a); `rechazo_automatico.estado: cerrado` (`INS:122`); SUP-T2-001 `[P]` citando la decisión |
+| AUD-A-02 | Cerrado en el insumo; sigue en el framework como **HF-109** (lote 1.9.21) | Con la opción (a) deja de bloquear: el `accept` sin `isEmptyBodyFile` pasa la aserción de la plantilla. Baja a P2 |
+| AUD-A-03 | Sigue en el framework como **HF-110** (lote 1.9.21) | No bloquea. SUP-T2-001..003 siguen solo en comentarios (`INS:25-36`); el Orquestador los copia en la entrega mientras tanto |
+| AUD-A-04 | Sigue en el framework como **HF-111** (lote 1.9.21) | No bloquea. El cruce propio y `verificar-claves.py` cubren el riesgo para este insumo |
+| AUD-A-05 | **Cerrado** | §6.1, marcadores |
+| AUD-A-06 | Trasladado a **PA-015** (abierta, no bloqueante) | `EXP/estado-ingesta.json`, PA-015 |
+| AUD-A-07 | Trasladado a **PA-016** (abierta, no bloqueante) | `EXP/estado-ingesta.json`, PA-016 |
+| AUD-A-08 | **Cerrado** | `INS:22-23` |
+| AUD-A-09 | **Cerrado** | 910011 y 910012 (§6.1) |
+| AUD-A-10 | **Abierto** (framework, P2) | ART-020 sigue `prevalidado` sin campo `hash` (`EXP/estado-ingesta.json:290-302`). El mensaje del coordinador no lo menciona. El Orquestador debe registrar `sha256:cdba97f1…` antes de aprobar, para que la aprobación quede atada a la v1.1.0 |
+
+### 6.4 Hallazgo nuevo
+
+| ID | Clasif. | Sev. | Hallazgo | Evidencia | Corrección |
+|---|---|---|---|---|---|
+| AUD-A-11 | framework | P2 | El registro de la etapa `acceptance` está desfasado. Su lista `preguntas_abiertas` todavía dice `["PA-014"]`, aunque PA-014 está `resuelta`, y no incluye PA-015 ni PA-016, que están abiertas y tienen `etapa_afectada: acceptance`. La condición 4 del checklist de bloqueo puede leer la lista de la etapa | `EXP/estado-ingesta.json:344-346` (etapa `acceptance`) frente a `:1041-1051` y las fichas PA-015/PA-016 | El Orquestador actualiza la lista de la etapa a `["PA-015", "PA-016"]` y regenera `estado-ingesta.md` |
+
+### 6.5 Dictamen de la v1.1.0
+
+**APROBADO.** No quedan P0 ni P1. El HOCON desplegable es el mismo, byte a byte, que el que auditó §3, y los únicos cambios están en las marcas, la cabecera y el fixture, todos verificados. La condición 2 de APR-006 sigue cumplida, y la condición 3 (PA-013) sigue a cargo del ingeniero al fusionar el `inner`.
+
+Quedan abiertos, sin bloquear:
+- **Antes de registrar la aprobación:** el Orquestador corrige AUD-A-10 y AUD-A-11.
+- **En el framework:** HF-109..111, a cargo del lote 1.9.21.
+- **Preguntas al dueño de la spec y al del reporting:** PA-015 y PA-016.
+- **Confirmaciones de los dueños reales:** SUP-APR-02 y SUP-APR-03, que hoy son decisiones simuladas.
+
+| Severidad | Insumo | Spec | Framework | Motor |
+|---|---|---|---|---|
+| P0 | — | — | — | — |
+| P1 | — | — | — | — |
+| P2 abiertos | — | PA-015, PA-016 (antes AUD-A-06/07) | AUD-A-10, AUD-A-11; HF-109..111 (antes AUD-A-02/03/04) | — |

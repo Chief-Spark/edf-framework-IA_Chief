@@ -261,6 +261,10 @@ def cmd_pregunta(a) -> None:
                                          "aplicado", a.etapa or "—", traza="R3.1 · condición 4")
     else:
         q.update(estado=a.estado or "resuelta", respuesta=a.respuesta, resuelta_en=ahora())
+        if q["estado"] != "abierta":  # HC-08 (AUD-A-11): una pregunta cerrada sale de las listas de las etapas
+            for x in e["etapas"]:
+                if q["id"] in x.get("preguntas_abiertas", []):
+                    x["preguntas_abiertas"].remove(q["id"])
         q["ref_bitacora"] = nuevo_evento(e, "cierre_pregunta", f"{q['id']} {q['estado']}: {a.respuesta}", a.quien,
                                          a.origen or "Respuesta del aprobador simulado con cita a las fuentes.",
                                          "aplicado", q.get("etapa_afectada") or "—", traza="R3.1 · condición 4")

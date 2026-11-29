@@ -198,6 +198,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:33:00-05:00
 - **Pedido:** Re-auditar ART-020 v1.1.0 por diferencia.
+- **Respuesta:** ART-020 v1.1.0 APROBADO, sin P0/P1; HOCON byte a byte igual a v1.0.0; simulador 9/9 y 2/2; hf107.py 150/150; verificar-claves coherente; suite 170. Cerrados AUD-A-01, -05, -08, -09; AUD-A-02 en el framework (HF-109). Nuevos P2: AUD-A-10 (hash al aprobar), AUD-A-11 (lista de preguntas de la etapa).
+- **Decisión:** HC-08 corregido; aprobación del insumo y de la transición validation → acceptance al aprobador.
+- **Bitácora:** —
+
+## INT-026 · Aprobador simulado SIM-DEV-01 (v2) · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:35:13-05:00
+- **Pedido:** Aprobar ART-020 v1.1.0 y la transición validation → acceptance (alto, §3b paso 3).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
