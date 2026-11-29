@@ -3877,3 +3877,20 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0228 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-034 v1.1.2 (cbef63b1…): la ruta de entrada a Pinning pasa de [C] (spec §14) a [PM] (curatedDir compartido, PA-017); revisión no sustantiva propuesta (§3d-bis); sigue aprobado con el hash de APR-020 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:47:33-05:00 |
+| **Por qué** | AUD-C-20 (INT-061) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | references/03 §3d-bis paso 1 |
+| **Corrige** | — |
+
+---

@@ -486,6 +486,6 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:46:17-05:00
 - **Pedido:** Ruta de entrada a Pinning [C] → [PM] por PA-017 (directorios compartidos); AUD-P-11 en ART-050 si aplica.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-034 v1.1.2 (cbef63b1…): solo la casilla :58 (ruta de entrada a Pinning [C] → [PM], cita PA-017) y la fila de cambios; (a)-(d) cumplen ((c) por HF-83: copia PA-017, decisión humana BIT-0187). Señala que ART-050 :161 y :174 citan rutas propias de spec §14 (próxima versión, con AUD-P-11). Verificaciones OK.
+- **Decisión:** Re-auditoría §3d-bis al auditor de Pinning junto con la generación de ART-053.
 - **Bitácora:** —

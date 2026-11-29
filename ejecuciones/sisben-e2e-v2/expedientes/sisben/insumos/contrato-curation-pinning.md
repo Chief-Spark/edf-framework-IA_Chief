@@ -3,9 +3,10 @@
 | Campo | Valor |
 |---|---|
 | Ingesta | `sisben` |
-| Versión / Fecha | 1.1.1 / 2026-11-29 |
+| Versión / Fecha | 1.1.2 / 2026-11-29 |
 | Cambios respecto a 1.0.0 | `auditorias/curation.md`: AUD-C-01 (la omisión de las claves nulas pasa a `[P]`), AUD-C-07 (no hay otras claves de la lista del matcher), AUD-C-08 (atributo ausente `[P]`, construcción en oxygen-core `[A:oxygen-core]`). Solo cambian marcadores y texto; ninguna clave, tipo ni normalización |
 | Cambios respecto a 1.1.0 | Revisión §3d-bis por AUD-P-07 (`auditorias/pinning.md`): la cita del source-spec de Curation pasa a v1.1.0 (cabecera y pie) y el pendiente #3 (BDIIREGI) pasa de `[A:PA-009]` a `[PM]` (RG-017; SUP-APR-05 `[P]`), alineado con la resolución de PA-009 ya registrada en el expediente. Ninguna clave, tipo, normalización ni fila de §1 cambia |
+| Cambios respecto a 1.1.1 | AUD-C-20 (`auditorias/curation.md` §9): la casilla de la ruta de entrada a Pinning (§5) pasa de `[C]` (spec §14) a `[PM]` (`curatedDir` compartido, PA-017, BIT-0187). Ninguna clave, tipo, normalización ni fila de §1 cambia |
 | Contrato general | `.kiro/steering/11-contrato-curation-pinning.md` (formato del evento §1-§2, regla de normalización §3, tabla §4) |
 | Fuentes de esta tabla | `insumos/source-spec-curation.yaml` v1.1.0 (`campos_curados[]`, `parametros.omitir_si_nulas`, `extension_subscriber_relation`); `fuentes/spec-sisben.md` 1.0.3 §10.1, §10.2, §11; `fuentes/hu-sisben.md` 1.0.3 R-24, §5.4; `analisis/mapeo-campos.md` §2 (D3-D5); `.kiro/skills/edf-pinning/references/comportamiento-colombia-matcher.md` (1.9.16) |
 | Modo de Pinning | **Colombia**: job compartido `innersource/pinning-common-application-inner.conf`, `ColombiaIdentityMatcher`, lista `identifying-attributes-new.json`; SISBEN no lleva configuración de pinning propia `[C]` (spec §11; PA-001, PA-002) |
@@ -55,7 +56,7 @@ Un evento con `tipoDocumento:HOMOLOGACION_PENDIENTE` sale sin `standardizedIdTyp
 - [x] Cada clave existe literal en `campos_curados[].destino` del source-spec de Curation (`tools/verificar-claves.py --dir insumos`).
 - [x] Cada clave de identidad sale normalizada (steering `11` §3): mayúsculas, sin tildes, sin caracteres especiales, ceros a la izquierda quitados (spec §10.1, §10.2).
 - [x] Paso de la clave publicada al atributo del motor: en modo Colombia el matcher lee la clave con su nombre de `identifying-attributes-new.json` `[C]` (§1). Que la lista del fork tenga los tres nombres exactos queda `[PM]` en la lista de verificación del job compartido.
-- [ ] Ruta S3 de entrada a Pinning: `s3://colombia-data/sisben/curation/curated/` (`flow/`, `stock/`) `[C]` (spec §14); que el job compartido la incluya en su `curatedDir` es `[PM]`.
+- [ ] Ruta S3 de entrada a Pinning: `[PM]` ruta del `curatedDir` compartido de Colombia (`flow/`, `stock/`), que se confirma en el fork. PA-017 (decisión humana, BIT-0187) dice que `ACCEPTED_DIRECTORY` y `curatedDir` son compartidos con las demás fuentes de Colombia; la ruta propia de spec §14 (`s3://colombia-data/sisben/curation/curated/`) queda como dato de la spec hasta que su dueño aclare si es un prefijo dentro del compartido o de otro ambiente (AUD-C-20).
 - [x] `parametros.omitir_si_nulas` cubre las tres claves de identidad (`comportamiento-colombia-matcher.md` §5, residuo). SISBEN no publica ninguna otra clave de la lista del matcher: ni teléfonos ni direcciones estandarizados, ni `pinningKeySSR`, ni banderas de fuente (`isOfficialSource` y las demás) (spec §10.1, lista completa; steering `11` §2.1; `brief-herencia-pin.md` §6.2). El contenido real de la lista del fork es `[PM]` (§6 #1).
 - [x] Ningún valor real: solo nombres de campo y reglas.
 
