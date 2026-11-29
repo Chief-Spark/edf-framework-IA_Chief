@@ -46,6 +46,6 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T12:39:34-05:00
 - **Pedido:** Decidir ART-001..004 (artefacto), etapa analisis (contexto), ART-010 (artefacto) y transición analisis → validation con checklist c1..c6.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** Aprueba ART-001..004 (bajo, con sha256), la etapa analisis (contexto, bajo; cierre formal del PO [PM]), ART-010 v1.1.0 (medio; D-01..D-04 como desviaciones declaradas; SUP-APR-01: prevalecen cuerpo de la spec y HU sobre los literales del Anexo A) y la transición analisis → validation (medio; c1..c4 cumplen, c5 y c6 no aplican).
+- **Decisión:** Registradas APR-001..APR-004 (BIT-0037..BIT-0041); ref_aprobacion de analisis = APR-004; validation en_progreso.
 - **Bitácora:** —

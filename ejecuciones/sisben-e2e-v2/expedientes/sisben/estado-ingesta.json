@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T12:39:19-05:00",
-    "vista_md_regenerada_en": "2026-11-29T12:18:52-05:00"
+    "actualizado_en": "2026-11-29T12:41:51-05:00",
+    "vista_md_regenerada_en": "2026-11-29T12:41:51-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -40,7 +40,7 @@
       "joblogs": "s3://colombia-data/sisben/reports/logs/"
     }
   },
-  "etapa_actual": "analisis",
+  "etapa_actual": "validation",
   "etapas": [
     {
       "id": "analisis",
@@ -50,10 +50,10 @@
       "dag_airflow": null,
       "clasificacion_compromiso": "habilitador",
       "riesgo_tipico": "bajo",
-      "estado": "no_iniciada",
+      "estado": "aprobada",
       "depende_de": [],
       "iniciada_en": null,
-      "cerrada_en": null,
+      "cerrada_en": "2026-11-29T12:41:43-05:00",
       "artefactos": [
         {
           "id": "ART-001",
@@ -61,9 +61,9 @@
           "nombre": "contexto-ingesta.md",
           "ruta": "analisis/contexto-ingesta.md",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "riesgo": null,
-          "hash": null,
+          "hash": "sha256:31209840ccfe57f7df386f877de5aa5d85d4f8e71556d66a1437d14adea1717f",
           "prevalidacion": {
             "compila": null,
             "linting": true,
@@ -77,9 +77,9 @@
           "nombre": "mapeo-campos.md (todos los campos)",
           "ruta": "analisis/mapeo-campos.md",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "riesgo": null,
-          "hash": null,
+          "hash": "sha256:739291c83f2b898d0dcd9610f22e09fce0c4e1038803116aa404e3c94f67f17f",
           "prevalidacion": {
             "compila": null,
             "linting": true,
@@ -93,9 +93,9 @@
           "nombre": "dependencias.md",
           "ruta": "analisis/dependencias.md",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "riesgo": null,
-          "hash": null,
+          "hash": "sha256:a562aeb9274f0a438d51d7c0aa1a3fb05095385e1f42950942d1c71d8e596b43",
           "prevalidacion": {
             "compila": null,
             "linting": true,
@@ -109,9 +109,9 @@
           "nombre": "plan-de-ruta.md",
           "ruta": "analisis/plan-de-ruta.md",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "riesgo": null,
-          "hash": null,
+          "hash": "sha256:736315a33e02a72b8ae9cf3f668edd7a40b5a571cde9c88ecabd4e219f4bedfb",
           "prevalidacion": {
             "compila": null,
             "linting": true,
@@ -125,14 +125,14 @@
         "observada": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": null,
-      "riesgo_evaluado": null,
-      "nivel_friccion": null,
+      "ref_aprobacion": "APR-004",
+      "riesgo_evaluado": "bajo",
+      "nivel_friccion": "ligera",
       "preguntas_abiertas": [],
       "riesgos": [
         "RG-001"
       ],
-      "transicion_habilitada": false,
+      "transicion_habilitada": true,
       "nota_regla_de_corte": null
     },
     {
@@ -143,7 +143,7 @@
       "dag_airflow": "daily-validation",
       "clasificacion_compromiso": "aceptacion",
       "riesgo_tipico": "medio",
-      "estado": "no_iniciada",
+      "estado": "en_progreso",
       "depende_de": [
         "analisis"
       ],
@@ -154,14 +154,15 @@
           "nombre": "insumo: source-spec-validation.yaml (edf-analisis)",
           "ruta": "insumos/source-spec-validation.yaml",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "riesgo": "medio",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Analista (INT-003): v1.1.0 (0b373e65…) con desviaciones D-01..D-04 respecto al Anexo A; --solo-verificar OK (22 campos, 29 códigos); generación 18 archivos; muestra = spec §15; checklist-entrega §1-§2; re-auditoría APROBADO",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:0b373e6536aafa9f130c632410b33adcc4c6cc610ce29039a65e59ce4825700c"
         },
         {
           "id": "ART-011",
@@ -226,7 +227,20 @@
         "RG-005",
         "RG-007"
       ],
-      "transicion_habilitada": false
+      "transicion_habilitada": false,
+      "checklist_bloqueo": {
+        "c1_etapa_previa_aprobada": true,
+        "c2_aprobacion_registrada": true,
+        "c3_dependencias_satisfechas": true,
+        "c4_sin_preguntas_bloqueantes": true,
+        "c5_evidencia_pipeline": true,
+        "c6_justificacion_si_riesgo_alto": true,
+        "resultado": "habilitada",
+        "condiciones_fallidas": [],
+        "notas": "c5 no aplica (analisis no está en el pipeline); c6 no aplica (riesgo medio)",
+        "evaluado_en": "2026-11-29T12:41:44-05:00"
+      },
+      "iniciada_en": "2026-11-29T12:41:51-05:00"
     },
     {
       "id": "acceptance",
@@ -592,7 +606,116 @@
       "nota_regla_de_corte": null
     }
   ],
-  "aprobaciones": [],
+  "aprobaciones": [
+    {
+      "id": "APR-001",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-001",
+        "ART-002",
+        "ART-003",
+        "ART-004"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T12:41:43-05:00",
+      "riesgo": "bajo",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Dictamen §11.4 APROBADO para las cuatro v1.1.0, sin P0/P1 abiertos; AUD-E0-05..08 cerrados (§11.2). Análisis de etapa 0, N1 fija (steering 06 §2.2), fricción ligera, aprueba el Desarrollador (06 §4). Respetan PA-001..PA-003 (dictamen §6); las alternativas que reabrían PA-003 quedaron tachadas (AUD-E0-05).",
+      "condiciones": [
+        "La aprobación registra la v1.1.0 de cada documento con su sha256 (ART-001 31209840…, ART-002 739291c8…, ART-003 a562aeb9…, ART-004 736315a3…)",
+        "Si un hash no coincide con lo re-auditado en §11, esta aprobación no vale y se aplica §3d"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0037"
+    },
+    {
+      "id": "APR-002",
+      "tipo": "contexto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-001",
+        "ART-002",
+        "ART-003",
+        "ART-004"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T12:41:43-05:00",
+      "riesgo": "bajo",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Los cuatro artefactos obligatorios están aprobados (APR-001). La etapa no tiene preguntas abiertas; el dictamen §4 y §10.3 dicen que ninguna pregunta frena la etapa 0. Etapa 0 N1 fija: sus bloqueantes bloquean, no elevan riesgo (references/03 §1).",
+      "condiciones": [
+        "Cierre formal de la etapa 0 por el PO real pendiente [PM] (06 §4); no lo da SIM-PO-01 porque no es N4 ni alcance",
+        "RG-001 sigue abierto hasta la auditoría de la generación de Validation",
+        "Sin evidencia de pipeline: la etapa no está en el pipeline; no aplica §3b"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0039"
+    },
+    {
+      "id": "APR-003",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-010"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T12:41:43-05:00",
+      "riesgo": "medio",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Dictamen §11.1 R1: el insumo solo difiere del Anexo A en D-01..D-04; R2..R4, V5, V7 y V9 pasan y la muestra da spec §15; AUD-E0-01..04 cerrados; §11.4 APROBADO. D-01 implementa spec §2 RA-02..04 y HU §5.1; D-02 HU R-18 y spec §3/§4 con el mismo código; D-03 solo supuestos_resueltos citados; D-04 solo fixture sintético. N2 (06 §2.1).",
+      "condiciones": [
+        "La aprobación registra el hash 0b373e6536aafa9f130c632410b33adcc4c6cc610ce29039a65e59ce4825700c (AUD-E0-12)",
+        "D-01..D-04 son desviaciones declaradas respecto al Anexo A; dueño: el dueño de la spec, que las lleva al Anexo A (AUD-E0-04, [PM])",
+        "SUP-APR-01: si el cuerpo de la spec (§2 RA-02..04, §3 pos. 15, §4 RV-SIS-05) y la HU difieren de los literales del Anexo A, prevalecen el cuerpo y la HU; dueño real: el dueño de la spec",
+        "Cuando Experian cree el tipo para el tipo documental 7 ([A:OQ-TR-2b]) el insumo se revisa por §3c; hasta entonces sigue el rechazo [C] de R-17",
+        "RG-005 y RG-007 siguen abiertos para la certificación de Validation"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0040"
+    },
+    {
+      "id": "APR-004",
+      "tipo": "transicion",
+      "desde_etapa": "analisis",
+      "hacia_etapa": "validation",
+      "artefactos": [
+        "ART-010"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T12:41:44-05:00",
+      "riesgo": "medio",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Checklist: c1 cumple (analisis aprobada, APR-002); c2 cumple con esta aprobación; c3 cumple (única dependencia analisis; ART-010 aprobado, APR-003); c4 cumple: bloqueantes abiertas PA-004..007 (state_calculation), PA-008 (curation_flow), PA-009 (pinning); PA-010 no bloqueante; ninguna en analisis ni validation; c5 no aplica (sin pipeline, ruta null); c6 no aplica (medio). Sin elevadores (reusePin y umbral no cambian); 09 §5.1 sin fallos.",
+      "condiciones": [
+        "La aprobación se registra después de APR-001..APR-003, con ref_aprobacion de analisis apuntando a ella",
+        "Ningún artefacto ART-011..015 se aprueba sin la auditoría de su generación",
+        "RG-005 y RG-007 se citan en la aprobación de la etapa validation",
+        "Cierre formal del PO de la etapa 0 pendiente [PM]; no bloquea"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0041"
+    }
+  ],
   "preguntas_abiertas": [
     {
       "id": "PA-001",
@@ -801,8 +924,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0036",
-    "eventos_totales": 36,
+    "ultimo_evento": "BIT-0044",
+    "eventos_totales": 44,
     "append_only": true,
     "retencion_meses": 24
   }

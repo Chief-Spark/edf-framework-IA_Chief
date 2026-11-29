@@ -630,3 +630,139 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | BIT-0024 |
 
 ---
+
+## BIT-0037 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-001 (artefacto): ART-001..004 v1.1.0 (análisis de la etapa 0) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T12:41:43-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Dictamen §11.4 APROBADO para las cuatro v1.1.0, sin P0/P1 abiertos; AUD-E0-05..08 cerrados (§11.2). Análisis de etapa 0, N1 fija (steering 06 §2.2), fricción ligera, aprueba el Desarrollador (06 §4). Respetan PA-001..PA-003 (dictamen §6); las alternativas que reabrían PA-003 quedaron tachadas (AUD-E0-05). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | bajo |
+| **Artefactos** | ART-001, ART-002, ART-003, ART-004 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0038 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `analisis` → estado `aprobada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:41:43-05:00 |
+| **Por qué** | Artefactos obligatorios aprobados (APR-001) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0039 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-002 (contexto): Etapa analisis (etapa 0) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T12:41:43-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Los cuatro artefactos obligatorios están aprobados (APR-001). La etapa no tiene preguntas abiertas; el dictamen §4 y §10.3 dicen que ninguna pregunta frena la etapa 0. Etapa 0 N1 fija: sus bloqueantes bloquean, no elevan riesgo (references/03 §1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | bajo |
+| **Artefactos** | ART-001, ART-002, ART-003, ART-004 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0040 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-003 (artefacto): ART-010 source-spec-validation.yaml v1.1.0 (insumo de Validation) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T12:41:43-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Dictamen §11.1 R1: el insumo solo difiere del Anexo A en D-01..D-04; R2..R4, V5, V7 y V9 pasan y la muestra da spec §15; AUD-E0-01..04 cerrados; §11.4 APROBADO. D-01 implementa spec §2 RA-02..04 y HU §5.1; D-02 HU R-18 y spec §3/§4 con el mismo código; D-03 solo supuestos_resueltos citados; D-04 solo fixture sintético. N2 (06 §2.1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-010 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0041 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-004 (transicion): Transición analisis → validation |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T12:41:44-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist: c1 cumple (analisis aprobada, APR-002); c2 cumple con esta aprobación; c3 cumple (única dependencia analisis; ART-010 aprobado, APR-003); c4 cumple: bloqueantes abiertas PA-004..007 (state_calculation), PA-008 (curation_flow), PA-009 (pinning); PA-010 no bloqueante; ninguna en analisis ni validation; c5 no aplica (sin pipeline, ruta null); c6 no aplica (medio). Sin elevadores (reusePin y umbral no cambian); 09 §5.1 sin fallos. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-010 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0042 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `analisis` → estado `aprobada` · transicion_habilitada=True |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:41:51-05:00 |
+| **Por qué** | Transición analisis → validation aprobada (APR-004; regla 7a: ref_aprobacion = aprobación de la transición) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0043 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `validation` → estado `en_progreso` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:41:51-05:00 |
+| **Por qué** | Transición habilitada (APR-004) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0044 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:41:51-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

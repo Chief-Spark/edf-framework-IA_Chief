@@ -1,22 +1,22 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T12:18:52-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T12:41:51-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
 |---|---|
-| Etapa actual | `analisis` |
+| Etapa actual | `validation` |
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 23 eventos, último BIT-0023 |
+| Bitácora | 44 eventos, último BIT-0044 |
 
 ## Etapas
 
 | # | Etapa | Estado | Riesgo | Artefactos aprobados | Aprobación | Transición |
 |---|---|---|---|---|---|---|
-| 0 | Analisis de Requerimiento y Contexto | `no_iniciada` | bajo | 0/4 | — | 🔒 |
-| 1 | Validation | `no_iniciada` | medio | 0/6 | — | 🔒 |
+| 0 | Analisis de Requerimiento y Contexto | `aprobada` | bajo | 4/4 | APR-004 | ✅ |
+| 1 | Validation | `en_progreso` | medio | 1/6 | — | 🔒 |
 | 2 | Acceptance | `no_iniciada` | medio | 0/4 | — | 🔒 |
 | 3 | Curation - Flow | `no_iniciada` | medio | 0/5 | — | 🔒 |
 | 4 | Curation - Stock | `no_iniciada` | medio | 0/1 | — | 🔒 |
@@ -28,11 +28,11 @@
 
 | Etapa | ID | Nombre | Estado | Hash |
 |---|---|---|---|---|
-| analisis | ART-001 | contexto-ingesta.md | `prevalidado` | — |
-| analisis | ART-002 | mapeo-campos.md (todos los campos) | `prevalidado` | — |
-| analisis | ART-003 | dependencias.md | `prevalidado` | — |
-| analisis | ART-004 | plan-de-ruta.md | `prevalidado` | — |
-| validation | ART-010 | insumo: source-spec-validation.yaml (edf-analisis) | `prevalidado` | — |
+| analisis | ART-001 | contexto-ingesta.md | `aprobado` | sha256:31209840ccfe |
+| analisis | ART-002 | mapeo-campos.md (todos los campos) | `aprobado` | sha256:739291c83f2b |
+| analisis | ART-003 | dependencias.md | `aprobado` | sha256:a562aeb9274f |
+| analisis | ART-004 | plan-de-ruta.md | `aprobado` | sha256:736315a33e02 |
+| validation | ART-010 | insumo: source-spec-validation.yaml (edf-analisis) | `aprobado` | sha256:0b373e6536aa |
 | validation | ART-011 | SISBENValidationProcessor.scala + Spec, ValidatedEvent, FileMetadata | `ausente` | — |
 | validation | ART-012 | Capa A: FieldSpec, FieldValidators, FieldValidatorsSpec | `ausente` | — |
 | validation | ART-013 | SISBENValidationProcessorSpec + fixture y catalogos sinteticos + codigos-error-<fuente>.csv | `ausente` | — |
@@ -64,6 +64,10 @@
 
 | ID | Tipo | Desde → hacia | Decisión | Actor | Riesgo | Bitácora |
 |---|---|---|---|---|---|---|
+| APR-001 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | bajo | BIT-0037 |
+| APR-002 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | bajo | BIT-0039 |
+| APR-003 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0040 |
+| APR-004 | transicion | analisis → validation | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0041 |
 
 ## Preguntas abiertas
 
@@ -84,9 +88,11 @@
 |---|---|---|---|---|
 | RG-001 | alto | analisis | abierto | El analisis produce un mapeo incompleto por specs ambiguas; el contexto defectuoso se arrastra a las etapas siguientes. |
 | RG-002 | alto | pinning | abierto | reusePIN mal declarado en una ingesta nueva corrompe la asignacion de PIN. |
-| RG-003 | alto | pinning | abierto | Mismo documento con un nombre que no coincide ni parcialmente → PIN nuevo duplicado (brief §6.3); medirlo en demo |
+| RG-003 | alto | pinning | abierto | Mismo documento con un nombre que no coincide ni parcialmente: el job compartido crea un PIN nuevo con el mismo tipo y número (brief §6.3; HU §5.4). Identidad duplicada; incumple la certificación de unicidad 0 % (steering 07 §5.7) |
 | RG-004 | alto | pinning | abierto | Verificación diferida del matcher de Colombia: su comportamiento es [P], leído en código fuera del repositorio y nunca ejecutado (references/03 §3e) |
 | RG-005 | medio | validation | abierto | Una salida sin Grupo/Nivel (ambos sev. 1) se rechazaría y no llegaría al XPM; ni la muestra ni el fixture tienen un Estado válido distinto de 0 |
 | RG-006 | alto | acceptance | abierto | En un delta, una novedad rechazada no la repone el archivo siguiente (PA-010) |
-| RG-007 | medio | validation | abierto | ~28M registros por archivo (spec §1) es el tamaño de toda la población y no cuadra con un delta |
+| RG-007 | medio | validation | abierto | El volumen de ~28 M registros por archivo de spec §1 parece el de toda la población y habría que confirmarlo frente a un archivo delta (AUD-E0-09) |
 | RG-008 | alto | state_calculation | abierto | Choques de nombres en el foundation y el calculation compartidos; NAMES/BEST NAME «sin cambios» depende de las claves que lea la configuración del fork |
+| RG-009 | medio | curation_stock | abierto | Con carga delta, Curation Stock solo reconstruye el estado completo si entran todos los deltas aceptados desde el primero; si accepted/ no los retiene, una recuración pierde personas y su #sisben |
+| RG-010 | alto | synthesis | abierto | subscriberBlockStatus = NO_BLOQUEADO constante (spec §10.1) con LFP (§12): un delta posterior podría revertir un bloqueo de QP, incluso permanente, según dónde aplique QP el bloqueo |
