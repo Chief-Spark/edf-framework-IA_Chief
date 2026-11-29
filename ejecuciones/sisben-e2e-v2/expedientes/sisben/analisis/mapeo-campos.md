@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Ingesta | `sisben` |
-| Versión / Fecha | 1.1.0 / 2026-11-29 (AUD-E0-08: marcador de D1) |
+| Versión / Fecha | 1.1.1 / 2026-11-29 (AUD-E0-08: marcador de D1; 1.1.1, revisión §3d por AUD-C-09: solo la fila D5 de la tabla §2, que pasa de `[A:PA-008]` a `[P]` SUP-APR-04 (D-C01)) |
 | Fuentes | `fuentes/spec-sisben.md` 1.0.3 §3 a §6, §9, §10, §12; `fuentes/hu-sisben.md` 1.0.3 §4 |
 | Cobertura | **22 de 22** campos del contrato del archivo (`spec-sisben.md §2`, §3). Además, 10 campos que agrega el proceso (§2 de este documento; steering `07` §2.1) |
 
@@ -55,7 +55,7 @@ Lista completa del evento curado (`spec-sisben.md §10.1`: «no hay campos inter
 | D2 | Nombre del archivo | `tipoArchivo` | Público | → texto | Constante `REGULAR` | — | Siempre presente | — | No | LFP (por defecto) | `[C]` | `spec-sisben.md §2`, §10.1 |
 | D3 | `tipoDocumento` | `standardizedIdType` | **PII** | → entero | = `tipoDocumento` | `202_…` (vía `tipoDocumento`) | Presente si el tipo homologa; con el catálogo de §9.4 todo tipo válido homologa | Nulo con advertencia (`HOMOLOGACION_PENDIENTE`) si no homologa: no se une con nadie y recibe PIN nuevo (§11) | **Sí** (condición de unión) | LFP (por defecto) | `[C]` | `spec-sisben.md §9.4`, §10.1, §11 |
 | D4 | `numeroDocumento` | `standardizedIdNumber` | **PII** | → texto | = `numeroDocumento` | — | Siempre presente (número obligatorio y distinto de ceros en Validation) | — | **Sí** (condición de unión; única llave de bloqueo) | LFP (por defecto) | `[C]` | `spec-sisben.md §10.1`, §11 |
-| D5 | `primerNombre`, `segundoNombre`, `primerApellido`, `segundoApellido` | `standardizedIdName` | **PII** | → texto | Concatenación de los campos ya curados en ese orden, omitiendo nulos o vacíos, con un espacio; nulo si todos faltan | — | Nulo si todas las partes quedan nulas al estandarizar: publicar `null` u omitir la clave `[A:PA-008]` | Nulo con advertencia en las partes (`NO_NORMALIZABLE`) | **Sí** (confirma el par: igual o Jaro-Winkler ≥ 0,75) | LFP (por defecto) | `[A:PA-008]` | `spec-sisben.md §10.1`, §10.2, §10.4, §11; steering `11` §3 |
+| D5 | `primerNombre`, `segundoNombre`, `primerApellido`, `segundoApellido` | `standardizedIdName` | **PII** | → texto | Concatenación de los campos ya curados en ese orden, omitiendo nulos o vacíos, con un espacio; nulo si todos faltan | — | Nulo si todas las partes quedan nulas al estandarizar: `[P]` SUP-APR-04 (D-C01): la clave se omite | Nulo con advertencia en las partes (`NO_NORMALIZABLE`) | **Sí** (confirma el par: igual o Jaro-Winkler ≥ 0,75) | LFP (por defecto) | `[P]` SUP-APR-04 (D-C01) | `spec-sisben.md §10.1`, §10.2, §10.4, §11; steering `11` §3 |
 | D6 | `tipoDocumento` | `currentPartyType` | **PII** | → entero | = `tipoDocumento` | — | Como D3 | — | No | LFP (por defecto) | `[C]` | `spec-sisben.md §10.1` |
 | D7 | `numeroDocumento` | `currentPartyIdNumber` | **PII** | → texto | = `numeroDocumento` | — | Como D4 | — | No | LFP (por defecto) | `[C]` | `spec-sisben.md §10.1` |
 | D8 | — | `subscriberBlockStatus` | Público | → texto | Constante `NO_BLOQUEADO` | — | Siempre presente | — | No | LFP (por defecto) | `[C]` | `spec-sisben.md §10.1` |

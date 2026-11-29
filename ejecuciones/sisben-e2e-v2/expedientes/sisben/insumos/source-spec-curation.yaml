@@ -1,6 +1,6 @@
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Insumo de la etapa Curation (Flow y Stock) · ingesta `sisben` · lo consume `edf-curation`
-# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.0.0 · fecha 2026-11-29
+# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.1.0 · fecha 2026-11-29
 # Fuentes: fuentes/spec-sisben.md 1.0.3 §1, §2, §9.4, §10.1 a §10.4, §11; fuentes/hu-sisben.md 1.0.3 R-05, R-09,
 #          R-18, R-23, §5.3; insumos/source-spec-validation.yaml v1.2.0 (códigos por campo, nombres EDF);
 #          insumos/source-spec-acceptance.yaml v1.1.0 (regla de registro: solo llegan registros sin sev. 1 ni
@@ -13,9 +13,14 @@
 #   En `campos_curados[].estado` de la skill: cerrado = [C] (spec §10.1); inferido/supuesto = [P].
 #
 # Desviación respecto a spec §10.1:
-#   D-C01 (SUP-APR-04, PA-008) parametros.omitir_si_nulas = [standardizedIdType, standardizedIdNumber,
-#         standardizedIdName]. Spec §10.1 dice que standardizedIdName es «nulo si todos faltan» y §10.4 que «ninguna
-#         clave de §10.1 se omite»; con D-C01 una clave de identidad nula se OMITE del evento (ausente, nunca null).
+#   D-C01 (SUP-APR-04 [P], PA-008; RG-015) parametros.omitir_si_nulas = [standardizedIdType, standardizedIdNumber,
+#         standardizedIdName]. Con D-C01 una clave de identidad nula se OMITE del evento (ausente, nunca null). Se
+#         aparta de la letra de la spec en dos claves:
+#         - standardizedIdName: spec §10.1, «nulo si todos faltan» (fixture evt-0006);
+#         - standardizedIdType: spec §10.1, «= tipoDocumento», que es nulo con HOMOLOGACION_PENDIENTE, y HU §5.4,
+#           «standardizedIdType nulo (HOMOLOGACION_PENDIENTE)» (fixture evt-0007).
+#         Spec §10.4 punto 3, literal: «Ninguna clave de §10.1 se omite del evento curado por tener severidad 3»; la
+#         omisión de D-C01 no es por severidad 3 sino por valor nulo de una clave de identidad.
 #         Causa: contrato Curation → Pinning (steering 11 §3 [C], AUD-C4) y riesgo [P] de que un null explícito
 #         detenga el job compartido de Pinning de Colombia (edf-pinning/references/comportamiento-colombia-matcher.md
 #         §5). Las demás claves de §10.1 siguen saliendo con null (spec §10.4; niveles_anular: []).
@@ -31,9 +36,15 @@
 #   - Catálogos: Curation solo registra la tabla 202 (homologación). [PM] HF-54: Validation registra la misma tabla en
 #     lookups-sisben.conf con `fileFormat = "csv"`; si el oxygen-lookup-inner.conf del fork es común, dejar una sola
 #     entrada equivalente.
-#   - filePattern: el de spec §2. Curation elige el processor con lineage.fileName (SparkCurator.scala:275) y la ruta
-#     del aceptado sin extensión (:188). A Curation solo llegan archivos aceptados, que tienen marca de tiempo: no
-#     necesita la ampliación D-05 de Validation.
+#   - filePattern: el de spec §2. Curation elige el processor con lineage.fileName (SparkCurator.scala:275) y, para el
+#     dataset, con la ruta del aceptado (`<fileName>.<datasetId>`) sin su última extensión, es decir, con `.txt`
+#     (:188). A Curation solo llegan archivos aceptados, que tienen marca de tiempo: no necesita la ampliación D-05
+#     de Validation. PA-013: el `.*` inicial también admitiría un nombre con prefijo y marca (p. ej. de QP); se revisa
+#     con el orden de los bloques del inner antes de integrar al fork (APR-006, condición 3).
+# Cambios respecto a la versión 1.0.0 (auditorias/curation.md): AUD-C-02 (alcance de D-C01), AUD-C-03 (comentario del
+#   filePattern), AUD-C-05 (fixture evt-0014..0016: tipos 4, 5 y 8), AUD-C-06 (descripciones de la tabla 202, las de
+#   spec §9.4 y del insumo de Validation v1.2.0; solo cambian el CSV sintético de pruebas). Ningún valor desplegable
+#   cambia.
 # DATOS SINTÉTICOS: fixture-curation/ (eventos y marca de los lookups) es sintético; base_registro es el registro_base
 #   del fixture de spec Anexo A.
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -148,6 +159,16 @@ homologacion_tipo_documento:                   # [C] spec §9.4 (contenido compl
     "8": "9"
     "PPT": "11"
   pendientes: ["7"]
+  descripciones:                               # AUD-C-06 · spec §9.4 (columna descripcion)
+    "1": REGISTRO CIVIL
+    "2": TARJETA DE IDENTIDAD
+    "3": CEDULA DE CIUDADANIA
+    "4": CEDULA DE EXTRANJERIA
+    "5": DNI PAIS DE ORIGEN
+    "6": PASAPORTE
+    "7": SALVOCONDUCTO PARA REFUGIADO
+    "8": PERMISO ESPECIAL DE PERMANENCIA
+    "PPT": PERMISO DE PROTECCION TEMPORAL
 
 reglas_documento:                              # [C] spec §10.1 numeroDocumento; HU R-18: igual para todos los tipos
   campo_tipo: TIP_DOCUMENTO

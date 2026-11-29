@@ -94,3 +94,18 @@ eventos:
     archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
     registro: {ID_HOGAR: "12345678901234567890", ID_FICHA_ORIGEN: "0000000001", NUM_DOCUMENTO: "1000000113"}
     errores: []
+  - id: evt-0014
+    caso: "AUD-C-05, spec §9.4: cédula de extranjería 4 -> 4"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {TIP_DOCUMENTO: "4", NUM_DOCUMENTO: "1000000114"}
+    errores: []
+  - id: evt-0015
+    caso: "AUD-C-05, spec §9.4: DNI país de origen 5 -> 8"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {TIP_DOCUMENTO: "5", NUM_DOCUMENTO: "1000000115"}
+    errores: []
+  - id: evt-0016
+    caso: "AUD-C-05, spec §9.4: permiso especial de permanencia 8 -> 9"
+    archivo: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+    registro: {TIP_DOCUMENTO: "8", NUM_DOCUMENTO: "1000000116"}
+    errores: []

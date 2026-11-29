@@ -2245,3 +2245,71 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0132 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-030 registrado como prevalidado (insumos/source-spec-curation.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:06:30-05:00 |
+| **Por qué** | Analista (INT-032): v1.1.0 tras AUD-C-01..08; ningún desplegable cambia (fragmentos y src/main idénticos); --solo-verificar OK (16 eventos); hocon OK; verificar-claves coherente; suite 141 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-030 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0133 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-034 registrado como prevalidado (insumos/contrato-curation-pinning.md) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:06:30-05:00 |
+| **Por qué** | Analista (INT-032): v1.1.0 tras AUD-C-01..08; ningún desplegable cambia (fragmentos y src/main idénticos); --solo-verificar OK (16 eventos); hocon OK; verificar-claves coherente; suite 141 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0134 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-002 mapeo-campos.md v1.1.1 (d318bb9a…): D5 pasa de [A:PA-008] a [P] SUP-APR-04 (D-C01); revisión §3d de un artefacto de etapa aprobada; sigue aprobado con el hash de APR-001 hasta su nueva aprobación (regla 7e) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:06:30-05:00 |
+| **Por qué** | AUD-C-09 (INT-031, INT-032) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-002 |
+| **Trazabilidad** | references/03 §3d paso 1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0135 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:06:30-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

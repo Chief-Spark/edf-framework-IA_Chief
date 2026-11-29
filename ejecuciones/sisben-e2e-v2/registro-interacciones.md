@@ -254,6 +254,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:04:25-05:00
 - **Pedido:** AUD-C-01..09: ART-034 v1.1.0 ([P] RG-015, otras claves del matcher, oxygen-core [A:]); ART-030 v1.1.0 (D-C01 con standardizedIdType, comentario del filePattern, tipos 4/5/8, descripciones de la 202); ART-002 D5 por §3d.
+- **Respuesta:** ART-030 v1.1.0 (95944b72…): D-C01 con standardizedIdType y standardizedIdName, comentario del filePattern, tipos 4/5/8 (evt-0014..0016), descripciones de la 202 (el esquema no las declara, HF-117). ART-034 v1.1.0 (8ca943ac…): omisión [P] SUP-APR-04/RG-015, sin otras claves del matcher, «atributo ausente» [P] + [A:oxygen-core]. ART-002 v1.1.1 (d318bb9a…): solo D5 (quedan :76 y :87 citando PA-008 abierta). Ningún desplegable cambia; verificaciones OK.
+- **Decisión:** ART-030 y ART-034 prevalidados; ART-002 §3d en propuesta; re-auditoría por diferencia.
+- **Bitácora:** —
+
+## INT-033 · Auditor (edf-curation) · re-auditoría de insumos y ART-002 · `curation_flow`
+
+- **Cuándo:** 2026-11-29T14:06:30-05:00
+- **Pedido:** Re-auditar por diferencia ART-030 v1.1.0, ART-034 v1.1.0 y ART-002 v1.1.1 (§3d).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

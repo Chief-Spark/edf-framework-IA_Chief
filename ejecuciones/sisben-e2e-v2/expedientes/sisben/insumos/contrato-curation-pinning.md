@@ -3,7 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Ingesta | `sisben` |
-| Versión / Fecha | 1.0.0 / 2026-11-29 |
+| Versión / Fecha | 1.1.0 / 2026-11-29 |
+| Cambios respecto a 1.0.0 | `auditorias/curation.md`: AUD-C-01 (la omisión de las claves nulas pasa a `[P]`), AUD-C-07 (no hay otras claves de la lista del matcher), AUD-C-08 (atributo ausente `[P]`, construcción en oxygen-core `[A:oxygen-core]`). Solo cambian marcadores y texto; ninguna clave, tipo ni normalización |
 | Contrato general | `.kiro/steering/11-contrato-curation-pinning.md` (formato del evento §1-§2, regla de normalización §3, tabla §4) |
 | Fuentes de esta tabla | `insumos/source-spec-curation.yaml` v1.0.0 (`campos_curados[]`, `parametros.omitir_si_nulas`, `extension_subscriber_relation`); `fuentes/spec-sisben.md` 1.0.3 §10.1, §10.2, §11; `fuentes/hu-sisben.md` 1.0.3 R-24, §5.4; `analisis/mapeo-campos.md` §2 (D3-D5); `.kiro/skills/edf-pinning/references/comportamiento-colombia-matcher.md` (1.9.16) |
 | Modo de Pinning | **Colombia**: job compartido `innersource/pinning-common-application-inner.conf`, `ColombiaIdentityMatcher`, lista `identifying-attributes-new.json`; SISBEN no lleva configuración de pinning propia `[C]` (spec §11; PA-001, PA-002) |
@@ -18,9 +19,9 @@ Una fila por clave de `curatedRecordJson` que entra a `identifying-attributes-ne
 
 | Clave publicada en `curatedRecordJson` | Tipo publicado | ¿Puede faltar? (nunca `null`, steering `11` §3) | Normalización aplicada en Curation | PII | Slot del motor (`atributo_motor`) | Estado | Fuente |
 |---|---|---|---|---|---|---|---|
-| `standardizedIdType` | entero | Puede faltar, nunca `null`: se omite si `tipoDocumento` no homologa (`HOMOLOGACION_PENDIENTE`, solo el tipo `7`, que Validation rechaza con `SISBEN_ERR_023`) | `copia_de tipoDocumento`: homologación `cod_sisben` → `cod_experian` con la tabla 202 completa (1→10, 2→7, 3→1, 4→4, 5→8, 6→5, 7 pendiente, 8→9, PPT→11) | PII | La misma clave en `identifying-attributes-new.json`: el matcher la lee por su nombre (modo Colombia, sin slot propio) | `[C]` clave, tipo y homologación · `[C]` omisión (SUP-APR-04, `[P]` del aprobador simulado) | spec §9.4, §10.1, §11; `source-spec-curation.yaml` `omitir_si_nulas`; `propuesta-correccion-spec-11.md` §6.3 |
+| `standardizedIdType` | entero | Puede faltar, nunca `null`: se omite si `tipoDocumento` no homologa (`HOMOLOGACION_PENDIENTE`, solo el tipo `7`, que Validation rechaza con `SISBEN_ERR_023`) | `copia_de tipoDocumento`: homologación `cod_sisben` → `cod_experian` con la tabla 202 completa (1→10, 2→7, 3→1, 4→4, 5→8, 6→5, 7 pendiente, 8→9, PPT→11) | PII | La misma clave en `identifying-attributes-new.json`: el matcher la lee por su nombre (modo Colombia, sin slot propio) | `[C]` clave, tipo y normalización · `[P]` omisión (SUP-APR-04, simulado; D-C01; RG-015; `comportamiento-colombia-matcher.md` §5 `[P]`) | spec §9.4, §10.1, §11; `source-spec-curation.yaml` `omitir_si_nulas`; `propuesta-correccion-spec-11.md` §6.3 |
 | `standardizedIdNumber` | texto | Puede faltar, nunca `null`; en la práctica no falta: Validation exige el número (sev. 1) y rechaza el formado solo por ceros (`SISBEN_ERR_029`) | `copia_de numeroDocumento`: mayúsculas, sin espacios, sin ceros a la izquierda, igual para todos los tipos | PII | La misma clave; única llave de bloqueo (`nearNeighborKeys`) | `[C]` | spec §3 pos. 15, §4 RV-SIS-05, §10.1, §11; HU R-18 |
-| `standardizedIdName` | texto | Puede faltar, nunca `null`: se omite si las cuatro partes del nombre quedan vacías al estandarizar (fixture `evt-0006`) | `concatenacion` de `primerNombre segundoNombre primerApellido segundoApellido` ya curados (mayúsculas, sin tildes ni diéresis, conserva `Ñ`, signos a espacio, espacios colapsados), omitiendo los vacíos, con un espacio | PII | La misma clave; confirma un par que ya comparte tipo y número | `[C]` clave, orden y normalización · `[C]` omisión (SUP-APR-04, desviación D-C01 de spec §10.1) | spec §10.1, §10.2, §11; HU R-23, R-24 |
+| `standardizedIdName` | texto | Puede faltar, nunca `null`: se omite si las cuatro partes del nombre quedan vacías al estandarizar (fixture `evt-0006`) | `concatenacion` de `primerNombre segundoNombre primerApellido segundoApellido` ya curados (mayúsculas, sin tildes ni diéresis, conserva `Ñ`, signos a espacio, espacios colapsados), omitiendo los vacíos, con un espacio | PII | La misma clave; confirma un par que ya comparte tipo y número | `[C]` clave, tipo y normalización · `[P]` omisión (SUP-APR-04, simulado; D-C01; RG-015; `comportamiento-colombia-matcher.md` §5 `[P]`) | spec §10.1, §10.2, §11; HU R-23, R-24 |
 
 ## 2. Otros datos del evento que usa Pinning
 
@@ -29,7 +30,7 @@ Una fila por clave de `curatedRecordJson` que entra a `identifying-attributes-ne
 | `subscriberRelation` | `<standardizedIdType>_<standardizedIdNumber>`; si falta un componente, se conserva el del evento aceptado (`NUM_DOCUMENTO`) y se advierte `subscriberRelation:COMPONENTE_FALTANTE` | Clase base: dos eventos con el mismo `subscriber` y la misma `subscriberRelation` hacen match sin mirar atributos (`Motor-Oxigen/oxygen-pinning/.../util/IdentityMatcher.scala:53-55`) | `[C]` formato (spec §10.1) · `[P]` uso en el matcher del bureau (`comportamiento-colombia-matcher.md` §2, regla de la clase base) | spec §10.1; `source-spec-curation.yaml` `extension_subscriber_relation` |
 | `subscriber` | `999722` | Clase base, junto con `subscriberRelation` | `[C]` | spec §1 |
 | Lectura | `curatedDir/*/*` (flow y stock), salvo `INPUT_REF_DIR` | Lector del evento curado | `[C]` | `Motor-Oxigen/oxygen-pinning/src/main/scala/com/experian/edf/oxygen/pinning/util/PinningIOUtils.scala:23-30`; steering `11` §1 |
-| Atributo ausente | El motor lo entrega como `""` | Un `""` no es coincidencia | `[C]` comentario del motor · `[P]` en el matcher del bureau | `IdentityMatcher.scala:46-49`; `comportamiento-colombia-matcher.md` §0 |
+| Atributo ausente | El motor lo entrega como `""` | Un `""` no es coincidencia | `[P]` (comentario de `IdentityMatcher.scala:46-49`; la construcción de `TaggedIdentity`/`Identity` está en oxygen-core: `[A:oxygen-core]`, steering `11` §6 #2) | `IdentityMatcher.scala:46-49`; `comportamiento-colombia-matcher.md` §0 |
 
 ## 3. Comportamiento del matcher de Colombia
 
@@ -54,7 +55,7 @@ Un evento con `tipoDocumento:HOMOLOGACION_PENDIENTE` sale sin `standardizedIdTyp
 - [x] Cada clave de identidad sale normalizada (steering `11` §3): mayúsculas, sin tildes, sin caracteres especiales, ceros a la izquierda quitados (spec §10.1, §10.2).
 - [x] Paso de la clave publicada al atributo del motor: en modo Colombia el matcher lee la clave con su nombre de `identifying-attributes-new.json` `[C]` (§1). Que la lista del fork tenga los tres nombres exactos queda `[PM]` en la lista de verificación del job compartido.
 - [ ] Ruta S3 de entrada a Pinning: `s3://colombia-data/sisben/curation/curated/` (`flow/`, `stock/`) `[C]` (spec §14); que el job compartido la incluya en su `curatedDir` es `[PM]`.
-- [x] `parametros.omitir_si_nulas` cubre las tres claves de identidad (`comportamiento-colombia-matcher.md` §5, residuo).
+- [x] `parametros.omitir_si_nulas` cubre las tres claves de identidad (`comportamiento-colombia-matcher.md` §5, residuo). SISBEN no publica ninguna otra clave de la lista del matcher: ni teléfonos ni direcciones estandarizados, ni `pinningKeySSR`, ni banderas de fuente (`isOfficialSource` y las demás) (spec §10.1, lista completa; steering `11` §2.1; `brief-herencia-pin.md` §6.2). El contenido real de la lista del fork es `[PM]` (§6 #1).
 - [x] Ningún valor real: solo nombres de campo y reglas.
 
 ## 6. Pendientes de este contrato
