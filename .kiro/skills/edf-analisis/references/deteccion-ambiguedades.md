@@ -6,8 +6,8 @@ inclusion: manual
 
 | Campo | Valor |
 |---|---|
-| Versión | 1.0.0 |
-| Fecha | 2026-11-05 |
+| Versión | 1.1.0 (1.9.17: paso 7c, JDK 17 en State Calculation, HF-96; 1.9.16: pasos 7a y 7b) |
+| Fecha | 2026-11-29 |
 | Estado | PROPUESTO (pasa a APROBADO con firma humana) |
 | Precedencia | Subordinado a `01-restricciones-principios.md`; formato según `05-convenciones.md`; metodología según `04-reglas-analisis.md` §3 y §5 |
 | Naturaleza | Procedimiento operativo de `edf-analisis`, `[P]`. Las reglas que cita de los steerings conservan el estado que tienen allí. No cierra preguntas abiertas, no elige entre fuentes contradictorias y no rellena huecos |
@@ -115,6 +115,11 @@ Reglas de forma:
 7. Revisar si alguna regla o catálogo se anuncia como futuro o modificable → patrón 3.
 7a. **Tipo de carga (HF-89, obligatoria).** Confirmar en la HU y la spec si el archivo es **carga completa** (cada archivo reemplaza lo anterior) o **delta** (solo nuevos o modificados), y cómo llegan las salidas: por **ausencia** del registro, por **cambio de estado** o por **QP** (otra ingesta de eliminaciones lógicas y bloqueos; `02-lexico-edf.md`). Si las fuentes no lo dicen o se contradicen, es pregunta bloqueante de `acceptance` (patrón 6 o 2). Con `delta`, `inferDelete` y `shouldFilterDeletedEvents = true` están prohibidos; con `completa`, activarlos es una decisión humana registrada, nunca una deducción.
 7b. **Modo Colombia: la regla de identidad contra el matcher compartido (HF-87).** Contrastar lo que dice la spec de la llave de Pinning con `edf-pinning/references/comportamiento-colombia-matcher.md`. Una «prioridad 2 por nombre», un bloqueo por nombre o un umbral configurable **no existen** en `ColombiaIdentityMatcher` (el bloqueo es solo `standardizedIdNumber` y el nombre solo confirma un par, con 0,75 fijo). Es patrón 2, bloqueante de `pinning`: se registra en `modo_colombia.umbral_y_matcher_determinista` del insumo con su `diferencia` y `[A:PA-nnn]`, nunca como `[C]` (lo comprueba `tools/verificar-insumo-pinning.py`). La salida esperada es la opción A de las decisiones del PO: corregir el texto de la spec, no el matcher.
+7c. **State Calculation en JDK 17 (HF-96).** State Calculation no admite JavaScript: ningún campo `CALCULATED` ni sección con `where` (`edf-statecalc/references/modo-colombia.md`; steering `07` §5.7). Contrastar la spec con esa restricción:
+   - una transformación o un filtro que la spec describa como cálculo o condición no se resuelve con `CALCULATED` ni `where`: si no se puede expresar con DERIVED + `aliases`, es pregunta bloqueante de `state_calculation` (patrón 6);
+   - **modo Colombia:** la separación por fuente se hace sin `where`. Si la spec no nombra el campo que solo emite la fuente para `plugin.recentBy` (con `defaultValue`) ni otro mecanismo decidido por el PO, es pregunta bloqueante de `state_calculation` (modo-colombia.md §3);
+   - **modo Colombia:** sin `where`, un PIN sin eventos de la fuente recibe la sección con todos sus valores nulos (`CalculationStateCalculator.scala:146-163`), salvo que el XPM o Hydration la descarte (`[PM]` del fork). Si la spec dice que esos PIN no tienen la sección, o no lo dice y el producto depende de ello, es pregunta bloqueante de `state_calculation`.
+   Las alternativas de esas fichas nunca proponen `CALCULATED`, `where` ni un filtro de vigencia que contradiga una decisión registrada.
 8. Clasificar cada pregunta como bloqueante o no según §4.
 9. Registrar:
    - La pregunta en `contexto-ingesta.md` §6 y, si hay contradicción, en §4.
@@ -150,4 +155,4 @@ Para no inflar la lista y volverla inútil:
 
 - Procedimiento adaptado de la skill externa `deteccion-ambiguedades` 1.0.0. Se conservan los seis patrones, el criterio bloqueante con su regla de duda, el formato de la pregunta y la sección de lo que no es ambigüedad. Se alinean a este framework las dimensiones por campo, los marcadores, el campo `bloqueante` y las citas.
 - Metodología y protocolo de incertidumbre: `04-reglas-analisis.md` §3, §4.4, §5, §5.1, §7. Marcadores y citas: `05-convenciones.md` §3, §6. Dimensiones por campo y efecto de la violación: `07-contratos-frontera.md` §3, §5.1. Gate de la etapa 0: `.kiro/skills/edf-orquestador/references/04-contratos-por-skill.md`. Esquema de la pregunta: `.kiro/skills/edf-orquestador/templates/estado-ingesta.schema.json` (`preguntaAbierta`).
-- Última verificación de referencias: 2026-11-05.
+- Última verificación de referencias: 2026-11-29 (1.1.0).

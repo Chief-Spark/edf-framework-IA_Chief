@@ -80,7 +80,7 @@ Formato de salida por ambiente, común a las etapas donde consta: `text` en QA/S
 | 1 | Validation | Archivo preparado | Registros validados + reporte de inconsistencias + Quality Score | Configuración de `SparkValidationApp`, catálogos de homologación y DIVIPOLA, reglas por campo, cálculo de Quality Score, log de inconsistencias | `[C]` |
 | 2 | Acceptance | Registros validados | Aceptados / rechazados + FQS + notificaciones | Bloque `acceptance.<ingesta>` en HOCON, regla `recordAcceptance`, cálculo de FQS, reportes | `[C]` |
 | 3 | Curation | Eventos aceptados | Eventos curados (`flow` y `stock`) | `<Ingesta>CurationProcessor`, `<Ingesta>CuratedEvent`, transformaciones (estandarización, homologación, epoch, enriquecimiento), manejo de RT/EP, registro en el domain dictionary | `[C]` |
-| 4 | Pinning | Eventos curados | Eventos con PIN asignado + fase HC | `identifying-attributes-<ingesta>.json` / ITT, configuración de `identitySufficiency`, reglas especiales, matching `NearNeighborKeys`, validación contra BDIIREGI | `[C]` |
+| 4 | Pinning | Eventos curados | Eventos con PIN asignado + fase HC | `identifying-attributes-<ingesta>.json` / ITT, configuración de `identitySufficiency`, reglas especiales, matching `NearNeighborKeys`; la validación contra BDIIREGI que cita HU-006 no tiene implementación en el código `[A:bdiiregi-pinning]` (HF-95) | `[C]` |
 | 5 | Synthesis / Consistency | Eventos con PIN | Eventos sintetizados + resultados de consistencia | Diccionario de dominio, `colombia-consistency-checks-dictionary.json`, asignación de Field Handler (LFP/LAP/EUC) por campo | `[C]` |
 | 6 | State Calculation | Eventos sintetizados | Estado final agregado al XPM + certificación de 4 dimensiones | Configuración de agregación por sección (`statecalcAlpha-js-foundation-stage.json`, flag tipo `isSisben`), y detección de si se requiere lógica adicional en el enricher o si es passthrough | `[C]` |
 
@@ -118,7 +118,7 @@ Validation -> Acceptance -> Curation (flow | stock) -> Pinning (+HC) -> Synthesi
 | State Calculation → Hydration | Automática, 2-3 h, fuera del pipeline | `[C]` |
 | Curation ↔ Pinning (borrado) | El manejo de EP en Curation se diseñó agnóstico a `inferDelete` de Pinning. Si ambas infieren borrado, puede haber colisión | `[A:PT-12]` |
 
-**Modos de ejecución** que afectan la dependencia: Curation corre en `flow` (incremental) o `stock` (histórico); Pinning corre estático o dinámico según `reusePIN`, que es `false` para una ingesta nueva. `[C]`
+**Modos de ejecución** que afectan la dependencia: Curation corre en `flow` (incremental) o `stock` (histórico); Pinning corre estático o dinámico según `reusePIN`: `false` solo en el **job propio** de una ingesta nueva (sin generación previa). En un **job compartido** (modo Colombia) `reusePin` es global de la aplicación: se hereda y no se escribe (HF-57); su valor vigente es un dato a verificar (en SISBEN, `true`: decisiones-externas, `brief-herencia-pin.md` §6) (HF-94). `[C]`
 
 ## 5. Orquestación real: los 4 DAGs
 

@@ -18,6 +18,16 @@ Formato de contrato (excepción explícita de `05-convenciones.md` §8):
 | # | Nombre en origen | Nombre curado propuesto | Público / PII | Tipo origen → destino | Regla de transformación (incl. EPOCH) | Catálogo | Obligatorio (y qué pasa si falta) | Efecto de la violación (`07` §5.1) | ¿Llave de identidad? | Field Handler (LFP/LAP/EUC) | Estado | Fuente |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 
+## Campos que agrega el proceso
+
+Campos del evento curado que **no vienen del archivo** y que el proceso agrega: claves de identidad estandarizadas
+(`standardizedId*`), constantes, campos derivados de otros campos o del nombre del archivo, y el campo de advertencias
+de Curation. Los declara la spec de la ingesta en su lista de campos curados (`07-contratos-frontera.md` §2.1; HF-98).
+Una fila por campo; mismas reglas de marcador que la tabla anterior. No cuentan en la cobertura de campos de la fuente.
+
+| # | Nombre curado | Origen (campos de la fuente, constante o nombre del archivo) | Regla de construcción (incl. EPOCH) | Público / PII | Tipo destino | Obligatorio (y qué pasa si falta o queda nulo) | ¿Llave de identidad? | Etapa que lo consume | Estado | Fuente |
+|---|---|---|---|---|---|---|---|---|---|---|
+
 ## Notas por campo
 
 <!-- Solo para campos con reglas complejas o contradicciones. Referenciar por # de fila. -->

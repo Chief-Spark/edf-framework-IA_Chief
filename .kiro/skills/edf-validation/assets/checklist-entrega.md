@@ -22,7 +22,10 @@ Marcar cada punto antes de pedir la aprobación del técnico. Un punto sin marca
 - [ ] Cada elemento de `validate[]` y de `metrics[]` lleva `filePattern` (el motor hace `data.filePattern.get`,
       AUD-V-01; `verificar_hocon.py` lo revisa).
 - [ ] Las reglas de fecha del nombre que pide la spec están activas en `archivo.nombre` (AUD-V-02) y las reglas
-      «solo ceros» usan `tipo: solo_ceros`, no una lista literal (AUD-V-03).
+      «solo ceros» usan `tipo: solo_ceros`, no una lista literal (AUD-V-03). Desde 1.9.17 (HF-100) `--solo-verificar` avisa
+      en los dos casos; un aviso se resuelve activando la regla o silenciándolo con la cita de la spec
+      (`archivo.nombre.reglas_fecha_no_aplican` o `lista_literal_intencional` en la regla). Si el insumo copia un
+      anexo de la spec que no trae esas claves, se agregan como desviación declarada en la cabecera.
 
 ## 3. Processor y código Scala
 

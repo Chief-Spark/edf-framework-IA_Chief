@@ -21,7 +21,7 @@ Variantes: `ya está el source-spec de validation`, `edf-pinning terminó`, `reg
 4. **Registrar preguntas abiertas nuevas** que entregó la skill (`PA-nnn`, `bloqueante`, `etapa_afectada`, `origen`) y los supuestos `[A:*]` como riesgos si corresponden.
 5. **No aprobar.** El artefacto queda `propuesto`/`prevalidado`. La aprobación del insumo se hace con el prompt `03` (`tipo: artefacto`); la de la etapa con `02` + `03` (`tipo: transicion`).
 6. **Apendizar** `BIT-nnnn` tipo `propuesta` con la lista de artefactos, su riesgo y la skill que los produjo.
-7. **Validar** con `python tools/validar-expedientes.py <id>` y **regenerar** `estado-ingesta.md`.
+7. **Validar** con `python tools/validar-expedientes.py <id>` (expedientes de la raíz) o, en una corrida fuera de la raíz, con `python3 tools/validar-expediente.py <expediente>/estado-ingesta.json --cruzado <expediente>/bitacora.md` (HF-99), y **regenerar** `estado-ingesta.md`.
 
 ## Salida esperada
 

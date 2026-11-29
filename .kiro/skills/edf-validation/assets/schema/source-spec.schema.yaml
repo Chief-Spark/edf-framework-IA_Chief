@@ -185,6 +185,13 @@ properties:
             type: boolean
             description: La fecha de la marca de tiempo (tal como viene en el nombre) no es anterior al primer día del periodo.
             x-placeholders: [nombre_recepcion_desde_inicio_periodo]
+          reglas_fecha_no_aplican:
+            type: string
+            minLength: 1
+            description: >-
+              Opcional (HF-100, 1.9.17). Cita de la spec que justifica no activar ninguna regla de fecha del nombre
+              (p. ej. «spec §2: el nombre no se valida por fecha»). Sin ella, --solo-verificar avisa cuando el regex
+              tiene los grupos periodo y marca_tiempo y ninguna de las tres reglas está activa (AUD-V-02).
           supuestos:
             $ref: "#/$defs/supuestos"
             description: >-
@@ -266,6 +273,13 @@ properties:
             severidad: {$ref: "#/$defs/nivel"}
             causa: {type: string, pattern: "^[A-Z_]+$"}
             supuestos: {$ref: "#/$defs/supuestos"}
+            lista_literal_intencional:
+              type: string
+              minLength: 1
+              description: >-
+                Opcional (HF-100, 1.9.17). Cita de la spec que pide una lista literal aunque todos sus valores sean
+                ceros. Sin ella, --solo-verificar avisa y propone `tipo: solo_ceros` (AUD-V-03): la lista no cubre
+                espacios internos ni más ceros que los listados.
         - type: object
           additionalProperties: false
           description: >-

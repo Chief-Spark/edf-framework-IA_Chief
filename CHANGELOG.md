@@ -1,5 +1,60 @@
 # Changelog
 
+## 1.9.17 — 2026-11-29
+
+Lote de la corrida E2E SISBEN v2 (INT-001 y la auditoría de la etapa 0, `ejecuciones/sisben-e2e-v2/auditorias/analisis.md`): HF-93 a HF-100. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.
+
+### edf-orquestador
+- **HF-93 (P1):** la semilla (`templates/estado-ingesta.seed.json`) queda coherente con HF-88.
+  - ART-071: «solo DERIVED … y aliases, nunca CALCULATED (JDK 17)».
+  - ART-073 ya no cita Nashorn ni OQ-TR-2.
+  - ART-073 ya no pide «PIN de otra fuente sin la sección», que sin `where` el motor no da. Los casos de prueba quedan así:
+    - un PIN cuyo evento más reciente es de otra fuente conserva los valores de la ingesta;
+    - un PIN sin eventos de la ingesta recibe la sección con nulos, salvo que el fork la descarte;
+    - más el `[PM]` del campo de `recentBy` y del descarte de secciones nulas.
+  - Mismo ajuste en `references/04-contratos-por-skill.md` (ART-073).
+- **HF-94:** prompt `00`. En modo propio, una ingesta nueva lleva `reusePin = false` y se escribe. En modo Colombia el valor se hereda del job y no se escribe; en SISBEN es `true` (`brief-herencia-pin.md` §6).
+- **HF-99:** prompt `08`. Fuera de la raíz se valida con `tools/validar-expediente.py <expediente>/estado-ingesta.json --cruzado <expediente>/bitacora.md`.
+
+### steering
+- **HF-94 (P1):** `reusePIN = false` deja de ser regla general para toda ingesta nueva (`02-lexico-edf.md`, `03-pipeline.md`, `07-contratos-frontera.md` §5.5).
+  - `false` solo en el job propio de una ingesta nueva.
+  - En un job compartido es global: se hereda, no se escribe (HF-57) y su valor vigente es un dato a verificar (SISBEN: `true`).
+- **HF-95:** la validación binaria contra BDIIREGI deja de ser `[C]` en `02` (filas Pinning y BDIIREGI), `03` (tabla de etapas) y `07` §5.5.
+  - No tiene implementación en el código de Pinning ni en la condición de unión del matcher: queda `[A:bdiiregi-pinning]` (`edf-pinning/references/decisiones-pendientes.md` §3).
+  - Pendiente nuevo #15 en `07`.
+
+### edf-analisis
+- **HF-96:** `references/deteccion-ambiguedades.md` 1.1.0, paso 7c (JDK 17 en State Calculation):
+  - ningún `CALCULATED` ni `where`;
+  - en modo Colombia, separación por fuente sin `where` (`plugin.recentBy` con `defaultValue`, o decisión del PO);
+  - un PIN sin eventos de la fuente recibe la sección con nulos (`CalculationStateCalculator.scala:146-163`), salvo descarte del fork (`[PM]`);
+  - cada uno abre pregunta bloqueante de `state_calculation`, sin alternativas que propongan `CALCULATED`, `where` o un filtro de vigencia.
+- **HF-97:** `assets/templates/contexto-ingesta.md.tpl`.
+  - Supuestos con las siete columnas de `04` §6: ID `SUP-<tipo>-<NNN>`, «Por qué se asume», «Fecha límite» y «Artefactos que dependen de él».
+  - Riesgos con nivel (`bajo` / `medio` / `alto` / `critico`), etapa afectada, estado y fuente, como `riesgos[]` del expediente.
+- **HF-98:** `assets/templates/mapeo-campos.md.tpl`: sección «Campos que agrega el proceso» (`standardizedId*`, constantes, derivados, advertencias de Curation; steering `07` §2.1). No cuenta en la cobertura de campos de la fuente.
+- **HF-99:** `SKILL.md` Modo 2, paso 4: `verificar-insumo-pinning.py --dir` y `verificar-claves.py --dir` para una corrida fuera de la raíz.
+- **HF-100 (P1, AUD-E0-11):** `SKILL.md` Modo 2, paso 4. `--solo-verificar` no basta para el insumo de Validation: se aplica `edf-validation/assets/checklist-entrega.md` §1-§2:
+  - `supuestos_resueltos`;
+  - las reglas de fecha del nombre que pida la spec;
+  - `tipo: solo_ceros`.
+
+  Si se copia un anexo de la spec que no trae esas claves, se agregan con las claves vigentes y se declaran como desviación en la cabecera (nunca «Desviaciones: ninguna»).
+
+### edf-validation
+- **HF-100:** `scripts/render_templates.py` (`avisos_spec`) avisa, sin cambiar el código de salida, al verificar y al generar, en dos casos:
+  - el regex tiene grupos `periodo` y `marca_tiempo` y ninguna regla de fecha está activa (`periodo_no_futuro`, `recepcion_no_futura`, `recepcion_desde_inicio_periodo`);
+  - una regla `valor_con_codigo_propio` solo lista ceros: propone `tipo: solo_ceros`.
+
+  Como el generador no sabe qué pide la spec, avisa siempre y explica cómo silenciar el aviso con una cita de la spec. Para eso el esquema tiene dos claves nuevas opcionales: `archivo.nombre.reglas_fecha_no_aplican` y `lista_literal_intencional` en la regla.
+- `assets/checklist-entrega.md` §2 lo explica.
+- El ejemplo de forma SISBEN da el aviso de las reglas de fecha (es histórico). Ningún artefacto generado cambia.
+
+### Pruebas
+- Nuevas: `tests/test_regresion_hf93_hf100.py` (8) y `edf-validation/scripts/tests/test_correcciones_1917.py` (6).
+- Resultados: tests 314; validation 228; acceptance 170; curation 141; `tools/auditar-skills.py`: AUDITORIA OK.
+
 ## 1.9.16 — 2026-11-29
 
 Fusión selectiva de mejoras de la rama paralela del usuario y de las decisiones del PO y del dueño del job de Pinning de Colombia (decisiones-externas de la corrida SISBEN v2: `propuesta-correccion-spec-11.md` §6, `brief-herencia-pin.md` §6, `Pregunta-R26.md` §7). No se fusionó la rama en bloque, no se ejecutó ningún script suyo y no se tocaron `ejecuciones/` ni `Motor-Oxigen/`. No se trajo la cadena R-26 de la rama paralela (`caso-r26-cadena.md`, fixtures 19-22, `golden/r26-cadena-arriba`, `inferDelete` habilitado) ni nada que escriba `reusePin = false` o `[A:herencia-pin]`.

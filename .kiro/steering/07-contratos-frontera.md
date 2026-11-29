@@ -123,8 +123,8 @@ El efecto de cada regla lo declara la spec de la ingesta. Ningún agente elige e
 ### 5.5 Pinning `[C]`
 
 - `identitySufficiency` para SISBEN: `standardizedIdNumber`, `standardizedIdType`, `standardizedIdName`.
-- Matching por `NearNeighborKeys`; validación binaria contra Registraduría (`BDIIREGI`).
-- `reusePIN = false` para una ingesta nueva.
+- Matching por `NearNeighborKeys`. La validación binaria contra Registraduría (`BDIIREGI`) que cita HU-006 **no tiene implementación** en el código de Pinning ni en la condición de unión del matcher de Colombia: no se genera y se confirma con el dueño de dominio `[A:bdiiregi-pinning]` (`edf-pinning/references/decisiones-pendientes.md` §3; HF-95).
+- `reusePIN`: `false` solo en el **job propio** de una ingesta nueva (sin generación previa). En un **job compartido** (modo Colombia) `reusePin` es global de la aplicación: se hereda y no se escribe (HF-57); su valor vigente es un dato a verificar (en SISBEN, `true`: decisiones-externas, `brief-herencia-pin.md` §6) (HF-94).
 - Tres fases, la tercera es HC.
 - **Prohibido codificar** la regla "no cross subscriber validation special": fue retirada en vivo por su autor y no consta en ninguna HU. `[A:OQ-TR-1]`
 - Cambios a `ColombiaIdentityMatcher`, `ColombiaClusterSplitter` e `IdentityImpl`: **mínimos y aditivos**, nunca eliminar lógica ni accesos existentes.
@@ -200,6 +200,7 @@ Si el código auxiliar común entre ingestas se duplica por repo o se factoriza 
 | 12 | Listas de valores de los catálogos de SISBEN (pre-condición de F8a) | `[A:DR-03]` |
 | 13 | Configuración SISBEN heredada que podría colisionar en Pinning | `[A:OQ-TR-3b]` |
 | 14 | Verificación del delimitador que Preparation entrega realmente | `[PM]` |
+| 15 | Validación contra BDIIREGI en Pinning: la cita HU-006, sin implementación en el código (HF-95) | `[A:bdiiregi-pinning]` |
 
 ## Pie de trazabilidad
 

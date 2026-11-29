@@ -1184,6 +1184,37 @@ def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR) -> di
     return manifest
 
 
+# ------------------------------------------------------------------------------------- avisos
+def avisos_spec(spec: dict) -> list[str]:
+    """HF-100 (AUD-E0-11): avisos que no impiden generar, para puntos de checklist-entrega.md §2 que el esquema no ve.
+
+    El generador no puede saber qué pide la spec de la ingesta, así que avisa siempre y dice cómo silenciar el aviso
+    con una declaración explícita en el insumo (una cita de la spec)."""
+    out: list[str] = []
+    nombre = (spec.get("archivo") or {}).get("nombre") or {}
+    grupos = nombre.get("grupos") or {}
+    if ("periodo" in grupos and "marca_tiempo" in grupos and not any(nombre.get(r) for r in REGLAS_NOMBRE)
+            and not str(nombre.get("reglas_fecha_no_aplican") or "").strip()):
+        out.append("AVISO archivo.nombre: el regex tiene los grupos periodo y marca_tiempo y ninguna regla de fecha "
+                   f"está activa ({', '.join(REGLAS_NOMBRE)}). Si la spec pide rechazar un periodo futuro, una "
+                   "recepción futura o una recepción anterior al periodo, actívalas (checklist-entrega.md §2, "
+                   "AUD-V-02); si un anexo de la spec no las trae, cópialas como desviación declarada. Si la spec no "
+                   "las pide, silencia este aviso con archivo.nombre.reglas_fecha_no_aplican: \"<cita de la spec>\" "
+                   "(HF-100)")
+    for r in spec.get("reglas_entre_campos") or []:
+        if not isinstance(r, dict) or r.get("tipo") != "valor_con_codigo_propio":
+            continue
+        valores = [str(v) for v in r.get("valores") or []]
+        if valores and all(re.fullmatch(r"\s*0+\s*", v) for v in valores) \
+                and not str(r.get("lista_literal_intencional") or "").strip():
+            out.append(f"AVISO {r.get('id')}: valor_con_codigo_propio sobre {r.get('campo')} solo lista ceros; una lista "
+                       "literal no cubre espacios internos («00 00») ni más ceros que los listados. Usa "
+                       "`tipo: solo_ceros` (checklist-entrega.md §2, AUD-V-03), como desviación declarada si copias un "
+                       "anexo de la spec. Si la spec pide la lista literal, silencia este aviso con "
+                       "lista_literal_intencional: \"<cita de la spec>\" (HF-100)")
+    return out
+
+
 # ----------------------------------------------------------------------------------------- CLI
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Genera los artefactos de Validation desde un source-spec.")
@@ -1205,6 +1236,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  - {error}", file=sys.stderr)
             return 2
         print(f"source-spec OK ({len(spec['campos'])} campos, {len(all_codes(spec))} códigos).")
+        for aviso in avisos_spec(spec):
+            print(f"  ! {aviso}")
         if args.solo_verificar:
             return 0
         if args.out is None:

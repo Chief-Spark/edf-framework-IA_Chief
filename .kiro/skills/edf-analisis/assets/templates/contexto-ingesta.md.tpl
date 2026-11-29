@@ -46,8 +46,11 @@
 
 ## 5. Supuestos
 
-| ID | Supuesto | Dueño | Consecuencia si es falso |
-|---|---|---|---|
+Formato de `04-reglas-analisis.md` §6 (HF-97): ID `SUP-<tipo>-<NNN>`, una columna por campo obligatorio. Un supuesto con
+consecuencia irreversible no habilita generación: se escala antes.
+
+| ID (`SUP-<tipo>-<NNN>`) | Supuesto | Por qué se asume (y qué evidencia falta) | Dueño | Fecha límite | Consecuencia si es falso (¿reversible?) | Artefactos que dependen de él |
+|---|---|---|---|---|---|---|
 
 ## 6. Preguntas abiertas
 
@@ -56,8 +59,11 @@
 
 ## 7. Riesgos
 
-| ID | Riesgo | Impacto | Mitigación |
-|---|---|---|---|
+Mismos datos que `riesgos[]` del expediente (HF-97): nivel (`bajo` / `medio` / `alto` / `critico`) y `etapa_afectada`
+(identificador de `00-framework-edf.md` §2), más el marcador y la cita de cada afirmación (`05` §3, §6).
+
+| ID (`RG-NNN`) | Riesgo | Nivel | Etapa afectada | Impacto | Mitigación | Estado | Fuente |
+|---|---|---|---|---|---|---|---|
 
 ## Checklist de cierre (`04` §4.3)
 
