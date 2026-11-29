@@ -1718,3 +1718,20 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0101 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-020 registrado como prevalidado (insumos/source-spec-acceptance.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:33:00-05:00 |
+| **Por qué** | Analista (INT-023): v1.1.0 (cdba97f1…): SUP-APR-03, AUD-A-05/08/09, caso solo menores; HOCON igual a v1.0.0; --audit rc 0; simular_decision 9/9 y 2/2; muestra acepta 19; hocon_check OK; verificar-claves coherente; suite 170 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-020 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---

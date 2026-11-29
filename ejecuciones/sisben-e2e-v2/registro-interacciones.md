@@ -182,14 +182,22 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:31:07-05:00
 - **Pedido:** SUP-APR-03 (PA-014), AUD-A-05, AUD-A-08, AUD-A-09, caso «solo menores»; v1.1.0.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-020 v1.1.0 (cdba97f1…): SUP-T2-001 → [P] SUP-APR-03; rechazo_automatico cerrado; marcadores con asOfDate y errorCodes como Validation (AUD-A-05); D-A01 depende de SUP-APR-02 (AUD-A-08); casos 910011 (aceptado con duplicado), 910012 (FQS 0.89, rechazado) y 910013 (solo menores, cuerpo vacío). HOCON idéntico a v1.0.0; --audit rc 0; simulador 9/9 y 2/2; verificar-claves coherente; suite 170.
+- **Decisión:** Re-auditoría por diferencia (en paralelo con el lote 1.9.21).
 - **Bitácora:** —
 
 ## INT-024 · Corrector del framework (HF-109..HF-111) · `acceptance`
 
 - **Cuándo:** 2026-11-29T13:31:07-05:00
 - **Pedido:** Lote 1.9.21: cuerpo vacío sin valor fijo de SISBEN; supuestos del analista en el esquema; el simulador comprueba la selección por filePattern.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-025 · Auditor (edf-acceptance) · re-auditoría del insumo · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:33:00-05:00
+- **Pedido:** Re-auditar ART-020 v1.1.0 por diferencia.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
