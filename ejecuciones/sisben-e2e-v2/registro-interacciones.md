@@ -561,3 +561,19 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Respuesta:** HF-136..HF-150 corregidos con pruebas (tests 363, validation 238, acceptance 181, curation 150; auditar-skills OK). Con los insumos de la corrida: ART-061, ART-071 y ART-072 idénticos; ART-062 cambia cabecera, una línea y el pie; ART-053 parte 3 líneas (HF-141); el insumo ART-050 falla el control nuevo de HF-138 (una regla [C] sin cita en instruccion_generacion); ART-034 cita PinningIOUtils :23-30 (código :23-31).
 - **Decisión:** Commit 8a8a12b (1.9.24). Las diferencias con lo aprobado quedan anotadas en el informe (§7) para la próxima revisión §3d/§3d-bis; la corrida no se reabre.
 - **Bitácora:** —
+
+## INT-071 · Analista (edf-analisis) · alineación con 1.9.24 · `pinning`
+
+- **Cuándo:** 2026-11-29T18:44:11-05:00
+- **Pedido:** ART-050 v1.2.0 (HF-138, AUD-P-11/14/15), ART-060 v1.2.0 (pendientes RG-010 y gdd-nombres-existentes, AUD-S-08/10), ART-034 v1.1.3 (HF-142, AUD-P-16).
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-072 · Redactor · paquete de confirmación para el PO · `state_calculation`
+
+- **Cuándo:** 2026-11-29T18:44:11-05:00
+- **Pedido:** paquete-confirmacion-po.md desde el expediente, el informe y las auditorías.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
