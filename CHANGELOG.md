@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.9.18 — 2026-11-29
+
+Lote de la auditoría de Validation de la corrida E2E SISBEN v2 (`ejecuciones/sisben-e2e-v2/auditorias/validation.md`, AUD-V-02, -05, -06, -08, -09) y del Orquestador (BIT-0053/0054): HF-101 a HF-106. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.
+
+### edf-validation
+- **HF-101 (P1, AUD-V-02).**
+  - Un caso del fixture con `columnas` mayor o igual al número de campos de la spec es **error** de `verify_spec`, porque no recorta nada.
+  - Se eligió error y no relleno: rellenar inventaría valores que la spec no da, y para una fila con columnas de más ya existe `columnas_extra`, que es explícito. El mensaje lo propone.
+  - El esquema documenta `columnas` y `columnas_extra`.
+  - `--solo-verificar` (y la generación) contrasta cada caso del fixture con su `esperado` usando la réplica de `prevalidar_archivo.py`: filtrado, códigos en orden y marca de duplicado (modos EXTN, RANDOM y por defecto).
+  - Avisa de cada diferencia, sin cambiar el código de salida (la réplica no certifica el motor). El ejemplo de forma no tiene diferencias.
+- **HF-102 (AUD-V-05).** `SKILL.md` («Hechos del motor»), `references/interpretar-salida.md` y el checklist advierten que el motor descarta las filas filtradas (header, footer, `shouldFilterRow`) sin evento, código, métrica ni log (`SparkValidator.scala:1127-1131`).
+  - Un contador por motivo no sale de Validation; si la spec lo pide, es una discrepancia para el Orquestador.
+- **HF-103 (AUD-V-06).** `--solo-verificar` avisa de cada `fixture.nombres_invalidos` que no cumple `archivo.file_pattern` (ruta completa): el motor no selecciona ese archivo (sin marcador ni código) y la prueba generada solo ejercita la Capa A.
+  - `SKILL.md` ya no atribuye ese comportamiento a una «decisión de la spec».
+- **HF-104 (AUD-V-08).** Las pruebas generadas (`<F>ValidationProcessorSpec`) afirman además:
+  - los valores que `parsearNombre` extrae del nombre válido del fixture: prefijo, periodo, recepción, offset y `fileTag`;
+  - la `causa` de cada código de una regla con `causa` (p. ej. `TIPO_PENDIENTE_CREACION`);
+  - el valor de cada quality score en todo caso con códigos (p. ej. `RQS = 1` con solo severidad 3).
+
+  Ejemplo SISBEN regenerado: `SISBENValidationProcessorSpec.scala` (+25 líneas) y el hash de `manifest.json`.
+- **HF-105 (AUD-V-09).** `manifest.json` registra `insumo: {ruta, sha256}` del source-spec del que sale.
+  - La CLI lo pasa siempre.
+  - `render_all(..., insumo=None)` por la API conserva la salida anterior, y el ejemplo versionado no cambia por esto.
+
+### edf-orquestador (HF-106, BIT-0053/0054)
+- **Esquema:** `preguntas_abiertas[].bloquea`, que admite `entrada` o `aprobacion`.
+  - El valor por defecto es `entrada`; una pregunta sin el campo vale `entrada`, por compatibilidad.
+  - Solo tiene efecto con `bloqueante: true`.
+- **`tools/validar-expediente.py`:**
+  - una pregunta `bloquea: aprobacion` ya no cuenta para la transición hacia su etapa, así que no hay que suspenderla;
+  - sí cuenta para la etapa `aprobada` (regla 5);
+  - regla nueva 5b: hallazgo si hay una aprobación `tipo: contexto` `aprobada` de la etapa (`desde_etapa`, `hacia_etapa` o el `ref_aprobacion` de la etapa) con `timestamp` posterior a `abierta_en` de una pregunta así abierta.
+- **`references/03`:** la condición 4 se precisa y se agrega §3f, «Pregunta que bloquea aprobar una etapa ya iniciada».
+- **Prompt `03`:** no registra la aprobación de una etapa con esas preguntas abiertas y no suspende la transición.
+
+### Pruebas
+- Nuevas: `edf-validation/scripts/tests/test_correcciones_1918.py` (9) y `tests/test_regresion_hf106.py` (7).
+- Ajustada `test_aud_v02_sin_claves_el_nombre_no_cambia`: el bloque de pruebas del nombre trae ahora la prueba de valores (HF-104).
+- Resultados: tests 321; validation 237; acceptance 170; curation 141; `tools/auditar-skills.py`: AUDITORIA OK.
+
 ## 1.9.17 — 2026-11-29
 
 Lote de la corrida E2E SISBEN v2 (INT-001 y la auditoría de la etapa 0, `ejecuciones/sisben-e2e-v2/auditorias/analisis.md`): HF-93 a HF-100. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.

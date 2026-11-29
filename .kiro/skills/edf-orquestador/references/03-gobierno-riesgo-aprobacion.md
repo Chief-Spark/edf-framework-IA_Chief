@@ -48,7 +48,9 @@ Antes de habilitar la etapa `N+1`, el Orquestador verifica **todas** estas condi
 [ ] 3. Todas las dependencias declaradas de N+1 están satisfechas (ver `01-flujo-etapas.md` §2),
        incluido su insumo aprobado de `edf-analisis` (ver `04-contratos-por-skill.md`).
 [ ] 4. No quedan preguntas abiertas con `bloqueante: true` cuya `etapa_afectada` sea N o N+1
-       (una pregunta sin `etapa_afectada` cuenta para todas las etapas).
+       (una pregunta sin `etapa_afectada` cuenta para todas las etapas). Para N+1 solo cuentan las de
+       `bloquea: entrada` (el valor por defecto); las de `bloquea: aprobacion` bloquean aprobar su etapa,
+       no entrar en ella (§3f, HF-106).
 [ ] 5. Si la transición exige evidencia de pipeline, `evidencia_pipeline.observada != null`,
        o la etapa N fue aprobada con evidencia **diferida** (§3b).
 [ ] 6. Si el riesgo es `alto` o `critico`, la aprobación trae `justificacion` no vacía
@@ -130,6 +132,22 @@ Además aplican las condiciones de bloqueo de `09` §5.1 (artefacto que depende 
 Si **alguna** falla: `transicion_habilitada = false`, la etapa N+1 permanece `no_iniciada`, y el Orquestador responde con el checklist marcando exactamente qué falta. **No hay excepción ni override.**
 
 Mientras una etapa esté `pendiente_aprobacion`, el flujo permanece detenido en ella (R3.4): el Orquestador no inicia trabajo de etapas posteriores. Las skills de etapa hacen la misma verificación en su Paso 0 (`00-framework-edf.md` §3).
+
+### 3f. Pregunta que bloquea aprobar una etapa ya iniciada (HF-106)
+
+Una pregunta bloqueante tiene uno de dos efectos, que se registran en `preguntas_abiertas[].bloquea`:
+
+| `bloquea` | Cuándo se usa | Qué detiene |
+|---|---|---|
+| `entrada` (por defecto; una pregunta sin el campo vale `entrada`) | La respuesta cambia el insumo o el alcance de la etapa: hay que tenerla antes de empezarla | La transición hacia su `etapa_afectada` (condición 4) y la aprobación de esa etapa |
+| `aprobacion` | Surge en la auditoría de una etapa ya iniciada (con su transición ya habilitada) y debe responderse antes de **aprobarla** | Solo la aprobación de su `etapa_afectada`: la aprobación `tipo: contexto` y el paso a `aprobada`. **No** obliga a suspender la transición ya habilitada (no aplica §3c) |
+
+Reglas:
+
+1. `bloquea` solo tiene efecto con `bloqueante: true`.
+2. Mientras haya una pregunta `bloquea: aprobacion` abierta (`abierta` o `en_consulta`) de la etapa, el Orquestador no registra la aprobación `tipo: contexto` de esa etapa ni la pasa a `aprobada`. `tools/validar-expediente.py` lo marca (regla 5b): una aprobación `contexto` `aprobada` de la etapa (`desde_etapa`, `hacia_etapa` o el `ref_aprobacion` de la etapa) con `timestamp` posterior a `abierta_en` de una pregunta así abierta es hallazgo, y la etapa `aprobada` con la pregunta abierta también (regla 5).
+3. Si la respuesta cambia el insumo de la etapa, la pregunta pasa a ser de entrada: se aplica §3c o §3d-bis, según corresponda.
+4. La pregunta se abre con el evento de bitácora de la auditoría que la origina y cita su hallazgo.
 
 ## 4. Regla de corte (G3-ORQ-RF-04)
 

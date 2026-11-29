@@ -372,6 +372,7 @@
         "origen": { "type": ["string", "null"], "description": "Trazabilidad: [fuente | timestamp] de sesión, HU, spec." },
         "etapa_afectada": { "type": ["string", "null"] },
         "bloqueante": { "type": "boolean" },
+        "bloquea": { "enum": ["entrada", "aprobacion"], "default": "entrada", "description": "HF-106 (1.9.18). Solo con bloqueante = true. 'entrada' (por defecto, compatibilidad): bloquea la transicion hacia su etapa_afectada y la aprobacion de esa etapa (cond. 4 de references/03 §3). 'aprobacion': surge en la auditoria de una etapa ya iniciada; bloquea solo aprobar esa etapa (aprobacion tipo contexto y paso a aprobada), sin exigir que se suspenda la transicion ya habilitada hacia ella (references/03 §3f)." },
         "estado": { "enum": ["abierta", "en_consulta", "resuelta", "descartada"] },
         "abierta_en": { "type": "string", "format": "date-time" },
         "resuelta_en": { "type": ["string", "null"], "format": "date-time" },

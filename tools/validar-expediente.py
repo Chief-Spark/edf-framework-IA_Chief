@@ -15,6 +15,10 @@ Verifica:
   5. Condicion 4 (1.9.1, por etapa): una pregunta bloqueante abierta detiene solo su `etapa_afectada`
      (sin `etapa_afectada`, todas). Ninguna etapa aprobada con bloqueantes abiertas de esa etapa, y
      ninguna transicion N -> N+1 habilitada con bloqueantes abiertas de N o de N+1.
+     5b. (1.9.18, HF-106, references/03 §3f) `bloquea: aprobacion`: la pregunta surge en la auditoria de una etapa
+     ya iniciada y bloquea solo APROBARLA. No cuenta para la transicion hacia su etapa (no hay que suspenderla), si
+     para la etapa aprobada y para una aprobacion `tipo: contexto` `aprobada` de esa etapa (`desde_etapa`,
+     `hacia_etapa` o `ref_aprobacion` de la etapa) hecha con la pregunta abierta. Sin `bloquea`, vale `entrada`.
   2d. Etapa omitida: solo con nota_omision y aprobacion tipo 'omision' del PO o del Aprobador designado.
   6. Heuristica anti-PII sobre el JSON (y la bitacora con --cruzado).
   7. (1.9.0, references/03 del Orquestador) Reglas que antes no se exigian:
@@ -271,6 +275,11 @@ def reglas_preguntas(estado):
     def de(eid):
         return sorted(p["id"] for p in abiertas if p.get("etapa_afectada") in (eid, None, ""))
 
+    def de_entrada(eid):
+        """HF-106: las de `bloquea: aprobacion` no bloquean entrar a la etapa, solo aprobarla."""
+        return sorted(p["id"] for p in abiertas if p.get("etapa_afectada") in (eid, None, "")
+                      and (p.get("bloquea") or "entrada") == "entrada")
+
     for eid, et in etapas.items():
         if et.get("estado") in ("aprobada", "completada_manualmente"):
             pend = de(eid)
@@ -282,10 +291,24 @@ def reglas_preguntas(estado):
                 if eid in (e2.get("depende_de") or []):
                     # Las de N ya se reportan arriba si N esta aprobada; aqui las de N+1 (y las de N si se omitio).
                     ya = set(de(eid)) if et.get("estado") in ("aprobada", "completada_manualmente") else set()
-                    pend = sorted((set(de(m)) | set(de(eid))) - ya)
+                    pend = sorted((set(de_entrada(m)) | set(de(eid))) - ya)
                     if pend:
                         fallos.append(f"5. [cond. 4] Transicion `{eid}` -> `{m}` habilitada con preguntas bloqueantes "
                                       f"abiertas de `{eid}` o `{m}`: {', '.join(pend)}.")
+    # 5b. HF-106: aprobacion `tipo: contexto` de una etapa con preguntas `bloquea: aprobacion` abiertas.
+    de_aprobacion = [p for p in abiertas if p.get("bloquea") == "aprobacion"]
+    for a in estado.get("aprobaciones", []):
+        if a.get("tipo") != "contexto" or a.get("decision") != "aprobada":
+            continue
+        suyas = {a.get("desde_etapa"), a.get("hacia_etapa")} | {eid for eid, et in etapas.items()
+                                                                if et.get("ref_aprobacion") == a.get("id")}
+        suyas.discard(None)
+        pend = sorted(p["id"] for p in de_aprobacion
+                      if (p.get("etapa_afectada") in suyas or p.get("etapa_afectada") in (None, ""))
+                      and str(p.get("abierta_en") or "") <= str(a.get("timestamp") or ""))
+        if suyas and pend:
+            fallos.append(f"5b. [cond. 4, §3f] Aprobacion `{a.get('id')}` (tipo contexto) de `{', '.join(sorted(suyas))}` "
+                          f"con preguntas abiertas que bloquean su aprobacion (bloquea: aprobacion): {', '.join(pend)}.")
     return fallos
 
 

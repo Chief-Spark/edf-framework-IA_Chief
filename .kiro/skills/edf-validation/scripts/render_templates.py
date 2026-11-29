@@ -591,6 +591,13 @@ def check_fixture(spec: dict) -> list[str]:
         errors.append("fixture.registro_base debe tener un valor por campo")
     codes = all_codes(spec)
     for case in spec["fixture"]["casos"]:
+        if "columnas" in case and case["columnas"] >= len(spec["campos"]):
+            # HF-101: `columnas` solo RECORTA el registro base. Con un valor >= al número de campos no recorta nada
+            # y antes el caso se generaba igual, en silencio. Se elige error (no rellenar): un relleno inventaría
+            # valores que la spec no da; para una fila con columnas de más está columnas_extra, explícito.
+            errors.append(f"fixture {case['id']}: columnas = {case['columnas']} no recorta nada (la spec tiene "
+                          f"{len(spec['campos'])} campos); `columnas` solo trunca. Para una fila con columnas de más "
+                          "usa columnas_extra: [\"<valor sintético>\", ...] (HF-101)")
         for name in case.get("cambios") or {}:
             if name not in fields:
                 errors.append(f"fixture {case['id']}: campo inexistente {name}")
@@ -726,6 +733,59 @@ def render_dup_test(spec: dict, grupo: str | None, dup_lines: list[str], dup_fla
         "  }")
 
 
+def niveles_por_codigo(spec: dict) -> dict[str, str]:
+    """Código → nivel de severidad (campos, reglas entre campos y código de estructura)."""
+    niveles = {c["codigo"]: c["severidad"] for c in spec["campos"]}
+    niveles.update({r["codigo"]: r["severidad"] for r in spec["reglas_entre_campos"]})
+    niveles.setdefault(spec["codigos_especiales"]["estructura"], "1")
+    return niveles
+
+
+def aserciones_causa_y_qs(spec: dict, line: str, codigos: list[str]) -> str:
+    """HF-104 (AUD-V-08): en un caso con códigos, la causa de cada código de una regla con `causa` (p. ej.
+    TIPO_PENDIENTE_CREACION) y el valor de cada quality score (1.0 si ningún código anula su nivel: RQS = 1 con solo
+    severidad 3). Vacío si el caso no tiene códigos (el registro base ya prueba los quality scores en 1.0)."""
+    if not codigos:
+        return ""
+    niveles = niveles_por_codigo(spec)
+    causas = {r["codigo"]: r["causa"] for r in spec["reglas_entre_campos"] if r.get("causa")}
+    out = f"\n    val resultado = RecordValidator.validarRegistro(spec, \"{line}\", CatalogoSintetico, hoy)"
+    for codigo in codigos:
+        if codigo in causas:
+            out += (f"\n    assert(resultado.errores.filter(_.codigo == \"{scala_str(codigo)}\").map(_.causa) == "
+                    f"Seq(\"{scala_str(causas[codigo])}\"))")
+    qs = ", ".join(f"\"{scala_str(q['nombre'])}\" -> "
+                   + ("0.0" if any(niveles.get(c) in q["anulan_niveles"] for c in codigos) else "1.0")
+                   for q in spec["quality_scores"])
+    return out + f"\n    assert(resultado.qualityScores.toMap == Map({qs}))"
+
+
+def render_valores_nombre_test(spec: dict) -> str:
+    """HF-104 (AUD-V-08): valores que RecordValidator.parsearNombre extrae del nombre válido del fixture (prefijo,
+    periodo, marca de tiempo, offset y fileTag), calculados con la réplica Python (info_nombre)."""
+    rx = spec["archivo"]["nombre"]
+    nombre = spec["fixture"]["nombre_archivo"]
+    match = re.fullmatch(rx["regex"], nombre)
+    info = info_nombre(spec, nombre)
+    if match is None or info is None:
+        return ""
+    grupos = rx["grupos"]
+    prefijo = match.group(grupos["prefijo"]) or ""
+    file_tag = (rx.get("file_tag_por_prefijo") or {}).get(prefijo, prefijo)
+    r = info["recibido"]
+    return (
+        "\n\n  test(\"nombre de archivo del fixture: valores extraídos (periodo, recepción, offset y fileTag, HF-104)\") {\n"
+        f"    val info = RecordValidator.parsearNombre(spec, \"/ruta/sintetica/{scala_str(nombre)}\")\n"
+        "    assert(info.isDefined)\n"
+        f"    assert(info.get.prefijo == \"{scala_str(prefijo)}\")\n"
+        f"    assert(info.get.periodo == java.time.YearMonth.of({info['periodo'][0]}, {info['periodo'][1]}))\n"
+        f"    assert(info.get.recibido == java.time.LocalDateTime.of({r.year}, {r.month}, {r.day}, {r.hour}, {r.minute}, "
+        f"{r.second}))\n"
+        f"    assert(info.get.offset == java.time.ZoneOffset.of(\"{scala_str(match.group(grupos['offset']))}\"))\n"
+        f"    assert(info.get.fileTag == \"{scala_str(file_tag)}\")\n"
+        "  }")
+
+
 def render_fixture_tests(spec: dict) -> str:
     blocks: list[str] = []
     # grupo_duplicado (opcional, AUD-V-09) → (líneas, marcas); sin la clave todos van al grupo None, como antes.
@@ -739,6 +799,7 @@ def render_fixture_tests(spec: dict) -> str:
         else:
             body = (f"    assert(!RecordValidator.debeFiltrar(spec, \"{line}\"))\n"
                     f"    assert(codigos(\"{line}\") == Seq({scala_list(esperado.get('codigos') or [])}))")
+            body += aserciones_causa_y_qs(spec, line, esperado.get("codigos") or [])
         blocks.append(f"  test(\"{title}\") {{\n{body}\n  }}")
         if "duplicado" in esperado:
             lineas, marcas = dup_groups.setdefault(esperado.get("grupo_duplicado"), ([], []))
@@ -774,6 +835,7 @@ def render_name_tests(spec: dict) -> str:
             f"{cuerpo}"
             "  }")
     invalidos = spec["fixture"].get("nombres_invalidos") or []
+    valores = render_valores_nombre_test(spec)
     if invalidos:
         lista = ", ".join(f'"{scala_str(n)}"' for n in invalidos)
         blocks.append(
@@ -782,7 +844,7 @@ def render_name_tests(spec: dict) -> str:
             "      assert(RecordValidator.validarNombre(spec, \"/ruta/sintetica/\" + nombre, ahora).map(_.codigo) == "
             "Seq(spec.codigos.nombreArchivo), nombre)\n"
             "  }")
-    return "".join("\n\n" + b for b in blocks)
+    return valores + "".join("\n\n" + b for b in blocks)
 
 
 def render_footer(spec: dict) -> dict[str, str]:
@@ -1110,13 +1172,14 @@ def _rel(out: Path, path: Path) -> str:
     return path.relative_to(out).as_posix()
 
 
-def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR) -> dict:
+def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR, insumo: Path | None = None) -> dict:
     """Genera todo o nada (AC-22).
 
     (a) Arma en memoria las plantillas rellenas, los CSV de catálogo y manifest.json, y revisa todo: huecos
     sin valor o sin resolver, marcas ASSUMPTION sin ID (AC-18a) y patrones prohibidos. (b) Si hubo algún
     problema lanza SpecError sin escribir nada; si no, escribe cada archivo. manifest["supuestos"] es el
-    conjunto ordenado de IDs de las marcas (ADR-G1).
+    conjunto ordenado de IDs de las marcas (ADR-G1). Con `insumo` (la CLI lo pasa siempre), manifest["insumo"]
+    registra la ruta tal como se dio y el sha256 de sus bytes (HF-105).
     """
     context = build_context(spec)
     files: dict[Path, str] = {}
@@ -1172,6 +1235,9 @@ def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR) -> di
     }
     if resueltos:
         manifest["supuestos_resueltos"] = [{"id": i, "fuente": resueltos[i]} for i in sorted(resueltos)]
+    if insumo is not None:
+        manifest["insumo"] = {"ruta": Path(insumo).as_posix(),
+                              "sha256": hashlib.sha256(Path(insumo).read_bytes()).hexdigest()}
     manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
     forbidden = scan_forbidden(manifest_text)
     if forbidden:
@@ -1212,6 +1278,78 @@ def avisos_spec(spec: dict) -> list[str]:
                        "`tipo: solo_ceros` (checklist-entrega.md §2, AUD-V-03), como desviación declarada si copias un "
                        "anexo de la spec. Si la spec pide la lista literal, silencia este aviso con "
                        "lista_literal_intencional: \"<cita de la spec>\" (HF-100)")
+    out += avisos_nombres_invalidos(spec)
+    out += contrastar_fixture(spec)
+    return out
+
+
+def avisos_nombres_invalidos(spec: dict) -> list[str]:
+    """HF-103 (AUD-V-06): un nombre de fixture.nombres_invalidos que no cumple archivo.file_pattern (ruta completa)
+    nunca llega al processor: el motor no selecciona el archivo, no emite marcador ni código. La prueba generada
+    solo ejercita la Capa A (RecordValidator.validarNombre)."""
+    out = []
+    try:
+        patron = re.compile(spec["archivo"]["file_pattern"])
+    except re.error:
+        return out
+    for nombre in spec["fixture"].get("nombres_invalidos") or []:
+        if not patron.fullmatch("/ruta/sintetica/" + nombre):
+            out.append(f"AVISO fixture.nombres_invalidos: {nombre} no cumple archivo.file_pattern; el motor no "
+                       "selecciona ese archivo (sin marcador ni código de nombre) y la prueba generada solo ejercita "
+                       "la Capa A. Si el caso debe probar el código de nombre en el motor, usa un nombre que cumpla "
+                       "file_pattern y no el regex del nombre (HF-103)")
+    return out
+
+
+def contrastar_fixture(spec: dict) -> list[str]:
+    """HF-101 (AUD-V-02): ejecuta la réplica de prevalidar_archivo.py sobre cada caso del fixture y avisa de cada
+    diferencia con su `esperado` (filtrado, códigos en orden y marca de duplicado). No es error: la réplica no
+    certifica el motor (F-01), pero una diferencia casi siempre es un caso mal escrito."""
+    import prevalidar_archivo as pv  # import diferido: prevalidar_archivo importa este módulo (spec_utils)
+
+    fixture = spec["fixture"]
+    try:
+        hoy = date.fromisoformat(fixture["fecha_referencia"])
+    except (TypeError, ValueError):
+        return []
+    catalogo = pv.Catalog.from_spec(spec)
+    out, validados = [], []
+    for indice, case in enumerate(fixture["casos"]):
+        linea = build_fixture_line(spec, case)
+        esperado = case["esperado"]
+        filtrado = pv.should_filter(spec, linea)
+        if filtrado != bool(esperado.get("filtrado")):
+            out.append(f"AVISO fixture {case['id']}: la réplica da filtrado = {filtrado} y el esperado dice "
+                       f"{bool(esperado.get('filtrado'))} (HF-101)")
+            continue
+        if filtrado:
+            continue
+        codigos = [e["codigo"] for e in pv.validate_record(spec, linea, catalogo, hoy)]
+        if codigos != list(esperado.get("codigos") or []):
+            out.append(f"AVISO fixture {case['id']}: la réplica da los códigos {codigos} y el esperado dice "
+                       f"{list(esperado.get('codigos') or [])} (HF-101)")
+        validados.append((indice, case, linea))
+    dup = spec["duplicados"]
+    if dup.get("habilitado"):
+        grupos: dict[tuple, list[tuple[int, dict, str]]] = {}
+        for item in validados:
+            grupos.setdefault(pv.duplicate_key(spec, item[2], item[0]), []).append(item)
+        marcados: set[int] = set()
+        for grupo in grupos.values():
+            if len(grupo) < 2:
+                continue
+            if dup["modo"] == "EXTN":
+                conservado = max(grupo, key=lambda it: (pv.as_of_date(spec, it[2]), it[0]))
+                marcados |= {it[0] for it in grupo if it is not conservado}
+            elif dup["modo"] == "RANDOM":
+                marcados |= {it[0] for it in grupo[1:]}
+            else:
+                marcados |= {it[0] for it in grupo}
+        for indice, case, _ in validados:
+            declarado = bool(case["esperado"].get("duplicado"))
+            if (indice in marcados) != declarado:
+                out.append(f"AVISO fixture {case['id']}: la réplica da duplicado = {indice in marcados} y el esperado "
+                           f"dice {declarado} (HF-101)")
     return out
 
 
@@ -1243,7 +1381,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.out is None:
             print("ERROR: --out es obligatorio salvo con --solo-verificar", file=sys.stderr)
             return 2
-        manifest = render_all(spec, args.out)
+        manifest = render_all(spec, args.out, insumo=args.spec)
     except (SpecError, OSError, yaml.YAMLError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2

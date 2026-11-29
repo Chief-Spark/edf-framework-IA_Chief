@@ -32,6 +32,8 @@ Kafka. No hay `rejected/`. Cada línea es un `TaggedValidatedEvent`:
    - `errorInEmptyFileBody` (-1005): header presente pero **ningún registro tras filtros**; ocurre
      también si todas las filas son de menores o vacías.
    Acceptance rechaza automáticamente estos marcadores.
+
+   **Filas filtradas: el motor no las cuenta (HF-102).** `SparkValidator.scala:1127-1131` descarta las filas de header, de footer y las que `shouldFilterRow` filtra (menores, líneas vacías…) con un `filter` antes de crear eventos: no deja evento, código, métrica ni log por fila. **Un contador por motivo no sale de Validation.** Si la spec pide el conteo de filas filtradas (por motivo o total), es una discrepancia para el Orquestador, no una regla que esta skill genere; `prevalidar_archivo.py` da `filas_filtradas` solo como simulación local.
 3. **Hay registros**: revisar conteo por código y promedio de RQS (métrica `AverageRQS`). Los códigos de esta
    lista son los del ejemplo de forma (`assets/examples/sisben/`); en una ingesta valen los de su spec (por
    ejemplo, en la spec SISBEN 1.0.2 la fecha de digitación es `SISBEN_INC_018`, de severidad 3).

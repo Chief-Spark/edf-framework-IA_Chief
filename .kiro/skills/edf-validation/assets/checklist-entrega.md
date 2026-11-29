@@ -11,6 +11,11 @@ Marcar cada punto antes de pedir la aprobación del técnico. Un punto sin marca
 - [ ] Discrepancias documentales nuevas listadas en la entrega al Orquestador (expediente de la ingesta), nunca
       en archivos de `.kiro/` (`references/decisiones-y-abiertos.md` es solo del mantenimiento de la skill).
 - [ ] Fixture y `ejemplo_invalido` son sintéticos; ningún registro real.
+- [ ] `--solo-verificar` sin avisos del fixture (HF-101, HF-103): cada caso coincide con su `esperado` en la réplica de
+      `prevalidar_archivo.py`, ningún `columnas` >= número de campos (error: usar `columnas_extra`) y cada
+      `nombres_invalidos` cumple `file_pattern` o se acepta que solo prueba la Capa A.
+- [ ] Si la spec pide contar filas filtradas, está reportado como discrepancia: el motor no las cuenta
+      (`SparkValidator.scala:1127-1131`, HF-102).
 
 ## 2. Códigos y DSL
 

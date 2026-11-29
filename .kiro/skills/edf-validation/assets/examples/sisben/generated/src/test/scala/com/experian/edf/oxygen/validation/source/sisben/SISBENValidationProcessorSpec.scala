@@ -275,6 +275,16 @@ class SISBENValidationProcessorSpec extends AnyFunSuite {
     assert(RecordValidator.validarNombre(spec, "/ruta/sintetica/OTRO_ARCHIVO.txt", ahora).map(_.codigo) == Seq(spec.codigos.nombreArchivo))
   }
 
+  test("nombre de archivo del fixture: valores extraídos (periodo, recepción, offset y fileTag, HF-104)") {
+    val info = RecordValidator.parsearNombre(spec, "/ruta/sintetica/SISBEN_EXPERIAN_202406.20240630120000-0500.txt")
+    assert(info.isDefined)
+    assert(info.get.prefijo == "")
+    assert(info.get.periodo == java.time.YearMonth.of(2024, 6))
+    assert(info.get.recibido == java.time.LocalDateTime.of(2024, 6, 30, 12, 0, 0))
+    assert(info.get.offset == java.time.ZoneOffset.of("-0500"))
+    assert(info.get.fileTag == "REGULAR")
+  }
+
   test("la clave de duplicado nunca es vacía") {
     assert(RecordValidator.claveDuplicado(spec, Campos.separar(linea(RegistroBase), ";")).nonEmpty)
     assert(RecordValidator.claveDuplicado(spec, Campos.separar("", ";")).nonEmpty)
@@ -311,31 +321,44 @@ class SISBENValidationProcessorSpec extends AnyFunSuite {
   test("fixture SALVOCONDUCTO: tipo 7 sin homologación") {
     assert(!RecordValidator.debeFiltrar(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;7;1000000004;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00"))
     assert(codigos("FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;7;1000000004;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00") == Seq("SISBEN_ERR_023"))
+    val resultado = RecordValidator.validarRegistro(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;7;1000000004;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00", CatalogoSintetico, hoy)
+    assert(resultado.errores.filter(_.codigo == "SISBEN_ERR_023").map(_.causa) == Seq("TIPO_PENDIENTE_CREACION"))
+    assert(resultado.qualityScores.toMap == Map("RQS" -> 0.0))
   }
 
   test("fixture DPTO_NO_CORRESPONDE: nombre de departamento no corresponde") {
     assert(!RecordValidator.debeFiltrar(spec, "FICHA-SINT-0001;1;05;BOGOTA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000005;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00"))
     assert(codigos("FICHA-SINT-0001;1;05;BOGOTA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000005;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00") == Seq("SISBEN_ERR_004"))
+    val resultado = RecordValidator.validarRegistro(spec, "FICHA-SINT-0001;1;05;BOGOTA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000005;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00", CatalogoSintetico, hoy)
+    assert(resultado.qualityScores.toMap == Map("RQS" -> 0.0))
   }
 
   test("fixture MPIO_NO_CORRESPONDE: nombre de municipio no corresponde") {
     assert(!RecordValidator.debeFiltrar(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;BOGOTA;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000006;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00"))
     assert(codigos("FICHA-SINT-0001;1;05;ANTIOQUIA;05001;BOGOTA;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000006;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00") == Seq("SISBEN_ERR_006"))
+    val resultado = RecordValidator.validarRegistro(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;BOGOTA;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000006;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00", CatalogoSintetico, hoy)
+    assert(resultado.qualityScores.toMap == Map("RQS" -> 0.0))
   }
 
   test("fixture FECHA_FUTURA: fecha de digitación futura") {
     assert(!RecordValidator.debeFiltrar(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000007;A;3;01/01/2099;20/05/2024;0;10;2024-06-01 00:00:00"))
     assert(codigos("FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000007;A;3;01/01/2099;20/05/2024;0;10;2024-06-01 00:00:00") == Seq("SISBEN_ERR_018"))
+    val resultado = RecordValidator.validarRegistro(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000007;A;3;01/01/2099;20/05/2024;0;10;2024-06-01 00:00:00", CatalogoSintetico, hoy)
+    assert(resultado.qualityScores.toMap == Map("RQS" -> 0.0))
   }
 
   test("fixture TRUNCADA: fila con 10 columnas") {
     assert(!RecordValidator.debeFiltrar(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA"))
     assert(codigos("FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA") == Seq("SISBEN_ERR_026"))
+    val resultado = RecordValidator.validarRegistro(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA", CatalogoSintetico, hoy)
+    assert(resultado.qualityScores.toMap == Map("RQS" -> 0.0))
   }
 
   test("fixture COLUMNA_EXTRA: fila con 23 columnas") {
     assert(!RecordValidator.debeFiltrar(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000009;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00;EXTRA"))
     assert(codigos("FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000009;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00;EXTRA") == Seq("SISBEN_ERR_026"))
+    val resultado = RecordValidator.validarRegistro(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;SINTETICO;ANA;MARIA;3;1000000009;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00;EXTRA", CatalogoSintetico, hoy)
+    assert(resultado.qualityScores.toMap == Map("RQS" -> 0.0))
   }
 
   test("fixture PPT: permiso de protección temporal válido") {
@@ -351,6 +374,8 @@ class SISBENValidationProcessorSpec extends AnyFunSuite {
   test("fixture SOLO_INCONSISTENCIA: segundo apellido demasiado largo: severidad 3, RQS 1") {
     assert(!RecordValidator.debeFiltrar(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;ANA;MARIA;3;1000000012;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00"))
     assert(codigos("FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;ANA;MARIA;3;1000000012;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00") == Seq("SISBEN_INC_011"))
+    val resultado = RecordValidator.validarRegistro(spec, "FICHA-SINT-0001;1;05;ANTIOQUIA;05001;MEDELLIN;1;1;900000001;PRUEBA;XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX;ANA;MARIA;3;1000000012;A;3;15/05/2024;20/05/2024;0;10;2024-06-01 00:00:00", CatalogoSintetico, hoy)
+    assert(resultado.qualityScores.toMap == Map("RQS" -> 1.0))
   }
 
   test("fixture DUP_ANTIGUO: duplicado más antiguo: se marca") {

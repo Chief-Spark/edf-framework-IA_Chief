@@ -438,8 +438,17 @@ properties:
             descripcion: {type: string}
             cambios: {type: object, additionalProperties: {type: string}}
             linea: {type: string}
-            columnas: {type: integer, minimum: 1}
-            columnas_extra: {type: array, items: {type: string}}
+            columnas:
+              type: integer
+              minimum: 1
+              description: >-
+                Recorta el registro base a las primeras N columnas (fila truncada). Debe ser menor que el número de
+                campos: con N >= campos no recorta nada y es error del generador (HF-101); para columnas de más, usar
+                columnas_extra.
+            columnas_extra:
+              type: array
+              items: {type: string}
+              description: Valores sintéticos que se agregan al final de la fila (fila con columnas de más).
             esperado:
               type: object
               additionalProperties: false

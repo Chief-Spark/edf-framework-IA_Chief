@@ -747,7 +747,8 @@ def test_aud_v01_validate_y_metrics_llevan_file_pattern(spec, tmp_path):
 
 def test_aud_v02_sin_claves_el_nombre_no_cambia(spec, tmp_path):
     ctx = rt.build_context(spec)
-    assert ctx["bloque_pruebas_nombre"] == ""
+    # HF-104 (1.9.18): solo la prueba de los valores extraídos del nombre válido; ninguna regla de fecha.
+    assert "valores extraídos" in ctx["bloque_pruebas_nombre"] and "produce el código de nombre" not in ctx["bloque_pruebas_nombre"]
     assert (ctx["nombre_periodo_no_futuro"], ctx["nombre_recepcion_no_futura"],
             ctx["nombre_recepcion_desde_inicio_periodo"]) == ("false", "false", "false")
     hoy = rt.date(2024, 6, 30)

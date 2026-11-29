@@ -139,7 +139,7 @@ Genera (VAL-TPL-01..11, detalle en `references/inventario-plantillas.md`):
 | Datos | fixture sintético, CSV de catálogos sintéticos (`src/test/resources/<fuente>/`) |
 | Documentación | `docs/codigos-error-<fuente>.csv` (catálogo de códigos con `OxygenDuplicate`; **no** se pega en el fork, AUD-V-19) |
 | HOCON | `propuesta/validation-configs-<fuente>.conf`, `propuesta/lookups-<fuente>.conf` |
-| Control | `manifest.json` (archivos, sha256, supuestos, requisitos de ambiente) |
+| Control | `manifest.json` (archivos, sha256, supuestos, requisitos de ambiente y, desde 1.9.18, `insumo`: ruta y sha256 del source-spec del que sale, HF-105) |
 
 El generador es todo o nada: sale con código 2, sin escribir ningún archivo, si queda algún `{{hueco}}`
 sin resolver, una marca `ASSUMPTION` sin ID o un patrón de credenciales. No edites los archivos generados:
@@ -206,7 +206,10 @@ propio skill.
 - `filePattern` se compara contra la ruta completa: empieza con `.*`. Cada elemento de `validate[]` y de
   `metrics[]` lleva el suyo: el motor lo lee con `data.filePattern.get` y sin él falla en cada archivo (AUD-V-01).
 - Un archivo que no cumple ningún `filePattern` no se procesa ni recibe marcador: el código de nombre de archivo
-  solo lo emite un nombre que sí cumple `filePattern` (AUD-V-04, decisión de la spec).
+  solo lo emite un nombre que sí cumple `filePattern` (AUD-V-04). Es comportamiento del motor, no una decisión de la
+  spec. `--solo-verificar` avisa de cada `fixture.nombres_invalidos` fuera de `file_pattern`: su prueba generada solo
+  ejercita la Capa A (HF-103).
+- **Filas filtradas: el motor no las cuenta (HF-102).** `SparkValidator.scala:1127-1131` descarta las filas de header, de footer y las que `shouldFilterRow` filtra (menores, líneas vacías…) con un `filter` antes de crear eventos: no deja evento, código, métrica ni log por fila. **Un contador por motivo no sale de Validation.** Si la spec pide el conteo de filas filtradas (por motivo o total), es una discrepancia para el Orquestador, no una regla que esta skill genere; `prevalidar_archivo.py` da `filas_filtradas` solo como simulación local.
 - Los `file` de `oxygen.lookups[]` se arman con `${oxygen.application.paths.lookupHome}"/..."`, como en los confs
   del motor (AUD-V-06).
 - **Advertencia de tabla de lookup duplicada (HF-54, AUD-C-23): Validation y Curation pueden registrar la misma tabla (SISBEN: la 202) en `oxygen.lookups[]`. Si el fork comparte un único `oxygen-lookup-inner.conf`, la segunda entrada con el mismo `tableName` pisa a la primera sin error (el motor indexa por `tableName`, `SparkOxygenLookup.scala:30`). Antes de fusionar, busca el `tableName` en el inner: si ya existe, no lo dupliques; verifica que las dos definiciones sean equivalentes (archivo, `delimiter`, `keys`) y deja una sola.**
