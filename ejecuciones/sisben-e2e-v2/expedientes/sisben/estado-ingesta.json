@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T17:03:22-05:00",
-    "vista_md_regenerada_en": "2026-11-29T17:03:22-05:00"
+    "actualizado_en": "2026-11-29T17:07:26-05:00",
+    "vista_md_regenerada_en": "2026-11-29T17:07:26-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -807,7 +807,7 @@
         {
           "id": "ART-073",
           "tipo": "prueba",
-          "nombre": "CA1 en el XPM compartido de Colombia: Data Provisioning consulta la sección sisben; casos en el fork: PIN con eventos SISBEN (seis atributos), PIN sin eventos SISBEN (seis nulos, SUP-APR-06/08), PIN mixto (evento SISBEN más reciente por fechaActualizacionCns), aliasEnabled = true",
+          "nombre": "CA1 en el XPM compartido de Colombia: Data Provisioning consulta la sección sisben; casos en el fork: PIN con eventos SISBEN (seis atributos), PIN sin eventos SISBEN (seis nulos, SUP-APR-06/08), PIN mixto (evento SISBEN más reciente por fechaActualizacionCns), aliasEnabled = true; el caso mixto lleva un evento de otra fuente MÁS RECIENTE (asOfPeriod) que el último de SISBEN (AUD-SC-07); precondición: propuestas/statecalc/lista-verificacion-fork.md (AUD-SC-08)",
           "ruta": null,
           "obligatorio": true,
           "estado_artefacto": "ausente",
@@ -2169,7 +2169,7 @@
       "descripcion": "Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true",
       "nivel": "alto",
       "etapa_afectada": "state_calculation",
-      "mitigacion": "El PO real confirma antes de certificar State Calculation; ART-073 prueba en el fork seis nulos sin 0 para un PIN sin eventos SISBEN, el evento SISBEN más reciente para un PIN mixto y que el resultado no dependa del orden de las dos entradas; [PM] aliasEnabled = true, deserialización de plugin.recentBy (AUD-SC-03, HF-131: MostRecentValueConfig es una case class interna de una clase, MostRecentValue.scala:29, y Jackson podría no instanciarla; CalculationStateCalculator.scala:66-72) y que fechaActualizacionCns / fechaModificacion no existan en el foundation compartido",
+      "mitigacion": "El PO real confirma antes de certificar State Calculation; prueba de entrada en el fork de plugin.recentBy (HF-131: MostRecentValueConfig es case class interna; fallo ruidoso probable, silencioso posible) antes de ART-073; ART-073 con caso mixto discriminante (evento de otra fuente más reciente, AUD-SC-07), seis nulos sin 0 para un PIN sin eventos SISBEN y resultado independiente del orden de las dos entradas; [PM] aliasEnabled = true y nombres del foundation compartido; plan B si recentBy no funciona: groupBy [dataSource] (sección como lista, decisión del PO real) o código (alcance N4)",
       "estado": "abierto"
     },
     {
@@ -2209,8 +2209,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0259",
-    "eventos_totales": 259,
+    "ultimo_evento": "BIT-0262",
+    "eventos_totales": 262,
     "append_only": true,
     "retencion_meses": 24
   }

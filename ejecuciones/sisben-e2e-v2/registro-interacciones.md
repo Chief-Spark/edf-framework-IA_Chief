@@ -542,6 +542,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T17:03:22-05:00
 - **Pedido:** Auditar ART-071 y ART-072 generados desde ART-070 v1.1.0.
+- **Respuesta:** ART-071 y ART-072 APROBADOS (§8): regeneración idéntica; verificador OK (HF-130); controles negativos con hallazgo; verificar-claves y cruce P6 OK; sin PII; groupBy omitido correcto. HF-131 no bloquea: [PM] como prueba de entrada antes de ART-073 (fallo probable ruidoso; silencioso posible), con plan B en RG-019. P2: AUD-SC-07 (caso mixto discriminante), AUD-SC-08 (lista del fork al expediente con los 11 puntos). Framework: AUD-SC-F7, F8.
+- **Decisión:** lista-verificacion-fork.md y ART-073 actualizados; HF-150, HC-10; aprobación de ART-071 y ART-072 al PO simulado.
+- **Bitácora:** —
+
+## INT-069 · Aprobador simulado SIM-PO-01 (v2) · `state_calculation`
+
+- **Cuándo:** 2026-11-29T17:07:26-05:00
+- **Pedido:** Consulta 16: ART-071 y ART-072 (N4); estado final de state_calculation.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

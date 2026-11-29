@@ -226,3 +226,74 @@ El resto de v1.1.0 no cambia respecto de §3.2: los seis atributos y sus tipos, 
 |---|---|---|---|---|
 | AUD-SC-F5 | Framework (excepción HF-130 algo amplia) | P3 | `verificar-artefactos-etapa.py:300-303` admite entradas repetidas con **dos `defaultValue` distintos**. Caso `n10`: da OK. En el motor gana el último `put` (`FoundationStateCalculator.scala:56`), así que el defecto del orden depende del orden de las entradas. En `n7` el problema solo se detecta de rebote, por HF-128 | Exigir, como condición 6 de `repetido_admitido`, que a lo sumo una entrada tenga `defaultValue` |
 | AUD-SC-F6 | Framework (redacción y salida del verificador) | P3 | El aviso de HF-130 dice «el valor no nulo de la primera queda» (`:307-309`), pero lo que queda es el último `put` no nulo (`:56`). Es inocuo solo porque las lecturas son idénticas. Además, el «ya existe en el foundation compartido» se emite una vez por entrada (caso `n9`) | Corregir el texto a «el último valor no nulo; con lecturas idénticas es el mismo» y emitir el «ya existe» una vez por `name` |
+
+---
+
+## 8. Fase 2: auditoría de la generación (ART-071 y ART-072)
+
+| Campo | Valor |
+|---|---|
+| Objeto | `EXP/propuestas/statecalc/statecalc-foundation-local.json` (ART-071, sha256 `98c7292d2f4a016019069112e678fd5b2456d864d2bfb1e8960c86cf23fe6c6d`) y `statecalc-calculation-local.json` (ART-072, sha256 `3faa17472a96a7293dfb4fbffc4b4243b82f8180a6f47eab9f209410361f7070`) |
+| Insumo | ART-070 v1.1.0 (`411b2da5…`), APR-025 del PO simulado |
+| Generador revisado | `/tmp/claude-0/-home-user-edf-framework-IA-Chief/17fd989e-8dfc-5ea8-ad37-44be188bb6cf/scratchpad/gen_statecalc.py` (63 líneas) |
+| GDD de referencia | `EXP/propuestas/synthesis/domaindictionary.json` (ART-061, sha256 `65d9e32a…`, el mismo hash de `estado-ingesta.json:1740`) |
+| Evidencia | `/tmp/claude-0/-home-user-edf-framework-IA-Chief/17fd989e-8dfc-5ea8-ad37-44be188bb6cf/scratchpad/v2-aud-sc/fase2/` (`regen/`, `indep-*.json`, controles `n*`, `salida-verificador-fase2.txt`, `salida-verificar-claves.txt`) |
+
+### 8.1 Dictamen
+
+**APROBADO**, con dos ajustes P2 que no tocan los artefactos: AUD-SC-07, que hace discriminante el caso mixto de ART-073, y AUD-SC-08, que pone por escrito la lista del fork. ART-071 y ART-072 reproducen fielmente ART-070 v1.1.0 y SUP-APR-08.
+
+El riesgo de HF-131 **no bloquea ART-072 ni pide una decisión previa del PO**. Basta con dejarlo `[PM]` en la lista del fork, pero como **prueba de entrada**: debe correr antes de ART-073, con un criterio de salida y un plan B registrado (§8.4).
+
+### 8.2 Verificaciones
+
+| Verificación | Resultado | Evidencia |
+|---|---|---|
+| Regeneración con el script del generador | **Idéntica**: `diff` vacío en los dos archivos y los mismos sha256 | `fase2/regen/` |
+| Regeneración independiente, sin el script, directamente desde el insumo | **Igual en contenido**: los `fields` coinciden con `campos_a_generar` (`:162-169`) y la sección coincide con `valor_resultante` (`:180-187`), salvo `groupBy: []`, que se omite (ver la fila de `groupBy` más abajo) | `fase2/indep-foundation.json`, `fase2/indep-calculation-con-groupBy-vacio.json` |
+| ART-071 | Siete DERIVED, sin `type` ni `value`, ningún campo inyectado. Las dos `fechaActualizacionCns` LONG: la primera con `"0"` y sin alias, la segunda con `aliases [fechaModificacion]` y sin `defaultValue` (`statecalc-foundation-local.json:7-8`). Tipos según §13 | Ver la fila del verificador |
+| ART-072 | `sisben` MOST_RECENT_VALUE con los seis atributos en `select`, `plugin.recentBy: fechaActualizacionCns`, sin `where`, sin `groupBy`, `enabled: true` y `transient: false` (`statecalc-calculation-local.json:16-33`). El JSON es válido y no tiene comentarios | — |
+| `verificar-artefactos-etapa.py statecalc --modo colombia --source-spec … --insumo …` | **ARTEFACTOS OK** (salida 0). Avisa del repetido admitido por HF-130 `[P]`, de los alias que dependen de `aliasEnabled`, del `recentBy` `[P]` y de los nombres existentes `[PM]` | `salida-verificador-fase2.txt` |
+| Controles negativos sobre los archivos reales | Dan hallazgo: el `where` (`n1`), el CALCULATED (`n2`), el `recentBy` sin `defaultValue` (`n3`, NPE), el alias con `defaultValue` en `select` (`n4`, HF-128), la sección sin `recentBy` (`n5`) y el `grouping` anidado (`n7`). **`groupBy [dataSource]` sin decisión del PO (`n6`) da OK** (AUD-SC-F7) | Igual |
+| `groupBy` omitido y `groupBy []` (caso `p2`) | **Equivalentes**: el DTO deja `groupBy` en `null` (`CalculationSection.java:26`) y el motor revisa `null` o vacío en `CalculationStateCalculator.scala:55` y `:117` (`withoutGrouping`). El validador solo mira `groupBy` en AGGREGATES (`CalculationConfiguationValidator.scala:31`, `:42`). Omitirlo es correcto; HF-148 tiene razón | `p2-groupBy-vacio`: OK |
+| `verificar-claves.py --dir EXP/insumos` | **Claves coherentes** (34 publicadas, 124 citas; salida 0) | `salida-verificar-claves.txt` |
+| Cruce P6 contra el GDD generado | **OK**. Las seis claves que lee ART-071 están en el GDD v2, con 34 `fields`: `grupoSisben`, `nivelSisben`, `fechaDigitacion`, `fechaActualizacionCns`, `codDepartamentoSisben` y `codMunicipioSisben`. También el campo de `recentBy`. Ningún alias está en el GDD, ni le hace falta: los alias son del registro Foundation. Todo `select` resuelve a un `name` o a un alias de ART-071 | `fase2/cruce-p6.txt` |
+| PII | No hay | Los dos JSON contienen solo nombres de campo |
+
+### 8.3 Revisión del generador
+
+- **Correcto.** Es determinista. Exige modo Colombia (`:10`), excluye los campos inyectados (`:20-23`) y deja todo DERIVED implícito (`:24`). Solo escribe `dataType` si no es STRING (`:25-27`), conserva `defaultValue` y `aliases` (`:28-31`) y exige que todo `name` sea de nivel A (`:33-35`). Exige MOST_RECENT_VALUE sin `where` (`:40`), omite el `groupBy` vacío (`:46-47`) y valida el JSON de salida (`:60-62`).
+- **Limitaciones** (P3, ya cubiertas por HF-149):
+  - las plantillas solo se cargan para comprobar el placeholder (`:13-16`, `:19`, `:38`); el contenido no sale de ellas sino del insumo, así que «llenó las plantillas» describe mal lo que hace;
+  - el `assert "//" not in …` (`:62`) fallaría con una `description` legítima que contenga una URL;
+  - no rechaza un `groupBy` no vacío en MOST_RECENT_VALUE en modo Colombia, y el verificador tampoco (AUD-SC-F7);
+  - vive en el scratchpad, que no es un lugar durable.
+
+### 8.4 HF-131: deserialización de `plugin.recentBy`
+
+**Qué hay en el motor (`[P]`, por lectura):**
+- `MostRecentValueConfig` es una case class **interna** de la clase `MostRecentValue` (`MostRecentValue.scala:14`, `:29`). Es la **única** subclase de `PluggableConfiguration` en todo `Motor-Oxigen/`.
+- `fromJsonNode` y `toJsonNode` aparecen solo en `CalculationStateCalculator(.Vle).scala:69-70` (y `:67-68` en la versión Vle), en Curation (`DefaultOxygenCurationProcessor.scala:24`, solo `toJsonNode`) y en Synthesis (`DomainDictionaryInternal.scala:89`, solo `toJsonNode`). No hay ningún otro uso con una clase interna.
+- No hay pruebas de State Calculation: cero archivos Scala de test en el módulo, y ningún fixture usa `plugin`.
+- `ScalaJacksonUtil` y jackson-module-scala no están en el workspace: no se puede verificar aquí.
+
+**Cómo puede fallar:**
+1. **Ruidoso (lo más probable).** Si Jackson no puede instanciar la clase interna, `fromJsonNode(...).get` lanza la excepción en el constructor de `CalculationStateCalculator` (`:47`, `:70`). La etapa falla al arrancar: es *fail fast* y no hay datos erróneos.
+2. **Silencioso (posible, pero especulativo).** Si Jackson crea la instancia sin enlazar `recentBy`, queda el valor por defecto `"asOfPeriod"` (`:29`). En ese caso MOST_RECENT_VALUE toma el evento más reciente de **cualquier** fuente, y un PIN mixto con un evento de otra fuente más nuevo sale con la sección SISBEN en nulos, sin error. Eso es N4.
+3. **`ClassCastException` en ejecución.** Si la búsqueda del tipo (`:68`, `type` exacto) cae a `PluggableConfiguration`, el cast de `getPluginConfiguration` (`CalculationType.scala:26`) a `MostRecentValueConfig` (`MostRecentValue.scala:17`) falla al calcular. No aplica aquí, porque `type` es `"MOST_RECENT_VALUE"`, que coincide con la clave del mapa (`:38-39`).
+
+**Por qué no bloquea ni pide una decisión previa del PO:**
+- el caso 1 se ve al arrancar;
+- el caso 2 lo detecta ART-073 si el caso mixto es discriminante (AUD-SC-07);
+- en este workspace no hay información nueva con la que el PO pueda decidir.
+
+Es `[PM]`, pero como **prueba de entrada en el fork**, antes de ART-073: una corrida mínima con esta sección y un PIN mixto. Si falla, no queda una alternativa solo de configuración con la misma forma. Las salidas posibles son `groupBy [dataSource]`, que convierte la sección en una lista y requiere decisión del PO (`modo-colombia.md:43`), o código (`[A:CQ-006]`). Conviene registrar ese plan B en RG-019 desde ya.
+
+### 8.5 Hallazgos
+
+| ID | Clasificación | Severidad | Evidencia | Corrección |
+|---|---|---|---|---|
+| AUD-SC-07 | Prueba no discriminante (ingesta) | P2 | El caso mixto de ART-073 («PIN mixto (evento SISBEN más reciente por fechaActualizacionCns)», `estado-ingesta.json:810`) no exige que el evento de otra fuente sea **más nuevo** (mayor `asOfPeriod`) que el de SISBEN. Sin eso, una caída silenciosa de `recentBy` a `asOfPeriod` (§8.4, caso 2) daría el mismo resultado y pasaría la prueba | Precisar el caso: «PIN con un evento SISBEN y un evento de otra fuente con `asOfPeriod` posterior: la sección muestra los valores de SISBEN». Ponerlo como prueba de entrada HF-131 antes del resto de ART-073, con el plan B en RG-019 (`:2172`) |
+| AUD-SC-08 | Trazabilidad (ingesta) | P2 | La «lista del fork de 9 puntos» del generador (`registro-interacciones.md:537`) no quedó en ningún archivo del expediente, y el insumo trae 11 (`yaml-skill-statecalc.yaml:191-202`). No se puede saber cuáles dos faltan. La skill la entrega «en la respuesta de texto» (`SKILL.md:40`) | Persistir la lista junto a la propuesta, o en la prevalidación de ART-072, con los 11 puntos del insumo: incluidos la deserialización (`:193`), los nombres existentes con la excepción HF-130 (`:194`) y la prueba de ART-073 (`:201`). Si la skill la entrega solo como texto, el Orquestador la copia al expediente |
+| AUD-SC-F7 | Framework (verificador) | P2 | En modo Colombia, `groupBy [dataSource]` en MOST_RECENT_VALUE sin decisión del PO da OK (caso `n6`), aunque convierte la sección en una lista (`CalculationStateCalculator.scala:123-143`; `modo-colombia.md:24`, `:43`). Es lo que la plantilla induce (HF-148) | Además de HF-148: en modo Colombia, un `groupBy` no vacío en MOST_RECENT_VALUE es hallazgo, salvo que `decisiones_po` lo declare |
+| AUD-SC-F8 | Framework (generador) | P3 | §8.3: las plantillas no se usan de verdad, el `assert` del `//` es frágil y el script vive en el scratchpad | Sumarlo a HF-149: un generador versionado en la skill que aplique las reglas de las plantillas y falle con mensajes claros |
