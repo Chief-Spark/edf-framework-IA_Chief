@@ -173,3 +173,117 @@ Para aprobar ART-050 basta una v1.0.1 que corrija AUD-P-01. Conviene incluir tam
   - framework: SKP, MAT, TPL, ST11 §2, §6; steering `05` §3, `06` §2.2, §3; `R03` §3e;
   - motor: `PIN/engines/SparkPinner.scala`, `PIN/util/PinningIOUtils.scala`, `PIN/util/IdentityMatcher.scala`.
 - **Lo que no hice:** no corregí nada ni escribí fuera de este informe y de `SCR`. No usé git, mvn, java ni PowerShell.
+
+## 6. Re-auditoría por diferencia (framework 1.9.23)
+
+| Campo | Valor |
+|---|---|
+| Fecha | 2026-11-29 |
+| Framework | EDF/Oxygen 1.9.23 (`VERSION`). HF-125, HF-126 y HF-127 (AUD-P-08, -09, -10) están aplicados (`CHANGELOG.md:38-49`) |
+| Objeto 1 | ART-050 `INS` v1.1.0, sha256 `e8f79eee0b93b970f6fe2980d99719332abd4545093ade7b63c6fd3656f922b3` (recalculado: coincide) |
+| Objeto 2 | ART-034 `CON` v1.1.1, sha256 `4d1cac10c64d3b3aae70988542163c25a6132d23be16b0be1eaeb7c299e336c1` (recalculado: coincide). Revisión §3d-bis de la v1.1.0 aprobada en APR-015 (`8ca943ac…`) |
+| Cómo obtuve la diferencia | Sin git. Reconstruí la versión anterior desde la versión nueva y lo que leí en §1-§5 de este informe (`SCR/ins100/rev.py`; `SCR/con110/`). Las dos reconstrucciones dan exactamente el hash anterior: `bacac322…` para ART-050 y `8ca943ac…` para ART-034. Por eso la lista de cambios de abajo está completa |
+
+### 6.1 ART-050 v1.0.0 → v1.1.0
+
+**Dictamen: APROBADO.** No tiene P0 ni P1. Los seis hallazgos (AUD-P-01 a AUD-P-06) quedan cerrados. Queda un P2 nuevo (AUD-P-11), que no bloquea. ART-050 nunca se aprobó (`estado_artefacto: prevalidado`): esta versión es una corrección previa a la aprobación y no necesita §3c ni §3d-bis.
+
+**Cambios.** Solo cambian estas líneas de la v1.1.0; todo lo demás es idéntico:
+- `INS:9` y `INS:13-17`: cabecera y registro de cambios;
+- `INS:23`: versión;
+- `INS:77`, `:94`, `:99`, `:103`, `:111`, `:116`;
+- `INS:140-141`, `:151`;
+- `INS:181`, `:184-186`.
+
+No cambia ningún valor, ninguna clave ni ningún atributo.
+
+| Hallazgo | Cierre | Evidencia |
+|---|---|---|
+| AUD-P-01 (P1) | **Cerrado** | En `INS:186`, el mecanismo va `[P]` (oxygen-core `[A:oxygen-core]`, RG-004) y solo la decisión va `[C]` («no se heredan», `SKP` HF-58). En `INS:140-141` se separan el `[C]` de la regla y el `[P]` de la consecuencia (RG-004). Coincide con `TPL:79` y CON:34 |
+| AUD-P-02 | **Cerrado** | Llevan «[P] verificación diferida (RG-004)» `INS:94`, `:103` y `:111`. Llevan `[PM] (RG-004)` las consecuencias de `INS:99`, `:116`, `:181` y `:184`. Es la regla de HF-125 (`CHANGELOG.md:39-44`) |
+| AUD-P-03 | **Cerrado** | `INS:185` cita `SparkPinner.scala:409, :979-985` (comprobado en `PIN/engines/SparkPinner.scala`). Además pasa a `[P]`, como lectura de la copia sin ejecutar, con la versión del fork en RG-004 y la decisión de no escribir en `[C]` (HF-57). Va más allá de lo que pedí y coincide con HF-125 |
+| AUD-P-04 | **Cerrado** | `INS:151` nombra el conf `inner` (el que pinea SISBEN) y el de migración, con su FQCN `…bureau.colombia.pinning.custommatch.ColombiaIdentityMatcher` (BRF:48-57). El bloque lo copia literal (`SCR/r2/bloque.conf:40-45`) |
+| AUD-P-05 | **Cerrado** | `INS:77` cita «steering 11 §6 #6 (OQ-TR-6) resuelto para SISBEN … HF-126». Con 1.9.23, `SKP:30` y `ST11:129` ya no detienen a SISBEN |
+| AUD-P-06 | **Cerrado** | `INS:9` agrega «PA-008 (SUP-APR-04)» y «RG-015» |
+
+**Verificaciones (todas en 1.9.23)**
+
+| # | Comando | Resultado |
+|---|---|---|
+| R1 | `python3 tools/verificar-insumo-pinning.py --dir EXP/insumos` (con el control de marcadores de HF-125) | `RESULTADO: insumo de Pinning OK.` (rc 0) |
+| R2 | Control negativo: el mismo verificador sobre la v1.0.0 reconstruida (`SCR/ins100`) | 2 errores HF-125: `comportamientos_fail_silent[2]` y `[3]` en `[C]` (rc 1). El verificador sí detecta AUD-P-01 |
+| R3 | `render_bloque_colombia.py --insumo INS --contrato CON --out SCR/r2/bloque.conf` y `--verificar SCR/r2/bloque.conf --insumo INS --dir-propuesta SCR/r2` | `OK` y `BLOQUE OK (modo Colombia)` (rc 0) |
+| R4 | Diferencia del bloque frente al de §3.1 | Cambian solo comentarios: la cabecera (versión 1.1.0 y sha256 `e8f79eee…`) y la línea de estado de `identityMatcher` (`:40-45`, AUD-P-04). Quedan 0 líneas activas y las mismas 13 `VERIFICAR` |
+| R5 | `python3 tools/verificar-claves.py --dir EXP/insumos` | `RESULTADO: claves coherentes.` |
+| R6 | Revisión manual de lo que pediste en el encargo original (escrituras, `reusePin`, RG-004, PA-009, PII) | Sin cambios frente a §3.2: V1-V7, V11 y V12 siguen cumpliendo; V8 y V9 ahora cumplen |
+
+**Hallazgo nuevo**
+
+#### AUD-P-11 · P2 · Insumo · `marcado_heredado` y la precondición RG-004 conservan el texto anterior a HF-125
+
+- **Evidencia:**
+  - `INS:62` repite la nota antigua de la cabecera, sin la frase de HF-125. La plantilla nueva sí la trae (`.kiro/skills/edf-analisis/assets/templates/_cabecera-yaml-skill.yaml.tpl:37`).
+  - `INS:56` («Todo hecho que dependa de ello va [PM]») es más amplio que la regla con la que el propio insumo marca ahora `INS:94`, `:103` y `:111`: `[P]` para el comportamiento leído en código y `[PM]` para lo que se confirma en el fork.
+  - Ningún valor ni marcador de un hecho cambia.
+- **Corrección:** en la próxima versión, copiar la nota de la plantilla en `INS:62`. En `INS:56`, decir «el comportamiento leído es `[P]` (RG-004); lo que debe confirmarse en el fork, `[PM]` (RG-004)».
+
+### 6.2 ART-034 v1.1.0 → v1.1.1 (§3d-bis por AUD-P-07)
+
+**Cambios.** Son exactamente cinco (reconstrucción exacta, `SCR/con110/`):
+- `CON:6`: versión;
+- `CON:8`: fila nueva del registro de cambios;
+- `CON:10` y `CON:73`: la cita a `source-spec-curation.yaml` pasa de v1.0.0 a v1.1.0;
+- `CON:68`: el pendiente #3 pasa de `[A:PA-009]` a `[PM]` (RG-017; SUP-APR-05 `[P]`, PA-009 resuelta).
+
+AUD-P-07 queda **cerrado**.
+
+| Condición (`R03` §3d-bis) | Dictamen | Evidencia |
+|---|---|---|
+| **(a)** Ningún valor desplegable cambia | **Cumple** | ART-034 no alimenta a ningún generador de Curation; solo lo leen `verificar-claves.py`, `verificar-insumo-pinning.py` y `render_bloque_colombia.py --contrato`, para cruzar las claves. El bloque generado con la v1.1.0 de CON (`SCR/con110/bloque.conf`) y con la v1.1.1 (`SCR/r2/bloque.conf`) es idéntico byte a byte. `verificar-claves` da coherentes con las dos. Las filas de §1-§4 no cambian |
+| **(b)** Solo cambian citas o metadatos | **Cumple** | La versión y el registro de cambios son metadatos; la versión del source-spec es una cita. La celda del pendiente #3 cambia citas (RG-017, SUP-APR-05, PA-009) y un marcador, que se analiza en (c) |
+| **(c)** Ningún marcador de un hecho cambia | **Cumple, por la excepción de HF-83** | El marcador nuevo no toma ninguna decisión: copia el estado que el expediente ya registró para ese hecho. PA-009 está `resuelta` (BIT-0168) con «verificación diferida (§3e) … queda [PM], nunca [C]», y RG-017 (alto, abierto) es el riesgo §3e de ese mismo hecho. La decisión (BDIIREGI queda fuera del alcance de Pinning de SISBEN) conserva su marcador `[P]` SUP-APR-05, que CON:68 mantiene. **Condición:** la justificación de la re-aprobación debe nombrar RG-017 (y PA-009, BIT-0168) y decir que la decisión sigue `[P]` |
+| **(d)** No se ganan ni se pierden dependencias de preguntas abiertas ni de riesgos | **Cumple. No corresponde §3c** | Ver el razonamiento abajo |
+
+**Por qué (d) se cumple.**
+
+1. **No se pierde ninguna dependencia de una pregunta abierta.** PA-009 dejó de estar abierta a las 14:39:36, por SUP-APR-05. Desde entonces, el `[A:PA-009]` de la v1.1.0 era una cita vencida (por eso AUD-P-07 la clasificó como cita y marcador), no una dependencia viva. El insumo no la soltó: la cerró el expediente.
+2. **RG-017 no es una dependencia nueva: es la misma dependencia, registrada de otra forma.** Al resolver PA-009 por verificación diferida, la regla 3 de `R03` §3e abrió RG-017 para el mismo hecho (BDIIREGI/RNEC). El cambio de pregunta a riesgo lo hizo el expediente, no esta revisión.
+3. **Ninguna etapa gana ni pierde un bloqueo.**
+   - RG-017 tiene `etapa_afectada: pinning`. Bloquea la integración al fork y la certificación de `pinning` y de las etapas que consumen su salida, con independencia de que ART-034 lo cite, porque ya lo cita ART-050 (`INS:49`, `:57-59`, `:165`).
+   - No alcanza a `curation_flow` ni a `curation_stock`, que están antes en el flujo.
+   - Por eso la regla de (d) no detecta ningún cambio en lo que el insumo bloquea o desbloquea, y §3c (suspender la transición y re-aprobar en cascada) no tiene objeto. Es justo lo que §3d-bis quiere evitar (HF-80).
+
+**Condiciones para registrarlo como §3d-bis:**
+- marcador literal «revisión no sustantiva (§3d-bis)» en `condiciones`;
+- (a)-(d) citadas en `justificacion`, con el razonamiento de (d);
+- mismo riesgo que APR-015 (`alto`);
+- lo decide el aprobador de la etapa;
+- evento `correccion` que cite APR-015;
+- RG-017 no se extiende a `curation_flow` ni a `curation_stock` en ninguna condición.
+
+Si el aprobador leyera (d) al pie de la letra (cualquier RG nuevo citado cuenta como dependencia ganada), correspondería §3c. A mi juicio esa lectura no la sostiene el propósito de la regla, y lo dejo como AUD-P-13.
+
+### 6.3 Hallazgos de framework (re-auditoría)
+
+#### AUD-P-12 · P2 · Framework · El control de HF-125 no cubre `instruccion_generacion`
+
+- **Evidencia:** HF-125 revisa los `[C]` de `comportamiento_del_motor_a_tener_en_cuenta` y de `modo_colombia.umbral_y_matcher_determinista` (`CHANGELOG.md:44`). Hice una prueba negativa en `SCR/neg2/`: puse la v1.1.0 con el `advertencia_consecuencia` y el `estado: "[C]"` de la v1.0.0 (la segunda mitad de AUD-P-01). El verificador da `RESULTADO: insumo de Pinning OK.`
+- **Corrección (framework):** extender el control a `instruccion_generacion.contenido_a_escribir` (`advertencia_consecuencia` y `estado`), con la misma regla: un `[C]` sin ID de decisión ni § es error.
+
+#### AUD-P-13 · P2 · Framework · §3d-bis (d) no dice qué hacer cuando una dependencia cambia de forma
+
+- **Evidencia:** `R03` §3d-bis (d) es literal: «no gana ni pierde dependencias de preguntas abiertas ni de riesgos». No tiene una excepción como la de HF-83 para (c). Por eso el caso de ART-034 v1.1.1 (pregunta resuelta por §3e que se convierte en un riesgo del mismo hecho) admite dos lecturas, y es la duda que planteó el analista.
+- **Corrección (framework):** agregar a (d) que no cuenta como ganar o perder una dependencia reemplazar la cita de una pregunta ya resuelta por la del riesgo que el expediente abrió para ese mismo hecho (`R03` §3e regla 3). Debe cumplirse que ninguna etapa gane ni pierda un bloqueo, y que la justificación nombre los dos IDs.
+
+### 6.4 Resumen
+
+| Objeto | Dictamen | P0 / P1 | P2 |
+|---|---|---|---|
+| ART-050 v1.1.0 | **APROBADO** | — (AUD-P-01 cerrado) | AUD-P-11 (nuevo, no bloquea) |
+| ART-034 v1.1.1 | **§3d-bis procede**: (a)-(d) se cumplen; no corresponde §3c | — | — |
+| Framework | — | — | AUD-P-12, AUD-P-13 |
+
+**Trazabilidad.**
+- **Comandos:** R1-R5, más las reconstrucciones y las pruebas negativas en `SCR/ins100/`, `SCR/con110/`, `SCR/neg/` y `SCR/neg2/`.
+- **Archivos leídos:** INS v1.1.0, CON v1.1.1, `CHANGELOG.md`, `SKP:30`, `ST11:45`, `:129`, `MAT:8-25`, `:42`, la plantilla de cabecera, `R03` §3c y §3d-bis, `estado-ingesta.json` (APR-015, APR-016, APR-019, PA-009, RG-017, ART-034 y ART-050) y `hallazgos-framework.md:50-52`.
+- **Lo que no hice:** no usé git, mvn, java ni PowerShell. No corregí nada ni escribí fuera de este informe y de `SCR`.

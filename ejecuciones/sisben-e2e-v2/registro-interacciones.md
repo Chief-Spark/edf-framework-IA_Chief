@@ -430,8 +430,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:37:49-05:00
 - **Pedido:** Re-auditoría por diferencia.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-050 v1.1.0 APROBADO, sin P0/P1 (§6): AUD-P-01..06 cerrados; verificar-insumo-pinning OK (y detecta AUD-P-01 en la v1.0.0); bloque OK con 0 líneas activas. AUD-P-11 (P2: textos previos a HF-125). ART-034 v1.1.1: procede §3d-bis, (a)-(d) cumplen ((c) por HF-83; (d) RG-017 es el mismo hecho de PA-009, no una dependencia nueva). Framework: AUD-P-12, AUD-P-13.
+- **Decisión:** HF-138, HF-139; consulta consolidada al aprobador (ART-034, Stock, ART-050, ART-060, ART-070 y transiciones).
 - **Bitácora:** —
 
 ## INT-055 · Auditor (edf-synthesis) · re-auditoría ART-060 · `synthesis`
@@ -456,4 +456,12 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Pedido:** Re-auditoría por diferencia.
 - **Respuesta:** ART-040 APROBADO por referencia a ART-031/ART-032 con evidencia diferida (§9): selección por lineage.fileName confirmada (SparkCurator.scala:269-276); NonFatal capturado y el motor descarta el evento (:277-284); lambdaSync no afecta. RG-020 reducido no cerrado (AUD-C-19: LinkageError o clase ausente tumban el job). Evidencia a pedir: DAG collection-stock compartido con SISBEN y otra fuente, evento ilegible, compilación y flow, reversión probada. Nuevo AUD-C-20 (P2: spec §14 da rutas propias y ART-034 marca [C] la ruta de entrada a Pinning).
 - **Decisión:** ART-040 prevalidado; RG-020 con AUD-C-19; AUD-C-20 al dueño de la spec y como [PM] en la próxima versión de ART-034; aprobación de curation_stock al aprobador.
+- **Bitácora:** —
+
+## INT-058 · Aprobador simulado SIM-DEV-01 / SIM-PO-01 (v2) · `curation_stock`
+
+- **Cuándo:** 2026-11-29T16:42:03-05:00
+- **Pedido:** Consulta 13: ART-034 v1.1.1 (§3d-bis); Stock (ART-040, transición, etapa diferida); ART-050 y transición a pinning; ART-060; ART-070 (N4, PO).
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
 - **Bitácora:** —
