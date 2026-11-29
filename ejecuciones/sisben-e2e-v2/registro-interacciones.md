@@ -510,6 +510,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:53:13-05:00
 - **Pedido:** Generar ART-061 (entradas del GDD) y ART-062 (bloque de verificación) desde ART-060 v1.1.0.
+- **Respuesta:** ART-061 domaindictionary.json (65d9e32a…): 34 fields LFP sin handler, iguales a las 34 claves de ART-030; ART-062 consistency-application-block.sisben.conf (2606f789…): 0 líneas activas, 15 VERIFICAR (HF-133). Verificador OK, verificar-claves coherente, cruce HF-132 sobre el archivo generado, reproducible, control negativo rechazado. Supuesto: domain «sisben». Defectos: --help de verificar-claves, HF-132 contra el insumo, versión 1.9.0 en verificar-artefactos-etapa, Synthesis sin generador.
+- **Decisión:** ART-061 y ART-062 prevalidados; HF-143..HF-146; auditoría de la generación.
+- **Bitácora:** —
+
+## INT-065 · Auditor (edf-synthesis) · generación · `synthesis`
+
+- **Cuándo:** 2026-11-29T16:55:45-05:00
+- **Pedido:** Auditar ART-061 y ART-062 generados desde ART-060 v1.1.0.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

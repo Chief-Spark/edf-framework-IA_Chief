@@ -65,6 +65,10 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-140 (Orquestador, BIT-0224) | orquestador | P3. Una etapa con dos dependencias (pinning ← curation_flow + curation_stock) necesita una aprobación de transición por arista: la regla 7a exige que el `ref_aprobacion` de cada etapa previa sea una transición desde ella. Una sola decisión queda registrada dos veces (APR-027 y APR-028); el prompt 02/03 no lo documenta | `validar-expediente.py` regla 7a; prompts 02 y 03 | pendiente | pendiente |
 | HF-141 (INT-060) | pinning | P3. `render_bloque_colombia.py` solo ajusta a 78 columnas los huecos de párrafo; los huecos dentro de una línea quedan largos (estético) | `render_bloque_colombia.py:261`; plantilla `:27, 31, 46` | pendiente | pendiente |
 | HF-142 (INT-060) | pinning | P3. Cita distinta de la misma pieza: `SKILL.md` cita `PinningIOUtils.scala:23-31` y el contrato `:23-30` | `edf-pinning/SKILL.md` | pendiente | pendiente |
+| HF-143 (INT-064) | tools | P3. `verificar-claves.py` no admite `--help`: lo toma como id de ingesta (rc 2) | `tools/verificar-claves.py:408-415` | pendiente | pendiente |
+| HF-144 (INT-064) | tools | P2. El cruce HF-132 se hace contra el GDD del insumo de Synthesis, no contra el `domaindictionary.json` generado (ART-061) | `tools/verificar-claves.py:429-434` | pendiente | pendiente |
+| HF-145 (INT-064) | tools | P3. `verificar-artefactos-etapa.py` dice «1.9.0» en la cabecera y en el mensaje | `tools/verificar-artefactos-etapa.py:2, 574` | pendiente | pendiente |
+| HF-146 (INT-064) | synthesis | P2. La skill no trae generador y `SKILL.md` no fija el nombre del archivo de ART-062: cada generación llena las plantillas a mano o con un script propio | `edf-synthesis/SKILL.md` | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 
