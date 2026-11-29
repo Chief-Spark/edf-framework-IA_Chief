@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.19 — 2026-11-29
+
+- `edf-validation/scripts/render_templates.py`: el bloque `insumo` del manifiesto guarda una ruta portable (`insumos/<archivo>` o solo el nombre), no la ruta tal como se escribió; así no queda ninguna ruta absoluta del entorno en la salida (checklist, nota d1) y el sha256 del manifiesto no depende de cómo se invocó el generador (HF-108, corrida E2E v2 SISBEN). Prueba: `test_correcciones_1918.py::test_hf108_*`.
+
 ## 1.9.18 — 2026-11-29
 
 Lote de la auditoría de Validation de la corrida E2E SISBEN v2 (`ejecuciones/sisben-e2e-v2/auditorias/validation.md`, AUD-V-02, -05, -06, -08, -09) y del Orquestador (BIT-0053/0054): HF-101 a HF-106. No se tocaron `ejecuciones/` ni `Motor-Oxigen/`.

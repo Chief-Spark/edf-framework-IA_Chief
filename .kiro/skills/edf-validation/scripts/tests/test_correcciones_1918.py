@@ -122,6 +122,16 @@ def test_hf105_manifest_registra_el_insumo(spec, tmp_path):
     ruta.write_bytes(SPEC_PATH.read_bytes())
     assert rt.main(["--spec", str(ruta), "--out", str(tmp_path / "out")]) == 0
     manifest = json.loads((tmp_path / "out" / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["insumo"] == {"ruta": ruta.as_posix(), "sha256": hashlib.sha256(ruta.read_bytes()).hexdigest()}
+    assert manifest["insumo"] == {"ruta": rt._ruta_portable_insumo(ruta), "sha256": hashlib.sha256(ruta.read_bytes()).hexdigest()}
     sin = rt.render_all(spec, tmp_path / "otro")                            # sin insumo (API): sin la clave
     assert "insumo" not in sin
+
+
+def test_hf108_ruta_del_insumo_sin_parte_del_entorno():
+    """HF-108: la ruta del insumo en el manifiesto no depende del entorno ni de cómo se escribió."""
+    from pathlib import Path as _P
+    assert rt._ruta_portable_insumo(_P("/home/x/ej/expedientes/f/insumos/source-spec-validation.yaml")) == \
+        "insumos/source-spec-validation.yaml"
+    assert rt._ruta_portable_insumo(_P("expedientes/f/insumos/source-spec-validation.yaml")) == \
+        "insumos/source-spec-validation.yaml"
+    assert rt._ruta_portable_insumo(_P("/tmp/otro/spec.yaml")) == "spec.yaml"

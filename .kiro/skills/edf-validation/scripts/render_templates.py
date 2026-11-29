@@ -1172,6 +1172,19 @@ def _rel(out: Path, path: Path) -> str:
     return path.relative_to(out).as_posix()
 
 
+def _ruta_portable_insumo(ruta: Path) -> str:
+    """HF-108: ruta del insumo sin la parte propia del entorno (sin rutas absolutas en la salida, nota d1).
+
+    Si la ruta pasa por una carpeta `insumos/` (expediente), se guarda desde ahí (`insumos/<archivo>`);
+    si no, solo el nombre del archivo. Así el sha256 del manifiesto no depende de cómo se escribió la ruta.
+    """
+    partes = ruta.as_posix().split("/")
+    if "insumos" in partes:
+        i = len(partes) - 1 - partes[::-1].index("insumos")
+        return "/".join(partes[i:])
+    return ruta.name
+
+
 def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR, insumo: Path | None = None) -> dict:
     """Genera todo o nada (AC-22).
 
@@ -1236,7 +1249,7 @@ def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR, insum
     if resueltos:
         manifest["supuestos_resueltos"] = [{"id": i, "fuente": resueltos[i]} for i in sorted(resueltos)]
     if insumo is not None:
-        manifest["insumo"] = {"ruta": Path(insumo).as_posix(),
+        manifest["insumo"] = {"ruta": _ruta_portable_insumo(Path(insumo)),
                               "sha256": hashlib.sha256(Path(insumo).read_bytes()).hexdigest()}
     manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
     forbidden = scan_forbidden(manifest_text)
