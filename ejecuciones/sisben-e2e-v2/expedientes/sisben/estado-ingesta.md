@@ -1,6 +1,6 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T13:16:01-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T13:20:13-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
@@ -9,7 +9,7 @@
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 90 eventos, último BIT-0090 |
+| Bitácora | 94 eventos, último BIT-0094 |
 
 ## Etapas
 
@@ -38,7 +38,7 @@
 | validation | ART-013 | SISBENValidationProcessorSpec + fixture y catalogos sinteticos + codigos-error-<fuente>.csv | `aprobado` | sha256:143e90a3433b |
 | validation | ART-014 | HOCON aditivo: validation-configs-<fuente>.conf, lookups-<fuente>.conf | `aprobado` | sha256:189a7f050511 |
 | validation | ART-015 | manifest.json | `aprobado` | sha256:a8acf157b69d |
-| acceptance | ART-020 | insumo: source-spec-acceptance.yaml (edf-analisis) | `ausente` | — |
+| acceptance | ART-020 | insumo: source-spec-acceptance.yaml (edf-analisis) | `prevalidado` | — |
 | acceptance | ART-021 | bloque HOCON de la ingesta (fileActions, recordAcceptance; umbral 0.90 parametrizable) | `ausente` | — |
 | acceptance | ART-022 | condiciones con nombre (fileConditions[]) | `ausente` | — |
 | acceptance | ART-023 | AcceptanceExpressionsSpec + fixture de eventos validados sinteticos | `ausente` | — |
@@ -88,6 +88,7 @@
 - PA-011 (resuelta, no bloqueante): Archivo sin marca de tiempo (SISBEN_EXPERIAN_202601.txt): no cumple el filePattern de spec §2, el motor no lo procesa ni emite ERR_024 y queda en prepared/; HU R-01 y §5.1 se contradicen. ¿(a) se amplía el filePattern para que el processor lo rechace con ERR_024, o (b) se reescribe el escenario de HU §5.1?
 - PA-012 (abierta, no bloqueante): Contador «REGISTROS MENORES DE EDAD» (HU §5.1, spec §5 RF-02 y §14): el motor descarta las filas filtradas sin contarlas y ningún artefacto lo produce. ¿De dónde sale el contador: reporting estándar con un indicador «filtrados» (menores + líneas vacías), una separación definida por la spec, o una extensión del motor?
 - PA-013 (abierta, no bloqueante): Con el filePattern ampliado (D-05), un archivo QP_SISBEN_EXPERIAN_AAAAMM.txt (si QP usara ese nombre) se seleccionaría como SISBEN y se rechazaría con ERR_024. ¿Cuál es el nombre de los archivos de QP, o se ancla el patrón a la ruta de entrada de spec §14?
+- PA-014 (abierta, bloqueante): Un delta sin novedades (o con todas sus filas filtradas) llega como errorInEmptyFileBody (SparkValidator.scala:615-627). ¿Se rechaza el archivo (a), o se acepta vacío agregando isEmptyBodyFile a accept (b)? HU R-22 y spec RQ-03 no definen el FQS sin registros; cambia accept, que se despliega.
 
 ## Riesgos
 
@@ -105,3 +106,4 @@
 | RG-010 | alto | synthesis | abierto | subscriberBlockStatus = NO_BLOQUEADO constante (spec §10.1) con LFP (§12): un delta posterior podría revertir un bloqueo de QP, incluso permanente, según dónde aplique QP el bloqueo |
 | RG-011 | medio | validation | abierto | Contador «REGISTROS MENORES DE EDAD» sin fuente exacta en el reporting estándar: el motor no distingue menores de líneas vacías (PA-012) |
 | RG-012 | alto | validation | abierto | Evidencia diferida de validation: aprobada sin ejecución de pipeline (observada null) |
+| RG-013 | medio | acceptance | abierto | Con carga delta, un mes sin novedades daría un rechazo de archivo en falso que se reportaría al DNP |

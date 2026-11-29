@@ -1,0 +1,302 @@
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# Insumo de la etapa Acceptance · ingesta `sisben` · lo consume `edf-acceptance`
+# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.0.0 · fecha 2026-11-29
+# Fuentes: fuentes/hu-sisben.md 1.0.3 (§2, R-02, R-16, R-19 a R-22, §5.1, §5.2, §6 fila Acceptance);
+#          fuentes/spec-sisben.md 1.0.3 (§1, §2, §5, §6, §7 RQ-01 a RQ-05, §8, §10.3, §15; Anexo A `handoff_acceptance`);
+#          insumos/source-spec-validation.yaml v1.2.0 (contrato de entrada IN-05; D-05).
+#          La spec no trae un anexo para Acceptance: no hay líneas que se aparten de un anexo.
+# Esquema: .kiro/skills/edf-acceptance/assets/schema/source-spec.schema.yaml. El ejemplo SISBEN de la skill es solo
+#   forma: ningún valor se copió de él (condición, reasonCode, rutas, fixture y supuestos son propios).
+#
+# Leyenda de marcadores (steering 05 §3): [C] confirmado · [P] propuesto (por un agente, sin aprobación) ·
+#   [A:<ID>] abierto · [PM] pendiente-manual (el equipo lo completa a mano) · [S] superado.
+#
+# Desviaciones respecto de las fuentes:
+#   D-A01 archivo.filePattern = el de Validation v1.2.0 (D-05): `.*SISBEN_EXPERIAN_\d{6}(\.\d{14}[+-]\d{4})?\.(txt|TXT)`,
+#         en lugar del de spec §2. Causa: APR-006 condición 2 (AUD-V-12 / HF-107). Acceptance busca la configuración
+#         con la ruta del directorio validado sin extensión (SparkAcceptor.scala:131); en un marcador quita dos
+#         extensiones (`.<datasetId>` y `.errorIn…`, SparkAcceptor.scala:152-157). El marcador errorInFileName de
+#         `SISBEN_EXPERIAN_202601.txt` queda como `…/SISBEN_EXPERIAN_202601.txt`: con el patrón de spec §2 no
+#         encontraría configuración y no llegaría a rejected/files (SparkAcceptor.scala:544-555). Spec §2 RA-01 y
+#         HU §5.1 piden ese rechazo. Mismo prefijo `SISBEN_EXPERIAN_` que el Anexo A; PA-013 aplica también aquí.
+#
+# Valores que las fuentes no fijan (supuestos SUP-T2-001..003, con dueño en la entrega al Orquestador):
+#   SUP-T2-001 [A:PA-014] rechazo_automatico.aceptar_cuerpo_vacio: false. Un delta sin novedades, o con todas sus filas
+#              filtradas (menores), llega como errorInEmptyFileBody (SparkValidator.scala:615-627) y se rechaza.
+#   SUP-T2-002 [P] condición FQS_BAJO_UMBRAL_SISBEN y reasonCode SISBEN_ACC_001 (convención; 14 caracteres como los
+#              códigos de spec §8). [PM] el ingeniero comprueba que no existen ya en el fileConditions[] global.
+#   SUP-T2-003 [P] customReasonForAutomaticRejectionEnabled: false, el valor por defecto del motor (SparkAcceptor.scala:166):
+#              un marcador se rechaza con su nombre como motivo, sin reasonCode propio (spec RQ-05 no pide uno).
+# Supuestos de la skill declarados en `supuestos`: S-ACC-01, S-ACC-04, S-ACC-05.
+#
+# tipo_carga: delta [C] (contexto-ingesta.md §1; spec §10.3; HF-89/90): sin inferDelete ni borrado explícito.
+# DATOS SINTÉTICOS: todo directorio, datasetId, fecha, documento e id del `fixture` es sintético; el archivo 910001
+#   reproduce la muestra sintética de spec §15 (spec-sisben.md, cabecera «Datos»). eventId con prefijo SINT-.
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+schema_version: "0.1.0"
+version_skill: "0.1.0"
+etapa: acceptance
+Fuente: SISBEN
+fuente: sisben
+
+tipo_carga: delta                # [C] contexto-ingesta.md §1; spec §1, §2, §10.3; HU R-02 (HF-89/90)
+
+identidad:                       # [C] spec §1
+  data_source: DNP
+  subscriber: "999722"
+  event_type: 30
+  zona_horaria: America/Bogota
+
+rutas_destino:                   # [P] convención de la skill: solo el inner, aditivo (edf-acceptance SKILL.md, guardrail 1)
+  hocon: env/application-conf/innersource/acceptance-common-application-inner.conf
+  raiz_tests: src/test/scala/com/experian/edf/oxygen/acceptance/source/sisben/
+  recursos_tests: src/test/resources/sisben/
+  paquete_tests: com.experian.edf.oxygen.acceptance.source.sisben
+
+# IN-01 · [C] D-A01 (ver cabecera). Claves `ruta_*`: rutas de validated/ (spec §14) con el recorte de extensión del
+# motor (HF-44). Prefijos RT_/EP_: Validation los rechaza por nombre (HU R-02) y el marcador debe encontrar configuración.
+archivo:
+  convencion: "SISBEN_EXPERIAN_AAAAMM.yyyyMMddHHmmss±ZZZZ.txt (txt o TXT); el marcador errorInFileName puede traer el nombre sin marca de tiempo"
+  filePattern: '.*SISBEN_EXPERIAN_\d{6}(\.\d{14}[+-]\d{4})?\.(txt|TXT)'
+  estado: cerrado
+  claves_de_prueba:
+    - {clave: ruta_validada, valor: "s3://colombia-data/sisben/validation/validated/SISBEN_EXPERIAN_202601.20260205093000-0500.txt.910001", debe_coincidir: true}
+    - {clave: ruta_validada_mayusculas, valor: "s3://colombia-data/sisben/validation/validated/SISBEN_EXPERIAN_202601.20260205093000-0500.TXT.910007", debe_coincidir: true}
+    - {clave: ruta_marcador_header, valor: "s3://colombia-data/sisben/validation/validated/SISBEN_EXPERIAN_202601.20260208093000-0500.txt.errorInHeader.910005", debe_coincidir: true}
+    - {clave: ruta_marcador_sin_marca_de_tiempo, valor: "s3://colombia-data/sisben/validation/validated/SISBEN_EXPERIAN_202601.txt.errorInFileName.910004", debe_coincidir: true}   # HF-107 / APR-006 c2
+    - {clave: ruta_marcador_prefijo_rt, valor: "s3://colombia-data/sisben/validation/validated/RT_SISBEN_EXPERIAN_202601.20260205093000-0500.txt.errorInFileName.910008", debe_coincidir: true}
+    - {clave: ruta_marcador_cuerpo_vacio, valor: "s3://colombia-data/sisben/validation/validated/SISBEN_EXPERIAN_202601.20260209093000-0500.txt.errorInEmptyFileBody.910006", debe_coincidir: true}
+    - {clave: lineage_fileName, valor: "SISBEN_EXPERIAN_202601.20260205093000-0500.txt", debe_coincidir: true}
+    - {clave: lineage_fileName_sin_marca_de_tiempo, valor: "SISBEN_EXPERIAN_202601.txt", debe_coincidir: true}
+    - {clave: ruta_otra_fuente, valor: "s3://colombia-data/otra/validation/validated/OTRA_FUENTE_202601.20260205093000-0500.txt.910009", debe_coincidir: false}
+    - {clave: ruta_otra_extension, valor: "s3://colombia-data/sisben/validation/validated/SISBEN_EXPERIAN_202601.20260205093000-0500.csv.910010", debe_coincidir: false}
+
+# IN-02 · [C] HU R-21, R-22; spec RQ-02, RQ-03. Umbral parametrizable (cambiarlo es N3).
+calidad:
+  quality_score: RQS
+  agregacion: average
+  umbral: "0.90"
+  estado: cerrado
+
+# IN-03 · nombre y reasonCode [P] SUP-T2-002; expresión [C] spec RQ-03.
+condiciones:
+  - nombre: FQS_BAJO_UMBRAL_SISBEN
+    expresion: 'average("qs.RQS") < 0.90'
+    reasonCode: SISBEN_ACC_001
+    isLogged: true
+    estado: inferido
+
+# ACC-TPL-01 · [C] spec RQ-03 (accept y reject complementarios, una escala). reject en sintaxis nueva.
+fileActions:
+  reject: anyOf(FQS_BAJO_UMBRAL_SISBEN)
+  accept: 'average("qs.RQS") >= 0.90'
+
+# IN-04 · [C] spec RQ-04; Anexo A `handoff_acceptance.record_acceptance`; HU R-19.
+registro:
+  niveles_que_rechazan: ["1"]
+  codigos_que_rechazan: [OxygenDuplicate]
+  recordAcceptance: 'errorlevelNotIn("1") and errorcodeNotIn("OxygenDuplicate")'
+  estado: cerrado
+
+# IN-06 · marcadores rechazan el archivo [C] spec RQ-05; cuerpo vacío [A:PA-014] SUP-T2-001; motivo [P] SUP-T2-003.
+rechazo_automatico:
+  customReasonForAutomaticRejectionEnabled: false
+  aceptar_cuerpo_vacio: false
+  estado: abierto
+
+# IN-07 · [C] HU R-22 y spec RQ-03: acepta o rechaza completo; no hay revisión manual.
+intervencion_manual:
+  habilitada: false
+  manualReject: null
+  manualAccept: null
+  estado: cerrado
+
+# IN-05 · [C] insumos/source-spec-validation.yaml v1.2.0 (campos, reglas_entre_campos, codigos_especiales,
+# quality_scores) y spec §8. Sin footer (spec §2): Validation no emite errorInFooter.
+diagnostico_validation:
+  quality_scores: [RQS]
+  niveles: ["1", "3", ""]        # "" = nivel de la marca OxygenDuplicate del motor (spec §6)
+  codigos_sev1: [SISBEN_ERR_003, SISBEN_ERR_004, SISBEN_ERR_005, SISBEN_ERR_006, SISBEN_ERR_007, SISBEN_ERR_010,
+                 SISBEN_ERR_012, SISBEN_ERR_014, SISBEN_ERR_015, SISBEN_ERR_016, SISBEN_ERR_017, SISBEN_ERR_021,
+                 SISBEN_ERR_022, SISBEN_ERR_023, SISBEN_ERR_024, SISBEN_ERR_025, SISBEN_ERR_026, SISBEN_ERR_027,
+                 SISBEN_ERR_028, SISBEN_ERR_029]
+  codigos_sev3: [SISBEN_INC_001, SISBEN_INC_002, SISBEN_INC_008, SISBEN_INC_009, SISBEN_INC_011, SISBEN_INC_013,
+                 SISBEN_INC_018, SISBEN_INC_019, SISBEN_INC_020]
+  codigos_motor: [OxygenDuplicate]
+  marcadores_de_archivo: [errorInFileName, errorInHeader, errorInEmptyFileBody]
+  estado: cerrado
+
+# ACC-TPL-03 · deshabilitada: reject no usa hasErrorlevelIn (S-ACC-01).
+severidades:
+  habilitado: false
+  estado: cerrado
+
+# IN-08 / ACC-TPL-04 · [C] spec §10.3: sin borrado inferido ni explícito (carga delta, HF-90). No se emite.
+contextual_override:
+  decision_humana: false
+  decision_ref: null
+  inferDelete: {enabled: false, lookBackPeriod: null, deletePredicates: null}
+  explicitDelete: {enabled: false, lookBackPeriod: null, deletePredicates: null}
+  estado: cerrado
+
+expresiones_propuestas:
+  - regla: Registro aceptado = sin severidad 1 y no duplicado
+    expresion: 'recordAcceptance = "errorlevelNotIn(\"1\") and errorcodeNotIn(\"OxygenDuplicate\")"'
+    evidencia: "[C] spec RQ-04; Anexo A handoff_acceptance"
+  - regla: Archivo aceptado si FQS >= 0.90
+    expresion: 'accept = "average(\"qs.RQS\") >= 0.90"'
+    evidencia: "[C] HU R-21, R-22; spec RQ-02, RQ-03"
+  - regla: Archivo rechazado completo si FQS < 0.90, con reasonCode
+    expresion: 'reject = "anyOf(FQS_BAJO_UMBRAL_SISBEN)"'
+    detalle: Condición FQS_BAJO_UMBRAL_SISBEN (average("qs.RQS") < 0.90, reasonCode SISBEN_ACC_001) en fileConditions[].
+    evidencia: "[C] expresión (spec RQ-03) · [P] nombre y reasonCode (SUP-T2-002)"
+  - regla: Marcadores de archivo rechazan el archivo
+    detalle: Rechazo automático del motor por errorInFileName / errorInHeader (SparkAcceptor.scala:193-200).
+    evidencia: "[C] spec RQ-05"
+  - regla: Sin borrado inferido ni explícito
+    detalle: tipo_carga delta; contextualOverride no se emite.
+    evidencia: "[C] spec §10.3"
+
+supuestos:
+  - id: S-ACC-01
+    supuesto: >-
+      severidades.habilitado = false: reject no usa hasErrorlevelIn, así que la severidad del reasonCode SISBEN_ACC_001
+      no es necesaria
+    impacto: >-
+      No se generan ACC-TPL-03 (CSV y lookup.conf) ni lookupMapping. Si reject llega a usar hasErrorlevelIn/NotIn,
+      hay que habilitar la tabla (verifySpec lo exige, ACC-TPL-03) y cerrar ACC-PT03
+    donde: spec (severidades.habilitado)
+  - id: S-ACC-04
+    supuesto: JsonUtils en com.experian.edf.oxygen.utils para el Spec
+    impacto: >-
+      Si el paquete es otro, el Spec Scala (ACC-TPL-05) no compila. No afecta el HOCON ni la decisión del motor; la
+      compilación ya no está certificada (F-01)
+    donde: ACC-TPL-05 (ASSUMPTION S-ACC-04)
+  - id: S-ACC-05
+    supuesto: >-
+      Fixture JSON Lines con campos de TaggedValidatedEvent; payload/minFrequency omitidos (deserialización tolerante)
+    impacto: >-
+      Si JsonUtils.fromJson no tolera la falta de payload/minFrequency, el Spec no puede leer los seis directorios del
+      fixture y sus casos de registro y de archivo fallan al cargar los eventos. No afecta el HOCON ni la decisión en
+      producción
+    donde: ACC-TPL-06
+
+# ACC-TPL-06 · Fixture SINTÉTICO. Escenarios de HU §5.2 y spec §15.
+fixture:
+  # HU §5.2 «Umbral parametrizable»: umbral 0.95 solo como prueba; la configuración desplegable sigue con 0.90.
+  umbrales_alternativos:
+    - umbral: "0.95"
+      casos:
+        - {id: FQS_095, registros_validos: 19, registros_totales: 20, esperado: aceptado, descripcion: "HU §5.2: FQS = 0.95 se acepta"}
+        - {id: FQS_094, registros_validos: 47, registros_totales: 50, esperado: rechazado, reason_code_esperado: SISBEN_ACC_001, descripcion: "HU §5.2: FQS = 0.94 se rechaza"}
+  archivos:
+    - directorio: SISBEN_EXPERIAN_202601.20260205093000-0500.txt.910001
+      nombre_lineage: SISBEN_EXPERIAN_202601.20260205093000-0500.txt
+      datasetId: "910001"
+      fileTag: "REGULAR"
+      marcador: ""
+      receivedDate: 1770301800000
+      fileAsOfDate: 1769835600000
+      decision_esperada: aceptado
+      reason_code_esperado: ""
+      descripcion: "muestra sintética de spec §15: 20 validados, 1 con SISBEN_ERR_016; FQS = 19/20 = 0.95 >= 0.90; 19 aceptados"
+      eventos:
+        - {eventId: SINT-M-01, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000101", keys: "3|1000000101", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000101"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-02, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000102", keys: "3|1000000102", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000102"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-03, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000103", keys: "3|1000000103", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000103"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-04, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000104", keys: "3|1000000104", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000104"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-05, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000105", keys: "3|1000000105", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000105"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-06, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000106", keys: "3|1000000106", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000106"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-07, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000107", keys: "3|1000000107", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000107"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-08, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000108", keys: "3|1000000108", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000108"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-09, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000109", keys: "5|1000000109", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000109"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-10, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000110", keys: "6|1000000110", validatedRecordJson: '{"TIP_DOCUMENTO":"6","NUM_DOCUMENTO":"1000000110"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-11, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000111", keys: "8|1000000111", validatedRecordJson: '{"TIP_DOCUMENTO":"8","NUM_DOCUMENTO":"1000000111"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-12, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000112", keys: "3|1000000112", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000112"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-13, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000113", keys: "3|1000000113", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000113"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-14, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000114", keys: "3|1000000114", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000114"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-15, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000115", keys: "3|1000000115", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000115"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-16, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000116", keys: "5|1000000116", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000116"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-17, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000117", keys: "8|1000000117", validatedRecordJson: '{"TIP_DOCUMENTO":"8","NUM_DOCUMENTO":"1000000117"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-18, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000118", keys: "3|1000000118", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000118"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-19, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000119", keys: "3|1000000119", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000119"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-M-20, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000120", keys: "3|1000000120", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000120"}', qualityScores: [{name: RQS, score: 0.0}], errorCodes: [{errorCodeName: "ID_GRUPO", errorCodeValue: "SISBEN_ERR_016", errorLevel: "1", messageKey: "dominio", errorType: "event"}], headerErrors: [], esperado_registro: false}
+    - directorio: SISBEN_EXPERIAN_202601.20260206093000-0500.txt.910002
+      nombre_lineage: SISBEN_EXPERIAN_202601.20260206093000-0500.txt
+      datasetId: "910002"
+      fileTag: "REGULAR"
+      marcador: ""
+      receivedDate: 1770388200000
+      fileAsOfDate: 1769835600000
+      decision_esperada: rechazado
+      reason_code_esperado: "SISBEN_ACC_001"
+      descripcion: "HU §5.2: FQS = 6/10 = 0.60 < 0.90 (el duplicado cuenta con su RQS, R-21) => rechazo con reasonCode"
+      eventos:
+        - {eventId: SINT-R-01, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000201", keys: "3|1000000201", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000201"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-R-02, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000202", keys: "3|1000000202", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000202"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-R-03, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000203", keys: "3|1000000203", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000203"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-R-04, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000204", keys: "3|1000000204", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000204"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-R-05, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000205", keys: "3|1000000205", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000205"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-R-06, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000201", keys: "3|1000000201", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000201"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [{errorCodeName: "OxygenDuplicateError", errorCodeValue: "OxygenDuplicate", errorLevel: "", messageKey: "", errorType: "event"}], headerErrors: [], esperado_registro: false}
+        - {eventId: SINT-R-07, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000207", keys: "3|1000000207", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000207"}', qualityScores: [{name: RQS, score: 0.0}], errorCodes: [{errorCodeName: "COD_DPTO", errorCodeValue: "SISBEN_ERR_003", errorLevel: "1", messageKey: "sintetico", errorType: "event"}], headerErrors: [], esperado_registro: false}
+        - {eventId: SINT-R-08, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000208", keys: "3|1000000208", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000208"}', qualityScores: [{name: RQS, score: 0.0}], errorCodes: [{errorCodeName: "ID_NIVEL", errorCodeValue: "SISBEN_ERR_017", errorLevel: "1", messageKey: "sintetico", errorType: "event"}], headerErrors: [], esperado_registro: false}
+        - {eventId: SINT-R-09, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000209", keys: "3|1000000209", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000209"}', qualityScores: [{name: RQS, score: 0.0}], errorCodes: [{errorCodeName: "ID_ESTADO", errorCodeValue: "SISBEN_ERR_021", errorLevel: "1", messageKey: "sintetico", errorType: "event"}], headerErrors: [], esperado_registro: false}
+        - {eventId: SINT-R-10, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000210", keys: "3|1000000210", validatedRecordJson: '{"TIP_DOCUMENTO":"3","NUM_DOCUMENTO":"1000000210"}', qualityScores: [{name: RQS, score: 0.0}], errorCodes: [{errorCodeName: "NUM_DOCUMENTO", errorCodeValue: "SISBEN_ERR_029", errorLevel: "1", messageKey: "sintetico", errorType: "event"}], headerErrors: [], esperado_registro: false}
+    - directorio: SISBEN_EXPERIAN_202601.20260207093000-0500.txt.910003
+      nombre_lineage: SISBEN_EXPERIAN_202601.20260207093000-0500.txt
+      datasetId: "910003"
+      fileTag: "REGULAR"
+      marcador: ""
+      receivedDate: 1770474600000
+      fileAsOfDate: 1769835600000
+      decision_esperada: aceptado
+      reason_code_esperado: ""
+      descripcion: "frontera exacta: FQS = 9/10 = 0.90 >= 0.90 => se acepta; la inconsistencia sev. 3 no rechaza el registro"
+      eventos:
+        - {eventId: SINT-F-01, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000301", keys: "5|1000000301", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000301"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-F-02, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000302", keys: "5|1000000302", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000302"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-F-03, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000303", keys: "5|1000000303", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000303"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-F-04, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000304", keys: "5|1000000304", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000304"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-F-05, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000305", keys: "5|1000000305", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000305"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-F-06, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000306", keys: "5|1000000306", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000306"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-F-07, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000307", keys: "5|1000000307", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000307"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-F-08, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000308", keys: "5|1000000308", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000308"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-F-09, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000309", keys: "5|1000000309", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000309"}', qualityScores: [{name: RQS, score: 1.0}], errorCodes: [{errorCodeName: "SEG_APELLIDO", errorCodeValue: "SISBEN_INC_011", errorLevel: "3", messageKey: "longitud", errorType: "event"}], headerErrors: [], esperado_registro: true}
+        - {eventId: SINT-F-10, eventType: 30, asOfDate: 1768021200000, subscriberRelation: "1000000310", keys: "5|1000000310", validatedRecordJson: '{"TIP_DOCUMENTO":"5","NUM_DOCUMENTO":"1000000310"}', qualityScores: [{name: RQS, score: 0.0}], errorCodes: [{errorCodeName: "FECHA_ACTUALIZACION_CNS", errorCodeValue: "SISBEN_ERR_022", errorLevel: "1", messageKey: "vacio", errorType: "event"}], headerErrors: [], esperado_registro: false}
+    - directorio: SISBEN_EXPERIAN_202601.txt.errorInFileName.910004
+      nombre_lineage: SISBEN_EXPERIAN_202601.txt
+      datasetId: "910004"
+      fileTag: ""
+      marcador: "errorInFileName"
+      receivedDate: 1770301800000
+      fileAsOfDate: 1769835600000
+      decision_esperada: rechazo_automatico
+      reason_code_esperado: ""
+      descripcion: "HU §5.1 / RA-01: archivo sin marca de tiempo; Validation emite el marcador (D-05 de Validation) y Acceptance lo rechaza sin evaluar calidad"
+      eventos:
+        - {eventId: SINT-N-01, eventType: -1002, asOfDate: 1770301800000, subscriberRelation: "", keys: "", validatedRecordJson: null, qualityScores: [], errorCodes: [], headerErrors: [], esperado_registro: true}
+    - directorio: SISBEN_EXPERIAN_202601.20260208093000-0500.txt.errorInHeader.910005
+      nombre_lineage: SISBEN_EXPERIAN_202601.20260208093000-0500.txt
+      datasetId: "910005"
+      fileTag: "REGULAR"
+      marcador: "errorInHeader"
+      receivedDate: 1770561000000
+      fileAsOfDate: 1769835600000
+      decision_esperada: rechazo_automatico
+      reason_code_esperado: ""
+      descripcion: "spec RA-05 / RQ-05: header inválido => rechazo automático"
+      eventos:
+        - {eventId: SINT-H-01, eventType: -1003, asOfDate: 1770301800000, subscriberRelation: "", keys: "", validatedRecordJson: null, qualityScores: [], errorCodes: [], headerErrors: [], esperado_registro: true}
+    - directorio: SISBEN_EXPERIAN_202601.20260209093000-0500.txt.errorInEmptyFileBody.910006
+      nombre_lineage: SISBEN_EXPERIAN_202601.20260209093000-0500.txt
+      datasetId: "910006"
+      fileTag: "REGULAR"
+      marcador: "errorInEmptyFileBody"
+      receivedDate: 1770647400000
+      fileAsOfDate: 1769835600000
+      decision_esperada: rechazo_automatico
+      reason_code_esperado: ""
+      descripcion: "delta sin novedades o con todas las filas filtradas: cuerpo vacío => rechazo automático (SUP-T2-001, [A:PA-014])"
+      eventos:
+        - {eventId: SINT-V-01, eventType: -1005, asOfDate: 1770301800000, subscriberRelation: "", keys: "", validatedRecordJson: null, qualityScores: [], errorCodes: [], headerErrors: [], esperado_registro: true}

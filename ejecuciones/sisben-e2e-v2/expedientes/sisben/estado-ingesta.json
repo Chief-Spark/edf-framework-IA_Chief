@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T13:16:01-05:00",
-    "vista_md_regenerada_en": "2026-11-29T13:16:01-05:00"
+    "actualizado_en": "2026-11-29T13:20:13-05:00",
+    "vista_md_regenerada_en": "2026-11-29T13:20:13-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -292,7 +292,14 @@
           "nombre": "insumo: source-spec-acceptance.yaml (edf-analisis)",
           "ruta": "insumos/source-spec-acceptance.yaml",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "riesgo": "medio",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Analista (INT-020): v1.0.0 (a4592622…); tipo_carga delta; D-A01 filePattern = Validation v1.2.0; render --audit rc 0; simular_decision 6/6 y 2/2; muestra 910001 acepta 19; hocon_check OK; verificar-claves 1.9.20 coherente (12 nombres), control negativo X FILEPATTERN; suite 170",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-021",
@@ -334,9 +341,12 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [],
+      "preguntas_abiertas": [
+        "PA-014"
+      ],
       "riesgos": [
-        "RG-006"
+        "RG-006",
+        "RG-013"
       ],
       "transicion_habilitada": false
     },
@@ -1026,6 +1036,18 @@
       "resuelta_en": null,
       "respuesta": null,
       "ref_bitacora": "BIT-0068"
+    },
+    {
+      "id": "PA-014",
+      "pregunta": "Un delta sin novedades (o con todas sus filas filtradas) llega como errorInEmptyFileBody (SparkValidator.scala:615-627). ¿Se rechaza el archivo (a), o se acepta vacío agregando isEmptyBodyFile a accept (b)? HU R-22 y spec RQ-03 no definen el FQS sin registros; cambia accept, que se despliega.",
+      "origen": "Analista (INT-020): HU R-22; spec RQ-03; SparkValidator.scala:615-627",
+      "etapa_afectada": "acceptance",
+      "bloqueante": true,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T13:20:12-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0092"
     }
   ],
   "riesgos": [
@@ -1124,14 +1146,22 @@
       "etapa_afectada": "validation",
       "mitigacion": "Cierre con el prompt 05: (a) daily-validation sobre la muestra sintética con evidencia_pipeline.observada en validation/validated/, joblog, cluster_id, step_id y reportada_por; (b) conteos = spec §15 (21/1/20/1 ERR_016/0 duplicados/RQS 0.95); (c) el archivo sin marca genera errorInFileName con SISBEN_ERR_024; (d) compilación y SISBENValidationProcessorSpec en verde en el fork (compila = true); (e) Zephyr de HU §5.1 salvo «el log incrementa» (C1). Bloquea la integración al fork y la certificación, no la propuesta ni la auditoría de Acceptance",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-013",
+      "descripcion": "Con carga delta, un mes sin novedades daría un rechazo de archivo en falso que se reportaría al DNP",
+      "nivel": "medio",
+      "etapa_afectada": "acceptance",
+      "mitigacion": "Responder PA-014",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0090",
-    "eventos_totales": 90,
+    "ultimo_evento": "BIT-0094",
+    "eventos_totales": 94,
     "append_only": true,
     "retencion_meses": 24
   }

@@ -158,6 +158,22 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:14:39-05:00
 - **Pedido:** ART-020 source-spec-acceptance.yaml desde HU/spec 1.0.3 con tipo_carga delta, filePattern que cubra el archivo sin marca (HF-107, condición 2 de APR-006) y las verificaciones de edf-acceptance.
+- **Respuesta:** ART-020 v1.0.0 (a4592622…): tipo_carga delta (inferDelete y explicitDelete deshabilitados), umbral 0.90, recordAcceptance de RQ-04, IN-05 desde Validation v1.2.0, 10 claves de prueba (ruta del marcador sin marca, HF-107), fixture de 6 archivos y 2 umbrales; D-A01 filePattern = el de Validation v1.2.0. Verificaciones: --audit rc 0, simular_decision 6/6 y 2/2, hocon OK, verificar-claves coherente y control negativo. Supuestos SUP-T2-001 [A:PA-014], SUP-T2-002, SUP-T2-003. Propone PA-014 (bloqueante, cuerpo vacío) y RG-013.
+- **Decisión:** ART-020 prevalidado; PA-014 y RG-013 registrados; auditoría del insumo y decisión de PA-014 en paralelo.
+- **Bitácora:** —
+
+## INT-021 · Auditor independiente (edf-acceptance) · insumo · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:20:12-05:00
+- **Pedido:** Auditar ART-020 v1.0.0 contra HU/spec 1.0.3, insumo de Validation v1.2.0, edf-acceptance y Motor-Oxigen.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-022 · Aprobador simulado SIM-DEV-01 (v2) · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:20:12-05:00
+- **Pedido:** Decidir PA-014 (delta sin novedades: rechazar o aceptar vacío).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
