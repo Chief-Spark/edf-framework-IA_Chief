@@ -590,6 +590,6 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T18:49:02-05:00
 - **Pedido:** Re-auditar por diferencia ART-050 v1.2.0, ART-034 v1.1.3, ART-053 (e473d34e…), ART-060 v1.2.0 y ART-062 (5f2a9538…).
-- **Respuesta:** (pendiente)
+- **Respuesta (Pinning, §8):** ART-050 v1.2.0 y ART-034 v1.1.3 por §3d-bis, (a)-(d) cumplen; ART-053 e473d34e… solo comentarios, re-aprobable. ART-050 (c): ruta_pinned [C]→[PM] cumple por HF-83, pero la justificación debe citar ART-060 :188 de la versión aprobada (APR-024) y apoyarse en APR-024, la condición 4 de APR-032 y la de APR-030 (PA-017 solo como analogía) (AUD-P-18). La regla «no se regenera ni se hereda» [C] es decisión con cita válida (AUD-P-17 P2: citar las filas de spec §11 y PA-001). Cerrados AUD-P-11, -14, -15, -16, -12, -13. (Synthesis: pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

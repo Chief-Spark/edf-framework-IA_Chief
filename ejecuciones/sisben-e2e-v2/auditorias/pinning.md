@@ -400,3 +400,120 @@ RG-002, RG-003, RG-004, RG-015 y RG-017 siguen abiertos, con las condiciones de 
 - **Comandos:** F1-F5, y la reconstrucción de ART-034 v1.1.1 en `SCR/con111/` (da exactamente `4d1cac10…`). Las salidas de esta fase están en `SCR/f2/` y `SCR/con111/`.
 - **Archivos leídos:** `BLK`, INS v1.1.0, CON v1.1.2, `estado-ingesta.json` (PA-017, APR-020, APR-021, APR-022, APR-023, etapas, ART-034, ART-050, ART-053), `auditorias/curation.md` §9.4-§9.6 y `yaml-skill-synthesis.yaml:188`.
 - **Lo que no hice:** no usé git, mvn, java ni PowerShell. No instalé pyhocon. No corregí nada ni escribí fuera de este informe y de `SCR`.
+
+## 8. Re-auditoría por diferencia: alineación con el framework 1.9.24
+
+| Campo | Valor |
+|---|---|
+| Fecha | 2026-11-29 |
+| Framework | EDF/Oxygen 1.9.24 (`VERSION`). Cambios que afectan a Pinning (`CHANGELOG.md:11-16`): HF-138 (el control de marcadores revisa `instruccion_generacion`, que era mi AUD-P-12), HF-139 (excepción de §3d-bis (d), que era mi AUD-P-13), HF-141 (render a 78 columnas) y HF-142 (cita canónica del lector, `PinningIOUtils.scala:23-31`) |
+| Versiones aprobadas | Las leí con `git show 3d05441:<ruta>`, solo lectura, en `SCR/f3/old/`. Sus hashes coinciden con los de `estado-ingesta.json`: ART-050 `e8f79eee…` (APR-023), ART-034 `cbef63b1…` y ART-053 `4ad85381…` (APR-030) |
+| Objetos | ART-050 v1.2.0 `d5bc1fe01ee150207b326ee8a74219bc19ea492e7f4f32efe9aec1d398da6d09`; ART-034 v1.1.3 `632bee83868e37b1d1b77364b062416517ab93d8a456d865d7c0444968efca3d`; ART-053 `e473d34e9e1e2f50fe25e0df5071009cdfeeb3c426e5d7f62332693773065587`. Los tres recalculados: coinciden |
+| Contexto | `pinning` y `synthesis` están `aprobada`. Por eso un cambio de los insumos va por §3d-bis o por §3c, nunca como corrección previa a la aprobación |
+
+### 8.1 Diferencias (`diff` contra `3d05441`)
+
+| Objeto | Líneas que cambian (versión nueva) | Qué cambia |
+|---|---|---|
+| ART-050 | `:18-21` (registro de cambios), `:27` (versión), `:60`, `:66`, `:145`, `:165`, `:178`, `:180` | `:60` y `:66`: el texto de la precondición RG-004 y la nota `marcado_heredado` siguen la regla de HF-125 (AUD-P-11). `:145`: el `estado` de `instruccion_generacion` agrega la cita de la decisión (HF-138). `:165`: el pendiente de `curatedDir` pasa a «curatedDir compartido de Colombia (PA-017, BIT-0187; PinningIOUtils.scala:23-31)» (AUD-P-14). `:178` y `:180`: `ruta_pinned` pasa a «salida del job compartido…; spec §14 … como dato» y su `estado` va de `[C]` a `[PM]` (RG-004; PA-002) (AUD-P-15). Nada más cambia |
+| ART-034 | `:6` (versión), `:10` (registro de cambios), `:35` y `:76` (`:23-30` → `:23-31`, HF-142), `:60` («`[PM]` (RG-004)»), `:68` («`curatedDir` compartido (PA-017)» y «RG-004» en el estado) | AUD-P-16 y HF-142. Ningún marcador de hecho cambia |
+| ART-053 | Cabecera (`:6-7`: versión 1.2.0 y sha256 `d5bc1fe0…`); `:27-28`, `:36-37` y `:62-63` (líneas ajustadas a 78 columnas por HF-141); `:114-116` (pendiente de `curatedDir`, copia literal de `INS:165`) | Solo comentarios |
+
+### 8.2 Verificaciones
+
+| # | Verificación | Resultado |
+|---|---|---|
+| G1 | `verificar-insumo-pinning --dir EXP/insumos` | `insumo de Pinning OK` |
+| G2 | Control negativo de HF-138: ART-050 v1.2.0 con el `advertencia_consecuencia` y el `estado: "[C]"` sin cita de la v1.0.0 (`SCR/f3/neg/`) | **1 error HF-125** en `instruccion_generacion.contenido_a_escribir.estado` (rc 1). AUD-P-12 queda cerrado con HF-138 |
+| G3 | Regeneré ART-053 desde cero (`--insumo INS --contrato CON`) en `SCR/f3/bloque.conf` y lo comparé con `cmp` | **Idéntico** (`e473d34e…`). Con el contrato v1.1.2 aprobado, en lugar del v1.1.3, también es idéntico |
+| G4 | `render_bloque_colombia --verificar BLK --insumo INS --dir-propuesta EXP/propuestas/pinning` | `BLOQUE OK (modo Colombia)` |
+| G5 | Contenido sin comentarios, antes y después | 0 líneas activas en `4ad85381…` y 0 en `e473d34e…`: el HOCON está vacío en los dos. Siguen las 13 VERIFICAR. Ninguna clave compartida activa |
+| G6 | HF-141 (78 columnas) | Desaparecen las tres líneas largas con huecos del bloque aprobado (122, 115 y 137 columnas). Las que siguen pasando de 78 (79 a 92) son texto literal de la plantilla, FQCN o rutas que HF-141 no parte a propósito |
+| G7 | `verificar-claves --dir EXP/insumos`, y con el contrato v1.1.2 | `claves coherentes` en los dos casos |
+| G8 | ¿Algún generador o verificador lee `ruta_pinned` o `artefactos_salida_hacia_synthesis`? | No: `grep` en `.kiro/skills/*/scripts/*.py` y `tools/*.py` no da resultados. Es un dato documental de la frontera con Synthesis |
+
+### 8.3 ART-050 v1.1.0 → v1.2.0: §3d-bis
+
+| Condición | Dictamen | Evidencia |
+|---|---|---|
+| **(a)** | **Cumple** | El único desplegable es ART-053, y sin comentarios sigue vacío (G5). `ruta_pinned` no llega a ningún artefacto (G8) |
+| **(b)** | **Cumple** | Cambian el registro de cambios, la versión, textos de regla y nota (`:60`, `:66`) y citas (`:145`, `:165`). El `valor` de `ruta_pinned` (`:178`) es un texto documental que no consume ninguna herramienta, y se alinea con la salida del job compartido que ya aprobó Synthesis (abajo) |
+| **(c)** | **Cumple, por la excepción de HF-83** | Lo analizo en 8.3.1. Además, `:145` y `:165` no cambian ningún marcador: siguen `[C]` y `[PM]` |
+| **(d)** | **Cumple** | Las citas nuevas son PA-017 y PA-002 (las dos `resuelta`), BIT-0187 y RG-004, que ART-050 ya citaba (APR-023). No hay ninguna pregunta abierta ni ningún riesgo nuevo |
+
+#### 8.3.1 Primer punto que dejó el analista: `ruta_pinned` de `[C]` a `[PM]`
+
+**Cumple (c), pero la base que cita el analista no es la correcta.**
+
+El `[C]` anterior calificaba solo la evidencia de un dato de ruta (spec §14). Ningún valor ni ninguna decisión de ART-050 depende de esa ruta. El `[PM]` nuevo copia un estado que el expediente **ya aprobó** para el mismo hecho, la salida del job compartido de Pinning, en tres aprobaciones vigentes:
+1. **ART-060 aprobado** (APR-024, `5b68e09d…`): `pinnedDir` es la salida del job compartido, `[PM]`. Es el «insumo de otra etapa» que HF-83 menciona como ejemplo.
+2. **APR-032, condición 4**: «pinnedDir es la salida del job compartido [PM] (AUD-P-15)». Vuelve a aparecer en APR-034.
+3. **APR-030, condición 4**: AUD-P-15 va en la próxima versión de ART-050, por §3d-bis.
+
+La decisión de fondo, PA-002 (el job compartido), conserva su marcador.
+
+**Dos correcciones a la justificación del analista:**
+- **La cita a ART-060 está mal.** En la versión **aprobada** de ART-060 (`5b68e09d…`, `git show 3d05441`), `pinnedDir` está en la línea **`:188`**. La línea `:193` que cita el analista es de la copia de trabajo actual (`48fd8444…`), que todavía no está aprobada. El texto es el mismo, pero la justificación debe citar la versión aprobada: «ART-060 `:188` (APR-024)».
+- **PA-017 no es la base.** PA-017 decide sobre `ACCEPTED_DIRECTORY` y `curatedDir`, no sobre `pinnedDir`. Sirve como analogía (la misma duda sobre spec §14), como dice el propio `INS:180`, pero no como el estado aprobado que se copia. La justificación de la re-aprobación debe nombrar APR-024 (ART-060 `:188`), APR-032 (condición 4) y APR-030 (condición 4), y decir que PA-002 conserva su marcador.
+
+#### 8.3.2 Segundo punto que dejó el analista: ¿«no se regenera ni se hereda» en `[C]` es una decisión con cita válida?
+
+**Sí.** Lo comprobé contra las fuentes, no solo contra el verificador. El verificador solo exige que haya un ID o un §; no comprueba que la cita sostenga la regla.
+
+| Parte de la regla | Fuente | ¿La sostiene? |
+|---|---|---|
+| «no se regenera» (la lista) | spec §11, fila «Lista de atributos» (SPEC:325: `identifying-attributes-new.json` del repositorio del bureau) y fila «Job de Pinning» (SPEC:319: «SISBEN no lleva configuración de pinning propia», la frase que cita `INS:145`); BRF §6.4 punto 2 («SISBEN no lleva configuración de pinning propia») | Sí. La spec es fuente vinculante, y BRF §6.4 recoge una decisión humana (PA-002) |
+| «no se hereda» (ni `ISIdentityMatcher` ni la lista de ejemplo) | spec §11, fila «Matcher» (SPEC:318: `ColombiaIdentityMatcher` compartido, «SISBEN no genera `IdentityMatcher` propio»); PA-002 (`identityMatcher` = `…extension.ColombiaIdentityMatcher`, BRF:52) | Sí. Elegir el matcher y la lista de Colombia excluye heredar los de referencia. El riesgo del mecanismo sigue `[P]` (RG-004), separado del `[C]` |
+
+La cita sería más precisa si nombrara también PA-001 (PCS §6.3, que confirma la lista compartida) y las filas exactas de §11. Esto no cambia el dictamen; lo dejo como AUD-P-17 (P2).
+
+### 8.4 ART-034 v1.1.2 → v1.1.3: §3d-bis
+
+| Condición | Dictamen | Evidencia |
+|---|---|---|
+| **(a)** | **Cumple** | El bloque es idéntico con la v1.1.2 y con la v1.1.3 (G3). `verificar-claves` da coherentes con las dos (G7). §1 no cambia |
+| **(b)** | **Cumple** | Cambian solo la versión, el registro de cambios y citas: `:23-30` → `:23-31` (HF-142, la misma función y la misma llave de cierre), RG-004 y la redacción «`curatedDir` compartido (PA-017)» |
+| **(c)** | **Cumple, y no hace falta la excepción** | No cambia ningún marcador: `:60` y `:68` siguen `[PM]`. Agregar el RG a un `[PM]` es lo que pide HF-125 («[PM] (RG-nnn)»), no un cambio de marcador |
+| **(d)** | **Cumple** | RG-004 ya era una dependencia del contrato (`CON:44`, `:48`, `:70`) y de su aprobación (APR-015: «RG-004 … se cita aquí»). PA-017 está resuelta. No se gana ni se pierde ninguna dependencia |
+
+### 8.5 ART-053 regenerado (`e473d34e…`)
+
+**Procede su re-aprobación como revisión de artefacto con la misma evidencia**, en el sentido de APR-030, condición 4:
+- se regenera de forma reproducible (G3);
+- `--verificar --insumo` da OK (G4);
+- el HOCON sigue vacío y mantiene las 13 VERIFICAR, sin claves compartidas (G5);
+- solo cambian comentarios (8.1).
+
+El pendiente de `curatedDir` ya cita PA-017 (`BLK:114-116`), así que AUD-P-14 queda cerrado.
+
+### 8.6 Estado de los hallazgos
+
+| Hallazgo | Estado |
+|---|---|
+| AUD-P-11, AUD-P-14, AUD-P-15 | **Cerrados** (ART-050 v1.2.0 y ART-053 `e473d34e…`) |
+| AUD-P-16 | **Cerrado** (ART-034 v1.1.3) |
+| AUD-P-12, AUD-P-13 (framework) | **Cerrados** por HF-138 (con el control negativo G2) y HF-139 |
+| **AUD-P-17 · P2 · Insumo (ART-050)** | **Nuevo.** La cita de `INS:145` es válida, pero sería más precisa con las filas de spec §11 (SPEC:318, :319, :325) y PA-001 (PCS §6.3). Va en la próxima versión, si la hay; no bloquea |
+| **AUD-P-18 · P2 · Proceso** | **Nuevo.** La justificación de la re-aprobación de ART-050 debe citar ART-060 `:188` de la versión aprobada (APR-024), no `:193` de la copia de trabajo, y debe citar APR-024, APR-032 y APR-030 como el estado aprobado que se copia; PA-017 solo como analogía (8.3.1) |
+
+### 8.7 Resumen
+
+| Objeto | Dictamen | P0 / P1 | P2 |
+|---|---|---|---|
+| ART-050 v1.2.0 | **§3d-bis procede**: (a)-(d) se cumplen; (c) por HF-83, con la base de 8.3.1 | — | AUD-P-17, AUD-P-18 |
+| ART-034 v1.1.3 | **§3d-bis procede**: (a)-(d) se cumplen; (c) sin necesidad de la excepción | — | — |
+| ART-053 `e473d34e…` | **Re-aprobación con la misma evidencia** (solo comentarios) | — | — |
+
+Las condiciones de registro son las de siempre:
+- marcador literal «revisión no sustantiva (§3d-bis)»;
+- (a)-(d) en la justificación;
+- mismo riesgo `alto`;
+- lo decide el aprobador de la etapa;
+- evento `correccion` que cite APR-023 (ART-050), APR-029 (ART-034 v1.1.2) y APR-030 (ART-053).
+
+RG-002, RG-003, RG-004, RG-015, RG-017 y RG-022 siguen abiertos, con las condiciones de APR-031.
+
+**Trazabilidad.**
+- **Comandos:** `git show 3d05441:…` (solo lectura; lo autorizó el coordinador para esta fase), `diff`, `cmp`, G1-G8. Las salidas están en `SCR/f3/`.
+- **Archivos leídos:** INS v1.2.0 y v1.1.0, CON v1.1.3 y v1.1.2, BLK `e473d34e…` y `4ad85381…`, `yaml-skill-synthesis.yaml` (copia de trabajo y aprobado), `CHANGELOG.md:11-16`, `estado-ingesta.json` (APR-024, APR-030, APR-031, APR-032, APR-034, etapas), SPEC §11 y BRF §6.
+- **Lo que no hice:** no usé git para nada más que leer. No usé mvn, java ni PowerShell. No corregí nada ni escribí fuera de este informe y de `SCR`.
