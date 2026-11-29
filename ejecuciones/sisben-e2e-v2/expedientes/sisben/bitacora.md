@@ -4625,3 +4625,207 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0272 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d-bis de ART-050 (v1.1.0 → v1.2.0): alineación con 1.9.24 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T18:53:57-05:00 |
+| **Por qué** | HF-138, AUD-P-11, AUD-P-14, AUD-P-15; re-auditoría pinning.md §8 (INT-074) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | ART-050 |
+| **Trazabilidad** | references/03 §3d-bis |
+| **Corrige** | APR-023 |
+
+---
+
+## BIT-0273 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-038 (artefacto): Re-aprobación de ART-050 v1.2.0 (references/03 §3d-bis) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T18:53:57-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] pinning.md §8: (a) ningún valor desplegable cambia (ART-053 sigue vacío sin comentarios, G5; ruta_pinned no llega a ningún artefacto, G8); (b) solo registro de cambios, versión, textos de regla y citas; (c) cumple por la excepción HF-83: el [PM] de ruta_pinned copia lo aprobado en ART-060 :188 de la versión de APR-024 (5b68e09d…), la condición 4 de APR-032 y la condición 4 de APR-030; la decisión (no escribir rutas propias) conserva su marcador; PA-017 solo como analogía; (d) sin dependencias nuevas (PA-017 y PA-002 resueltas, BIT-0187, RG-004 ya citado). Mismo riesgo que APR-023 (alto). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-050 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3d-bis |
+| **Corrige** | — |
+
+---
+
+## BIT-0274 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d-bis de ART-034 (v1.1.2 → v1.1.3) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T18:53:57-05:00 |
+| **Por qué** | HF-142, AUD-P-16; re-auditoría pinning.md §8 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | references/03 §3d-bis |
+| **Corrige** | APR-029 |
+
+---
+
+## BIT-0275 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-039 (artefacto): Re-aprobación de ART-034 v1.1.3 (references/03 §3d-bis) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T18:53:57-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] pinning.md §8: (a) ningún valor desplegable cambia (bloque idéntico con v1.1.2 y v1.1.3, G3; verificar-claves coherente con las dos, G7); (b) solo versión, registro de cambios y citas (:23-31 por HF-142; RG-004; curatedDir compartido (PA-017)); (c) cumple sin excepción: :60 y :68 siguen [PM] y agregar el RG es lo que pide HF-125; (d) RG-004 ya era dependencia del contrato y de APR-015. Mismo riesgo que APR-029 (alto). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3d-bis |
+| **Corrige** | — |
+
+---
+
+## BIT-0276 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d de ART-053: regenerado con ART-050 v1.2.0 y ART-034 v1.1.3 en 1.9.24 (HF-141); cierra AUD-P-14 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T18:53:57-05:00 |
+| **Por qué** | Alineación con 1.9.24 (INT-073, INT-074) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | ART-053 |
+| **Trazabilidad** | references/03 §3d |
+| **Corrige** | APR-030 |
+
+---
+
+## BIT-0277 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-040 (artefacto): Nueva aprobación de ART-053 regenerado con 1.9.24 (references/03 §3d) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T18:53:57-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] G3: regeneración desde cero idéntica, también con el contrato v1.1.2; solo cambian comentarios (cabecera, ajuste a 78 columnas, pendiente de curatedDir con PA-017). Mismo riesgo que APR-030 (alto). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-053 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3d |
+| **Corrige** | — |
+
+---
+
+## BIT-0278 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d-bis de ART-060 (v1.1.0 → v1.2.0): alineación con 1.9.24 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T18:53:58-05:00 |
+| **Por qué** | HF-146, HF-147, AUD-S-08, AUD-S-10; re-auditoría synthesis.md §8 (INT-074) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-060 |
+| **Trazabilidad** | references/03 §3d-bis |
+| **Corrige** | APR-024 |
+
+---
+
+## BIT-0279 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-041 (artefacto): Re-aprobación de ART-060 v1.2.0 (references/03 §3d-bis) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T18:53:58-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] synthesis.md §8.4: (a) ningún valor desplegable cambia (ART-061 idéntico, ART-062 sin líneas activas, Q3); (b) las filas nuevas de pendientes_de_configuracion repiten pendientes que ya estaban, con el mismo marcador; (c) cumple por la excepción HF-83 en el sentido de la regla: el [P] de domain copia la condición 2 de APR-033 (aprobación vigente) y la decisión conserva el [P] que ya tenía; (d) sin dependencias nuevas (RG-010 y gdd-nombres-existentes ya estaban); riesgo alto, no crítico. Salvedad: se acepta la lectura por propósito porque §3c suspendería dos etapas sin cambiar nada desplegable (HF-80). Mismo riesgo que APR-024 (alto). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-060 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3d-bis |
+| **Corrige** | — |
+
+---
+
+## BIT-0280 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d de ART-062: generado con render_synthesis_colombia.py (HF-146) y la regla de HF-147 (cierra AUD-S-09); generacion.json 6175178a… |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T18:53:58-05:00 |
+| **Por qué** | Alineación con 1.9.24 (INT-073, INT-074) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-062 |
+| **Trazabilidad** | references/03 §3d |
+| **Corrige** | APR-033 |
+
+---
+
+## BIT-0281 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-042 (artefacto): Nueva aprobación de ART-062 generado con el script de la skill 1.9.24 (references/03 §3d) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T18:53:58-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] §8 APROBADO, sin P0/P1; ART-062 sin líneas activas y con la regla corregida de shouldFilterDeletedEvents (:63-67); Q5-Q6: verificar-claves cruza contra el GDD generado (HF-144 corregido); el supuesto domain es inocuo en modo Colombia y ya está declarado donde lo lee el aprobador. Mismo riesgo que APR-033 (alto). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-062 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3d |
+| **Corrige** | — |
+
+---
+
+## BIT-0282 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Condición 2 de APR-033 modificada: el supuesto domain [P] queda declarado en ART-060 v1.2.0 (INS:46) y en la entrega; la cabecera de ART-062 queda pendiente de HF-151 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T18:53:58-05:00 |
+| **Por qué** | Condición 2 de APR-042 (INT-075) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-062 |
+| **Trazabilidad** | R4.1 |
+| **Corrige** | APR-033 |
+
+---
+
+## BIT-0283 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T18:53:58-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

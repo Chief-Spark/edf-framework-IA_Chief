@@ -598,6 +598,6 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T18:52:24-05:00
 - **Pedido:** Consulta 17: re-aprobar ART-050, ART-034, ART-053, ART-060 y ART-062 (alineación con 1.9.24).
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** Aprueba las cinco: ART-050 v1.2.0, ART-034 v1.1.3 y ART-060 v1.2.0 por §3d-bis (alto), ART-053 y ART-062 por §3d (alto). La condición 2 de APR-033 queda modificada (la cabecera de ART-062 espera HF-151). Pide aclarar HF-83 para supuestos ya aprobados (HF-152).
+- **Decisión:** Registradas APR-038..APR-042 (BIT-0272..BIT-0282). La corrida queda alineada con 1.9.24.
 - **Bitácora:** —

@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T18:47:41-05:00",
-    "vista_md_regenerada_en": "2026-11-29T17:18:57-05:00"
+    "actualizado_en": "2026-11-29T18:53:58-05:00",
+    "vista_md_regenerada_en": "2026-11-29T18:53:58-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -479,7 +479,7 @@
             "reportada_por": "Analista (INT-032): v1.1.0 tras AUD-C-01..08; ningún desplegable cambia (fragmentos y src/main idénticos); --solo-verificar OK (16 eventos); hocon OK; verificar-claves coherente; suite 141",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:cbef63b1221189d1d9cc6920ae87fa84c2086289bbf8b90bdf20d76e44727484"
+          "hash": "sha256:632bee83868e37b1d1b77364b062416517ab93d8a456d865d7c0444968efca3d"
         }
       ],
       "evidencia_pipeline": {
@@ -589,7 +589,7 @@
             "reportada_por": "Analista (INT-052): v1.1.0 (e8f79eee…) tras AUD-P-01..06; verificar-insumo-pinning OK (0 errores HF-125); render_bloque_colombia BLOQUE OK; verificar-claves coherente",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:e8f79eee0b93b970f6fe2980d99719332abd4545093ade7b63c6fd3656f922b3"
+          "hash": "sha256:d5bc1fe01ee150207b326ee8a74219bc19ea492e7f4f32efe9aec1d398da6d09"
         },
         {
           "id": "ART-051",
@@ -621,7 +621,7 @@
             "reportada_por": "Generador edf-pinning (INT-060): render_bloque_colombia --verificar --insumo BLOQUE OK; pyhocon {}; 0 líneas activas; reproducible; 13 VERIFICAR; verificar-insumo-pinning y verificar-claves OK; sha256 4ad85381…",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:4ad853819ca0a5aecfb735be42157b11becf69a176920ad9724dc8396a19c809"
+          "hash": "sha256:e473d34e9e1e2f50fe25e0df5071009cdfeeb3c426e5d7f62332693773065587"
         }
       ],
       "evidencia_pipeline": {
@@ -683,7 +683,7 @@
             "reportada_por": "Analista (INT-052): v1.1.0 (5b68e09d…) tras AUD-S-02..07; verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente (HF-132)",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:5b68e09d76489ce06d3ee25e5f90ff9a1fd7b4d25ee35a6dfa5549c64ade6b76"
+          "hash": "sha256:48fd844458cb861d779ebec1fbed8e9f847cbc29b06f0f18f58e9f3d818a00a9"
         },
         {
           "id": "ART-061",
@@ -715,7 +715,7 @@
             "reportada_por": "Generador edf-synthesis (INT-064): plantillas llenadas desde ART-060 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente; reproducible; 0 duplicados, 0 handler null, 0 claves compartidas activas",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:2606f7896fc2d6942dd26d420b1099a42d1e5c0366a77646970e0ca152c5474e"
+          "hash": "sha256:5f2a95386788f0e3bc59eec3589130465b6a7f407ed8f63128c1954ebe9c6d63"
         }
       ],
       "evidencia_pipeline": {
@@ -1857,6 +1857,130 @@
       ],
       "resultado": "aplicado",
       "ref_bitacora": "BIT-0264"
+    },
+    {
+      "id": "APR-038",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-050"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T18:53:57-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] pinning.md §8: (a) ningún valor desplegable cambia (ART-053 sigue vacío sin comentarios, G5; ruta_pinned no llega a ningún artefacto, G8); (b) solo registro de cambios, versión, textos de regla y citas; (c) cumple por la excepción HF-83: el [PM] de ruta_pinned copia lo aprobado en ART-060 :188 de la versión de APR-024 (5b68e09d…), la condición 4 de APR-032 y la condición 4 de APR-030; la decisión (no escribir rutas propias) conserva su marcador; PA-017 solo como analogía; (d) sin dependencias nuevas (PA-017 y PA-002 resueltas, BIT-0187, RG-004 ya citado). Mismo riesgo que APR-023 (alto).",
+      "condiciones": [
+        "revisión no sustantiva (§3d-bis)",
+        "Se registra el hash sha256:d5bc1fe01ee150207b326ee8a74219bc19ea492e7f4f32efe9aec1d398da6d09; el evento correccion cita APR-023, HF-138 y AUD-P-11, AUD-P-14 y AUD-P-15",
+        "AUD-P-17 (P2: citar PA-001 y las filas de §11) va en la próxima versión"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0273"
+    },
+    {
+      "id": "APR-039",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-034"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T18:53:57-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] pinning.md §8: (a) ningún valor desplegable cambia (bloque idéntico con v1.1.2 y v1.1.3, G3; verificar-claves coherente con las dos, G7); (b) solo versión, registro de cambios y citas (:23-31 por HF-142; RG-004; curatedDir compartido (PA-017)); (c) cumple sin excepción: :60 y :68 siguen [PM] y agregar el RG es lo que pide HF-125; (d) RG-004 ya era dependencia del contrato y de APR-015. Mismo riesgo que APR-029 (alto).",
+      "condiciones": [
+        "revisión no sustantiva (§3d-bis)",
+        "Se registra el hash sha256:632bee83868e37b1d1b77364b062416517ab93d8a456d865d7c0444968efca3d; el evento correccion cita APR-029, HF-142 y AUD-P-16"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0275"
+    },
+    {
+      "id": "APR-040",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-053"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T18:53:57-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] G3: regeneración desde cero idéntica, también con el contrato v1.1.2; solo cambian comentarios (cabecera, ajuste a 78 columnas, pendiente de curatedDir con PA-017). Mismo riesgo que APR-030 (alto).",
+      "condiciones": [
+        "Se registra el hash sha256:e473d34e9e1e2f50fe25e0df5071009cdfeeb3c426e5d7f62332693773065587; el evento correccion cita APR-030 y el motivo (ART-050 v1.2.0, ART-034 v1.1.3, 1.9.24, HF-141; cierra AUD-P-14)",
+        "Sigue sin líneas activas ni claves compartidas y con las 13 VERIFICAR; se mantienen las condiciones de APR-030"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0277"
+    },
+    {
+      "id": "APR-041",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-060"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T18:53:58-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] synthesis.md §8.4: (a) ningún valor desplegable cambia (ART-061 idéntico, ART-062 sin líneas activas, Q3); (b) las filas nuevas de pendientes_de_configuracion repiten pendientes que ya estaban, con el mismo marcador; (c) cumple por la excepción HF-83 en el sentido de la regla: el [P] de domain copia la condición 2 de APR-033 (aprobación vigente) y la decisión conserva el [P] que ya tenía; (d) sin dependencias nuevas (RG-010 y gdd-nombres-existentes ya estaban); riesgo alto, no crítico. Salvedad: se acepta la lectura por propósito porque §3c suspendería dos etapas sin cambiar nada desplegable (HF-80). Mismo riesgo que APR-024 (alto).",
+      "condiciones": [
+        "revisión no sustantiva (§3d-bis)",
+        "Se registra el hash sha256:48fd844458cb861d779ebec1fbed8e9f847cbc29b06f0f18f58e9f3d818a00a9; el evento correccion cita APR-024, HF-146, HF-147, AUD-S-08 y AUD-S-10",
+        "AUD-S-12 (el pie del bloque perdió el pendiente reglas-compartidas) va en la próxima versión (HF-152)",
+        "Hallazgo de framework (P3, HF-152): HF-83 debe decir explícitamente si cubre el marcador de un supuesto que una aprobación vigente ya fijó, no solo el de la evidencia citada (synthesis.md §8.4)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0279"
+    },
+    {
+      "id": "APR-042",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-062"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T18:53:58-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] §8 APROBADO, sin P0/P1; ART-062 sin líneas activas y con la regla corregida de shouldFilterDeletedEvents (:63-67); Q5-Q6: verificar-claves cruza contra el GDD generado (HF-144 corregido); el supuesto domain es inocuo en modo Colombia y ya está declarado donde lo lee el aprobador. Mismo riesgo que APR-033 (alto).",
+      "condiciones": [
+        "Se registra el hash sha256:5f2a95386788f0e3bc59eec3589130465b6a7f407ed8f63128c1954ebe9c6d63 y generacion.json sha256:6175178a055804aa883380f20277e5a850175d9a3665647d7521ca7a2c37f9a1; el evento correccion cita APR-033 y el motivo (HF-146, HF-147; cierra AUD-S-09)",
+        "La condición 2 de APR-033 queda MODIFICADA, no cumplida: el supuesto \"domain\": \"sisben\" [P] queda declarado en ART-060 v1.2.0 (INS:46) y en la entrega; la cabecera de ART-062 queda pendiente de HF-151 (P3, AUD-S-11) y no se edita a mano (rompería la reproducibilidad de generacion.json); se registra con un evento correccion que cita APR-033",
+        "ART-061 no cambia y conserva APR-033"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0281"
     }
   ],
   "preguntas_abiertas": [
@@ -2268,8 +2392,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0271",
-    "eventos_totales": 271,
+    "ultimo_evento": "BIT-0283",
+    "eventos_totales": 283,
     "append_only": true,
     "retencion_meses": 24
   }

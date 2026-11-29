@@ -128,6 +128,22 @@ verificar-insumo-pinning (insumos v2): 1 error (HF-138, ver abajo)
 | ART-034 (contrato) | Cita `PinningIOUtils.scala:23-30`; según el código es `:23-31` (HF-142) | Va en la próxima versión, junto con AUD-P-16, por §3d-bis |
 | ART-061, ART-071, ART-072 | Sin cambios: salen idénticos byte a byte con los generadores nuevos de las skills | — |
 
+**Adenda: alineado con 1.9.24.** Los pendientes de la tabla anterior ya se resolvieron con re-auditoría por diferencia y nueva aprobación (simulada), sin suspender transiciones ni volver a aprobar etapas:
+
+| Artefacto | Revisión | Aprobación |
+|---|---|---|
+| ART-050 v1.2.0 | §3d-bis: HF-138, AUD-P-11/14/15 | APR-038 |
+| ART-034 v1.1.3 | §3d-bis: HF-142, AUD-P-16 | APR-039 |
+| ART-053 | §3d: solo cambian comentarios | APR-040 |
+| ART-060 v1.2.0 | §3d-bis: HF-146/147, AUD-S-08/10 | APR-041 |
+| ART-062 | §3d: generado con el script de la skill | APR-042 |
+
+`verificar-insumo-pinning` da 0 errores. Quedan para la próxima versión, todos P2/P3:
+- AUD-P-17;
+- AUD-S-12;
+- HF-151, por el que la cabecera de ART-062 todavía no declara el supuesto `domain`;
+- HF-152.
+
 ## 8. Trazabilidad
 
 | Archivo | Contenido |
