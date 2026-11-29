@@ -27,7 +27,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-CORRIDA = Path(__file__).resolve().parent.parent          # ejecuciones/sisben-e2e
+CORRIDA = Path(__file__).resolve().parent.parent          # ejecuciones/sisben-e2e-v2
 EXP = CORRIDA / "expedientes" / "sisben"
 JSON = EXP / "estado-ingesta.json"
 BIT = EXP / "bitacora.md"
@@ -89,12 +89,14 @@ def cmd_abrir(a) -> None:
     e["generado_por"].update(actualizado_en=t, vista_md_regenerada_en=t)
     e["ingesta"] = {
         "id": "sisben", "nombre": "SISBEN IV",
-        "descripcion": "Ingesta mensual de SISBEN IV (DNP) en EDF, de Validation a State Calculation. Corrida autónoma "
-                       "con aprobador simulado. Fuentes: hu-sisben.md y spec-sisben.md 1.0.2 (sintéticas).",
+        "descripcion": "Ingesta mensual de SISBEN IV (DNP) en EDF, de Validation a State Calculation. Corrida autónoma v2 "
+                       "con aprobador simulado y decisiones humanas previas (decisiones-externas/). Fuentes: "
+                       "hu-sisben.md y spec-sisben.md 1.0.3 (sintéticas).",
         "creada_en": t, "periodo": "202601", "es_ingesta_nueva": True, "fuente_oficial": "mixto",
         "jerarquia_fuente": "Oficial para clasificación socioeconómica; para identidad, por debajo de Registraduría, "
                             "Cámaras de comercio y Migración (HU §3).",
-        "business_light_code": "batch", "reuse_pin": False, "epoca_epoc": None, "epoca_activada": False,
+        "business_light_code": "batch", "reuse_pin": True,  # job compartido de Colombia (spec 1.0.3 §11)
+         "epoca_epoc": None, "epoca_activada": False,
         "contrato_archivo": {"patron_nombre": "SISBEN_EXPERIAN_AAAAMM.yyyyMMddHHmmss±ZZZZ.txt", "delimitador": ";",
                              "encoding": "UTF-8", "header": True, "footer": False, "event_type": 30,
                              "num_columnas": 22, "formato": "texto delimitado"},
@@ -114,7 +116,7 @@ def cmd_abrir(a) -> None:
         (EXP / d).mkdir(parents=True, exist_ok=True)
     plantilla = (RAIZ / ".kiro/skills/edf-orquestador/templates/bitacora.template.md").read_text(encoding="utf-8")
     cabecera = plantilla.split("## BIT-0001")[0].replace("{{ingesta.nombre}}", "SISBEN IV") \
-        .replace("{{ingesta.id}}", "sisben").replace("{{version}}", "1.9.0")
+        .replace("{{ingesta.id}}", "sisben").replace("{{version}}", (RAIZ / "VERSION").read_text(encoding="utf-8").strip())
     BIT.write_text(cabecera.rstrip() + "\n", encoding="utf-8")
     e["bitacora"].update(eventos_totales=0, ultimo_evento=None)
     nuevo_evento(e, "inicio_expediente",
@@ -271,7 +273,8 @@ def cmd_vista(a) -> None:
     i = e["ingesta"]
     L = [f"# Estado de la ingesta — {i['nombre']} (`{i['id']}`)", "",
          f"> Vista regenerada desde `estado-ingesta.json` el {t}. No se edita a mano: la fuente de verdad es el JSON.",
-         "> **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01).", "",
+         "> **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de "
+         "`decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.", "",
          "| Campo | Valor |", "|---|---|",
          f"| Etapa actual | `{e['etapa_actual']}` |", f"| Fuente oficial | {i['fuente_oficial']} |",
          f"| reusePIN | `{str(i['reuse_pin']).lower()}` |", f"| Business Light Code | {i['business_light_code']} |",
