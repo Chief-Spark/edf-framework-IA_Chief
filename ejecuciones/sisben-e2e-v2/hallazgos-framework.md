@@ -35,6 +35,8 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-110 (AUD-A-03) | acceptance | P2. El esquema solo admite IDs `S-ACC-nn` en `supuestos`: los supuestos del analista (SUP-T2-nnn) quedan en comentarios y `--audit` no los imprime (guardrail 8) | `source-spec.schema.yaml:254` | 1.9.21 | 9574ae6 |
 | HF-111 (AUD-A-04) | acceptance | P2. Ni el simulador ni la prueba generada comprueban que cada directorio del fixture encuentre configuración por `filePattern` (con el patrón de spec §2 el simulador sigue en 6/6) | `simular_decision.py:137` | 1.9.21 | 9574ae6 |
 | HF-112 (INT-027 D-1) | acceptance | P2. En los bloques `cada` y `por_cada`, `--audit` solo revisa el primer elemento de cada lista (el docstring dice «todas las ramas»): un hueco en otro elemento no aparece en la auditoría | `render_templates.py:240, 259, 292` | pendiente | pendiente |
+| HF-113 (AUD-A-14) | acceptance | P2. La plantilla de la prueba cita `SparkAcceptor.scala:190-198`; el rechazo automático está en `:193-200` | plantilla `AcceptanceExpressionsSpec.scala.tpl` | pendiente | pendiente |
+| HF-114 (AUD-A-15) | acceptance | P2. Nadie comprueba que el `lineage.fileName` de cada evento cumpla el `filePattern` (`SparkAcceptor.scala:596`), y `render_templates.py` genera aunque un directorio del fixture no encuentre configuración | `render_templates.py`; `simular_decision.py` | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

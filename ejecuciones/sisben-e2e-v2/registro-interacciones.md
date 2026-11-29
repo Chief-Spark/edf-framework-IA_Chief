@@ -222,6 +222,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:40:56-05:00
 - **Pedido:** Auditar ART-021..023 generados desde ART-020 v1.1.0 con 1.9.21.
+- **Respuesta:** ART-021, ART-022 y ART-023 APROBADOS, sin P0/P1 (§7): regeneración idéntica, hashes coinciden, simulador 9/9 y 2/2 (HF-111 detecta el patrón de spec §2), hf107.py 150/150, suite 177, HOCON igual al aprobado; la prueba cubre HU §5.2 y evalúa reject antes que accept como el motor; HF-110 en el insumo no bloquea (copiar SUP-T2 al bloque no cambia ningún artefacto). Nuevos P2: AUD-A-12 (la condición 5 debe nombrar SUP-T2-001), AUD-A-13 (hashes al aprobar), AUD-A-14 (cita de línea), AUD-A-15 (lineage.fileName vs filePattern).
+- **Decisión:** HF-113, HF-114; aprobación de ART-021..023 y de la etapa acceptance (diferida) y decisión de PA-008 al aprobador.
+- **Bitácora:** —
+
+## INT-029 · Aprobador simulado SIM-DEV-01 (v2) · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:45:05-05:00
+- **Pedido:** Aprobar ART-021..023 y la etapa acceptance (evidencia diferida); decidir PA-008 (standardizedIdName nulo: publicar null u omitir) para Curation.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

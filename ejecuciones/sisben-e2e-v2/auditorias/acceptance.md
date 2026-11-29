@@ -204,3 +204,91 @@ Quedan abiertos, sin bloquear:
 | P0 | — | — | — | — |
 | P1 | — | — | — | — |
 | P2 abiertos | — | PA-015, PA-016 (antes AUD-A-06/07) | AUD-A-10, AUD-A-11; HF-109..111 (antes AUD-A-02/03/04) | — |
+
+## 7. Fase 2: la propuesta `EXP/propuestas/acceptance/` (framework 1.9.21)
+
+| Campo | Valor |
+|---|---|
+| Objeto | ART-021 `hocon/sisben-acc-tpl-01-acceptance-block.conf` (`b06b642c…`); ART-022 `hocon/sisben-acc-tpl-02-file-conditions.conf` (`50f964b8…`); ART-023 `src/test/`: Spec `SISBENAcceptanceExpressionsSpec.scala` (`f7a66a03…`) y 9 fixtures. Recalculé los tres hashes y coinciden. El hash de árbol `b9f283ea…` se reproduce con `find src/test -type f \| sort \| xargs sha256sum \| sha256sum` desde la raíz de la propuesta |
+| Insumo | ART-020 v1.1.0 `cdba97f1…`, aprobado en APR-009 y registrado con su hash (AUD-A-10 cerrado) |
+| Estado del expediente | La transición validation → acceptance está aprobada (APR-010, `transicion_habilitada: true`), así que el Paso 0 de la skill se cumple. La etapa `acceptance` está `en_progreso` con PA-010, PA-015 y PA-016 (AUD-A-11 cerrado) |
+| Salidas | `SCR/f2/` |
+
+En esta sección, `PROP` = `EXP/propuestas/acceptance` y `SPEC` = `PROP/src/test/scala/com/experian/edf/oxygen/acceptance/source/sisben/SISBENAcceptanceExpressionsSpec.scala`.
+
+### 7.1 Dictamen por artefacto
+
+| ID | Dictamen | Motivo | Hallazgos |
+|---|---|---|---|
+| ART-021 | **APROBADO** | El bloque `configs[]` es igual byte a byte al auditado en §3 y §6: `filePattern` D-A01, `reject` con `anyOf(FQS_BAJO_UMBRAL_SISBEN)`, `accept >= 0.90`, `recordAcceptance` de RQ-04, `customReason… = false`, sin `isEmptyBodyFile` (SUP-APR-03) y sin `contextualOverride` (delta). No aparecen `0.95` ni `0.94` | — |
+| ART-022 | **APROBADO** | Una condición, `FQS_BAJO_UMBRAL_SISBEN` / `average("qs.RQS") < 0.90` / `SISBEN_ACC_001` / `isLogged = true`, igual a la del insumo | — (la unicidad global es el `[PM]` del checklist B:30) |
+| ART-023 | **APROBADO** con P2 | El Spec cubre HU §5.2 y es coherente con la API del motor (§7.3). Los 9 fixtures son iguales a los del insumo, sintéticos y sin PII | AUD-A-14, AUD-A-15 |
+
+### 7.2 Verificaciones
+
+| # | Verificación | Resultado |
+|---|---|---|
+| F1 | Regeneración limpia: `render_templates.py --spec SCR/f2/spec.yaml --out SCR/f2/gen --audit`, y otra vez sin `--audit` en `SCR/f2/gen2` | rc 0 las dos veces. `diff -r PROP SCR/f2/gen`: **sin diferencias**. `diff -r gen gen2`: sin diferencias, así que la generación es reproducible. ACC-TPL-03 omitido. Ningún `{{` ni `}}` sin resolver |
+| F2 | `simular_decision.py` (`SCR/f2/sim.json`) | **9/9 y 2/2**, rc 0. Aceptados/rechazados: 910001 19/1, 910003 9/1, 910011 9/2. 910002 y 910012 se rechazan con `SISBEN_ACC_001`. 910004/05/06/13, rechazo automático |
+| F3 | Control negativo de HF-111: el `filePattern` de spec §2 en `SCR/f2/neg/spec2.yaml` | El simulador da `sin_configuracion` para 910004, 8/9, **rc 1**: HF-111 funciona. `render_templates.py` genera de todos modos (rc 0), ver AUD-A-15 |
+| F4 | `hocon_check.py PROP/hocon/*.conf` (`SCR/f2/hocon.txt`) | rc 0. pyhocon no está instalado (opcional según checklist A) |
+| F5 | `tools/verificar-claves.py --dir EXP/insumos` (`SCR/f2/vc.txt`) | Coherente, 12 nombres, rc 0 |
+| F6 | Cruce propio HF-107 (`SCR/v110/hf107.py` sobre los insumos; `SCR/f2/hf107.txt`) | 150/150 |
+| F7 | Suite de la skill 1.9.21 (`SCR/f2/pytest.txt`) | 177 pasan y 1 se omite |
+| F8 | Fixtures (`PROP/src/test/resources/sisben/validated/*/part-00000.json`) | 9 directorios. 20, 10, 10, 1, 1, 1, 11, 100 y 1 eventos, con JSON válido. `lineage.datasetId` = sufijo del directorio. `lineage.fileName` correcto; el de 910004 es `SISBEN_EXPERIAN_202601.txt`. eventType 30, −1002, −1003 y −1005 según el marcador. Los marcadores traen `ERR_024` (910004) y `ERR_025` (910005). RQS binario. `eventId` `SINT-*`. No hay nombres ni rutas locales |
+| F9 | Supuestos y marcas | El Spec declara `ASSUMPTION S-ACC-04`, «Compilación NO certificada (F-01)» y la `PARTE MANUAL` de ACC-TPL-04 (inactiva) |
+| F10 | HF-112 (D-1): `--audit` solo revisa el primer elemento de `cada` y `por_cada` | Este artefacto no se ve afectado. La generación resuelve cada hueco de **todos** los elementos y falla si falta uno (`render_templates.py:152-160`, `:202-208`), y F1 no deja huecos. El defecto solo afecta a la tabla de auditoría (P2, a cargo del lote) |
+
+### 7.3 Prueba generada frente a HU §5.2 y la API del motor
+
+| Escenario o punto | Cómo lo prueba `SPEC` | Evaluación |
+|---|---|---|
+| HU §5.2 «Archivo aceptado» (19/20; pasan los registros sin sev. 1 y sin `OxygenDuplicate`) | «decisión de archivo» sobre 910001, 910003 y 910011. «regla de registro» evento por evento: `SINT-M-20` (sev. 1) y `SINT-D-10` (duplicado) dan `false`; `SINT-F-09` (sev. 3) da `true` | Cubierto. El duplicado ya está en un archivo aceptado (cierre de AUD-A-09). La cuenta (19, 9) la da el simulador; el Spec afirma cada registro |
+| HU §5.2 «Archivo rechazado» (FQS 0.60, ningún registro avanza) | 910002 y 910012 se rechazan con `SISBEN_ACC_001` registrado (`partials.filter(isLogged && result)`) | Cubierto. «Ningún registro avanza» lo garantiza el motor: el rechazo mueve el archivo antes de evaluar los registros (`SparkAcceptor.scala:256-260`, `:328`) |
+| HU §5.2 «Umbral parametrizable» (0.95) | «umbral alternativo»: sustituye el literal en `accept` y en la condición, con 19/20 y 47/50 | Cubierto sin tocar el HOCON, que no contiene 0.95 ni 0.94 |
+| HU §5.1 / RA-01: archivo sin marca hasta `rejected/files/` | Test nuevo HF-111 («cada directorio del fixture encuentra configuración por filePattern»), con `engineFileKey("/ruta/sintetica/validated/" + dir)` = `FilenameUtils.removeExtension` una o dos veces. Luego «decisión de archivo»: `automaticReject(dir)` | Igual al motor: `:131`, `:144-146`, `:152-157` y `:193-200` (`FilenameUtils` es el mismo import, `:13`). El destino (`:544-555`, `rejected/files/<nombre sin fileId>.<fileId>`) es código del motor que se recorrió en §3.1. El Spec no ejecuta `SparkAcceptor`, así que la llegada física queda para la evidencia de pipeline |
+| Marcador de cuerpo vacío (910006, 910013) | El test HF-109 afirma `FileAccept.contains("isEmptyBodyFile") == AceptarCuerpoVacio` (`false`) y que el marcador se rechaza; los dos directorios dan `rechazo_automatico` | Igual a SUP-APR-03 y a `:198` |
+| API del motor | `AcceptanceLexer.apply(String): Option[…]` (`ACC/engines/dsl/AcceptanceLexer.scala:51`). `AcceptanceEvaluator.apply(Map[String, AcceptanceCondition], Map[String, Int])`, `compile`, `execute(…, executor: QualityScoreParser): (Boolean, List[AcceptanceCondition])` (`AcceptanceEvaluator.scala:14`, `:24`, `:40`). `AggregatesParserDF(sqlCtx, DataFrame) extends QualityScoreParser` y `AggregatesParserDF.createQSDataFrame(SparkSession, Dataset[TaggedValidatedEvent])` (`ACC/util/AggregatesParser.scala:14-17`, `:177`). `ExternalActionParser extends AggregatesParserDF` (`ExternalActionParser.scala:31`), así que `accept` se evalúa con la misma gramática que en el motor. `RecordValidationParser(Left(event))` con `boolExpr`. `AcceptanceCondition` con 5 argumentos (`AcceptanceAST.scala:75`, `SparkDatasetAcceptor.scala:284`) | Firmas y orden de evaluación coherentes: reject antes que accept (`:256-267`); un `accept` que lanza vale `false` (`:647-659`). La compilación sigue sin certificar (F-01, S-ACC-04 y S-ACC-05) |
+
+### 7.4 HF-110 en el insumo: si bloquea
+
+**No bloquea la aprobación de la propuesta.** La condición 5 de APR-009 basta si se amplía para nombrar también a SUP-T2-001. Motivos:
+
+1. **No cambia ningún artefacto.** Copié SUP-T2-001..003 en el bloque `supuestos` de una copia del insumo (`SCR/f2/neg/spec_sup.yaml`, válida con el esquema 1.9.21). `--audit` los imprime, y `diff -r PROP SCR/f2/neg/gen_sup` sale **sin diferencias**: los supuestos no entran en las plantillas.
+2. **Lo que pide el checklist lo cubre la entrega.** El punto A:26-27 de 1.9.21 (`SKA/assets/checklist-entrega.md`, «un punto en rojo bloquea la entrega», `:3`) queda en rojo para un insumo aprobado con 1.9.20. Lo que el punto protege (que el aprobador vea cada supuesto con su dueño) se cumple igual si la entrega del Paso 4 los lista.
+3. **Hueco de la condición 5.** Solo nombra a SUP-T2-002 y SUP-T2-003. SUP-T2-001 está en la condición 3, que fija su dependencia de SUP-APR-03 pero no pide copiarlo en la entrega. Ver AUD-A-12.
+
+### 7.5 Hallazgos
+
+| ID | Clasif. | Sev. | Hallazgo | Evidencia | Corrección |
+|---|---|---|---|---|---|
+| AUD-A-12 | insumo | P2 | Queda HF-110 en el insumo. SUP-T2-001..003 siguen en comentarios, así que el punto A:26-27 del checklist 1.9.21 está en rojo. La condición 5 de APR-009 cubre SUP-T2-002 y 003, pero no SUP-T2-001 | `INS:25-36`, `:177-200`; `SKA/assets/checklist-entrega.md:3`, `:26-27`; `EXP/estado-ingesta.json`, APR-009 condiciones 3 y 5 | En la entrega se copian los tres SUP-T2-001..003, con dueño y marcador. El Orquestador puede extender la condición 5 a SUP-T2-001. Opcional: v1.1.1 del insumo con los tres en `supuestos`; los artefactos no cambian (§7.4) y solo hay que registrar el hash nuevo |
+| AUD-A-13 | framework | P2 | ART-021, ART-022 y ART-023 están en `prevalidado` sin campo `hash`. El de ART-023 es un hash de árbol cuya receta no está escrita en ningún sitio | `EXP/estado-ingesta.json`, etapa `acceptance` (`hash: null` en los tres) | Registrar `sha256:b06b642c…`, `sha256:50f964b8…` y el árbol `b9f283ea…` con su receta (§7, campo «Objeto») antes de aprobar. Igual que en AUD-A-10, `cmd_artefacto` debería exigir el hash |
+| AUD-A-14 | framework | P2 | La plantilla cita `SparkAcceptor.scala:190-198` para `shouldAutomaticReject`, pero en el código está en `:193-200` | `SKA/assets/templates/AcceptanceExpressionsSpec.scala.tpl:98`, `:153`; `SPEC` (mismas citas); `SparkAcceptor.scala:193-200` | Corregir la cita en la plantilla del lote (no cambia el comportamiento) |
+| AUD-A-15 | framework | P2 | La selección por `filePattern` (HF-111) cubre el directorio, pero quedan dos huecos. (1) Nadie comprueba que el `lineage.fileName` de **cada evento** del fixture cumpla el `filePattern`: el motor lo exige en la regla de registro (`.get`, `:596`) y, si falla, se cae en el ejecutor (ACC-R03). Hoy solo lo cubren las dos `claves_de_prueba` `lineage_*`. (2) `render_templates.py` genera un fixture con un directorio sin configuración (rc 0 en F3), así que el error solo aparece en el simulador o al compilar | `SparkAcceptor.scala:593-599`; `SPEC` test HF-111; `SCR/f2/neg/` | Agregar a la prueba HF-111 y al simulador `event.lineage.fileName.matches(FilePattern)` para cada evento. Que `verify_spec` falle si un directorio o un `nombre_lineage` del fixture no tiene configuración |
+
+**Estado de los anteriores:**
+- **Cerrados:** AUD-A-10 (ART-020 con hash) y AUD-A-11 (lista de preguntas de la etapa actualizada).
+- **Cerrados en 1.9.21:** HF-109, HF-110 y HF-111. Comprobados: el test de HF-109 en `SPEC` y la variable `AceptarCuerpoVacio`; el patrón de IDs `SUP-…` en el esquema (`source-spec.schema.yaml:260`); `sin_configuracion` en el simulador (F3). Lo que queda de HF-110 en el insumo es AUD-A-12.
+- **Abierto:** HF-112, en P2, sin impacto en estos artefactos (F10).
+
+### 7.6 Dictamen de la propuesta
+
+**APROBADO: ART-021, ART-022 y ART-023.** No hay P0 ni P1. La propuesta es la generación exacta y reproducible del insumo aprobado. El HOCON desplegable es el mismo que el auditado en las fases anteriores. La simulación da 9/9 y 2/2, y el contrato con Validation se mantiene (150/150).
+
+**Antes de registrar la aprobación:**
+- AUD-A-13: registrar los hashes de los tres artefactos.
+- AUD-A-12: la entrega lista SUP-T2-001..003.
+
+**Siguen vigentes:**
+- F-01: el Spec no está compilado.
+- La llegada física del marcador a `rejected/files/` la certifica la evidencia de pipeline de Acceptance, que todavía está pendiente (`observada: null`).
+- PA-013, condición 3 de APR-006, al fusionar el `inner`.
+- PA-010, PA-015 y PA-016.
+- La confirmación real de SUP-APR-02 y SUP-APR-03.
+
+| Severidad | Artefacto | Insumo | Spec | Framework | Motor |
+|---|---|---|---|---|---|
+| P0 | — | — | — | — | — |
+| P1 | — | — | — | — | — |
+| P2 | — | AUD-A-12 | PA-015, PA-016 | AUD-A-13, 14, 15; HF-112 | — |
