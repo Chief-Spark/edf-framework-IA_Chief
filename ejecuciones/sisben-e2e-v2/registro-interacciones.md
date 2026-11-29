@@ -553,3 +553,11 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
+
+## INT-070 · Corrector del framework (HF-136..HF-150) · `state_calculation`
+
+- **Cuándo:** 2026-11-29T17:07:54-05:00
+- **Pedido:** Lote de cierre 1.9.24: verificadores, Pinning, Orquestador, herramientas y generadores de Synthesis y State Calculation.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
