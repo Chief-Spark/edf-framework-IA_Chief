@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T12:46:59-05:00",
-    "vista_md_regenerada_en": "2026-11-29T12:46:59-05:00"
+    "actualizado_en": "2026-11-29T12:58:19-05:00",
+    "vista_md_regenerada_en": "2026-11-29T12:58:19-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -210,7 +210,7 @@
           "id": "ART-014",
           "tipo": "configuracion",
           "nombre": "HOCON aditivo: validation-configs-<fuente>.conf, lookups-<fuente>.conf",
-          "ruta": "propuestas/validation/propuesta/",
+          "ruta": "propuestas/validation/env/application-conf/innersource/propuesta/",
           "obligatorio": true,
           "estado_artefacto": "prevalidado",
           "prevalidacion": {
@@ -859,6 +859,30 @@
       "resuelta_en": null,
       "respuesta": null,
       "ref_bitacora": "BIT-0016"
+    },
+    {
+      "id": "PA-011",
+      "pregunta": "Archivo sin marca de tiempo (SISBEN_EXPERIAN_202601.txt): no cumple el filePattern de spec §2, el motor no lo procesa ni emite ERR_024 y queda en prepared/; HU R-01 y §5.1 se contradicen. ¿(a) se amplía el filePattern para que el processor lo rechace con ERR_024, o (b) se reescribe el escenario de HU §5.1?",
+      "origen": "Auditor de Validation (INT-008): AUD-V-03; hu-sisben.md:52, :122-125; spec-sisben.md:38, :52; SparkValidator.scala:176, :187-190",
+      "etapa_afectada": "validation",
+      "bloqueante": false,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T12:58:04-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0053"
+    },
+    {
+      "id": "PA-012",
+      "pregunta": "Contador «REGISTROS MENORES DE EDAD» (HU §5.1, spec §5 RF-02 y §14): el motor descarta las filas filtradas sin contarlas y ningún artefacto lo produce. ¿De dónde sale el contador: reporting estándar con un indicador «filtrados» (menores + líneas vacías), una separación definida por la spec, o una extensión del motor?",
+      "origen": "Auditor de Validation (INT-008): AUD-V-04; hu-sisben.md:139-143; spec-sisben.md:113-118, :369-373; SparkValidator.scala:1127-1131",
+      "etapa_afectada": "validation",
+      "bloqueante": false,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T12:58:04-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0054"
     }
   ],
   "riesgos": [
@@ -947,8 +971,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0052",
-    "eventos_totales": 52,
+    "ultimo_evento": "BIT-0059",
+    "eventos_totales": 59,
     "append_only": true,
     "retencion_meses": 24
   }

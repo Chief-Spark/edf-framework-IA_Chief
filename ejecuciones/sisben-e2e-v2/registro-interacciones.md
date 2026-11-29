@@ -62,6 +62,30 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T12:46:59-05:00
 - **Pedido:** Auditar ART-011..015 generados desde ART-010 v1.1.0 contra HU/spec 1.0.3, skill, checklist y Motor-Oxigen; confirmar HF-101 y las discrepancias del generador.
+- **Respuesta:** ART-011 APROBADO, ART-012 APROBADO, ART-013 AJUSTES (AUD-V-01: TRUNCADA_23, insumo), ART-014 AJUSTES (AUD-V-03), ART-015 APROBADO. P1: AUD-V-01 (insumo: columnas_extra), AUD-V-03 y AUD-V-04 (spec: ERR_024 sin marca de tiempo; contador de menores), AUD-V-02 = HF-101. P2 framework: AUD-V-05, -06, -08, -09; AUD-V-10 (ruta de ART-014). auditorias/validation.md.
+- **Decisión:** PA-011 y PA-012 al aprobador (bloquean validation); AUD-V-01 al analista por §3d-bis; HF-101..HF-105 al corrector (1.9.18); ruta de ART-014 corregida; regenerar y re-auditar.
+- **Bitácora:** —
+
+## INT-009 · Analista (edf-analisis) · §3d-bis ART-010 · `validation`
+
+- **Cuándo:** 2026-11-29T12:58:04-05:00
+- **Pedido:** AUD-V-01: TRUNCADA_23 con columnas_extra; evidencia (a)-(d) de §3d-bis.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-010 · Corrector del framework (HF-101..HF-105) · `validation`
+
+- **Cuándo:** 2026-11-29T12:58:04-05:00
+- **Pedido:** Lote 1.9.18: columnas sin efecto, contrastar fixture con esperado, aviso de filtrados sin contar, nombres fuera del file_pattern, pruebas generadas, insumo en el manifest.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-011 · Aprobador simulado SIM-DEV-01 (v2) · `validation`
+
+- **Cuándo:** 2026-11-29T12:58:04-05:00
+- **Pedido:** Decidir PA-011 (ERR_024 sin marca de tiempo) y PA-012 (contador de menores) con HU/spec 1.0.3.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

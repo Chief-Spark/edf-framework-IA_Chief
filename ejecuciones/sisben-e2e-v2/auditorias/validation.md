@@ -1,0 +1,135 @@
+# Auditoría de la etapa Validation — SISBEN, corrida v2
+
+| Campo | Valor |
+|---|---|
+| Versión | 1.0.0 |
+| Fecha | 2026-11-29 |
+| Estado | Dictamen del auditor independiente. No aprueba: la aprobación la registra el Orquestador |
+| Auditor | Auditor independiente de la etapa Validation (agente). No participó en INT-007 ni vio el trabajo del generador; revisó desde cero |
+| Framework | EDF/Oxygen 1.9.17 (`VERSION`) |
+| Fuentes | `EXP/fuentes/hu-sisben.md` 1.0.3 y `EXP/fuentes/spec-sisben.md` 1.0.3; muestra `EXP/fuentes/muestra/`; insumo aprobado `EXP/insumos/source-spec-validation.yaml` v1.1.0 (APR-003, desviaciones D-01..D-04); `.kiro/skills/edf-validation/` (SKILL, references, `assets/checklist-entrega.md`, esquema, generador, prevalidador, `verificar_hocon.py`); `Motor-Oxigen/` (solo lectura) |
+
+Rutas relativas a `ejecuciones/sisben-e2e-v2/` salvo que empiecen por `.kiro/` o `Motor-Oxigen/`. `EXP` = `expedientes/sisben`; `PROP` = `EXP/propuestas/validation`. El scratchpad del auditor es `/tmp/claude-0/-home-user-edf-framework-IA-Chief/17fd989e-8dfc-5ea8-ad37-44be188bb6cf/scratchpad/v2-aud-val/` (`SCR`).
+
+Escala de severidad (la de `auditorias/analisis.md`): **P0** = resultado incorrecto que nadie detectaría o guardrail roto; **P1** = una regla de la HU o la spec no queda implementada, o una regla del framework se incumple; hay que corregirlo antes de aprobar; **P2** = mejora o corrección menor que no cambia ningún valor desplegable.
+
+Los IDs `AUD-V-nn` de este informe son **locales**. Cuando cito un ID histórico de la skill con el mismo prefijo (p. ej. el AUD-V-04 de `SKILL.md:209`), lo escribo «AUD-V-04 de la skill».
+
+## 1. Alcance
+
+| ID | Artefacto | Ruta | Estado en el expediente | Auditado contra |
+|---|---|---|---|---|
+| ART-011 | Processor, `SISBENSpec`, `SISBENValidatedEvent`, `SISBENFileMetadata` | `PROP/src/main/scala/.../sisben/` | `prevalidado` | HU §4.1-§4.4 y §5.1; spec §2-§8; insumo; checklist §3; `ValidationProcessor.scala`, `Validator.scala`, `SparkValidator.scala`, `Util.scala` |
+| ART-012 | Capa A: `FieldSpec`, `FieldValidators`, `FieldValidatorsSpec` | `PROP/src/{main,test}/scala/.../common/` | `prevalidado` | spec §3 (orden de evaluación), §4, §6; plantillas `capa-a/` |
+| ART-013 | `SISBENValidationProcessorSpec`, fixture, 6 catálogos, `docs/codigos-error-sisben.csv` | `PROP/src/test/`, `PROP/docs/` | `prevalidado` | insumo `fixture` y `catalogos`; spec §8, §9; HU §5.1 |
+| ART-014 | HOCON aditivo | `PROP/env/application-conf/innersource/propuesta/` | `prevalidado` | spec §2, §6, §7; checklist §4; `SparkValidator.scala` (`filePattern`, `validate[]`, `metrics[]`), confs de lookups del motor |
+| ART-015 | `manifest.json` | `PROP/manifest.json` | `prevalidado` | hashes recalculados; marcas `ASSUMPTION`/`RESUELTO` del código |
+
+## 2. Dictamen por artefacto
+
+| ID | Dictamen | Motivo | Hallazgos |
+|---|---|---|---|
+| ART-011 | **APROBADO** | Reproduce el insumo y es coherente con la API del motor: constructor `(ProcessorContext)`, `createValidatedEvents(rawRecord, ctx)`, `domainData` siempre `Some` con `asOfDate = None` si la fecha es inválida, `ObjectError` con argumentos con nombre, `listDuplicateEvents` con los 17 argumentos de `Validator.scala:208-210`, sin `println` ni PII en el único log. Cada escenario de HU §5.1 que depende del processor sale con el código correcto. Si la decisión de AUD-V-04 pone el contador de menores en el processor, se regenera | AUD-V-04 (decisión pendiente), AUD-V-07 |
+| ART-012 | **APROBADO** | Plantilla fija, idéntica a la del ejemplo salvo las marcas `RESUELTO` (verificado con `diff`). Orden de evaluación de spec §3, un código por campo, reglas entre campos que respetan «no se evalúa si alguno de sus campos ya tiene error», `solo_ceros` (D-02) y clave de duplicado normalizada | — |
+| ART-013 | **AJUSTES** | El caso `TRUNCADA_23` (D-04) sale con 22 columnas: la prueba ScalaTest generada fallará en el fork y la fila con 23 columnas de HU §5.1 no está en el fixture. Los otros 25 casos coinciden con su `esperado` | AUD-V-01, AUD-V-08 |
+| ART-014 | **AJUSTES** | `filePattern` correcto en el bloque, `validate[]` y `metrics[]`; `lookupHome` en los 6 lookups; `HOCON OK`. Pero, con el `filePattern` de la spec, el archivo sin marca de tiempo no recibe `SISBEN_ERR_024` (HU §5.1). Si el dueño de la spec elige la opción (b) de AUD-V-03, el artefacto pasa sin cambios | AUD-V-03 |
+| ART-015 | **APROBADO** | 18 hashes iguales a los recalculados; `supuestos` = las 10 marcas `ASSUMPTION` del código; `supuestos_resueltos` = D-03. Cambiará al regenerar ART-013 | AUD-V-07, AUD-V-09 |
+
+Ningún hallazgo es P0. Hay tres P1 que caen fuera de los artefactos generados: AUD-V-01 en el insumo, y AUD-V-03 y AUD-V-04 en la spec. Por ellos **la etapa Validation no está lista para aprobar**. AUD-V-01 se corrige en el insumo, vía `edf-analisis`, sin pregunta abierta. AUD-V-03 y AUD-V-04 necesitan una decisión del dueño de la spec: hoy la HU §5.1 pide dos cosas que ni la spec ni el motor permiten.
+
+## 3. Verificaciones ejecutadas por el auditor
+
+| # | Verificación | Comando (desde la raíz del repositorio) | Resultado |
+|---|---|---|---|
+| V1 | Insumo aprobado | `sha256sum EXP/insumos/source-spec-validation.yaml` | `0b373e65…5700c` = APR-003 / `estado-ingesta.json` (ART-010) |
+| V2 | Verificación del spec | `python3 .kiro/skills/edf-validation/scripts/render_templates.py --spec EXP/insumos/source-spec-validation.yaml --solo-verificar` (`SCR/solo-verificar.txt`) | `source-spec OK (22 campos, 29 códigos).` rc 0, sin avisos (D-01 y D-02 activas) |
+| V3 | Generación limpia | `… render_templates.py --spec … --out SCR/gen` (`SCR/gen.log`) | 18 archivos, rc 0 |
+| V4 | Reproducibilidad | `diff -r SCR/gen PROP` (`SCR/diff.txt`) | Vacío, rc 0: la propuesta es byte a byte la salida del generador, `manifest.json` incluido (`6f9b2565…`) |
+| V5 | Hashes del manifiesto | `sha256sum` de cada archivo de `PROP` frente a `manifest.json` | 18 de 18 iguales |
+| V6 | HOCON | `PYTHONPATH=<scratchpad>/wheels/pyhocon-0.3.61-py3-none-any.whl:<scratchpad>/wheels/pyparsing-3.2.5-py3-none-any.whl python3 .kiro/skills/edf-validation/scripts/verificar_hocon.py --generado PROP --fuente sisben --archivo-ejemplo SISBEN_EXPERIAN_202601.20260205093000-0500.txt` (también sobre `SCR/gen`; `SCR/verificar_hocon.txt`) | `HOCON OK` en los dos; `headerRows=1`, `footerRows=0`, `deDupVersion='EXTN'`, 6 lookups. pyhocon no está instalado: se cargó desde los wheels del scratchpad por `PYTHONPATH` (zipimport), sin instalar nada |
+| V7 | `filePattern` frente a los nombres de HU §5.1 | `String.matches` (equivalente Python `re.fullmatch`) con la ruta completa `s3://colombia-data/sisben/preparation/prepared/<nombre>` (`SCR/filepattern.txt`) | Cumplen el patrón el nombre válido, `RT_…`, `EP_…` y los tres de fechas. **`SISBEN_EXPERIAN_202601.txt` no lo cumple** → AUD-V-03 |
+| V8 | Muestra frente a spec §15 | `python3 .kiro/skills/edf-validation/scripts/prevalidar_archivo.py --spec EXP/insumos/source-spec-validation.yaml --archivo EXP/fuentes/muestra/SISBEN_EXPERIAN_202601.20260205093000-0500.txt --hoy 2026-11-17 --detalle` (y `--hoy 2026-11-29`; `SCR/preval-muestra-*.json`) | 21 registros, 1 filtrado (línea 22), 20 validados, 1 con sev. 1 (línea 21, `SISBEN_ERR_016`), 0 duplicados, RQS 0.95, acepta 19. **Coincide con §15**, con las dos fechas |
+| V9 | Fixture frente al `esperado` del insumo | `prevalidar_archivo.py --spec … --archivo PROP/src/test/resources/sisben/SISBEN_EXPERIAN_202601.20260205093000-0500.txt --lookups PROP/src/test/resources/sisben/lookup --hoy 2026-02-05 --detalle`, comparado caso a caso con `SCR/comparar_fixture.py` (`SCR/comparacion-fixture.txt`) | **25 de 26 OK.** Falla `TRUNCADA_23` (línea 24): 22 columnas, sin código; esperado `SISBEN_ERR_026` → AUD-V-01 |
+| V10 | Suite de la skill | `python3 -m pytest -q -p no:cacheprovider .kiro/skills/edf-validation` (`SCR/pytest-*.txt`) | 228 passed, 7 skipped sin pyhocon; **235 passed** con los wheels en `PYTHONPATH`. Ninguna prueba detecta AUD-V-01 |
+| V11 | Sin cambios en el repositorio | `find . -newer SCR/solo-verificar.txt -type f -not -path ./.git/*` | Ningún archivo modificado por las corridas |
+| V12 | Escenarios de HU §5.1 | Lectura del código y de las pruebas generadas, más V8 y V9 | Tabla de §4 |
+| V13 | Códigos y DSL frente al motor | `RecordValidationParser.scala:23-34, 107-114`; `ValidationProcessor.scala:355-363`; `SparkAcceptor.scala:159-183` | Coherentes (ver §5) |
+| V14 | PII, credenciales y valores del ejemplo de la skill | `grep` de credenciales, rutas de usuario y `println` en `PROP`; tokens de datos de `.kiro/skills/edf-validation/assets/examples/sisben/input/` buscados en `PROP` | Sin credenciales ni rutas locales; un único `logger.warn`, solo con el código (`SISBENValidationProcessor.scala:97`). Del ejemplo solo coinciden `05001` (DIVIPOLA real del DANE, permitido por la spec) y `01/01/2099` (valor del Anexo A). Ningún valor propio del ejemplo (`RT_`/`EP_` como `file_tag`, `SISBEN_HOME_…`, códigos `ERR_001`/`ERR_008`, fechas 2024) |
+| V15 | Marcas en el código frente al manifiesto | `grep -rhoE "ASSUMPTION [A-Z0-9-]+"` y `"RESUELTO …"` en `PROP` | 10 `ASSUMPTION` = `manifest["supuestos"]`; 7 `RESUELTO` = D-03 |
+| V16 | Valores del nombre válido (HU §5.1, escenario 1) | Cálculo equivalente al de `SISBENFileMetadata.scala:298-305` | `receivedDate` = 1770301800000 (2026-02-05 09:30 −05:00); `fileAsOfDate` = 1769835600000 (= `fechaCorte` de HU §5.3); `fileTag` = `REGULAR`. Correctos, pero ninguna prueba los afirma (AUD-V-08) |
+
+## 4. Escenarios de HU §5.1
+
+| Escenario (`hu-sisben.md`) | Código | Prueba generada | Prevalidación | Resultado |
+|---|---|---|---|---|
+| Nombre válido: periodo 202601, recepción 2026-02-05 09:30 −05:00, `REGULAR` (:117-120) | `FieldValidators.scala:200-214`; `SISBENFileMetadata.scala:298-310` | Solo «es válido» (`SISBENValidationProcessorSpec.scala:264-267`) | `nombre_valido: true` | Cumple (V16); sin aserción de valores (AUD-V-08) |
+| Sin marca de tiempo → `SISBEN_ERR_024` (:122-125) | `validarNombre` sí lo emite; el motor no llega a llamarlo | `:285-288`, solo contra `RecordValidator` | — | **No cumple en el motor** (AUD-V-03) |
+| Periodo futuro, recepción anterior al periodo o posterior a hoy (:127-129) | `FieldValidators.scala:222-233`; `SISBENSpec.scala:176-178` (D-01) | `:269-283` (cada regla aislada) y `:285-288` | — | Cumple |
+| Header distinto → `SISBEN_ERR_025` (:131-133) | `FieldValidators.scala:178-189` | `:246-262` (nombres EDF y nombres fuente) | Header de la muestra válido | Cumple |
+| Fila con 10 o 23 columnas → `SISBEN_ERR_026` (:135-137) | `FieldValidators.scala:270-271` | `:217-222` (genérica, cubre 3 y 23 columnas); `:408-411` (10); `:413-416` (23, **mal construida**) | L23 OK; L24 sin código | Lógica correcta; caso del fixture defectuoso (AUD-V-01) |
+| Menores 1 y 2: se filtran y no cuentan (:139-146) | `FieldValidators.scala:168-175`; processor `:78` | `:316-322` | L4 y L5 filtradas; muestra L22 filtrada | Filtro correcto |
+| … «el log incrementa REGISTROS MENORES DE EDAD» (:142) | Ninguno | Ninguna | `filas_filtradas` mezcla menores y líneas vacías (3 en el fixture) | **No cumple** (AUD-V-04) |
+| Adultos 3, 4, 5, 6, 8, PPT sin errores (:148-158) | dominio y catálogo `202` | 3, 4, 6, PPT (`:306-341`) | 5 y 8 solo en la muestra | Cumple; 5 y 8 sin prueba Scala (AUD-V-08) |
+| Tipo 7 → `SISBEN_ERR_023` con causa `TIPO_PENDIENTE_CREACION` (:160-162) | `FieldValidators.scala:246-249`; `SISBENSpec.scala:158-159` | `:343-346` (solo el código) | L10 `ERR_023` | Cumple; la causa no se afirma (AUD-V-08) |
+| Tipo 9 → `SISBEN_ERR_014` (:164-166) | dominio | `:348-351` | L11 | Cumple |
+| `0000` → `SISBEN_ERR_029` (:168-170) | `solo_ceros` (`FieldValidators.scala:250-254`) | `:353-356` | L12 | Cumple |
+| Tipo 6 con `PA1000106` sin errores (:172-174) | alfanumérico | `:333-336` | L8 | Cumple |
+| 11 con 05001 → `SISBEN_ERR_028` (:176-178) | RV-SIS-03 (`SISBENSpec.scala:155-157`) | `:368-371` | L15 | Cumple |
+| 05 con `BOLIVAR` → `SISBEN_ERR_004` (:180-182) | RV-SIS-01, sin mayúsculas ni tildes (`FieldValidators.scala:242`) | `:373-376` | L16 | Cumple |
+| Grupo `Z` / Nivel `22` (:184-186) | dominio / rango | `:358-366` | L13, L14 | Cumple |
+| Estado `ACTIVO` → `SISBEN_ERR_021` (:188-190) | tipo numérico | `:393-396` | L20 | Cumple |
+| Marca `N` → `SISBEN_INC_020`, RQS 1 (:192-194) | sev. 3 no anula `RQS` (`FieldValidators.scala:258-261`) | `:398-401` (sin aserción de RQS) | L21 | Cumple |
+| CNS vacía → `SISBEN_ERR_022` (:196-198) | obligatorio | `:378-381` | L17 | Cumple |
+| Digitación vacía sin errores (:200-202) | opcional vacío no se valida | `:383-386` | L18 | Cumple |
+| Fechas `2026-01-10` y `10/01/2026` (:204-210) | `Fechas.parsear` estricto | BASE y FECHA_ISO | L2, L3 | Cumple |
+| `MUÑOZ` / `JOSÉ` sin errores (:212-214) | sin restricción de caracteres (spec §3.1) | `:403-406` | L22 | Cumple |
+| Duplicado `1000000199` / `0001000000199` (:216-220) | clave normalizada; `indiceAConservar` (mayor fecha, luego mayor `eventId`) | `:423-440` | L26 `OxygenDuplicate`, L27 se conserva, RQS 1 | Cumple (D-04 corrige el Anexo A) |
+| RQS (:222-223) | `QualityScoreSpec("RQS", Set("1"))` | `:124-127` | RQS 0.95 en la muestra | Cumple |
+
+## 5. Coherencia con el motor
+
+| Tema | Evidencia en el motor | Propuesta | Resultado |
+|---|---|---|---|
+| Selección del bloque | `SparkValidator.scala:176` (`fullPathFileName matches elem._1`); sin coincidencia: `:187-190` «No validation configuration found» y `restoreInProcessFileToOriginal` | `filePattern` con `.*` (`validation-configs-sisben.conf:14`) | Correcto para los nombres con marca; ver AUD-V-03 |
+| `validate[]` y `metrics[]` | `SparkValidator.scala:1436-1450` (`data.filePattern.get`), `:955` | `filePattern` en los dos (`:29`, `:39`) | Correcto |
+| Marcadores de archivo | `SparkValidator.scala:384-401` (nombre, −1002), `:409-430` (header, −1003); `validationErrorFile` escribe los `errors` en el marcador (`:294-316`) | `fileName` y `header` = `errorlevelNotIn("1")` | `SISBEN_ERR_024`/`025` quedan en el evento marcador y en el `FilenameValidationEvent` |
+| DSL | `RecordValidationParser.scala:23-34` (`errorcodeNotIn` sobre `errorCodeValue`), `:107-114` (`errorlevelNotIn` sobre `errorLevel`, con `contains`) | Códigos en `errorCodeValue`; niveles `1`/`3`; marca de duplicado con nivel vacío | Correcto: 29 códigos de 14 caracteres, ninguno es subcadena de otro ni de `OxygenDuplicate`, ninguno contiene `RQS` |
+| `decodeErrorObject` | `Validator.scala:209` lo llama siempre; `ValidationProcessor.scala:355-363` solo transforma códigos de 11 caracteres | Ningún código mide 11 | Sin efecto en los códigos; ver AUD-V-11 |
+| Duplicados `EXTN` | `SparkValidator.scala:682-701`: delega en `listDuplicateEvents` y no agrega la marca | El processor marca todos menos uno (`SISBENValidationProcessor.scala:124-138`) | Correcto. `eventId` es un UUID de ancho fijo (`IdGenerator.scala:23-37`): la comparación de texto equivale a la numérica |
+| `customReason` | `SparkAcceptor.scala:166-183`: con `customReasonForAutomaticRejectionEnabled` en `false` (valor por defecto), el archivo marcado se rechaza con el motivo `errorInFileName`/`errorInHeader`, no con el código | Validation no fija la clave (es del insumo de Acceptance, `interpretar-salida.md:87`) | Coherente. El código del rechazo vive en el marcador validado: se anota para Acceptance |
+| Filas filtradas | `SparkValidator.scala:1127-1131` las descarta sin contarlas; `ValidationProcessor.scala:250` devuelve un booleano | `shouldFilterRow` = `debeFiltrar` | Ver AUD-V-04 |
+| Lookups | `Motor-Oxigen/oxygen-curation/src/main/resources/local/oxygen-lookup-local.conf:2-10`: `tableName`, `file = ${oxygen.application.paths.lookupHome}"/…"`, `keys[].index` | Misma forma (`lookups-sisben.conf:62-115`) | Correcto. El motor admite `caseSensitive` por llave (`:20-21`), relevante para VAL-SP09; queda como supuesto abierto |
+
+## 6. Hallazgos
+
+| ID | Clasificación | Sev. | Hallazgo | Evidencia | Corrección propuesta |
+|---|---|:-:|---|---|---|
+| AUD-V-01 | insumo | P1 | El caso `TRUNCADA_23` (D-04) declara `columnas: 23`, pero para el generador `columnas` solo **recorta**. La línea sale con las 22 columnas del registro base. La prueba generada afirma `SISBEN_ERR_026` sobre una fila válida y **fallará** al correr en el fork, de modo que la prueba de la definición de terminado (HU §6) queda en rojo. Además, la fila con 23 columnas de HU §5.1 no está en el fixture: solo la cubre la prueba genérica `:217-222` | `EXP/insumos/source-spec-validation.yaml:224`; `PROP/src/test/resources/sisben/SISBEN_EXPERIAN_202601.20260205093000-0500.txt:24` (22 columnas); `PROP/src/test/scala/.../sisben/SISBENValidationProcessorSpec.scala:413-416`; `.kiro/skills/edf-validation/scripts/render_templates.py:190-192`; V9 | Vía `edf-analisis`, reemplazar en `TRUNCADA_23` `columnas: 23` por `columnas_extra: ["X"]` (valor sintético), actualizar la descripción de D-04 y regenerar ART-013 y ART-015. Volver a correr V9: debe dar 26 de 26 |
+| AUD-V-02 | framework | P1 | Confirma HF-101. Un `columnas` mayor o igual al número de campos no hace nada y nadie avisa. `check_fixture` no contrasta cada caso con su `esperado`, aunque la réplica Python ya existe en `prevalidar_archivo.py`. Por eso `--solo-verificar` da OK y la suite (235 pruebas) pasa | `render_templates.py:182-193`, `:585-600`; `.kiro/skills/edf-validation/assets/schema/source-spec.schema.yaml:441-442` (sin descripción de la semántica); `hallazgos-framework.md:26` | Error del generador si `columnas >= len(campos)`, con la sugerencia de usar `columnas_extra`. Mejor aún: `check_fixture` ejecuta la réplica sobre cada caso y falla si el resultado difiere del `esperado`. Documentar `columnas`/`columnas_extra` en el esquema y agregar la prueba de regresión |
+| AUD-V-03 | spec | P1 | El archivo sin marca de tiempo (`SISBEN_EXPERIAN_202601.txt`) no cumple el `filePattern` de spec §2. El motor no encuentra configuración, lo deja como estaba (`restoreInProcessFileToOriginal`) y no emite marcador: no hay `SISBEN_ERR_024` ni archivo rechazado, y el archivo vuelve a quedar en `prepared/` para la siguiente corrida. La HU se contradice: R-01 dice que «solo procesa archivos con la marca», y §5.1 pide rechazarlo con `SISBEN_ERR_024`. La prueba generada `:285-288` pasa porque solo ejercita `RecordValidator`, y por eso da una seguridad falsa. El AUD-V-04 de la skill lo llama «decisión de la spec», pero la spec 1.0.3 no tiene esa decisión | `EXP/fuentes/hu-sisben.md:52`, `:122-125`; `EXP/fuentes/spec-sisben.md:38`, `:52`; insumo `:68`, `:194`; `PROP/env/.../validation-configs-sisben.conf:14`, `:29`, `:39`; `Motor-Oxigen/oxygen-validation/.../engines/SparkValidator.scala:176`, `:187-190`, `:279`; `SISBENValidationProcessorSpec.scala:285-288`; V7 | Decisión del dueño de la spec (se lleva al Orquestador). **(a), recomendada:** ampliar el `filePattern` de spec §2 y del insumo, p. ej. a `.*SISBEN_EXPERIAN_\d{6}[^/]*\.(txt\|TXT)`, para que el processor reciba el archivo y RA-01 emita `SISBEN_ERR_024` con el marcador −1002. Así se cumplen HU §5.1 y R-01 (no se lee ningún registro) y el archivo deja de reintentarse. Hay que comprobar que el patrón no capture otras fuentes del bucket; en ese marcador `receivedDate` queda en 0L (`SISBENFileMetadata.scala:298-300`). Después se regeneran ART-014 y ART-015. **(b):** mantener el patrón y reescribir el escenario de HU §5.1 («no se procesa; queda en `prepared/`»), con su manejo operativo |
+| AUD-V-04 | spec | P1 | HU §5.1 exige que el log incremente «REGISTROS MENORES DE EDAD». La spec lo lista como conteo del log (§5, RF-02) y como línea de `Log_Sisben` (§14), pero dice que las skills no generan los reportes. El motor descarta las filas filtradas sin contarlas, y `count(*)` solo cuenta los eventos emitidos. Ningún artefacto ni prueba cubre el criterio. El dato tampoco se puede derivar con exactitud del resultado validado: los leídos menos el header menos los validados mezclan menores y líneas vacías (RF-01); el prevalidador también los mezcla (`filas_filtradas` = 3 en el fixture: dos menores y una línea vacía) | `hu-sisben.md:139-143`; `spec-sisben.md:113-118`, `:369-373`; `SparkValidator.scala:1127-1131`; `ValidationProcessor.scala:250`; `SISBENValidationProcessor.scala:78`; `.kiro/skills/edf-validation/scripts/prevalidar_archivo.py:355`; `SCR/preval-fixture-0205.json` | Decisión del dueño de la spec sobre la fuente del contador. Opciones: lo calcula el reporting estándar y la spec acepta un indicador «filtrados» (menores más líneas vacías), o define cómo separarlos; o se pide una extensión del motor para contar filtros por motivo sin PII (la API actual no lo permite). Hoy no existe una vía por log por registro razonable para unos 28 millones de filas. Cuando se decida, agregar el escenario a la prueba que corresponda. Si la decisión cae en el processor, ART-011 se regenera |
+| AUD-V-05 | framework | P2 | La skill no detecta que la spec pida un conteo de filas filtradas. `filtro_filas` no tiene dónde declararlo y ni el SKILL ni el checklist advierten que el motor no lo produce. El generador pudo reportarlo solo por revisión manual | `.kiro/skills/edf-validation/assets/schema/source-spec.schema.yaml` (`filtro_filas`); `SKILL.md:204-219`; `assets/checklist-entrega.md` §2-§4 | Agregar a «Hechos del motor» y al checklist: «el motor no cuenta filas filtradas (`SparkValidator.scala:1127-1131`); si la spec pide el conteo, es una discrepancia para el Orquestador». Opcionalmente, `filtro_filas.conteo_log` para que `--solo-verificar` avise |
+| AUD-V-06 | framework | P2 | `--solo-verificar` no avisa cuando un `fixture.nombres_invalidos` no cumple `file_pattern`. Un nombre así nunca recibirá el código en el motor, y la prueba generada lo da por rechazado. El texto de `SKILL.md:208-209` atribuye el comportamiento a «decisión de la spec», sin que la spec lo diga | `render_templates.py:564-566` (solo regex y reglas de fecha); `SKILL.md:208-209`; V7 | Aviso del generador para cada nombre inválido fuera de `file_pattern` («el motor no lo selecciona: sin marcador ni código»), y en la prueba generada separar los nombres que el motor selecciona de los que no. Corregir la redacción de `SKILL.md:209` |
+| AUD-V-07 | insumo | P2 | VAL-SP01 (`SISBEN_ERR_027` para error interno) y VAL-PA04 (`outputEventType = 30`) los fija la fuente (spec §8 y §1; HU §3), pero siguen como `ASSUMPTION` abiertos | `spec-sisben.md:23`, `:160`; `hu-sisben.md:40`; `SISBENSpec.scala:196`; `SISBENValidationProcessor.scala:56`; `PROP/manifest.json:87-98` | Agregarlos a `supuestos_resueltos` con su cita en la próxima versión del insumo (la de AUD-V-01) |
+| AUD-V-08 | framework | P2 | Cobertura de las pruebas generadas. No hay aserción de los valores del nombre válido (periodo, `receivedDate`, `fileAsOfDate`, `fileTag`; HU §5.1, escenario 1), de la causa `TIPO_PENDIENTE_CREACION`, ni de `RQS = 1` en `MARCA_TEXTO` y en el duplicado. Los tipos 5 y 8 no están en el fixture | `SISBENValidationProcessorSpec.scala:264-267`, `:343-346`, `:398-401`, `:423-426`; insumo `:201-227`; V16 | Plantilla: afirmar `messageKey` en las reglas `valor_con_codigo_propio`, los valores de `parsearNombre`/`FileMetadata` del fixture y el RQS de cada caso con `codigos`. Insumo: agregar casos sintéticos para los tipos 5 y 8 |
+| AUD-V-09 | framework | P2 | `manifest.json` no registra el insumo del que sale (ruta, versión, sha256). La relación ART-015 ↔ APR-003 solo se prueba regenerando (V4) | `render_templates.py:1160-1175`; `PROP/manifest.json:1-6` | Agregar `insumo: {ruta, sha256}` al manifiesto |
+| AUD-V-10 | framework | P2 | Registro del expediente. ART-014 apunta a `propuestas/validation/propuesta/`, que no existe (la ruta real es `propuestas/validation/env/application-conf/innersource/propuesta/`), y ART-011..015 no llevan hash | `EXP/estado-ingesta.json:213` | El Orquestador corrige la ruta y registra al menos el hash de ART-015 (`sha256:6f9b2565…4471`), que cubre los demás |
+| AUD-V-11 | motor | P2 | Informativo. `decodeErrorObject` reconstruye cada `ObjectError` con cuatro argumentos, así que el `errorType = "event"` que pone el processor se pierde en el evento validado. El DSL no lo lee y no cambia ningún resultado | `Validator.scala:209`; `ValidationProcessor.scala:355-363`; `SISBENValidationProcessor.scala:61-62` | Ninguna en la propuesta. Anotarlo en `references/interpretar-salida.md` para quien lea `errorType` en `validated/` |
+
+## 7. Checklist de entrega (`assets/checklist-entrega.md`)
+
+| Sección | Resultado del auditor |
+|---|---|
+| §1 Source-spec | Cumple: `--solo-verificar` OK, generado con el script, `supuestos_resueltos` declarados, datos sintéticos. Las discrepancias AUD-V-03 y AUD-V-04 deben ir en la entrega al Orquestador |
+| §2 Códigos y DSL | Cumple: longitud fija, sin subcadenas, niveles `1`/`3`, `validate[].fileName`/`header`, `filePattern` en `validate[]` y `metrics[]`, reglas de fecha activas y `solo_ceros` |
+| §3 Processor | Cumple: todos los puntos (constructor, `@transient lazy val`, sin `fileMetadata` en el constructor, solo `createValidatedEvents(rawRecord, ctx)`, `SILENCIO-INTENCIONAL` en cada `Try`/`NonFatal`, `asOfDate = None`, `keysForDuplicate` nunca vacío, sin `println`) |
+| §4 HOCON | Cumple en la forma. Quedan para el ingeniero: la fusión aditiva, el chequeo HF-54 de la tabla `202` (Curation también la registra) y el ambiente (F-04) |
+| §5 Seguridad | Cumple; compilación declarada no certificada (F-01) |
+| §6 Human-in-the-Loop | No aplica al auditor |
+
+## 8. Ruta para cerrar la etapa
+
+1. El Orquestador lleva AUD-V-03 y AUD-V-04 al dueño de la spec. Son decisiones de fuente y no se resuelven en silencio.
+2. `edf-analisis` emite el insumo v1.2.0 con AUD-V-01 y, si aplica, AUD-V-07, más la `file_pattern` de la decisión de AUD-V-03. Pasa por aprobación.
+3. Se regenera la propuesta y se repiten V2 a V10: `diff -r` limpio, 26 de 26 en el fixture y muestra = spec §15.
+4. AUD-V-02, 05, 06, 08 y 09 entran a `hallazgos-framework.md` (AUD-V-02 ya está como HF-101).
