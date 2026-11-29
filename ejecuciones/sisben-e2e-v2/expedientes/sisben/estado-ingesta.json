@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T16:12:29-05:00",
-    "vista_md_regenerada_en": "2026-11-29T16:12:29-05:00"
+    "actualizado_en": "2026-11-29T16:18:46-05:00",
+    "vista_md_regenerada_en": "2026-11-29T16:18:46-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -1516,9 +1516,9 @@
       "bloqueante": true,
       "estado": "resuelta",
       "abierta_en": "2026-11-29T14:46:34-05:00",
-      "resuelta_en": "2026-11-29T16:12:29-05:00",
-      "respuesta": "SUP-APR-07 [P], opción (b): Curation publica una clave técnica propia de SISBEN, ordenSisben (LONG = fechaActualizacionCns en epoch ms; nombre a fijar por el dueño de la spec), solo para ordenar; State Calculation usa plugin.recentBy: ordenSisben (DERIVED LONG, defaultValue \"0\", sin alias, fuera de la sección) y fechaModificacion queda alias de fechaActualizacionCns sin defaultValue: un PIN sin eventos SISBEN recibe seis nulos. Base en el motor [P]: MOST_RECENT_VALUE devuelve solo los campos de la sección (MostRecentValue.scala:20-24); un DERIVED lee la clave de su name (FoundationFunctions.scala:24-35); el alias hereda el defaultValue (FoundationStateCalculator.scala:103-105). Implica §3c de Curation (ART-030 v1.2.0), §3d de ART-002 y la entrada en el GDD; ART-034 no cambia. Condición: el §3c no empieza hasta la revisión del auditor de State Calculation; si hay una alternativa sin cambio en Curation, se prefiere. Dueños reales: el PO y el dueño de la spec (§10.1, §13); si rechazan la clave, queda (a) con decisión escrita del PO real.",
-      "ref_bitacora": "BIT-0181"
+      "resuelta_en": "2026-11-29T16:18:46-05:00",
+      "respuesta": "SUP-APR-08 [P], alternativa (A) (reemplaza a SUP-APR-07, que queda [S]): dos DERIVED que leen la misma clave fechaActualizacionCns (LONG): uno con defaultValue \"0\" y sin alias, solo para plugin.recentBy; otro sin defaultValue con aliases [fechaModificacion], que es el que selecciona la sección. Con un evento de otra fuente, el primero escribe 0 y el segundo no escribe nada ni su alias (FoundationStateCalculator.scala:52-58, :103-105 [P]): seis nulos y ningún 0 en la sección; el orden sigue por la As-Of-Date (PA-006). No cambian Curation, la etapa 0 ni Synthesis (no se agrega ordenSisben; sin §3c). Condición: el framework cambia antes la regla de no repetir name (HF-130) con una excepción estrecha y su prueba; si no, se vuelve a decidir entre (B) y SUP-APR-07. aliasEnabled = true pasa a ser precondición crítica de ART-073. Dueños reales: el PO y el dueño del framework.",
+      "ref_bitacora": "BIT-0184"
     }
   ],
   "riesgos": [
@@ -1668,10 +1668,10 @@
     },
     {
       "id": "RG-019",
-      "descripcion": "Desviación de spec §10.1 y §13: clave técnica ordenSisben solo para ordenar la sección (SUP-APR-07, PA-018)",
+      "descripcion": "Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true",
       "nivel": "alto",
       "etapa_afectada": "state_calculation",
-      "mitigacion": "El PO real y el dueño de la spec confirman antes de certificar State Calculation; [PM] ordenSisben no existe en el foundation, el dictionary ni el GDD compartidos y el registro foundation que la contiene no se expone al cliente; ART-073 verifica en el fork seis nulos para un PIN sin eventos SISBEN y el evento SISBEN más reciente para un PIN mixto",
+      "mitigacion": "El PO real confirma antes de certificar State Calculation; ART-073 prueba en el fork seis nulos sin 0 para un PIN sin eventos SISBEN, el evento SISBEN más reciente para un PIN mixto y que el resultado no dependa del orden de las dos entradas; [PM] aliasEnabled = true, deserialización de plugin.recentBy (AUD-SC-03) y que fechaActualizacionCns / fechaModificacion no existan en el foundation compartido",
       "estado": "abierto"
     }
   ],
@@ -1679,8 +1679,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0183",
-    "eventos_totales": 183,
+    "ultimo_evento": "BIT-0186",
+    "eventos_totales": 186,
     "append_only": true,
     "retencion_meses": 24
   }

@@ -1,6 +1,6 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T16:12:29-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T16:18:46-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
@@ -9,7 +9,7 @@
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 183 eventos, último BIT-0183 |
+| Bitácora | 186 eventos, último BIT-0186 |
 
 ## Etapas
 
@@ -127,4 +127,4 @@
 | RG-016 | alto | curation_flow | abierto | Evidencia diferida de curation_flow: aprobada sin ejecución de pipeline (observada null) |
 | RG-017 | alto | pinning | abierto | Verificación diferida de BDIIREGI/RNEC (SUP-APR-05): no se sabe qué proceso hace la validación contra Registraduría (HU §5.4, spec §11) |
 | RG-018 | alto | state_calculation | abierto | Un registro que el DNP marca como excluido de publicación (marca = 1) es visible en el XPM (PA-005) |
-| RG-019 | alto | state_calculation | abierto | Desviación de spec §10.1 y §13: clave técnica ordenSisben solo para ordenar la sección (SUP-APR-07, PA-018) |
+| RG-019 | alto | state_calculation | abierto | Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true |

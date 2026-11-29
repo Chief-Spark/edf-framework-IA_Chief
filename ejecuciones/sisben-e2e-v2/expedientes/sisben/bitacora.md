@@ -3129,3 +3129,54 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0184 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-018 resuelta: SUP-APR-08 [P], alternativa (A) (reemplaza a SUP-APR-07, que queda [S]): dos DERIVED que leen la misma clave fechaActualizacionCns (LONG): uno con defaultValue "0" y sin alias, solo para plugin.recentBy; otro sin defaultValue con aliases [fechaModificacion], que es el que selecciona la sección. Con un evento de otra fuente, el primero escribe 0 y el segundo no escribe nada ni su alias (FoundationStateCalculator.scala:52-58, :103-105 [P]): seis nulos y ningún 0 en la sección; el orden sigue por la As-Of-Date (PA-006). No cambian Curation, la etapa 0 ni Synthesis (no se agrega ordenSisben; sin §3c). Condición: el framework cambia antes la regla de no repetir name (HF-130) con una excepción estrecha y su prueba; si no, se vuelve a decidir entre (B) y SUP-APR-07. aliasEnabled = true pasa a ser precondición crítica de ART-073. Dueños reales: el PO y el dueño del framework. |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T16:18:46-05:00 |
+| **Por qué** | [SIMULADO · PO SIM-PO-01] INT-050 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0185 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-019 (alto, state_calculation): Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:18:46-05:00 |
+| **Por qué** | SUP-APR-08 reemplaza a SUP-APR-07 (INT-050) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0186 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:18:46-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

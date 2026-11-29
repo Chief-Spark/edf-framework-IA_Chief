@@ -398,6 +398,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:17:35-05:00
 - **Pedido:** Revisar PA-018 con las alternativas A y B del auditor (condición 2 de SUP-APR-07).
+- **Respuesta:** SUP-APR-08 [P], alternativa (A): dos DERIVED de fechaActualizacionCns (uno con defaultValue 0 sin alias para recentBy; otro sin defaultValue con alias fechaModificacion); SUP-APR-07 queda [S]; sin §3c de Curation. Condición: el framework cambia antes la regla de name repetido (HF-130) con una excepción estrecha y su prueba; aliasEnabled = true pasa a ser precondición crítica.
+- **Decisión:** PA-018 actualizada (BIT nuevo), RG-019 reescrito; lote 1.9.23 del framework con HF-122..HF-131 (HF-130 primero); luego ajustes de ART-050 y ART-070.
+- **Bitácora:** —
+
+## INT-051 · Corrector del framework (HF-122..HF-131) · `state_calculation`
+
+- **Cuándo:** 2026-11-29T16:18:46-05:00
+- **Pedido:** Lote 1.9.23: excepción estrecha de name repetido (HF-130) y HF-122..HF-129, HF-131.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
