@@ -3,7 +3,7 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T12:36:52-05:00",
+    "actualizado_en": "2026-11-29T12:39:19-05:00",
     "vista_md_regenerada_en": "2026-11-29T12:18:52-05:00"
   },
   "ingesta": {
@@ -67,7 +67,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-001): plantillas de edf-analisis; detección de ambigüedades con las preguntas de 1.9.16; verificar-insumos-etapa0 OK",
+            "reportada_por": "Analista (INT-003): v1.1.0 tras AUD-E0-05..08; re-auditoría APROBADO (auditorias/analisis.md §11)",
             "reportada_en": "2026-11-29"
           }
         },
@@ -83,7 +83,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-001): plantillas de edf-analisis; detección de ambigüedades con las preguntas de 1.9.16; verificar-insumos-etapa0 OK",
+            "reportada_por": "Analista (INT-003): v1.1.0 tras AUD-E0-05..08; re-auditoría APROBADO (auditorias/analisis.md §11)",
             "reportada_en": "2026-11-29"
           }
         },
@@ -99,7 +99,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-001): plantillas de edf-analisis; detección de ambigüedades con las preguntas de 1.9.16; verificar-insumos-etapa0 OK",
+            "reportada_por": "Analista (INT-003): v1.1.0 tras AUD-E0-05..08; re-auditoría APROBADO (auditorias/analisis.md §11)",
             "reportada_en": "2026-11-29"
           }
         },
@@ -115,7 +115,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-001): plantillas de edf-analisis; detección de ambigüedades con las preguntas de 1.9.16; verificar-insumos-etapa0 OK",
+            "reportada_por": "Analista (INT-003): v1.1.0 tras AUD-E0-05..08; re-auditoría APROBADO (auditorias/analisis.md §11)",
             "reportada_en": "2026-11-29"
           }
         }
@@ -159,7 +159,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-001): Anexo A byte a byte; --solo-verificar OK (22 campos, 29 códigos); prevalidar_archivo coincide con spec §15 (21/1/20, RQS 0.95, 19 aceptados)",
+            "reportada_por": "Analista (INT-003): v1.1.0 (0b373e65…) con desviaciones D-01..D-04 respecto al Anexo A; --solo-verificar OK (22 campos, 29 códigos); generación 18 archivos; muestra = spec §15; checklist-entrega §1-§2; re-auditoría APROBADO",
             "reportada_en": "2026-11-29"
           }
         },
@@ -645,7 +645,7 @@
     {
       "id": "PA-005",
       "pregunta": "¿Un registro con marca = 1 (EXCLUIDO DE PUBLICACION) llega a #sisben como cualquier otro, o es una salida que el XPM debe reflejar u ocultar? (R-02 lo cuenta como cambio de estado; el catálogo 203 lo define como MARCA; R-11: la marca no filtra)",
-      "origen": "Analista (edf-analisis), INT-001",
+      "origen": "Analista (INT-001): HU R-02 («incluidas las personas que cambian de estado… excluido de publicación»), spec §9.6 (código 1, tipo MARCA) y HU R-11 (la marca no filtra); ficha en analisis/contexto-ingesta.md",
       "etapa_afectada": "state_calculation",
       "bloqueante": true,
       "estado": "abierta",
@@ -669,7 +669,7 @@
     {
       "id": "PA-007",
       "pregunta": "Sin where, un PIN sin eventos SISBEN recibe #sisben con nulos, pero §13 dice «para todo PIN con eventos SISBEN». ¿Es aceptable o se exige que no la reciban?",
-      "origen": "Analista (edf-analisis), INT-001",
+      "origen": "Analista (INT-001): spec §13 («para todo PIN con eventos SISBEN»), HU §5.6 y el motor sin where (HF-88); ficha en analisis/contexto-ingesta.md",
       "etapa_afectada": "state_calculation",
       "bloqueante": true,
       "estado": "abierta",
@@ -681,7 +681,7 @@
     {
       "id": "PA-008",
       "pregunta": "Si standardizedIdName queda nulo, ¿se publica null (spec §10.1/§10.4) o se omite la clave (steering 11 §3)?",
-      "origen": "Analista (edf-analisis), INT-001",
+      "origen": "Analista (INT-001): spec §10.1 («nulo si todos faltan»), §10.4 y HU §5.3 frente a steering 11 §3 y 04 §4.4 (omitir claves nulas); ficha en analisis/contexto-ingesta.md",
       "etapa_afectada": "curation_flow",
       "bloqueante": true,
       "estado": "abierta",
@@ -693,7 +693,7 @@
     {
       "id": "PA-009",
       "pregunta": "¿Quién hace la validación BDIIREGI → PENDIENTE_VALIDACION_REGIS / compra RNEC (HU §5.4, spec §11)? No está en la condición de unión ni en el matcher.",
-      "origen": "Analista (edf-analisis), INT-001",
+      "origen": "Analista (INT-001): HU §5.4 y spec §11 (PENDIENTE_VALIDACION_REGIS, compra RNEC) frente a edf-pinning/references/decisiones-pendientes.md:27 (sin implementación); ficha en analisis/contexto-ingesta.md",
       "etapa_afectada": "pinning",
       "bloqueante": true,
       "estado": "abierta",
@@ -705,7 +705,7 @@
     {
       "id": "PA-010",
       "pregunta": "Si Acceptance rechaza un delta (FQS < 0,90) o un registro, ¿el DNP reenvía esas novedades? Los archivos RT están fuera de alcance.",
-      "origen": "Analista (edf-analisis), INT-001",
+      "origen": "Analista (INT-001): HU R-22 y spec RQ-03 (rechazo completo), HU R-02 y spec §10.3 (delta), HU §2 y spec §2 (RT fuera de alcance); ficha en analisis/contexto-ingesta.md",
       "etapa_afectada": "acceptance",
       "bloqueante": false,
       "estado": "abierta",
@@ -801,8 +801,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0028",
-    "eventos_totales": 28,
+    "ultimo_evento": "BIT-0036",
+    "eventos_totales": 36,
     "append_only": true,
     "retencion_meses": 24
   }

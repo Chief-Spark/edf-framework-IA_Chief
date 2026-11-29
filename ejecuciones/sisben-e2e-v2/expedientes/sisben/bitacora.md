@@ -494,3 +494,139 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0029 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | origen de PA-005 y PA-007..PA-010 completado con las citas de fuente de sus fichas (analisis/contexto-ingesta.md) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:39:19-05:00 |
+| **Por qué** | AUD-E0-14 (residuo de AUD-E0-10) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 |
+| **Corrige** | BIT-0011, BIT-0013, BIT-0014, BIT-0015, BIT-0016 |
+
+---
+
+## BIT-0030 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | BIT-0026 es la ampliación de RG-003 (certificación de unicidad y medición en demo), no un riesgo nuevo |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:39:19-05:00 |
+| **Por qué** | AUD-E0-13 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | RG-003 |
+| **Artefactos** | — |
+| **Trazabilidad** | R4.1 |
+| **Corrige** | BIT-0017, BIT-0026 |
+
+---
+
+## BIT-0031 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-001 registrado como prevalidado (analisis/contexto-ingesta.md) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:39:19-05:00 |
+| **Por qué** | Analista (INT-003): v1.1.0 tras AUD-E0-05..08; re-auditoría APROBADO (auditorias/analisis.md §11) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-001 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0032 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-002 registrado como prevalidado (analisis/mapeo-campos.md) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:39:19-05:00 |
+| **Por qué** | Analista (INT-003): v1.1.0 tras AUD-E0-05..08; re-auditoría APROBADO (auditorias/analisis.md §11) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-002 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0033 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-003 registrado como prevalidado (analisis/dependencias.md) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:39:19-05:00 |
+| **Por qué** | Analista (INT-003): v1.1.0 tras AUD-E0-05..08; re-auditoría APROBADO (auditorias/analisis.md §11) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-003 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0034 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-004 registrado como prevalidado (analisis/plan-de-ruta.md) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:39:19-05:00 |
+| **Por qué** | Analista (INT-003): v1.1.0 tras AUD-E0-05..08; re-auditoría APROBADO (auditorias/analisis.md §11) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-004 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0035 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-010 registrado como prevalidado (insumos/source-spec-validation.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:39:19-05:00 |
+| **Por qué** | Analista (INT-003): v1.1.0 (0b373e65…) con desviaciones D-01..D-04 respecto al Anexo A; --solo-verificar OK (22 campos, 29 códigos); generación 18 archivos; muestra = spec §15; checklist-entrega §1-§2; re-auditoría APROBADO |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-010 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0036 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Las versiones 1.1.0 de ART-001..004 y ART-010 (0b373e65…) reemplazan la entrega registrada en BIT-0024 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:39:19-05:00 |
+| **Por qué** | AUD-E0-12 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-001, ART-002, ART-003, ART-004, ART-010 |
+| **Trazabilidad** | prompt 08 |
+| **Corrige** | BIT-0024 |
+
+---

@@ -162,7 +162,7 @@ Alcance: lo que cambió tras AUD-E0-01..08. Son ART-010 v1.1.0 (`sha256 0b373e65
 
 | # | Verificación | Resultado |
 |---|---|---|
-| R1 | Diferencia del cuerpo frente al Anexo A | Solo las desviaciones D-01 a D-04, que la cabecera declara con su causa (`source-spec-validation.yaml:15-29`). Ningún otro cambio |
+| R1 | Diferencia del cuerpo frente al Anexo A | Solo las desviaciones D-01 a D-04, que la cabecera declara con su causa (`source-spec-validation.yaml:15-28`). Ningún otro cambio |
 | R2 | `render_templates.py --solo-verificar` | `source-spec OK (22 campos, 29 códigos).` rc 0 |
 | R3 | Generación completa en `SCR/reaud/gen/` | 18 archivos, rc 0. `SISBENSpec.scala`: las tres reglas de fecha del nombre en `true`; `SoloCeros(id = "RV-SIS-05", …)`. Pruebas nuevas: las tres reglas de fecha, `nombres_invalidos`, `TRUNCADA_23`, `ESTADO_10` y `DUP_RECIENTE` con ceros a la izquierda. Supuestos abiertos del manifiesto: 10 (antes 17); los siete de D-03 salen como `RESUELTO` |
 | R4 | Prevalidación de la muestra (`--hoy` 2026-11-17 y 2026-11-29; con BOM) | 21 / 1 filtrado / 20 validados / 1 con sev. 1 / 0 duplicados / RQS 0.95 / 19 aceptados: **= spec §15** |

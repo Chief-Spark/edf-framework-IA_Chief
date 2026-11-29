@@ -38,6 +38,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T12:36:52-05:00
 - **Pedido:** Re-auditar por diferencia ART-001..004 y ART-010 v1.1.0.
+- **Respuesta:** ART-001..004 y ART-010 1.1.0 APROBADOS; AUD-E0-01..09 cerrados; AUD-E0-10 parcial; AUD-E0-11 depende de HF-100 (ya en 1.9.17). Nuevos P2: AUD-E0-12 (registrar las 1.1.0 con el hash 0b373e65…), AUD-E0-13 (RG-003 como corrección), AUD-E0-14 (origen de PA-005, PA-007..010). auditorias/analisis.md §11.
+- **Decisión:** AUD-E0-12..14 corregidos por el Orquestador (BIT-0029..BIT-0036); pasar al aprobador simulado.
+- **Bitácora:** —
+
+## INT-006 · Aprobador simulado SIM-DEV-01 (v2) · `analisis`
+
+- **Cuándo:** 2026-11-29T12:39:34-05:00
+- **Pedido:** Decidir ART-001..004 (artefacto), etapa analisis (contexto), ART-010 (artefacto) y transición analisis → validation con checklist c1..c6.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
