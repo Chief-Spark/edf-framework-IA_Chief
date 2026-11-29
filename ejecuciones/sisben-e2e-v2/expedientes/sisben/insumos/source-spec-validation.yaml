@@ -1,6 +1,6 @@
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Insumo de la etapa Validation · ingesta `sisben` · lo consume `edf-validation`
-# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.1.0 · fecha 2026-11-29
+# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.1.1 · fecha 2026-11-29
 # Fuentes: expedientes/sisben/fuentes/spec-sisben.md 1.0.3, Anexo A (base) y §2 a §9, §15;
 #          expedientes/sisben/fuentes/hu-sisben.md 1.0.3 §4.1 a §4.4 y §5.1.
 # Esquema: .kiro/skills/edf-validation/assets/schema/source-spec.schema.yaml (draft 2020-12).
@@ -26,6 +26,10 @@
 #        HU §5.1 (duplicado con ceros a la izquierda), en lugar de «1000000199»; nombres_invalidos con
 #        nombres sintéticos que prueban RA-01 a RA-04 (HU §5.1). Los demás casos no cambian.
 #   El dueño de la spec debe llevar D-01 a D-04 al Anexo A (propuesta en la entrega al Orquestador).
+# Cambios respecto a la versión 1.1.0 (aprobada en APR-003):
+#   1.1.1 (AUD-V-01, auditorias/validation.md): TRUNCADA_23 usa `columnas_extra: ["X"]` en lugar de
+#        `columnas: 23`. Causa: `columnas` solo recorta la fila, y la fila salía con 22 columnas. Revisión no
+#        sustantiva: solo cambian el fixture y sus pruebas.
 # Notas de lectura (no son desviaciones):
 #   - `spec_version: "sisben-iv-1.0.0"` es el valor literal del Anexo A; la versión del documento fuente es
 #     1.0.3. La 1.0.3 no cambió Validation (spec-sisben.md, cabecera «Cambios en 1.0.3»).
@@ -221,7 +225,7 @@ fixture:
     - {id: MARCA_TEXTO, descripcion: "marca textual: inconsistencia", cambios: {ID_MARCA: "N", NUM_DOCUMENTO: "1000000118"}, esperado: {codigos: [SISBEN_INC_020]}}
     - {id: NOMBRE_TILDES, descripcion: "nombres con Ñ y tildes válidos", cambios: {PRI_APELLIDO: "MUÑOZ", PRI_NOMBRE: "JOSÉ", NUM_DOCUMENTO: "1000000119"}, esperado: {codigos: []}}
     - {id: TRUNCADA, descripcion: "fila con 10 columnas", cambios: {NUM_DOCUMENTO: "1000000120"}, columnas: 10, esperado: {codigos: [SISBEN_ERR_026]}}
-    - {id: TRUNCADA_23, descripcion: "fila con 23 columnas", cambios: {NUM_DOCUMENTO: "1000000122"}, columnas: 23, esperado: {codigos: [SISBEN_ERR_026]}}   # D-04
+    - {id: TRUNCADA_23, descripcion: "fila con 23 columnas", cambios: {NUM_DOCUMENTO: "1000000122"}, columnas_extra: ["X"], esperado: {codigos: [SISBEN_ERR_026]}}   # D-04
     - {id: ESTADO_10, descripcion: "estado 10 (excluido fallecido) es válido", cambios: {ID_ESTADO: "10", NUM_DOCUMENTO: "1000000121"}, esperado: {codigos: []}}   # D-04
     - {id: DUP_ANTIGUO, descripcion: "duplicado más antiguo: se marca", cambios: {NUM_DOCUMENTO: "1000000199", FECHA_ACTUALIZACION_CNS: "01/01/2026"}, esperado: {codigos: [], duplicado: true}}
     - {id: DUP_RECIENTE, descripcion: "duplicado más reciente con ceros a la izquierda: se conserva", cambios: {NUM_DOCUMENTO: "0001000000199", FECHA_ACTUALIZACION_CNS: "15/01/2026"}, esperado: {codigos: [], duplicado: false}}

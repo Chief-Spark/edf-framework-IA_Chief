@@ -1021,3 +1021,122 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0060 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-011 resuelta: SUP-APR-02 [P]: opción (a). Se amplía el filePattern (desviación D-05 del insumo respecto a spec §2) para que el processor rechace con SISBEN_ERR_024 el archivo sin marca de tiempo (RA-01, HU §5.1 «no se lee ningún registro»); la regex de RA-01 no cambia; el patrón solo captura SISBEN_EXPERIAN_. Cambio sustantivo: §3c. Dueño real: el dueño de la spec, que confirma antes de integrar o certificar (si elige (b) se revierte por §3c). |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:00:22-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] INT-011 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0061 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-012 resuelta en parte (sigue abierta, no bloqueante): el contador de menores es del reporting estándar, no de Validation; falta decidir cómo se separan menores y líneas vacías |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:00:22-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] INT-011: spec §14, HU R-27 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0062 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-011 (medio, validation): Contador «REGISTROS MENORES DE EDAD» sin fuente exacta en el reporting estándar: el motor no distingue menores de líneas vacías (PA-012) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:00:22-05:00 |
+| **Por qué** | Condición 2 del aprobador en PA-012 (INT-011) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | medio |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0063 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-010 vuelve a propuesto para la v1.2.0 (AUD-V-01: TRUNCADA_23 con columnas_extra; D-05: filePattern ampliado por PA-011/SUP-APR-02); el hash aprobado queda en APR-003 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:00:22-05:00 |
+| **Por qué** | Cambio sustantivo de un insumo aprobado: references/03 §3c paso 1 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-010 |
+| **Trazabilidad** | references/03 §3c |
+| **Corrige** | APR-003 |
+
+---
+
+## BIT-0064 · `bloqueo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `analisis` → estado `aprobada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:00:22-05:00 |
+| **Por qué** | §3c paso 2: se suspende la transición analisis → validation mientras ART-010 está en revisión (cond. 3) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0065 · `bloqueo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `validation` → estado `no_iniciada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:00:22-05:00 |
+| **Por qué** | §3c paso 2 (regla 7b): validation vuelve a no_iniciada; ningún artefacto de validation se aprueba durante la suspensión; ART-011..015 se regeneran con la v1.2.0 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0066 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:00:22-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

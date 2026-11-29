@@ -70,8 +70,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T12:58:04-05:00
 - **Pedido:** AUD-V-01: TRUNCADA_23 con columnas_extra; evidencia (a)-(d) de §3d-bis.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** (sustituido) El encargo §3d-bis se reemplazó por §3c v1.2.0 al decidir PA-011 (INT-011).
+- **Decisión:** Ver INT-011.
 - **Bitácora:** —
 
 ## INT-010 · Corrector del framework (HF-101..HF-105) · `validation`
@@ -86,6 +86,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T12:58:04-05:00
 - **Pedido:** Decidir PA-011 (ERR_024 sin marca de tiempo) y PA-012 (contador de menores) con HU/spec 1.0.3.
+- **Respuesta:** PA-011: SUP-APR-02, opción (a) ampliar el filePattern (D-05); cambio sustantivo → §3c; la etapa queda aprobable con desviación aceptada tras regenerar y re-auditar. PA-012: resuelta en parte (el contador es del reporting estándar, desviación aceptada del paso «el log incrementa»); sigue abierta no bloqueante; abrir riesgo medio.
+- **Decisión:** PA-011 resuelta (supuesto); PA-012 parcial; RG-011; §3c: ART-010 a propuesto, transición suspendida, validation no_iniciada. Encargo del analista cambiado a v1.2.0 (AUD-V-01 + D-05).
+- **Bitácora:** —
+
+## INT-012 · Analista (edf-analisis) · §3c ART-010 v1.2.0 · `validation`
+
+- **Cuándo:** 2026-11-29T13:00:22-05:00
+- **Pedido:** ART-010 v1.2.0: AUD-V-01 (columnas_extra) y D-05 (filePattern ampliado, SUP-APR-02); generación y prevalidación.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

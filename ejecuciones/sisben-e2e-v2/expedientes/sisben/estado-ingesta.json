@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T12:58:19-05:00",
-    "vista_md_regenerada_en": "2026-11-29T12:58:19-05:00"
+    "actualizado_en": "2026-11-29T13:00:22-05:00",
+    "vista_md_regenerada_en": "2026-11-29T13:00:22-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -132,7 +132,7 @@
       "riesgos": [
         "RG-001"
       ],
-      "transicion_habilitada": true,
+      "transicion_habilitada": false,
       "nota_regla_de_corte": null
     },
     {
@@ -143,7 +143,7 @@
       "dag_airflow": "daily-validation",
       "clasificacion_compromiso": "aceptacion",
       "riesgo_tipico": "medio",
-      "estado": "en_progreso",
+      "estado": "no_iniciada",
       "depende_de": [
         "analisis"
       ],
@@ -154,7 +154,7 @@
           "nombre": "insumo: source-spec-validation.yaml (edf-analisis)",
           "ruta": "insumos/source-spec-validation.yaml",
           "obligatorio": true,
-          "estado_artefacto": "aprobado",
+          "estado_artefacto": "propuesto",
           "riesgo": "medio",
           "prevalidacion": {
             "compila": null,
@@ -249,7 +249,8 @@
       "preguntas_abiertas": [],
       "riesgos": [
         "RG-005",
-        "RG-007"
+        "RG-007",
+        "RG-011"
       ],
       "transicion_habilitada": false,
       "checklist_bloqueo": {
@@ -866,11 +867,11 @@
       "origen": "Auditor de Validation (INT-008): AUD-V-03; hu-sisben.md:52, :122-125; spec-sisben.md:38, :52; SparkValidator.scala:176, :187-190",
       "etapa_afectada": "validation",
       "bloqueante": false,
-      "estado": "abierta",
+      "estado": "resuelta",
       "abierta_en": "2026-11-29T12:58:04-05:00",
-      "resuelta_en": null,
-      "respuesta": null,
-      "ref_bitacora": "BIT-0053"
+      "resuelta_en": "2026-11-29T13:00:22-05:00",
+      "respuesta": "SUP-APR-02 [P]: opción (a). Se amplía el filePattern (desviación D-05 del insumo respecto a spec §2) para que el processor rechace con SISBEN_ERR_024 el archivo sin marca de tiempo (RA-01, HU §5.1 «no se lee ningún registro»); la regex de RA-01 no cambia; el patrón solo captura SISBEN_EXPERIAN_. Cambio sustantivo: §3c. Dueño real: el dueño de la spec, que confirma antes de integrar o certificar (si elige (b) se revierte por §3c).",
+      "ref_bitacora": "BIT-0060"
     },
     {
       "id": "PA-012",
@@ -881,7 +882,7 @@
       "estado": "abierta",
       "abierta_en": "2026-11-29T12:58:04-05:00",
       "resuelta_en": null,
-      "respuesta": null,
+      "respuesta": "[SIMULADO · SIM-DEV-01, parcial] El contador no es salida de Validation: Log_Sisben es reporting estándar (spec §14, HU R-27, §2); el paso «el log incrementa» de HU §5.1 no se verifica en Validation (desviación aceptada). Queda abierto cómo separa el reporting los menores de las líneas vacías (el motor no los distingue; un indicador «filtrados» no cumple RF-02 y cambiaría spec §5/§14). Dueños: PO, dueño del reporting estándar y dueño de la spec. Sin cambios al motor.",
       "ref_bitacora": "BIT-0054"
     }
   ],
@@ -965,14 +966,22 @@
       "etapa_afectada": "synthesis",
       "mitigacion": "Confirmar con el dueño de QP y de Data Provisioning (online y batch) dónde se aplica el bloqueo; QP fuera de alcance, no bloquea etapas",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-011",
+      "descripcion": "Contador «REGISTROS MENORES DE EDAD» sin fuente exacta en el reporting estándar: el motor no distingue menores de líneas vacías (PA-012)",
+      "nivel": "medio",
+      "etapa_afectada": "validation",
+      "mitigacion": "Decisión del PO, del dueño del reporting y del dueño de la spec; bloquea la certificación del reporte Log_Sisben, no la de Validation",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0059",
-    "eventos_totales": 59,
+    "ultimo_evento": "BIT-0066",
+    "eventos_totales": 66,
     "append_only": true,
     "retencion_meses": 24
   }
