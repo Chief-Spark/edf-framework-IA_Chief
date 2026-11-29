@@ -4472,3 +4472,88 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0263 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-036 (artefacto): ART-071: entradas fields[] de SISBEN para el foundation compartido (N4) |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T17:08:35-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-PO-01] statecalc.md §8.1 APROBADO; reproduce ART-070 v1.1.0 y SUP-APR-08; verificador en modo Colombia ARTEFACTOS OK; controles negativos n1-n5 y n7 con hallazgo; cruce P6 con el GDD OK. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | critico |
+| **Artefactos** | ART-071 |
+| **Trazabilidad** | prompt 03 · R3.2 · N4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0264 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-037 (artefacto): ART-072: sección sisben del calculation compartido (N4) |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T17:08:35-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-PO-01] §8.1 APROBADO; JSON válido; la sección reproduce ART-070; verificador y controles negativos con el resultado esperado; HF-131 no bloquea (§8.4): el fallo ruidoso es lo probable y el silencioso lo detecta ART-073 con el caso discriminante. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | critico |
+| **Artefactos** | ART-072 |
+| **Trazabilidad** | prompt 03 · R3.2 · N4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0265 · `guardrail_invocado`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Escalamiento N4: ART-071 y ART-072 (APR-036, APR-037) los aprueba el PO SIMULADO; la integración al fork, la certificación y producción requieren al PO real o al Aprobador designado |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:08:35-05:00 |
+| **Por qué** | Condición 1 de APR-036 y APR-037; references/03 §6, evento 10 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-071, ART-072 |
+| **Trazabilidad** | references/03 §6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0266 · `bloqueo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | state_calculation termina la corrida en en_progreso, con transicion_habilitada = false y sin aprobación tipo contexto: pendiente de la prueba de entrada de HF-131, ART-073 (CA1 en el XPM compartido), la lista del fork completa (propuestas/statecalc/lista-verificacion-fork.md) y la certificación de cuatro dimensiones (06 §6) |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T17:08:35-05:00 |
+| **Por qué** | [SIMULADO · PO SIM-PO-01] INT-069: §3b no aplica a N4 y falta un artefacto obligatorio (ART-073); la aprobación de la etapa es solo del PO real o del Aprobador designado, con la ratificación de APR-025, APR-035..APR-037, PA-004..PA-007, PA-018, SUP-APR-06 y SUP-APR-08; sin regla de corte |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-073 |
+| **Trazabilidad** | references/03 §3b, §4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0267 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:08:36-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

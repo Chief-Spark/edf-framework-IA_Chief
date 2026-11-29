@@ -550,8 +550,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T17:07:26-05:00
 - **Pedido:** Consulta 16: ART-071 y ART-072 (N4); estado final de state_calculation.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** Aprueba ART-071 y ART-072 (crítico, N4 simulado, con escalamiento). State Calculation termina en en_progreso, sin aprobación de la etapa (falta ART-073; §3b no aplica a N4); la aprobación es del PO real.
+- **Decisión:** Registradas APR-036 y APR-037, el escalamiento N4 y el bloqueo final de state_calculation (BIT-0262..BIT-0267).
 - **Bitácora:** —
 
 ## INT-070 · Corrector del framework (HF-136..HF-150) · `state_calculation`
