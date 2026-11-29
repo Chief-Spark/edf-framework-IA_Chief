@@ -358,6 +358,38 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:39:37-05:00
 - **Pedido:** ART-050 (yaml-skill-pinning), ART-060 (yaml-skill-synthesis) y ART-070 (yaml-skill-statecalc) en modo Colombia con las decisiones PA-001..PA-009.
+- **Respuesta:** ART-050 (bacac322…): job compartido sin claves escritas, reusePin vigente esperado "true" [C], matcher FQCN [C] y comportamiento [P], lista [C]/[PM], pendientes de RG-004 (incluido AUD-P-31), BDIIREGI [PM]. ART-060 (12b7f1ca…): delta, shouldFilterDeletedEvents por defecto, GDD de 34 entradas LFP, pendientes [PM]. ART-070 (7ee530a1…): sección sisben MOST_RECENT_VALUE, seis DERIVED con aliases, recentBy fechaActualizacionCns (LONG, defaultValue 0), sin where ni CALCULATED; D-S01 (SUP-APR-06). Verificadores OK. Propone PA-018 (bloqueante: el defaultValue 0 sale como fechaModificacion = 0 en PIN sin eventos SISBEN).
+- **Decisión:** ART-050, ART-060, ART-070 prevalidados; PA-018 al PO simulado; auditorías de los tres insumos en paralelo.
+- **Bitácora:** —
+
+## INT-046 · Auditor independiente (edf-pinning) · insumo · `pinning`
+
+- **Cuándo:** 2026-11-29T14:46:34-05:00
+- **Pedido:** Auditar ART-050 contra HU/spec 1.0.3, decisiones del expediente, la skill y Motor-Oxigen.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-047 · Auditor independiente (edf-synthesis) · insumo · `synthesis`
+
+- **Cuándo:** 2026-11-29T14:46:34-05:00
+- **Pedido:** Auditar ART-060 contra HU/spec 1.0.3, decisiones del expediente, la skill y Motor-Oxigen.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-048 · Auditor independiente (edf-statecalc) · insumo · `state_calculation`
+
+- **Cuándo:** 2026-11-29T14:46:34-05:00
+- **Pedido:** Auditar ART-070 contra HU/spec 1.0.3, decisiones del expediente, la skill y Motor-Oxigen.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-049 · Aprobador simulado SIM-PO-01 (v2) · `state_calculation`
+
+- **Cuándo:** 2026-11-29T14:46:34-05:00
+- **Pedido:** Decidir PA-018 (defaultValue 0 del campo de orden).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

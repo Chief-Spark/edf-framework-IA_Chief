@@ -1,0 +1,183 @@
+# yaml-skill-synthesis.yaml — insumo de edf-synthesis para la ingesta sisben (modo Colombia)
+# Producido por edf-analisis (Modo 2, tipo T3). Plantillas: .kiro/skills/edf-analisis/assets/templates/
+#   _cabecera-yaml-skill.yaml.tpl + yaml-skill-synthesis.yaml.tpl. El ejemplo SISBEN de la skill es solo forma.
+# Leyenda de marcadores (steering 05 §3): [C] confirmado · [P] propuesto (por un agente, sin aprobación) ·
+#   [A:<ID>] abierto · [PM] pendiente-manual (el equipo lo completa a mano) · [S] superado.
+# Fuentes: fuentes/spec-sisben.md 1.0.3 §10.1, §10.3, §12; fuentes/hu-sisben.md 1.0.3 R-25, R-26, §5.5, §6;
+#   analisis/contexto-ingesta.md §1 (tipo_carga delta); insumos/source-spec-curation.yaml v1.1.0 (nombres curados);
+#   estado-ingesta.json RG-009, RG-010.
+# Desviaciones respecto de la spec: ninguna. Spec §12 responde para SISBEN la semántica que steering 07 §3 deja
+#   [A:OQ-TR-3]: «todos usan el comportamiento por defecto del motor (LFP, valor del evento más reciente)».
+
+documento:
+  tipo: "intermediario-skill"
+  etapa_pipeline: "Synthesis/Consistency"
+  ingesta: "sisben"
+  version: "1.0.0"
+  fecha: "2026-11-29"
+  # Sin estado ni aprobador (HF-32).
+
+procedencia:
+  fuente_analisis:
+    ruta: ".kiro/skills/edf-analisis/references/logica-synthesis.md"
+    version_fuente: "1.0.0"
+  fuentes_ingesta:
+    mapeo_campos: "expedientes/sisben/analisis/mapeo-campos.md"
+    source_spec_curation: "expedientes/sisben/insumos/source-spec-curation.yaml"
+    contrato_curation_pinning: "expedientes/sisben/insumos/contrato-curation-pinning.md"
+  repositorio_base:
+    nombre: "oxygen-synthesis"
+    naturaleza: "Z2 — solo lectura"
+  skill_destino: "edf-synthesis"
+
+alcance:
+  genera:
+    - "ART-061: entradas fields[] del GDD de la ingesta (domaindictionary.json version 2, name + description, sin handler: LFP) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68)"
+    - "ART-062: bloque HOCON de la ingesta en modo Colombia, solo comentarios VERIFICAR (ninguna clave de oxygen.stage.consistencyCheck se escribe)"
+  no_genera:
+    - "SynthesisProcessor ni ConsistencyCheckProcessor propios (spec §12) [C]"
+    - "Reglas de consistencia CONS-SISBEN-*: la spec no declara ninguna (steering 07 §5.6) [C]"
+    - "Ninguna clave compartida de oxygen.stage.consistencyCheck (eventTypeList, dateType, checkFileTagEnabled, paths.*, customRulesFile, shouldFilterDeletedEvents) (edf-synthesis SKILL «Modo Colombia») [C]"
+    - "Diseño de QP (eliminaciones y bloqueos): otra ingesta, fuera de alcance (HU §2; Pregunta-R26.md §7 Num3) [C]"
+  precondiciones_bloqueantes:
+    - id: "transicion-pinning"
+      descripcion: "Requiere pinning aprobada con transicion_habilitada hacia synthesis en estado-ingesta.json"
+      efecto: "edf-synthesis no genera sin la habilitación"
+
+marcado_heredado:
+  nota: "Todo valor con marcador distinto de [C] en logica-synthesis.md se transcribe con su marcador original. Ningún [A:*] se resuelve en este YAML."
+
+trazabilidad:
+  citas_formato: "archivo §sección | ruta/archivo::símbolo"
+  ultima_verificacion_referencias: "2026-11-29"
+
+modo_colombia:
+  aplica: true
+  regla: "Ninguna clave de oxygen.stage.consistencyCheck se escribe; ART-062 es la lista VERIFICAR y ART-061 las entradas del GDD que se integran en el GDD compartido (sin duplicar ni modificar names existentes; si un name ya existe con otro handler, es bloqueo N3)"
+  estado: "[C] (spec §11 job compartido de Pinning, cuya salida HC alimenta Synthesis; spec §12; contexto-ingesta.md §1)"
+
+carga:
+  tipo_carga: "delta"
+  salidas: "por cambio de estado (Estado 10, 40 a 91); eliminaciones y bloqueos por QP, otra ingesta; nunca por ausencia"
+  shouldFilterDeletedEvents:
+    valor_a_escribir: "no se escribe (default false, SynthesisOptions.scala:21)"
+    decision_ref: null
+    ruta_hocon: "[PM] oxygen.stage.consistencyCheck.shouldFilterDeletedEvents"
+  estado: "[C] tipo_carga y salidas (contexto-ingesta.md §1; spec §10.3; HU R-02, R-26; PA-003) · [C] shouldFilterDeletedEvents en su valor por defecto false (spec §10.3; HF-91) · [PM] ruta HOCON"
+  fuente: "spec §10.3, §12; HU R-02, R-26; Pregunta-R26.md §7 Num1-Num4"
+
+decision_nomenclatura_handlers:
+  version_adoptada: "A"
+  definiciones:
+    LFP: "Latest For Period"
+    LAP: "Latest Across Period"
+    EUC: "Earliest Until Corrected"
+  estado: "[C]"
+  fuente: "logica-synthesis.md §5.1.1"
+
+mapeo_campos_handler:
+  nota_general: "Spec §12 y HU R-25: el GDD no declara handlers para los campos de SISBEN; todos usan el comportamiento por defecto del motor (LFP, gana el valor del evento más reciente). LFP es la AUSENCIA de la clave handler en el GDD, nunca el texto \"LFP\" (diccionarios-oxygen-synthesis.md §1). Con LFP, un valor nulo del evento más reciente reemplaza al anterior (HU §5.6 «Fecha de encuesta ausente»; mapeo-campos.md nota #18). Los 33 campos de spec §10.1 más advertenciasCuracion, con su nombre literal de source-spec-curation.yaml"
+  campos_con_mapeo_confirmado:
+    - {campo_curado_sisben: "idFichaOrigen", nombre_en_gdd: "idFichaOrigen", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "idHogar", nombre_en_gdd: "idHogar", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "codDepartamentoSisben", nombre_en_gdd: "codDepartamentoSisben", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "nomDepartamento", nombre_en_gdd: "nomDepartamento", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "codMunicipioSisben", nombre_en_gdd: "codMunicipioSisben", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "nomMunicipio", nombre_en_gdd: "nomMunicipio", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "idClase", nombre_en_gdd: "idClase", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "idPersonaOrden", nombre_en_gdd: "idPersonaOrden", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "idNacional", nombre_en_gdd: "idNacional", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "primerApellido", nombre_en_gdd: "primerApellido", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "segundoApellido", nombre_en_gdd: "segundoApellido", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "primerNombre", nombre_en_gdd: "primerNombre", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "segundoNombre", nombre_en_gdd: "segundoNombre", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "tipoDocumento", nombre_en_gdd: "tipoDocumento", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "tipoDocumentoSisben", nombre_en_gdd: "tipoDocumentoSisben", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "numeroDocumento", nombre_en_gdd: "numeroDocumento", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "numeroDocumentoOriginal", nombre_en_gdd: "numeroDocumentoOriginal", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "grupoSisben", nombre_en_gdd: "grupoSisben", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "nivelSisben", nombre_en_gdd: "nivelSisben", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "fechaDigitacion", nombre_en_gdd: "fechaDigitacion", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "fechaActualizacionPersona", nombre_en_gdd: "fechaActualizacionPersona", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "idMarca", nombre_en_gdd: "idMarca", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "idEstado", nombre_en_gdd: "idEstado", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "fechaActualizacionCns", nombre_en_gdd: "fechaActualizacionCns", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "fechaCorte", nombre_en_gdd: "fechaCorte", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "tipoArchivo", nombre_en_gdd: "tipoArchivo", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "standardizedIdType", nombre_en_gdd: "standardizedIdType", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "standardizedIdNumber", nombre_en_gdd: "standardizedIdNumber", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "standardizedIdName", nombre_en_gdd: "standardizedIdName", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "currentPartyType", nombre_en_gdd: "currentPartyType", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "currentPartyIdNumber", nombre_en_gdd: "currentPartyIdNumber", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "subscriberBlockStatus", nombre_en_gdd: "subscriberBlockStatus", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "subscriberBlockReason", nombre_en_gdd: "subscriberBlockReason", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+    - {campo_curado_sisben: "advertenciasCuracion", nombre_en_gdd: "advertenciasCuracion", handler_propuesto: "LFP", justificacion: "spec §12: sin handler propio, comportamiento por defecto (valor del evento más reciente)", nivel_confianza: "cita textual de fuente", estado: "[C]", fuente: "spec §12; HU R-25; spec §10.1"}
+  campos_propuestos_en_bloque_sin_desglose:
+    descripcion: "Ninguno: la spec fija el handler para todos los campos de SISBEN (§12)"
+    estado: "[C]"
+  pendientes_del_mapeo:
+    - {id: "gdd-nombres-existentes", descripcion: "Nombres que ya existan en el GDD compartido de Colombia (probables: standardizedIdType, standardizedIdNumber, standardizedIdName, currentPartyType, currentPartyIdNumber, subscriberBlockStatus, subscriberBlockReason): no se duplican; la entrada existente gobierna también a SISBEN", efecto: "Si la entrada existente tiene handler EUC o LAP, SISBEN no queda con LFP como pide spec §12: bloqueo N3 que se escala (edf-synthesis SKILL «Modo Colombia»)", estado: "[PM] verificar en el GDD del fork"}
+    - {id: "RG-010", descripcion: "subscriberBlockStatus = NO_BLOQUEADO es constante en cada evento curado (spec §10.1) y con LFP gana el evento más reciente (spec §12): si QP aplica un bloqueo escribiendo ese atributo, un delta posterior de SISBEN podría revertirlo, incluso uno permanente (Pregunta-R26.md §7 Num3)", efecto: "Un bloqueo de QP que deja de verse en el XPM o en Data Provisioning", estado: "[PM] confirmar con el dueño de QP y de Data Provisioning dónde se aplica el bloqueo (RG-010); QP fuera de alcance, no bloquea la etapa"}
+    - {id: "reglas-compartidas", descripcion: "Las reglas compartidas de Colombia (CONS-*, custom y el processor de migración) se aplican a todos los eventos del HC: comprobar que no cambian la síntesis de SISBEN (AUD-S-02)", efecto: "Si alguna aplica, bloqueo N3", estado: "[PM] verificar en el fork"}
+
+instruccion_generacion_gdd:
+  archivo: "domaindictionary.json"
+  seccion: "fields[]"
+  contenido_a_escribir:
+    regla: "solo campos con handler [C]; LFP = sin la clave handler"
+    campos_a_generar:
+      - {name: "idFichaOrigen", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "idHogar", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "codDepartamentoSisben", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "nomDepartamento", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "codMunicipioSisben", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "nomMunicipio", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "idClase", description: "SISBEN · entero (spec §10.1)", handler: null}
+      - {name: "idPersonaOrden", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "idNacional", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "primerApellido", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "segundoApellido", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "primerNombre", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "segundoNombre", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "tipoDocumento", description: "SISBEN · entero (spec §10.1)", handler: null}
+      - {name: "tipoDocumentoSisben", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "numeroDocumento", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "numeroDocumentoOriginal", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "grupoSisben", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "nivelSisben", description: "SISBEN · entero (spec §10.1)", handler: null}
+      - {name: "fechaDigitacion", description: "SISBEN · largo (spec §10.1)", handler: null}
+      - {name: "fechaActualizacionPersona", description: "SISBEN · largo (spec §10.1)", handler: null}
+      - {name: "idMarca", description: "SISBEN · entero (spec §10.1)", handler: null}
+      - {name: "idEstado", description: "SISBEN · entero (spec §10.1)", handler: null}
+      - {name: "fechaActualizacionCns", description: "SISBEN · largo (spec §10.1)", handler: null}
+      - {name: "fechaCorte", description: "SISBEN · largo (spec §10.1)", handler: null}
+      - {name: "tipoArchivo", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "standardizedIdType", description: "SISBEN · entero (spec §10.1)", handler: null}
+      - {name: "standardizedIdNumber", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "standardizedIdName", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "currentPartyType", description: "SISBEN · entero (spec §10.1)", handler: null}
+      - {name: "currentPartyIdNumber", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "subscriberBlockStatus", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "subscriberBlockReason", description: "SISBEN · texto (spec §10.1)", handler: null}
+      - {name: "advertenciasCuracion", description: "SISBEN · lista de texto (spec §10.1)", handler: null}
+    razon_de_lista_vacia: ""
+    estado: "[C] (spec §12; HU R-25) · [PM] nombres existentes en el GDD compartido (gdd-nombres-existentes)"
+
+claves_configuracion_synthesis:
+  claves:
+    - clave: "oxygen.stage.consistencyCheck.eventTypeList"
+      valor_a_escribir: "no se escribe en modo Colombia (lista compartida de tipos de archivo; no filtra eventos)"
+      estado: "[C] no se escribe (HF-69) · [PM] valor vigente en el fork"
+      fuente: "edf-synthesis SKILL «Modo Colombia»; SparkConsistencyChecker.scala:46, :87"
+    - clave: "oxygen.stage.consistencyCheck.dateType"
+      valor_a_escribir: "no se escribe en modo Colombia (obligatoria: se verifica que existe en el conf compartido)"
+      estado: "[C] no se escribe · [PM] valor vigente en el fork"
+      fuente: "edf-synthesis SKILL «Modo Colombia»; SparkConsistencyChecker.scala:47 (dateType.get); HCUtil.scala:76-87"
+  pendientes_de_configuracion:
+    - {clave: "oxygen.stage.consistencyCheck.shouldFilterDeletedEvents", estado: "[PM] ruta HOCON; verificar en el conf compartido que vale false o no está (carga delta, HF-91); si vale true en el conf de Colombia, es bloqueo N4 que se escala"}
+    - {clave: "oxygen.stage.consistencyCheck.paths.domainDictionaryFile / paths.dictionaryFile / paths.customRulesFile / checkFileTagEnabled / relationshipMigrationProcessorClassName / fieldHandlerHashFunction / orchestration / datasetFormat", estado: "[PM] VERIFICAR en el conf compartido (AUD-S-03); no se escriben"}
+    - {clave: "pinnedDir (*-pin-hc del job compartido de Pinning)", estado: "[PM] que la corrida lea la salida HC del job compartido que incluye a SISBEN (SynthesisIOUtils.scala:146-171)"}
+
+resumen_de_cierre:
+  claves_si_generables: "Ninguna clave HOCON (modo Colombia); 34 entradas del GDD sin handler (LFP)"
+  bloqueo_principal: "Ninguno para generar. Para integrar: nombres existentes en el GDD compartido [PM] y RG-010 (QP frente a NO_BLOQUEADO)"

@@ -1,0 +1,197 @@
+# yaml-skill-statecalc.yaml — insumo de edf-statecalc para la ingesta sisben (modo Colombia). Riesgo N4: lo aprueba el PO
+# o el Aprobador designado (steering 06 §2.2).
+# Producido por edf-analisis (Modo 2, tipo T3). Plantillas: .kiro/skills/edf-analisis/assets/templates/
+#   _cabecera-yaml-skill.yaml.tpl + yaml-skill-statecalc.yaml.tpl. El ejemplo SISBEN de la skill es solo forma.
+# Leyenda de marcadores (steering 05 §3): [C] confirmado · [P] propuesto (por un agente, sin aprobación; incluye las
+#   decisiones del aprobador simulado SUP-APR-*) · [A:<ID>] abierto · [PM] pendiente-manual (el equipo lo completa a
+#   mano) · [S] superado.
+# Fuentes: fuentes/spec-sisben.md 1.0.3 §3 pos. 22, §10.1, §12, §13; fuentes/hu-sisben.md 1.0.3 R-11, R-25, R-26, §5.6;
+#   decisiones-externas/Pregunta-R26.md §2 (JDK 17), §7; estado-ingesta.json PA-004, PA-005, PA-006, PA-007
+#   (SUP-APR-06), RG-008, RG-018; insumos/source-spec-curation.yaml v1.1.0; analisis/mapeo-campos.md §1;
+#   .kiro/skills/edf-statecalc/references/modo-colombia.md. Citas al motor verificadas en Motor-Oxigen/ el 2026-11-29.
+# Desviaciones respecto de la spec:
+#   D-S01 (SUP-APR-06 [P], PA-007) un PIN sin eventos SISBEN recibe la sección `sisben` (con nulos): spec §13 dice «se
+#         genera para todo PIN con eventos SISBEN» y HU §5.6 «Given un PIN con al menos un evento SISBEN». Sin `where`
+#         (JDK 17) no hay forma de configuración de evitarlo (modo-colombia.md §2; CalculationStateCalculator.scala:146-163).
+#         Consecuencia nueva sobre D-S01: con el defaultValue "0" de PA-006, `fechaModificacion` vale 0, no null, en ese
+#         PIN (PA-018).
+
+documento:
+  tipo: "intermediario-skill"
+  etapa_pipeline: "State Calculation"
+  ingesta: "sisben"
+  version: "1.0.0"
+  fecha: "2026-11-29"
+  # Sin estado ni aprobador (HF-32).
+
+procedencia:
+  fuente_analisis:
+    ruta: ".kiro/skills/edf-analisis/references/logica-statecalc.md"
+    version_fuente: "1.0.0"
+  fuentes_ingesta:
+    mapeo_campos: "expedientes/sisben/analisis/mapeo-campos.md"
+    source_spec_curation: "expedientes/sisben/insumos/source-spec-curation.yaml"
+    contrato_curation_pinning: "expedientes/sisben/insumos/contrato-curation-pinning.md"
+  repositorio_base:
+    nombre: "oxygen-statecalculation"
+    naturaleza: "Z2 — solo lectura"
+  skill_destino: "edf-statecalc"
+
+alcance:
+  genera:
+    - "ART-071: seis entradas fields[] DERIVED de la ingesta para el statecalc-foundation compartido de Colombia (dos con aliases), sin repetir un name ni alias existente"
+    - "ART-072: una CalculationSection `sisben` MOST_RECENT_VALUE sin where, groupBy plano, con plugin.recentBy = fechaActualizacionCns como separación por fuente"
+    - "Lista de verificación del fork (precondición de ART-073)"
+  no_genera:
+    - "Campos CALCULATED ni secciones con where: State Calculation corre en JDK 17, sin Nashorn (spec §13; Pregunta-R26.md §2; HF-88) [C]"
+    - "idEstado ni idMarca en la sección: spec §13 publica seis atributos (PA-004 y PA-005 resueltas con las fuentes) [P] confirmación del PO real"
+    - "Filtro de vigencia o retiro de la sección: el corte agrega o modifica, no quita (HU R-26; Pregunta-R26.md §7 Num1; PA-003) [C]"
+    - "Scoring (spec §13 «Sin scoring») [C]"
+    - "Configuración de NAMES, BEST NAME, IDENTIFICATIONS y BEST IDENTIFICATIONS: configuración estándar de Colombia, sin cambios (spec §13) [C]; ver fuera_de_alcance_frontera_xpm"
+  precondiciones_bloqueantes:
+    - id: "transicion-synthesis"
+      descripcion: "Requiere synthesis aprobada con transicion_habilitada hacia state_calculation en estado-ingesta.json"
+      efecto: "edf-statecalc no genera sin la habilitación"
+    - id: "PA-018"
+      descripcion: "Requiere decidir si se acepta fechaModificacion = 0 (en vez de null) en la sección de un PIN sin eventos SISBEN, consecuencia del defaultValue \"0\" del campo de orden (PA-006) sobre su alias"
+      efecto: "Bloquea la aprobación de este insumo (producto N4 visible al cliente); no cambia los campos ni la sección si se acepta"
+    - id: "aprobacion-N4"
+      descripcion: "Requiere la aprobación del PO o del Aprobador designado (riesgo N4)"
+      efecto: "Sin ella no se integra nada al fork"
+
+marcado_heredado:
+  nota: "Todo valor con marcador distinto de [C] en logica-statecalc.md o en modo-colombia.md se transcribe con su marcador original. Ningún [A:*] se resuelve en este YAML."
+
+trazabilidad:
+  citas_formato: "archivo §sección | ruta/archivo::símbolo"
+  ultima_verificacion_referencias: "2026-11-29"
+
+modo_colombia:
+  aplica: true
+  regla: "ART-071 son entradas fields[] DERIVED sin nombres existentes; ART-072 la sección `sisben` sin where (HF-88, JDK 17) con separación por fuente plugin.recentBy (modo-colombia.md §3)"
+  separacion_por_fuente:
+    campo_recent_by: "fechaActualizacionCns"        # [P] PA-006 (SUP del PO simulado): DERIVED LONG, defaultValue "0"; es la As-Of-Date (spec §3 pos. 22), obligatoria con sev. 1 (SISBEN_ERR_022) · [PM] ninguna otra fuente de Colombia emite fechaActualizacionCns · [P] empates con la misma fecha en deltas posteriores: el orden entre ellos no está definido (MostRecentValue.scala:22-24), se mide en la demo
+    decisiones_po: []
+    secciones_nulas_en_xpm: "[PM] si el XPM o Hydration descartan las secciones con todos sus valores nulos y cómo las presenta Data Provisioning (SUP-APR-06 [P], PA-007)"
+  nombres_existentes_verificados: "[PM] no verificados: el foundation y el calculation compartidos del fork no están en el workspace (RG-008). Lista de verificación: grupoSisben, nivelSisben, fechaDigitacion, fechaActualizacionCns, codDepartamentoSisben, codMunicipioSisben; aliases fechaEncuesta y fechaModificacion; sección sisben"
+  modo_delta: "[PM] oxygen.stage.stateCalculation.deltaMode / deltaModeAccountLevel / doesComputeXpm del conf de Colombia (SparkStateCalculator.scala:187-188): en modo delta un PIN sin eventos nuevos conserva su XPM anterior (getAndSaveUnchangedV2, :246-271), lo que cumple HU R-26; sin modo delta, MOST_RECENT_VALUE sobre todo el sintetizado da el mismo resultado [P]"
+  estado: "[C] modo Colombia (spec §13 viñeta 3; steering 07 §5.7) · [P] separación por fuente (PA-006) · [PM] verificaciones del fork"
+
+decision_formato:
+  descripcion: "Passthrough MOST_RECENT_VALUE: la sección toma el valor más reciente de cada campo (spec §13 «toma el valor más reciente de cada campo (§12)»), sin cálculos ni sumatorias (steering 07 §5.7). Orden: plugin.recentBy = fechaActualizacionCns (PA-006), no asOfPeriod: así gana el registro de SISBEN más reciente aunque el PIN tenga eventos de otras fuentes"
+  estado: "[C] passthrough (spec §13) · [P] campo de orden (PA-006)"
+  fuente: "logica-statecalc.md §5.2-5.3; modo-colombia.md §2-§3; spec §12, §13"
+
+mapeo_campos:
+  nota_general: "Seis atributos de spec §13, todos DERIVED con name = clave curada publicada (source-spec-curation.yaml campos_curados[].destino); dos renombres con aliases (aliasEnabled = true [PM]). Sin idEstado ni idMarca (PA-004, PA-005)"
+  campos:
+    - campo_xpm_destino: "grupoSisben"
+      campo_curado_sisben_origen: "grupoSisben"
+      nombre_en_foundation: "grupoSisben"
+      tipo_foundation: "DERIVED"
+      aliases: []
+      dataType: "STRING"
+      nivel_confianza: "A"
+      estado: "[C]"
+      fuente: "spec §13 (texto (1)), §10.1"
+    - campo_xpm_destino: "nivelSisben"
+      campo_curado_sisben_origen: "nivelSisben"
+      nombre_en_foundation: "nivelSisben"
+      tipo_foundation: "DERIVED"
+      aliases: []
+      dataType: "INTEGER"
+      nivel_confianza: "A"
+      estado: "[C]"
+      fuente: "spec §13 (entero), §10.1"
+    - campo_xpm_destino: "fechaEncuesta"
+      campo_curado_sisben_origen: "fechaDigitacion"
+      nombre_en_foundation: "fechaDigitacion"
+      tipo_foundation: "DERIVED"
+      aliases: ["fechaEncuesta"]
+      dataType: "LONG"
+      nivel_confianza: "A"
+      estado: "[C] mapeo (spec §13) · [PM] aliasEnabled = true en el fork"
+      fuente: "spec §13 (epoch ms, nulo si no viene), §10.1; HU §5.6 «Fecha de encuesta ausente»; FoundationStateCalculator.scala:103-105"
+    - campo_xpm_destino: "fechaModificacion"
+      campo_curado_sisben_origen: "fechaActualizacionCns"
+      nombre_en_foundation: "fechaActualizacionCns"
+      tipo_foundation: "DERIVED"
+      aliases: ["fechaModificacion"]
+      dataType: "LONG"
+      defaultValue: "0"
+      nivel_confianza: "A"
+      estado: "[C] mapeo (spec §13) · [P] defaultValue \"0\" y uso como recentBy (PA-006) · [PM] aliasEnabled = true · consecuencia en PIN sin eventos SISBEN [A:PA-018]"
+      fuente: "spec §13 (epoch ms), §10.1, §3 pos. 22; PA-006; FoundationStateCalculator.scala:54-58, :103-105; MostRecentValue.scala:17-24"
+    - campo_xpm_destino: "codDepartamentoSisben"
+      campo_curado_sisben_origen: "codDepartamentoSisben"
+      nombre_en_foundation: "codDepartamentoSisben"
+      tipo_foundation: "DERIVED"
+      aliases: []
+      dataType: "STRING"
+      nivel_confianza: "A"
+      estado: "[C]"
+      fuente: "spec §13 (texto (2)), §10.1"
+    - campo_xpm_destino: "codMunicipioSisben"
+      campo_curado_sisben_origen: "codMunicipioSisben"
+      nombre_en_foundation: "codMunicipioSisben"
+      tipo_foundation: "DERIVED"
+      aliases: []
+      dataType: "STRING"
+      nivel_confianza: "A"
+      estado: "[C]"
+      fuente: "spec §13 (texto (5)), §10.1"
+  pendientes_del_mapeo:
+    - {id: "PA-018", descripcion: "El defaultValue \"0\" de fechaActualizacionCns (necesario para recentBy, PA-006) se aplica al campo y a su alias en los registros de otras fuentes (FoundationStateCalculator.scala:54-58, :103-105). En un PIN sin eventos SISBEN, MOST_RECENT_VALUE toma un registro de otra fuente: la sección sale con cinco nulos y fechaModificacion = 0 (1970-01-01), no con seis nulos como supone SUP-APR-06", efecto: "El XPM muestra una fecha de modificación de 1970 a PIN que no son de SISBEN", estado: "[A:PA-018]"}
+    - {id: "RG-018", descripcion: "Un registro con marca = 1 (EXCLUIDO DE PUBLICACION) llega a la sección como cualquier otro: la marca no filtra (HU R-11; PA-005)", efecto: "Visible en el XPM; decisión del PO real y de Cumplimiento antes de producción", estado: "[P] PA-005 (RG-018)"}
+    - {id: "PA-004", descripcion: "Una salida (Estado 10, 40 a 91) solo se ve como actualización de los seis atributos: la persona sigue mostrando grupo y nivel", efecto: "El PO real confirma; si pide idEstado, es cambio de spec §13 y de este insumo", estado: "[P] PA-004"}
+
+instruccion_generacion_foundation:
+  archivo: "statecalc-foundation-local.json (entradas a integrar en el foundation compartido de Colombia)"
+  seccion: "fields[]"
+  contenido_a_escribir:
+    regla: "solo campos nivel_confianza A; solo DERIVED, name = clave curada, sin value; renombre con aliases; nunca CALCULATED (HF-88)"
+    campos_a_generar:
+      - {name: "grupoSisben", dataType: "STRING"}
+      - {name: "nivelSisben", dataType: "INTEGER"}
+      - {name: "fechaDigitacion", dataType: "LONG", aliases: ["fechaEncuesta"]}
+      - {name: "fechaActualizacionCns", dataType: "LONG", aliases: ["fechaModificacion"], defaultValue: "0"}
+      - {name: "codDepartamentoSisben", dataType: "STRING"}
+      - {name: "codMunicipioSisben", dataType: "STRING"}
+    campos_excluidos_hasta_resolver: []
+    advertencia: "Sin aliasEnabled = true en el conf (FoundationStateCalculator.scala:103-105), fechaEncuesta y fechaModificacion no existen en el registro y la sección los publica null sin error [PM]. Un name o alias que ya exista en el foundation compartido gana para todas las fuentes (ContextUtils.scala:15-19): verificar antes de integrar (RG-008)"
+    estado: "[C] campos (spec §13, §10.1) · [P] defaultValue (PA-006) · [PM] aliasEnabled y nombres existentes"
+
+instruccion_generacion_calculation:
+  archivo: "statecalc-calculation-local.json (sección a integrar en el calculation compartido de Colombia)"
+  seccion: "calculations[]"
+  contenido_a_escribir:
+    regla: "una CalculationSection con groupBy PLANO (nunca grouping.groupBy anidado); sin where (HF-88)"
+    valor_resultante:
+      name: "sisben"
+      description: "Sección #sisben del XPM: clasificación Sisbén IV más reciente del PIN (spec §13)"
+      type: "MOST_RECENT_VALUE"
+      select: ["grupoSisben", "nivelSisben", "fechaEncuesta", "fechaModificacion", "codDepartamentoSisben", "codMunicipioSisben"]
+      groupBy: []
+      plugin: {recentBy: "fechaActualizacionCns"}
+      enabled: true
+      transient: false
+    campos_select_pendientes_de_agregar: []
+    estado: "[C] nombre de la sección y select (spec §13; HU §5.6) · [P] plugin.recentBy (PA-006) · [PM] que no exista ya una sección `sisben` en el calculation compartido (RG-008)"
+
+lista_verificacion_fork:
+  - "[PM] aliasEnabled = true (computeAliasInFoundation; SparkStateCalculator.scala:166-171) para fechaEncuesta y fechaModificacion"
+  - "[PM] nombres existentes del foundation compartido (los seis name y los dos aliases) y del calculation compartido (sección sisben) (RG-008)"
+  - "[PM] modo delta: deltaMode, deltaModeAccountLevel, doesComputeXpm (SparkStateCalculator.scala:187-188)"
+  - "[PM] que ninguna otra fuente de Colombia emita fechaActualizacionCns (PA-006)"
+  - "[PM] si el XPM o Hydration descartan las secciones todo nulas; cómo se presenta fechaModificacion = 0 (PA-007, PA-018)"
+  - "[PM] el enricher del fork (StateCalcApp.scala:15) no cambia la sección"
+  - "[C] JDK 17 del runtime (spec §13; Pregunta-R26.md §2) · [PM] confirmar en el fork"
+  - "[PM] que la corrida lea el sintetizado de Colombia que incluye a SISBEN y escriba el XPM compartido (s3://colombia-data/sisben/statecalc/calculated/, spec §14)"
+  - "[PM] caso de PIN de otra fuente: recibe la sección con cinco nulos y fechaModificacion = 0 (ART-073; PA-018)"
+  - "[PM] certificación de cuatro dimensiones antes de producción (steering 07 §5.7), incluida la unicidad 0 % (RG-003)"
+
+fuera_de_alcance_frontera_xpm:
+  temas_excluidos:
+    - "NAMES, BEST NAME, IDENTIFICATIONS y BEST IDENTIFICATIONS: SISBEN los alimenta con la configuración estándar de Colombia, sin cambios (spec §13); que esa configuración lea las claves que SISBEN publica es [PM] (RG-008). Esta skill no genera prioridad de fuentes del XPM (edf-statecalc SKILL.md, «Qué no hace»)"
+    - "Ocultar o retirar la sección por marca o estado: excluido por PA-003 y JDK 17; si el PO real lo exige, es alcance ([A:CQ-006])"
+    - "Bloqueos de QP: otra ingesta (RG-010)"

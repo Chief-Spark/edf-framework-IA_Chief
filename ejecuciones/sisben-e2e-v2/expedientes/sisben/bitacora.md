@@ -2993,3 +2993,88 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0176 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-050 registrado como prevalidado (insumos/yaml-skill-pinning.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:46:34-05:00 |
+| **Por qué** | Analista (INT-045): verificar-insumo-pinning OK; render_bloque_colombia --verificar --insumo BLOQUE OK (14 VERIFICAR); verificar-claves coherente |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-050 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0177 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-060 registrado como prevalidado (insumos/yaml-skill-synthesis.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:46:34-05:00 |
+| **Por qué** | Analista (INT-045): verificar-artefactos-etapa synthesis --modo colombia --insumo ARTEFACTOS OK (prueba en el scratchpad); verificar-claves coherente |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-060 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0178 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-070 registrado como prevalidado (insumos/yaml-skill-statecalc.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:46:34-05:00 |
+| **Por qué** | Analista (INT-045): verificar-artefactos-etapa statecalc --modo colombia ARTEFACTOS OK con avisos [PM]; control negativo sin defaultValue da NPE; verificar-claves coherente; desviación D-S01 (SUP-APR-06); propone PA-018 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | critico |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0179 · `pregunta_abierta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-018: El defaultValue "0" del campo de orden (fechaActualizacionCns) se aplica también a su alias (FoundationStateCalculator.scala:54-58, :103-105): un PIN sin eventos SISBEN sale con cinco nulos y fechaModificacion = 0 (1970). ¿(a) se acepta el 0 como «sin información», (b) Curation publica una clave propia solo para el orden (cambia spec §10.1, §3c) o (c) se ordena por otra clave de SISBEN no publicada (no hay otra obligatoria y propia)? |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:46:34-05:00 |
+| **Por qué** | Analista (INT-045): ART-070; FoundationStateCalculator.scala:54-58, :103-105; PA-006, PA-007 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0180 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:46:34-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---
