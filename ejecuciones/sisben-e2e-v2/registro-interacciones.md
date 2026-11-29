@@ -166,8 +166,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:20:12-05:00
 - **Pedido:** Auditar ART-020 v1.0.0 contra HU/spec 1.0.3, insumo de Validation v1.2.0, edf-acceptance y Motor-Oxigen.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-020 AJUSTES, sin P0. Condición 2 de APR-006 cumplida (recorrido en el motor; 150/150 salidas de Validation encuentran configuración; con el patrón de spec §2 fallan 50). P1: AUD-A-01 (rechazo_automatico abierto por PA-014), AUD-A-02 (framework, P1 solo si PA-014 = b). P2: AUD-A-03, -04 (framework), -05, -08, -09 (insumo), -06, -07 (preguntas), -10 (hash del prevalidado). auditorias/acceptance.md.
+- **Decisión:** PA-014 = (a) cierra AUD-A-01 y deja AUD-A-02 en P2 (HF-109); HF-110, HF-111; PA-015, PA-016 no bloqueantes; ajustes del insumo al analista; lote 1.9.21 al corrector.
 - **Bitácora:** —
 
 ## INT-022 · Aprobador simulado SIM-DEV-01 (v2) · `acceptance`
@@ -176,4 +176,20 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Pedido:** Decidir PA-014 (delta sin novedades: rechazar o aceptar vacío).
 - **Respuesta:** SUP-APR-03 [P]: opción (a), rechazar el cuerpo vacío; sin cambios desplegables en ART-020; solo SUP-T2-001 pasa de [A:PA-014] a [P] SUP-APR-03; condiciones: el PO confirma antes de certificar; si elige (b), §3c alto; RG-013 con mitigación de reporting; sin reenvío; el fixture agrega el caso «solo menores».
 - **Decisión:** PA-014 resuelta (supuesto); RG-013 con mitigación; ajustes de ART-020 al analista junto con lo que pida el auditor.
+- **Bitácora:** —
+
+## INT-023 · Analista (edf-analisis) · ajustes de ART-020 · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:31:07-05:00
+- **Pedido:** SUP-APR-03 (PA-014), AUD-A-05, AUD-A-08, AUD-A-09, caso «solo menores»; v1.1.0.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-024 · Corrector del framework (HF-109..HF-111) · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:31:07-05:00
+- **Pedido:** Lote 1.9.21: cuerpo vacío sin valor fijo de SISBEN; supuestos del analista en el esquema; el simulador comprueba la selección por filePattern.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
 - **Bitácora:** —
