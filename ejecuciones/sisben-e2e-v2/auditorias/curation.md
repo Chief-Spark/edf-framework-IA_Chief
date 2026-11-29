@@ -245,3 +245,5 @@ Comparé la generación de la v1.0.0 (`SCR/gen`) con la de la v1.1.0 (`SCR/gen-v
 | **ART-002** `mapeo-campos.md` v1.1.1 | **AJUSTES** | D5 queda bien, pero `:87` mantiene `[A:PA-008]` (AUD-C-12). El ajuste es de un marcador y no toca ningún mapeo. Además, el registro del hash depende de AUD-C-13. `:76` es aceptable |
 
 Ninguno de estos artefactos tiene P0 ni P1 abiertos. Las condiciones de §5 siguen vigentes para la aprobación de Curation: RG-015, RG-009, RG-004, HF-54 y PA-013.
+
+**Adenda (ART-002 v1.1.2, sha256 `511b96edd25c9869cc2d990b8de68c796ae74ad28a1239b634bdcbf767e757e8`, recalculado: coincide).** Dictamen: **APROBADO**. El diff contra la v1.1.1 (`d318bb9a…`, leída con `git show d923a04`) solo cambia `:6` (la cabecera anota los dos cambios), `:76` (agrega «Resuelta con SUP-APR-04 `[P]`») y `:87` (el texto propuesto, con RG-015). Ningún mapeo cambia y `[A:PA-008]` ya solo aparece en el historial de la cabecera. Con esto se cierran AUD-C-09 y AUD-C-12; AUD-C-13 sigue abierto hasta que el Orquestador registre el hash `511b96ed…`.

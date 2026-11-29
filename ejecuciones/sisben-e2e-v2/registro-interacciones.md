@@ -270,6 +270,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:08:55-05:00
 - **Pedido:** AUD-C-12: estado de PA-008 en la tabla de pendientes (:87).
+- **Respuesta:** ART-002 v1.1.2 (511b96ed…): :87 con el estado «[P] SUP-APR-04 (D-C01); falta la confirmación de los dueños reales: RG-015»; :76 «Resuelta con SUP-APR-04 [P]». Confirmación del auditor: APROBADO; AUD-C-09 y AUD-C-12 cerrados; AUD-C-13 (hash) al aprobar.
+- **Decisión:** Consulta al aprobador.
+- **Bitácora:** —
+
+## INT-035 · Aprobador simulado SIM-DEV-01 (v2) · `curation_flow`
+
+- **Cuándo:** 2026-11-29T14:09:37-05:00
+- **Pedido:** Aprobar ART-002 v1.1.2 (§3d), ART-030 y ART-034 v1.1.0 y la transición acceptance → curation_flow (alta, §3b paso 3).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
