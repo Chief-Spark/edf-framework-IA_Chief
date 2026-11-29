@@ -45,6 +45,7 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-120 (AUD-C-15) | curation | P2. El runbook manda subir el CSV a `lookupHome/sisben/`, pero el fragmento lo busca en la raíz de `lookupHome` | runbook de `edf-curation`; `oxygen-lookup-inner.sisben.conf` | 1.9.22 | c4aead3 |
 | HF-121 (AUD-C-16) | curation | P2. Una `Ñ` descompuesta (N + tilde combinante) sale como `N`: la estandarización no normaliza a NFC antes de quitar tildes | `Transformaciones` (plantilla) | 1.9.22 | c4aead3 |
 | HF-122 (INT-040) | curation | P2. El aviso HF-119 solo sale por stderr y no queda en `MANIFEST.json["advertencias"]`; `SKILL.md` §3 no menciona HF-119 ni `--dictionary-compartido` | `edf-curation/scripts/render_templates.py:1105`; `SKILL.md` | pendiente | pendiente |
+| HF-123 (AUD-C-18) | curation | P2. El comentario del fragmento del domain dictionary no dice «no duplicar» y el paso 3 del runbook no remite a HF-54: quien siga solo el runbook agregaría una segunda entrada de la tabla 202 | plantilla del fragmento del dictionary; `runbook-ejecucion.md` paso 3 | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

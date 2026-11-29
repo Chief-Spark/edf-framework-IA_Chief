@@ -334,6 +334,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:31:50-05:00
 - **Pedido:** Re-auditar por diferencia ART-031..033 regenerados con 1.9.22.
+- **Respuesta:** ART-031 (d904d033…), ART-032 (9c0ae574…, con condiciones HF-54 y HF-119), ART-033 (b902ef99…) y MANIFEST (5c8401af…) APROBADOS (§8); NFC no cambia ningún valor esperado (muestra, HU, fixture en NFC); runbook cumple HF-119 y HF-120; HF-122 confirmado; residuo AUD-C-18 (P2: comentario del dictionary y runbook sin HF-54). Registrar hashes (AUD-C-17).
+- **Decisión:** HF-123 (lote de cierre); aprobación de ART-023 (§3d), ART-031..033, curation_flow y decisión sobre curation_stock al aprobador.
+- **Bitácora:** —
+
+## INT-043 · Aprobador simulado SIM-DEV-01 (v2) · `curation_flow`
+
+- **Cuándo:** 2026-11-29T14:34:16-05:00
+- **Pedido:** Re-aprobar ART-023 (§3d); aprobar ART-031..033 y curation_flow (diferida); decidir curation_stock (ART-040, RG-009).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

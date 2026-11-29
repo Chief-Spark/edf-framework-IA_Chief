@@ -363,7 +363,7 @@ Comparo con la versión auditada en §7, que regeneré en `SCR/f2` con 1.9.21. L
 | `fragmentos` (ART-032) | `9c0ae574…` | `9c0ae574…` | Ninguno |
 | `src/test` (ART-033) | `28ba87bf…` | `b902ef99601607c2…` (coincide) | Solo `TransformacionesSpec.scala:25-31`: una prueba nueva con `"Prueban" + "̃" + "ez"`, que da `PRUEBAÑEZ` con `conservarEnie = true` y `PRUEBANEZ` con `false` |
 | `expected` | — | Igual (`diff -r SCR/f2/expected SCR/f3/expected` vacío) | Ninguno |
-| `MANIFEST.json` | `7faadd29…` | `5c8401af45a3…` (coincide) | Solo los dos `sha256` de CUR-TPL-01 y CUR-TPL-02. Todos los `sha256` coinciden con los archivos; `advertencias: []` |
+| `MANIFEST.json` | `7faadd29…` | `5c8401af45a3…` (coincide) | Solo los dos `sha256` de CUR-TPL-02 (`Transformaciones.scala`) y CUR-TPL-10 (`TransformacionesSpec.scala`). Todos los `sha256` coinciden con los archivos; `advertencias: []` |
 
 La regeneración limpia en `SCR/f3` es idéntica a `PRO` (`diff -r` vacío). También repetí las demás verificaciones:
 
@@ -423,7 +423,7 @@ La regeneración limpia en `SCR/f3` es idéntica a `PRO` (`diff -r` vacío). Tam
 | **ART-031** `src/main` (`d904d033…`) | **APROBADO** | La única diferencia es la NFC de HF-121, que no cambia ningún valor esperado (§8.2) y corrige el caso límite. El resto es lo aprobado en §7.8. La compilación sigue **no certificada** (F-01) |
 | **ART-032** `fragmentos` (`9c0ae574…`) | **APROBADO**, con sus dos condiciones de integración: HF-54 y HF-119 | Es byte a byte el artefacto de §7. Las condiciones son `[PM]` del ingeniero y están cubiertas por el runbook y la checklist de 1.9.22 (§8.4), con el residuo P2 de AUD-C-18 |
 | **ART-033** `src/test` (`b902ef99…`) | **APROBADO** | Agrega la prueba de la `Ñ` descompuesta; lo demás no cambia |
-| `MANIFEST.json` (`5c8401af…`) | **APROBADO** | Sus `sha256` son correctos y solo cambian los dos de CUR-TPL-01/02. No registra el aviso HF-119 (HF-122, P2, framework) |
+| `MANIFEST.json` (`5c8401af…`) | **APROBADO** | Sus `sha256` son correctos y solo cambian los dos de CUR-TPL-02 y CUR-TPL-10. No registra el aviso HF-119 (HF-122, P2, framework) |
 | **ART-040** | Sin cambio de dictamen de contenido | Ya está `ausente`, como pedía AUD-C-17. Sigue bloqueado por RG-009 y por los puntos 2 a 4 de §7.6 |
 
 No quedan P0 ni P1 abiertos. Antes de aprobar ART-031..033 falta registrar sus hashes (AUD-C-17). La integración al fork sigue bloqueada por RG-015, y la certificación por RG-004, RG-012 y RG-014.
