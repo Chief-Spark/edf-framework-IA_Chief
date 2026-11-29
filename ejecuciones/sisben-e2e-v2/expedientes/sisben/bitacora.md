@@ -2636,3 +2636,224 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0155 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d de ART-023: regenerado con 1.9.22; dos comentarios del Spec (:251, :306) citan SparkAcceptor.scala:193-200; árbol 11776824… reemplaza b9f283ea… (APR-011) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | HF-113 (1.9.22, c4aead3); re-auditoría APROBADO (auditorias/acceptance.md §8, INT-041) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | ART-023 |
+| **Trazabilidad** | references/03 §3d |
+| **Corrige** | APR-011 |
+
+---
+
+## BIT-0156 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-017 (artefacto): Nueva aprobación de ART-023 regenerado con 1.9.22 (references/03 §3d) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] §8.1: solo cambian dos líneas de comentario; .conf y fixture sin cambios; regeneración limpia sin diferencias; §8.2: simulación 9/9 y 2/2 con la misma salida que §7; cruce HF-107 150/150. Mismo riesgo que APR-011 (medio). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-023 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3d |
+| **Corrige** | — |
+
+---
+
+## BIT-0157 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Hashes de ART-031..033 con la receta del aprobador (find <carpeta> -type f / LC_ALL=C sort / xargs sha256sum / sha256sum desde propuestas/curation/): src/main d904d033…, fragmentos 9c0ae574…, src/test b902ef99…; riesgo por artefacto alto/alto/medio |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | AUD-C-17; condición 1 de la consulta 9 (INT-043) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-031, ART-032, ART-033 |
+| **Trazabilidad** | prompt 08 |
+| **Corrige** | — |
+
+---
+
+## BIT-0158 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-018 (artefacto): ART-031..033: propuesta de Curation regenerada con 1.9.22 desde ART-030 v1.1.0 |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] §8.6: los tres APROBADOS; el único cambio frente a §7.8 es el NFC de HF-121 y §8.2 muestra que no cambia ningún valor esperado. §7.2-§7.3: API de CurationProcessor y D-C01 (evt-0006 sin standardizedIdName, evt-0007 sin standardizedIdType). Riesgo por el criterio más alto: ART-031 alto (llave de identidad), ART-032 alto (dictionary compartido), ART-033 medio. Impacto en otras ingestas: solo el dictionary compartido (condición 3); reversión: retirar los fragmentos aditivos o §3c. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-031, ART-032, ART-033 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0159 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_flow` → estado `pendiente_evidencia` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | Artefactos de Curation flow aprobados (APR-018); no hay pipeline: se pide la aprobación con evidencia diferida (references/03 §3b paso 1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0160 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-019 (contexto): Aprobación de la etapa curation_flow con evidencia diferida (references/03 §3b paso 1) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Curation flow se aprueba con evidencia diferida: sin pipeline ni fork. Cumple §3b: ART-030, ART-034 y ART-031..033 aprobados (APR-014, APR-015, APR-018). Sin preguntas bloqueantes en curation_flow; auditoría §8.6 sin P0/P1. Aprueba el Desarrollador con justificación (N3). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-030, ART-031, ART-032, ART-033, ART-034 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0161 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-016 (alto, curation_flow): Evidencia diferida de curation_flow: aprobada sin ejecución de pipeline (observada null) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | APR-019, references/03 §3b paso 1 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0162 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_flow` → estado `aprobada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | Aplica APR-019 (SIMULADO, SIM-DEV-01, INT-043): aprobada con evidencia diferida. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0163 · `pregunta_abierta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-017: Plataforma (Experian / Cloud Engineering): (1) ¿acceptance/accepted/ retiene todos los deltas, sin expiración? (2) ¿ACCEPTED_DIRECTORY y curatedDir del ambiente son los propios de SISBEN de spec §14 (el archivado de stock mueve todo curatedDir)? (3) ¿existe la configuración lambdaSync en el ambiente de stock? |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | Escalamiento del aprobador SIM-DEV-01 (INT-043), condición 2 de la decisión 3; RG-009; auditorias/curation.md §7.6; CuratorIOUtils.scala:42-54 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0164 · `bloqueo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | curation_stock sigue no_iniciada y ART-040 ausente (camino b): bloqueada por RG-009 y por los puntos 2-4 de curation.md §7.6; escalamiento a plataforma (PA-017) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] §3b no se cumple (ART-040 no existe ni está aprobado); §3e no basta (si curatedDir fuera compartido, la corrida de stock movería la salida curada de otras fuentes, N3). Cuando se resuelva PA-009, el Desarrollador real puede pasar a §3e con riesgo alto: auditar ART-040 por referencia a ART-031 y verificar 1-3 antes de cualquier corrida de collection-stock |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | ART-040 |
+| **Trazabilidad** | references/03 §3b, §3e |
+| **Corrige** | — |
+
+---
+
+## BIT-0165 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:36:41-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0166 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-017 con bloquea: aprobacion: la transición acceptance → curation_stock no se aprobó (curation_stock no_iniciada por el bloqueo de BIT-0164), pero el expediente tiene una sola marca de transición habilitada por etapa (acceptance), que ya cubre curation_flow (HF-124) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:37:06-05:00 |
+| **Por qué** | El validador (cond. 4) rechazaba PA-017 como bloqueante de entrada |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 · references/03 §3f |
+| **Corrige** | BIT-0163 |
+
+---
+
+## BIT-0167 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:37:06-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

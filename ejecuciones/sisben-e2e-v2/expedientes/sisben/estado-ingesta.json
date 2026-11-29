@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T14:31:49-05:00",
-    "vista_md_regenerada_en": "2026-11-29T14:20:30-05:00"
+    "actualizado_en": "2026-11-29T14:37:06-05:00",
+    "vista_md_regenerada_en": "2026-11-29T14:37:06-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -345,7 +345,7 @@
             "reportada_por": "Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:b9f283eae7622be15910b2fdeecd176c7c992995fea0edcb613d686d801c9219"
+          "hash": "sha256:11776824555a8f693443aebbb5d08beb24f03699b0e94565bbce1df5a0306bb4"
         }
       ],
       "evidencia_pipeline": {
@@ -396,7 +396,7 @@
       "dag_airflow": "acceptance-curation-flow",
       "clasificacion_compromiso": "exito",
       "riesgo_tipico": "medio",
-      "estado": "en_progreso",
+      "estado": "aprobada",
       "depende_de": [
         "acceptance"
       ],
@@ -423,13 +423,15 @@
           "nombre": "SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado",
           "ruta": "propuestas/curation/src/main/",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:d904d033bb4da6582a9043f43172bf2161191a24abda838786df552e8bce9c13",
+          "riesgo": "alto"
         },
         {
           "id": "ART-032",
@@ -437,13 +439,15 @@
           "nombre": "bloque HOCON (filePattern + processor), lookups, entradas del domain dictionary",
           "ruta": "propuestas/curation/fragmentos/",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:9c0ae574dc786896e6febdb90e23cccaee048c922cbc4ad9bee4bbd921a627c2",
+          "riesgo": "alto"
         },
         {
           "id": "ART-033",
@@ -451,13 +455,15 @@
           "nombre": "fixture sintetico y tests de curation",
           "ruta": "propuestas/curation/src/test/",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:b902ef99601607c2bb0ff9a12ed1f8f0b4b6e52198ac37578a0c39430bb680e3",
+          "riesgo": "medio"
         },
         {
           "id": "ART-034",
@@ -484,10 +490,11 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": null,
+      "ref_aprobacion": "APR-019",
       "preguntas_abiertas": [],
       "riesgos": [
-        "RG-015"
+        "RG-015",
+        "RG-016"
       ],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null,
@@ -502,7 +509,8 @@
         "condiciones_fallidas": [],
         "evaluado_en": "2026-11-29T14:11:14-05:00"
       },
-      "iniciada_en": "2026-11-29T14:11:14-05:00"
+      "iniciada_en": "2026-11-29T14:11:14-05:00",
+      "cerrada_en": "2026-11-29T14:36:41-05:00"
     },
     {
       "id": "curation_stock",
@@ -540,7 +548,9 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [],
+      "preguntas_abiertas": [
+        "PA-017"
+      ],
       "riesgos": [
         "RG-009"
       ],
@@ -1189,6 +1199,90 @@
       ],
       "resultado": "aplicado",
       "ref_bitacora": "BIT-0140"
+    },
+    {
+      "id": "APR-017",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-023"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T14:36:41-05:00",
+      "riesgo": "medio",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] §8.1: solo cambian dos líneas de comentario; .conf y fixture sin cambios; regeneración limpia sin diferencias; §8.2: simulación 9/9 y 2/2 con la misma salida que §7; cruce HF-107 150/150. Mismo riesgo que APR-011 (medio).",
+      "condiciones": [
+        "Se registra el árbol sha256:11776824555a8f693443aebbb5d08beb24f03699b0e94565bbce1df5a0306bb4 (receta de APR-011); b9f283ea… queda solo en APR-011",
+        "El evento correccion cita APR-011, HF-113 y el framework 1.9.22: dos comentarios del Spec (:251, :306) con la cita SparkAcceptor.scala:193-200",
+        "No se re-aprueba la etapa acceptance (§3d paso 4): no cambian alcance, riesgo ni ningún valor desplegable"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0156"
+    },
+    {
+      "id": "APR-018",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-031",
+        "ART-032",
+        "ART-033"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T14:36:41-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] §8.6: los tres APROBADOS; el único cambio frente a §7.8 es el NFC de HF-121 y §8.2 muestra que no cambia ningún valor esperado. §7.2-§7.3: API de CurationProcessor y D-C01 (evt-0006 sin standardizedIdName, evt-0007 sin standardizedIdType). Riesgo por el criterio más alto: ART-031 alto (llave de identidad), ART-032 alto (dictionary compartido), ART-033 medio. Impacto en otras ingestas: solo el dictionary compartido (condición 3); reversión: retirar los fragmentos aditivos o §3c.",
+      "condiciones": [
+        "Hashes registrados (AUD-C-17), receta find <carpeta> -type f | LC_ALL=C sort | xargs sha256sum | sha256sum desde propuestas/curation/: ART-031 sha256:d904d033bb4da6582a9043f43172bf2161191a24abda838786df552e8bce9c13; ART-032 sha256:9c0ae574dc786896e6febdb90e23cccaee048c922cbc4ad9bee4bbd921a627c2; ART-033 sha256:b902ef99601607c2bb0ff9a12ed1f8f0b4b6e52198ac37578a0c39430bb680e3; MANIFEST.json 5c8401af…",
+        "Condición de integración de ART-032, HF-54 [PM]: el inner lleva una sola entrada de la tabla 202 y se conserva la de Validation; la verifica el ingeniero al fusionar",
+        "Condición de integración de ART-032, HF-119 [PM]: se buscan en el dictionary del fork standardizedId*, currentParty* y subscriberBlock* (--dictionary-compartido o a mano); si un nombre existe se conserva la entrada existente; la casilla solo se marca con el cruce sobre el dictionary real",
+        "prevalidacion.compila = null (F-01); la prueba con un TaggedValidatedEvent real queda para el fork (AUD-C9)",
+        "AUD-C-18 (HF-123), HF-122 y CUR-PT02 siguen abiertos (P2)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0158"
+    },
+    {
+      "id": "APR-019",
+      "tipo": "contexto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-030",
+        "ART-031",
+        "ART-032",
+        "ART-033",
+        "ART-034"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T14:36:41-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Curation flow se aprueba con evidencia diferida: sin pipeline ni fork. Cumple §3b: ART-030, ART-034 y ART-031..033 aprobados (APR-014, APR-015, APR-018). Sin preguntas bloqueantes en curation_flow; auditoría §8.6 sin P0/P1. Aprueba el Desarrollador con justificación (N3).",
+      "condiciones": [
+        "Evidencia diferida: sin pipeline ni fork (F-01), observada = null; se abre RG-016 (alto) con el criterio de cierre (a)-(f), después de RG-014; la bitácora registra «diferida»",
+        "Condiciones de APR-016 vigentes: RG-015 (alto) bloquea la integración al fork y la certificación hasta la confirmación de los dueños de la spec y del job de Pinning; RG-004 bloquea la certificación de la costura 3→4; HF-54 se verifica al integrar; RG-005, RG-007, RG-011, RG-006 y RG-013 siguen abiertos y se citan",
+        "SUP-APR-02, SUP-APR-03 y SUP-APR-04 los confirman sus dueños reales; el ingeniero verifica PA-013 al fusionar; solo datos sintéticos ([A:OQ-07(a)])",
+        "La transición hacia pinning necesita además curation_stock aprobada y PA-009 resuelta (c4)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0160"
     }
   ],
   "preguntas_abiertas": [
@@ -1383,6 +1477,19 @@
       "resuelta_en": null,
       "respuesta": null,
       "ref_bitacora": "BIT-0099"
+    },
+    {
+      "id": "PA-017",
+      "pregunta": "Plataforma (Experian / Cloud Engineering): (1) ¿acceptance/accepted/ retiene todos los deltas, sin expiración? (2) ¿ACCEPTED_DIRECTORY y curatedDir del ambiente son los propios de SISBEN de spec §14 (el archivado de stock mueve todo curatedDir)? (3) ¿existe la configuración lambdaSync en el ambiente de stock?",
+      "origen": "Escalamiento del aprobador SIM-DEV-01 (INT-043), condición 2 de la decisión 3; RG-009; auditorias/curation.md §7.6; CuratorIOUtils.scala:42-54",
+      "etapa_afectada": "curation_stock",
+      "bloqueante": true,
+      "estado": "abierta",
+      "abierta_en": "2026-11-29T14:36:41-05:00",
+      "resuelta_en": null,
+      "respuesta": null,
+      "ref_bitacora": "BIT-0163",
+      "bloquea": "aprobacion"
     }
   ],
   "riesgos": [
@@ -1505,14 +1612,22 @@
       "etapa_afectada": "curation_flow",
       "mitigacion": "El dueño de la spec confirma y corrige §10.1 y §10.4; el dueño del job de Pinning confirma §5 del matcher; mientras no se confirme, bloquea la integración al fork y la certificación de Curation y de Pinning; en el fork se confirma que el evento curado conserva la omisión [PM]; los eventos sin nombre con PIN nuevo se miden en la demo junto con RG-003",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-016",
+      "descripcion": "Evidencia diferida de curation_flow: aprobada sin ejecución de pipeline (observada null)",
+      "nivel": "alto",
+      "etapa_afectada": "curation_flow",
+      "mitigacion": "Cierre con el prompt 05, después de RG-014: (a) acceptance-curation-flow (paso de Curation) sobre los aceptados de la muestra, observada en curation/curated/flow, marcador ready-curate, joblog y reportada_por; (b) 19 eventos curados, 0 registro:ERROR_INTERNO y las advertencias esperadas; (c) el evento en S3 conserva la omisión de D-C01 (cierra el [PM] de RG-015 y de ART-034); (d) compilación, SISBENCurationProcessorSpec, TransformacionesSpec y prueba con un TaggedValidatedEvent real en verde en el fork; (e) HF-54 y HF-119 verificados en el inner y el dictionary del fork y el CSV de la 202 en la ruta del file; (f) Zephyr de HU §5.3",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0154",
-    "eventos_totales": 154,
+    "ultimo_evento": "BIT-0167",
+    "eventos_totales": 167,
     "append_only": true,
     "retencion_meses": 24
   }

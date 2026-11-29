@@ -1,6 +1,6 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T14:20:30-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T14:37:06-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
@@ -9,7 +9,7 @@
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 150 eventos, último BIT-0150 |
+| Bitácora | 167 eventos, último BIT-0167 |
 
 ## Etapas
 
@@ -18,7 +18,7 @@
 | 0 | Analisis de Requerimiento y Contexto | `aprobada` | bajo | 4/4 | APR-006 | ✅ |
 | 1 | Validation | `aprobada` | medio | 6/6 | APR-010 | ✅ |
 | 2 | Acceptance | `aprobada` | medio | 4/4 | APR-016 | ✅ |
-| 3 | Curation - Flow | `en_progreso` | medio | 2/5 | — | 🔒 |
+| 3 | Curation - Flow | `aprobada` | medio | 5/5 | APR-019 | 🔒 |
 | 4 | Curation - Stock | `no_iniciada` | medio | 0/1 | — | 🔒 |
 | 5 | Pinning | `no_iniciada` | alto | 0/4 | — | 🔒 |
 | 6 | Synthesis / Consistency | `no_iniciada` | alto | 0/3 | — | 🔒 |
@@ -41,11 +41,11 @@
 | acceptance | ART-020 | insumo: source-spec-acceptance.yaml (edf-analisis) | `aprobado` | sha256:cdba97f1eb49 |
 | acceptance | ART-021 | bloque HOCON de la ingesta (fileActions, recordAcceptance; umbral 0.90 parametrizable) | `aprobado` | sha256:b06b642ce422 |
 | acceptance | ART-022 | condiciones con nombre (fileConditions[]) | `aprobado` | sha256:50f964b87537 |
-| acceptance | ART-023 | AcceptanceExpressionsSpec + fixture de eventos validados sinteticos | `aprobado` | sha256:b9f283eae762 |
+| acceptance | ART-023 | AcceptanceExpressionsSpec + fixture de eventos validados sinteticos | `aprobado` | sha256:11776824555a |
 | curation_flow | ART-030 | insumo: source-spec-curation.yaml (edf-analisis) | `aprobado` | sha256:95944b727dd7 |
-| curation_flow | ART-031 | SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado | `prevalidado` | — |
-| curation_flow | ART-032 | bloque HOCON (filePattern + processor), lookups, entradas del domain dictionary | `prevalidado` | — |
-| curation_flow | ART-033 | fixture sintetico y tests de curation | `prevalidado` | — |
+| curation_flow | ART-031 | SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado | `aprobado` | sha256:d904d033bb4d |
+| curation_flow | ART-032 | bloque HOCON (filePattern + processor), lookups, entradas del domain dictionary | `aprobado` | sha256:9c0ae574dc78 |
+| curation_flow | ART-033 | fixture sintetico y tests de curation | `aprobado` | sha256:b902ef996016 |
 | curation_flow | ART-034 | contrato Curation -> Pinning de la ingesta (steering 11 §4) | `aprobado` | sha256:8ca943ac8e50 |
 | curation_stock | ART-040 | mismo processor de curation_flow corriendo en runMode stock (evidencia del DAG collection-stock) | `ausente` | — |
 | pinning | ART-050 | insumo: yaml-skill-pinning.yaml (edf-analisis) | `ausente` | — |
@@ -80,6 +80,9 @@
 | APR-014 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0138 |
 | APR-015 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0139 |
 | APR-016 | transicion | acceptance → curation_flow | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0140 |
+| APR-017 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0156 |
+| APR-018 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0158 |
+| APR-019 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0160 |
 
 ## Preguntas abiertas
 
@@ -99,6 +102,7 @@
 - PA-014 (resuelta, bloqueante): Un delta sin novedades (o con todas sus filas filtradas) llega como errorInEmptyFileBody (SparkValidator.scala:615-627). ¿Se rechaza el archivo (a), o se acepta vacío agregando isEmptyBodyFile a accept (b)? HU R-22 y spec RQ-03 no definen el FQS sin registros; cambia accept, que se despliega.
 - PA-015 (abierta, no bloqueante): ¿De dónde sale RPT_SISBEN_ACCEPTANCE_RECHAZADOS («registros con RQS 0»)? El motor reparte esos registros entre rejected/files/ y rejected/records/, y en esta última también van los duplicados con RQS 1.
 - PA-016 (abierta, no bloqueante): ¿El dueño de la spec registra en spec §8 el código de rechazo de archivo SISBEN_ACC_001 y la condición FQS_BAJO_UMBRAL_SISBEN (SUP-T2-002, convención del analista)?
+- PA-017 (abierta, bloqueante): Plataforma (Experian / Cloud Engineering): (1) ¿acceptance/accepted/ retiene todos los deltas, sin expiración? (2) ¿ACCEPTED_DIRECTORY y curatedDir del ambiente son los propios de SISBEN de spec §14 (el archivado de stock mueve todo curatedDir)? (3) ¿existe la configuración lambdaSync en el ambiente de stock?
 
 ## Riesgos
 
@@ -119,3 +123,4 @@
 | RG-013 | medio | acceptance | abierto | Con carga delta, un mes sin novedades daría un rechazo de archivo en falso que se reportaría al DNP |
 | RG-014 | alto | acceptance | abierto | Evidencia diferida de acceptance: aprobada sin ejecución de pipeline (observada null) |
 | RG-015 | alto | curation_flow | abierto | Desviación de spec §10.1: las claves standardizedIdType y standardizedIdName nulas se omiten (SUP-APR-04, D-C01); standardizedIdType es nulo con HOMOLOGACION_PENDIENTE |
+| RG-016 | alto | curation_flow | abierto | Evidencia diferida de curation_flow: aprobada sin ejecución de pipeline (observada null) |
