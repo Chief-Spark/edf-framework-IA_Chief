@@ -308,3 +308,132 @@ Las dos son P2 y no cambian ningún valor desplegable: no hay líneas activas y 
 | **ART-062** `consistency-application-block.sisben.conf` (`2606f789…`) | **APROBADO** | Es reproducible (P2). No tiene líneas activas (P9) y trae las 15 VERIFICAR, con sus citas correctas en el motor (§7.3). `shouldFilterDeletedEvents` no está activa. No tiene PII. Quedan dos P2 de texto (AUD-S-09 y AUD-S-10), que pueden corregirse en la próxima regeneración sin cambiar ningún valor |
 
 No hay P0 ni P1. De framework, confirmo HF-144 y HF-146 y agrego AUD-S-F5 (P2).
+
+## 8. Re-auditoría por diferencia: alineación con 1.9.24 (HF-146 y HF-147)
+
+| Campo | Valor |
+|---|---|
+| Objeto | ART-060 v1.2.0, sha256 `48fd844458cb861d779ebec1fbed8e9f847cbc29b06f0f18f58e9f3d818a00a9`. ART-061, sha256 `65d9e32a…` (sin cambios). ART-062, sha256 `5f2a95386788f0e3bc59eec3589130465b6a7f407ed8f63128c1954ebe9c6d63`. `generacion.json`, sha256 `6175178a…`. Recalculé los cuatro y coinciden con el encargo y con `generacion.json` |
+| Base aprobada | El commit `3d05441`, leído con `git show` en modo solo lectura y copiado en `SCR/f124/old/`: ART-060 v1.1.0 `5b68e09d…` (APR-024), ART-061 `65d9e32a…` y ART-062 `2606f789…` (APR-033), con la etapa aprobada (APR-034) |
+| Generador | `.kiro/skills/edf-synthesis/scripts/render_synthesis_colombia.py`, sha256 `5386c466…` (216 líneas). Es el script de la skill que corrige HF-146, y su hash coincide con el de `generacion.json`. Framework 1.9.24 (`VERSION`) |
+| Alcance | El diff del insumo y de los artefactos generados; el estado de AUD-S-08 a AUD-S-10; los criterios §3d-bis (a)-(d) de `.kiro/skills/edf-orquestador/references/03-gobierno-riesgo-aprobacion.md:96-125`; HF-151 |
+
+### 8.1 Diferencias
+
+**ART-060, v1.1.0 → v1.2.0.** Cambian siete puntos:
+- la cabecera de cambios (`INS:17-20`) y la versión (`:26`);
+- `alcance.genera`, que agrega el supuesto `domain` con `[P]` (`:46`);
+- `carga.shouldFilterDeletedEvents.ruta_hocon`, solo en citas (`:76`);
+- el `estado` de `shouldFilterDeletedEvents`, solo en citas (`:188`);
+- dos filas nuevas en `pendientes_de_configuracion`: `gdd-nombres-existentes` (`:191`) y RG-010 (`:192`). Las dos repiten, con el mismo marcador `[PM]`, lo que ya estaba en `pendientes_del_mapeo` (`:130-131`).
+
+No cambian `mapeo_campos_handler` ni `campos_a_generar` (34 entradas, sin handler), ni `carga.tipo_carga`, `valor_a_escribir` o `decision_ref`.
+
+**ART-061.** Es idéntico, byte a byte (`65d9e32a…`).
+
+**ART-062.** El `diff` contra la versión aprobada solo toca comentarios:
+- la cabecera nombra el script y su sha256, y también el sha256 del insumo (`:6-12`);
+- el párrafo del modo compartido se resume (`:17-21`);
+- la línea de carga se acorta (`:23-24`);
+- la VERIFICAR de `shouldFilterDeletedEvents` trae la regla corregida en HF-147 (`:63-67`);
+- el pie se arma ahora con `pendientes_de_configuracion` del insumo (`:76-114`).
+
+Las dos versiones tienen 0 líneas activas y las mismas 15 VERIFICAR.
+
+### 8.2 Verificaciones
+
+| # | Verificación | Resultado |
+|---|---|---|
+| Q1 | `python3 -I render_synthesis_colombia.py --insumo INS --out SCR/f124/regen` | `OK`, rc 0 |
+| Q2 | `diff -r SCR/f124/regen PROP` | Vacío: ART-061, ART-062 y `generacion.json` son reproducibles. Una segunda corrida en `SCR/f124/regen2` sale idéntica, así que el script es determinista |
+| Q3 | Desplegables sin comentarios, aprobados frente a nuevos | ART-061 es idéntico. ART-062 queda vacío en las dos versiones (0 líneas activas): sin comentarios son idénticos |
+| Q4 | `verificar-artefactos-etapa.py synthesis --modo colombia --gdd PROP/domaindictionary.json --hocon PROP/consistency-application-block.sisben.conf --insumo INS` | `ARTEFACTOS OK`, rc 0 |
+| Q5 | `python3 tools/verificar-claves.py --dir EXP/insumos` | `GDD de Synthesis para el cruce HF-132: …/propuestas/synthesis/domaindictionary.json (generado, ART-061)` y `claves coherentes`, rc 0. HF-144 está corregido: el cruce se hace ahora contra el GDD **generado** |
+| Q6 | Control de HF-144: un expediente de prueba (`SCR/f124/exp-ctl/`) con los insumos vigentes y un GDD generado sin `grupoSisben` | `X NO ESTÁ EN EL GDD 'grupoSisben' … (HF-132)`, rc 1. En §7.2 P7 este mismo caso daba rc 0 |
+| Q7 | Mi propio cruce: las claves que lee State Calculation contra el GDD generado | Las seis DERIVED y el `recentBy` (`fechaActualizacionCns`) están en el GDD. No falta ninguna |
+| Q8 | PII | No hay. Los únicos números largos son los sha256. `999722` es el subscriber de SISBEN, un dato de configuración pública de la spec (HU §3), no un dato personal |
+
+**Revisión del script.** El script hace lo que dice su docstring:
+- construye las entradas con la forma de la plantilla del GDD y falla si esa forma cambia (`:58-70`);
+- omite `handler` cuando el valor es LFP y falla con cualquier valor que no sea `EUC` o `LAP` (`:77-81`);
+- copia la lista VERIFICAR de la plantilla sin tocarla (`:91-99`);
+- toma el número de entradas de la salida (`:172`), no de un literal;
+- antes de escribir, pasa los tres controles del verificador (`:176-184`).
+
+Los defectos del script anterior (AUD-S-10) ya no están: no hay filtro sin efecto, ningún «34» escrito a mano, la firma lleva script y hash, y ya no cita «AUD-S-02». Siguen dos cosas:
+- no lee `estado` ni `decision_ref`; lo cubre `verificar-claves` (HF-135, Q5);
+- no escribe los supuestos del insumo en la cabecera (HF-151, §8.5).
+
+### 8.3 Estado de los hallazgos
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| AUD-S-08 (P2) | **Cerrado.** Las dos citas quedan como pedí: la activación en `ConsistencyCheckOps.scala:113-114` y el descarte en `:1096-1126` (`INS:188`); el uso en `SparkConsistencyChecker.scala:259` y `ConsistencyCheckOps.scala:113`, con `:198-201` como prueba del prefijo (`INS:76`) | Diff de §8.1 |
+| AUD-S-09 (P2) | **Cerrado.** ART-062 trae la regla del insumo: con `true` el motor solo descarta los eventos con `inferredAsDeleted` `[P]`; se confirma `[PM]`; si llega alguno, N4. Viene de la plantilla corregida (HF-147) y del pie (`:79-84`) | `PROP/consistency-application-block.sisben.conf:63-67` |
+| AUD-S-10 (P2) | **Cerrado en parte.** Está corregido en el script (§8.2) y en ART-060, que declara `domain` con `[P]` (`INS:46`). Falta en la cabecera de ART-062 (HF-151): ver AUD-S-11 | `INS:46`; `PROP/consistency-application-block.sisben.conf:1-30` |
+| AUD-S-F5 | **Cerrado** como HF-147 | `hallazgos-framework.md:72` |
+| HF-144 y HF-146 | **Cerrados** en 1.9.24 (`8a8a12b`). Q5 y Q6 prueban HF-144; el script de la skill corrige HF-146 | `hallazgos-framework.md:69, :71` |
+
+### 8.4 §3d-bis (a)-(d) para ART-060 v1.2.0
+
+| Criterio | ¿Cumple? | Evidencia |
+|---|---|---|
+| **(a)** Ningún valor desplegable cambia | **Sí** | Q3: ART-061 es idéntico y ART-062 no tiene líneas activas en ninguna de las dos versiones |
+| **(b)** Solo cambian comentarios, citas o metadatos | **Sí** | §8.1. Las dos filas nuevas de `pendientes_de_configuracion` (`INS:191-192`) repiten, con el mismo marcador, pendientes que ya estaban en `pendientes_del_mapeo` (`INS:130-131`), y solo alimentan comentarios de ART-062 |
+| **(c)** No cambia ninguna decisión, alcance, riesgo ni marcador de estado | **Sí, por la excepción de HF-83**. Ver el análisis debajo | `INS:46`; APR-033, condición 2 |
+| **(d)** No se ganan ni se pierden dependencias de preguntas o riesgos | **Sí** | RG-010 ya estaba en la v1.1.0 (`:128`, ahora `:131`), y `gdd-nombres-existentes` es un `[PM]` que ya existía. No aparece ningún PA ni RG nuevo y no desaparece ninguno. ART-060 tiene riesgo `alto`, no `critico`, así que §3d-bis se puede aplicar |
+
+**El análisis de (c), que es la duda del analista.**
+
+*Por qué parece fallar.* La regla general de (c) dice que **poner** un marcador a un hecho del que depende un valor cuenta como cambio, «aunque antes no tuviera marcador». El valor `"domain": "sisben"` de ART-061 depende de ese hecho. Leída sola, (c) fallaría.
+
+*Por qué no falla.* El estado `[P]` de ese hecho **ya está aprobado** en una aprobación vigente. APR-033, condición 2, dice: «El supuesto del generador "domain": "sisben" es [P] e inocuo en modo Colombia (solo se integran los fields[]); se declara … como [P] en la próxima de ART-060 (AUD-S-10)».
+- La v1.2.0 copia ese estado: no lo crea ni lo cambia.
+- El valor no cambia: ART-061 es idéntico.
+- El hecho no decide nada en el motor: en modo Colombia solo se integran los `fields[]` (`SKS/SKILL.md:37`; `.kiro/skills/edf-curation/references/dsl-config-reference.md:96`).
+
+Eso es «alineación con lo aprobado, no una decisión nueva». Es el motivo de la excepción de HF-83 (`03-gobierno-riesgo-aprobacion.md:105-106`).
+
+*Lo que exige la excepción.* La justificación de la nueva aprobación tiene que nombrar APR-033 y decir que la decisión conserva su marcador: el valor `sisben` ya era `[P]` en APR-033 y sigue siendo `[P]`.
+
+*Un matiz de redacción.* La excepción habla del marcador «que solo califica la evidencia citada (no la decisión)». Aquí el `[P]` califica el supuesto mismo. La aplico por su razón de ser, porque el expediente aprobó ese estado de forma explícita. Si el aprobador prefiere la lectura literal, el camino sería §3c. No lo recomiendo: suspendería la transición hacia State Calculation por un comentario. Propongo aclarar el texto (AUD-S-F6).
+
+**Conclusión sobre §3d-bis.** Se cumplen (a), (b), (c) y (d). La nueva aprobación de ART-060 v1.2.0 y la de ART-062 pueden ir por §3d-bis, sin pasar por §3c, con estas condiciones:
+- el marcador literal «revisión no sustantiva (§3d-bis)»;
+- en (c), la cita de APR-033 condición 2 y de HF-83;
+- el mismo riesgo que la primera vez (`alto`).
+
+ART-061 no cambia: conserva APR-033.
+
+### 8.5 HF-151: ¿bloquea?
+
+**No bloquea.**
+- No cambia ningún valor: ART-062 sigue sin líneas activas (Q3).
+- El supuesto sí está declarado, con su marcador, en la fuente que gobierna la generación: `INS:46`.
+- HF-151 está registrado (`hallazgos-framework.md:76`, P3).
+
+Lo que sí queda abierto es una **condición de aprobación**. APR-033, condición 2, pidió declarar el supuesto «en la entrega y en la cabecera de la próxima versión de ART-062», y la cabecera de ART-062 no lo trae (`PROP/consistency-application-block.sisben.conf:1-30`). El aprobador tiene que tratarlo de forma explícita: dar la condición por cumplida en ART-060 y en la entrega, y dejar la cabecera pendiente hasta que se corrija HF-151. No debe darla por cumplida en silencio (AUD-S-11).
+
+### 8.6 Hallazgos nuevos
+
+| ID | Clasificación | Sev. | Evidencia | Corrección |
+|---|---|---|---|---|
+| AUD-S-11 | Condición de aprobación sin cumplir | P2 | APR-033, condición 2 (`EXP/estado-ingesta.json`, APR-033). La cabecera de ART-062 no declara `"domain": "sisben"` `[P]` (`PROP/consistency-application-block.sisben.conf:1-30`; el script no lo prevé, `render_synthesis_colombia.py:111-148`; HF-151) | En la nueva aprobación de ART-062, registrar que la condición se cumple en `INS:46` y en la entrega, y que la cabecera espera a HF-151. Con HF-151 corregido, regenerar ART-062. Solo cambia un comentario, así que vale §3d-bis |
+| AUD-S-12 | Se pierde un pendiente en ART-062 | P2 | El pie anterior de ART-062 traía el pendiente `[PM]` `reglas-compartidas` (CONS-*, reglas custom y processor de migración; versión aprobada `:78-79`). El pie nuevo se arma solo con `pendientes_de_configuracion` (`render_synthesis_colombia.py:150-151`), y `reglas-compartidas` sigue solo en `pendientes_del_mapeo` (`INS:132`): ya no aparece en ART-062 (`PROP/…:76-114`). Es solo un comentario; el pendiente sigue vivo en el insumo y en `SKS/SKILL.md:39` | En la próxima versión de ART-060, añadir `reglas-compartidas` a `pendientes_de_configuracion`, como se hizo con RG-010 y `gdd-nombres-existentes`. Otra opción es que el script copie también `pendientes_del_mapeo` (AUD-S-F6) |
+
+### 8.7 Framework
+
+| ID | Componente | Sev. | Evidencia | Corrección propuesta |
+|---|---|---|---|---|
+| HF-151 (ya registrado) | `render_synthesis_colombia.py` | P3 | Confirmado (§8.5) | Que la cabecera de ART-062 incluya los supuestos `[P]` que el insumo declara en `alcance.genera` o en un campo `supuestos`. Mejor aún: un campo `supuestos` explícito en la plantilla del insumo, para no tener que buscarlos en un texto libre |
+| AUD-S-F6 | `03-gobierno-riesgo-aprobacion.md:105-106` (§3d-bis (c), HF-83); `render_synthesis_colombia.py:149-153` | P3 | (1) La excepción de HF-83 se limita al marcador «que solo califica la evidencia citada». No cubre de forma explícita el caso de §8.4: declarar en el insumo, con el mismo marcador, un supuesto que una aprobación vigente ya aprobó para un valor que no cambia. (2) El pie de ART-062 ignora `pendientes_del_mapeo` (AUD-S-12) | (1) Ampliar la excepción: «o declara en el insumo, con el mismo marcador, un supuesto que una aprobación vigente ya aprobó, sin que cambie ningún valor». (2) Que el pie lea también `mapeo_campos_handler.pendientes_del_mapeo` |
+
+### 8.8 Dictamen por artefacto
+
+| Artefacto | Dictamen | Motivo |
+|---|---|---|
+| **ART-060 v1.2.0** (`48fd8444…`) | **APROBADO, por §3d-bis** | Cumple (a)-(d) (§8.4). En (c) aplica la excepción de HF-83, apoyada en APR-033 condición 2, y hay que citarla. Cierra AUD-S-08 y AUD-S-10 en su parte; queda un P2 (AUD-S-12) para la próxima versión |
+| **ART-061** (`65d9e32a…`) | **Sigue APROBADO** (APR-033) | Es idéntico y no hay que re-aprobarlo. El cruce con State Calculation contra el GDD generado pasa (Q5, Q7) |
+| **ART-062** (`5f2a9538…`) | **APROBADO, por §3d-bis** | Es reproducible y determinista con el script de la skill (Q1-Q2). No tiene líneas activas y trae las 15 VERIFICAR (Q3-Q4). Cierra AUD-S-09 y no tiene PII. HF-151 no bloquea; el aprobador debe tratar la condición 2 de APR-033 (AUD-S-11). AUD-S-12 es un P2 de comentario |
+
+No hay P0 ni P1. Hay dos P2 nuevos (AUD-S-11 y AUD-S-12). De framework: confirmo que HF-144, HF-146 y HF-147 están cerrados y que HF-151 sigue abierto, y agrego AUD-S-F6 (P3).

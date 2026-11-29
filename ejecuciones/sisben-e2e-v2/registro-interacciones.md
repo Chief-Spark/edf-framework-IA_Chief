@@ -590,6 +590,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T18:49:02-05:00
 - **Pedido:** Re-auditar por diferencia ART-050 v1.2.0, ART-034 v1.1.3, ART-053 (e473d34e…), ART-060 v1.2.0 y ART-062 (5f2a9538…).
-- **Respuesta (Pinning, §8):** ART-050 v1.2.0 y ART-034 v1.1.3 por §3d-bis, (a)-(d) cumplen; ART-053 e473d34e… solo comentarios, re-aprobable. ART-050 (c): ruta_pinned [C]→[PM] cumple por HF-83, pero la justificación debe citar ART-060 :188 de la versión aprobada (APR-024) y apoyarse en APR-024, la condición 4 de APR-032 y la de APR-030 (PA-017 solo como analogía) (AUD-P-18). La regla «no se regenera ni se hereda» [C] es decisión con cita válida (AUD-P-17 P2: citar las filas de spec §11 y PA-001). Cerrados AUD-P-11, -14, -15, -16, -12, -13. (Synthesis: pendiente)
+- **Respuesta (Pinning, §8):** ART-050 v1.2.0 y ART-034 v1.1.3 por §3d-bis, (a)-(d) cumplen; ART-053 e473d34e… solo comentarios, re-aprobable. ART-050 (c): ruta_pinned [C]→[PM] cumple por HF-83, pero la justificación debe citar ART-060 :188 de la versión aprobada (APR-024) y apoyarse en APR-024, la condición 4 de APR-032 y la de APR-030 (PA-017 solo como analogía) (AUD-P-18). La regla «no se regenera ni se hereda» [C] es decisión con cita válida (AUD-P-17 P2: citar las filas de spec §11 y PA-001). Cerrados AUD-P-11, -14, -15, -16, -12, -13. Synthesis (§8): ART-060 v1.2.0 y ART-062 por §3d-bis (no §3c); ART-061 sin cambio (APR-033); verificadores OK; HF-144 corregido (detecta una clave ausente en el GDD generado). (c) cumple por HF-83: el [P] de domain copia la condición 2 de APR-033. HF-151 no bloquea (AUD-S-11: la cabecera de ART-062 queda pendiente). Nuevo AUD-S-12 (pie sin reglas-compartidas) y AUD-S-F6.
+- **Decisión:** HF-152; consulta 17 al aprobador con ART-050, ART-034, ART-053, ART-060 y ART-062 por §3d-bis/§3d.
+- **Bitácora:** —
+
+## INT-075 · Aprobador simulado SIM-DEV-01 (v2) · `pinning`
+
+- **Cuándo:** 2026-11-29T18:52:24-05:00
+- **Pedido:** Consulta 17: re-aprobar ART-050, ART-034, ART-053, ART-060 y ART-062 (alineación con 1.9.24).
+- **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
