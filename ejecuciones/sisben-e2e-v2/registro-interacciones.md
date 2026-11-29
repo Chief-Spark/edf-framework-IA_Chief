@@ -190,8 +190,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:31:07-05:00
 - **Pedido:** Lote 1.9.21: cuerpo vacío sin valor fijo de SISBEN; supuestos del analista en el esquema; el simulador comprueba la selección por filePattern.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** HF-109 (aceptar_cuerpo_vacio decide; verificación en los dos sentidos; accept con isEmptyBodyFile or …), HF-110 (supuestos SUP-… en el esquema y en --audit), HF-111 (el simulador y la prueba generada comprueban la selección por filePattern). acceptance 177; tests 325. Pendiente [PM]: que el parser del motor evalúe isEmptyBodyFile or … (no se compila).
+- **Decisión:** Commit 9574ae6 (1.9.21). El insumo de la corrida sigue pasando --audit y el simulador con 1.9.21.
 - **Bitácora:** —
 
 ## INT-025 · Auditor (edf-acceptance) · re-auditoría del insumo · `acceptance`
