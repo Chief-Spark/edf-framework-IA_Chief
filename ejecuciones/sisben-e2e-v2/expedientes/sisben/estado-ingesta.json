@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T13:07:45-05:00",
-    "vista_md_regenerada_en": "2026-11-29T13:07:45-05:00"
+    "actualizado_en": "2026-11-29T13:11:38-05:00",
+    "vista_md_regenerada_en": "2026-11-29T13:11:38-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -174,7 +174,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado",
+            "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
           }
         },
@@ -188,7 +188,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado",
+            "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
           }
         },
@@ -202,7 +202,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado",
+            "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
           }
         },
@@ -216,7 +216,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado",
+            "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
           }
         },
@@ -230,7 +230,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado",
+            "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
           }
         }
@@ -1046,8 +1046,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0076",
-    "eventos_totales": 76,
+    "ultimo_evento": "BIT-0082",
+    "eventos_totales": 82,
     "append_only": true,
     "retencion_meses": 24
   }

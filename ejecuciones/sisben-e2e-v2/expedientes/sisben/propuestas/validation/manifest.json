@@ -127,7 +127,7 @@
     }
   ],
   "insumo": {
-    "ruta": "/home/user/edf-framework-IA_Chief/ejecuciones/sisben-e2e-v2/expedientes/sisben/insumos/source-spec-validation.yaml",
+    "ruta": "insumos/source-spec-validation.yaml",
     "sha256": "541b1a70c7debea4386088bfe35e9eb6ae3463828d6f7b93380882d7669edb1f"
   }
 }

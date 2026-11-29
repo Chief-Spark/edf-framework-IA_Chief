@@ -126,6 +126,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:11:08-05:00
 - **Pedido:** Regenerar con 1.9.19 (ruta portable del insumo en el manifest).
+- **Respuesta:** Solo cambia manifest.json (ruta insumos/source-spec-validation.yaml); sin rutas absolutas; reproducible con ruta absoluta o relativa. manifest a8acf157…, árbol f982aa58….
+- **Decisión:** ART-011..015 prevalidados; re-auditoría por diferencia de Validation.
+- **Bitácora:** —
+
+## INT-017 · Auditor (edf-validation) · re-auditoría de la propuesta · `validation`
+
+- **Cuándo:** 2026-11-29T13:11:38-05:00
+- **Pedido:** Re-auditar por diferencia ART-011..015 regenerados con v1.2.0 y 1.9.19; conciliar AUD-V-04/PA-012 con la postura del aprobador.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
