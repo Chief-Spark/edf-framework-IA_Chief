@@ -2007,3 +2007,173 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0118 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Hash de ART-023 con la receta del aprobador: find src/test -type f / LC_ALL=C sort / xargs sha256sum / sha256sum desde propuestas/acceptance/ (b9f283ea…), no el de la herramienta |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:46:52-05:00 |
+| **Por qué** | Condición 1 de la consulta 7 (INT-029), AUD-A-13 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | ART-023 |
+| **Trazabilidad** | prompt 08 |
+| **Corrige** | — |
+
+---
+
+## BIT-0119 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-011 (artefacto): ART-021..023: propuesta de Acceptance generada desde ART-020 v1.1.0 con 1.9.21 |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:46:52-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Auditoría §7.1 APROBADO a los tres, sin P0/P1; F1 reproducible y sin diferencias; F2 9/9 y 2/2; F6 150/150 (HF-107); F5 verificar-claves coherente; §7.3 cubre HU §5.2 y el marcador del archivo sin marca hasta rejected/files/; F8 fixtures sintéticos sin PII. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-021, ART-022, ART-023 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0120 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Condición 5 de APR-009 precisada: SUP-T2-001, SUP-T2-002 y SUP-T2-003 (en comentarios, HF-110) se copian en la entrega con su dueño y marcador (los tres están en la entrega del generador, INT-027) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:46:52-05:00 |
+| **Por qué** | AUD-A-12; condición 2 de APR-011 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R4.1 |
+| **Corrige** | APR-009 |
+
+---
+
+## BIT-0121 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `acceptance` → estado `pendiente_evidencia` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:46:52-05:00 |
+| **Por qué** | Artefactos de Acceptance aprobados (APR-011); no hay pipeline: se pide la aprobación con evidencia diferida (references/03 §3b paso 1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0122 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-012 (contexto): Aprobación de la etapa acceptance con evidencia diferida (references/03 §3b paso 1) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:46:52-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Acceptance se aprueba con evidencia diferida: la corrida no tiene pipeline ni fork; observada null. Cumple §3b: ART-020 aprobado (APR-009) y ART-021..023 aprobados (APR-011). La auditoría §7 no deja P0/P1; sin preguntas bloqueantes en acceptance. Aprueba el Desarrollador con justificación (N3, no N4). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-020, ART-021, ART-022, ART-023 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0123 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-014 (alto, acceptance): Evidencia diferida de acceptance: aprobada sin ejecución de pipeline (observada null) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:46:52-05:00 |
+| **Por qué** | APR-012, references/03 §3b paso 1 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0124 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `acceptance` → estado `aprobada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:46:52-05:00 |
+| **Por qué** | Aplica APR-012 (SIMULADO, SIM-DEV-01, INT-029): aprobada con evidencia diferida. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0125 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-008 resuelta: SUP-APR-04 [P], opción (a): la clave standardizedId* nula se omite (parametros.omitir_si_nulas sobre todas las standardizedId*); las demás claves de §10.1 siguen saliendo con null (§10.4). Se aparta de spec §10.1/§10.4.3 y HU §5.3 en el caso límite de las cuatro partes del nombre nulas. Base: steering 11 §3 [C] («nunca null»), PA-001/PA-002 (job compartido; nombre ausente → PIN nuevo, RG-003), comportamiento-colombia-matcher §5 [P] (un null explícito detendría el job compartido de todas las fuentes), precedente RG-019 de la corrida 1. Dueños reales: el dueño de la spec y el dueño del job de Pinning de Colombia; si eligen (b), se reabre como bloqueante de curation_flow y pinning y escala por N3/N4. |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:46:52-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] INT-029 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0126 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-015 (alto, curation_flow): Desviación de spec §10.1: standardizedIdName nulo omitido (SUP-APR-04) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:46:52-05:00 |
+| **Por qué** | Condición 2 de PA-008 (INT-029) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0127 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:46:52-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

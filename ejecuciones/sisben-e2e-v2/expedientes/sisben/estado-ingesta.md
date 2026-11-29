@@ -1,6 +1,6 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T13:40:56-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T13:46:52-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
@@ -9,7 +9,7 @@
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 117 eventos, último BIT-0117 |
+| Bitácora | 127 eventos, último BIT-0127 |
 
 ## Etapas
 
@@ -17,7 +17,7 @@
 |---|---|---|---|---|---|---|
 | 0 | Analisis de Requerimiento y Contexto | `aprobada` | bajo | 4/4 | APR-006 | ✅ |
 | 1 | Validation | `aprobada` | medio | 6/6 | APR-010 | ✅ |
-| 2 | Acceptance | `en_progreso` | medio | 1/4 | — | 🔒 |
+| 2 | Acceptance | `aprobada` | medio | 4/4 | APR-012 | 🔒 |
 | 3 | Curation - Flow | `no_iniciada` | medio | 0/5 | — | 🔒 |
 | 4 | Curation - Stock | `no_iniciada` | medio | 0/1 | — | 🔒 |
 | 5 | Pinning | `no_iniciada` | alto | 0/4 | — | 🔒 |
@@ -39,9 +39,9 @@
 | validation | ART-014 | HOCON aditivo: validation-configs-<fuente>.conf, lookups-<fuente>.conf | `aprobado` | sha256:189a7f050511 |
 | validation | ART-015 | manifest.json | `aprobado` | sha256:a8acf157b69d |
 | acceptance | ART-020 | insumo: source-spec-acceptance.yaml (edf-analisis) | `aprobado` | sha256:cdba97f1eb49 |
-| acceptance | ART-021 | bloque HOCON de la ingesta (fileActions, recordAcceptance; umbral 0.90 parametrizable) | `prevalidado` | — |
-| acceptance | ART-022 | condiciones con nombre (fileConditions[]) | `prevalidado` | — |
-| acceptance | ART-023 | AcceptanceExpressionsSpec + fixture de eventos validados sinteticos | `prevalidado` | — |
+| acceptance | ART-021 | bloque HOCON de la ingesta (fileActions, recordAcceptance; umbral 0.90 parametrizable) | `aprobado` | sha256:b06b642ce422 |
+| acceptance | ART-022 | condiciones con nombre (fileConditions[]) | `aprobado` | sha256:50f964b87537 |
+| acceptance | ART-023 | AcceptanceExpressionsSpec + fixture de eventos validados sinteticos | `aprobado` | sha256:b9f283eae762 |
 | curation_flow | ART-030 | insumo: source-spec-curation.yaml (edf-analisis) | `ausente` | — |
 | curation_flow | ART-031 | SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado | `ausente` | — |
 | curation_flow | ART-032 | bloque HOCON (filePattern + processor), lookups, entradas del domain dictionary | `ausente` | — |
@@ -74,6 +74,8 @@
 | APR-008 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0087 |
 | APR-009 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0105 |
 | APR-010 | transicion | validation → acceptance | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0106 |
+| APR-011 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0119 |
+| APR-012 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0122 |
 
 ## Preguntas abiertas
 
@@ -84,7 +86,7 @@
 - PA-005 (abierta, bloqueante): ¿Un registro con marca = 1 (EXCLUIDO DE PUBLICACION) llega a #sisben como cualquier otro, o es una salida que el XPM debe reflejar u ocultar? (R-02 lo cuenta como cambio de estado; el catálogo 203 lo define como MARCA; R-11: la marca no filtra)
 - PA-006 (abierta, bloqueante): Sin where (JDK 17), ¿qué campo que solo emite SISBEN ordena la sección (plugin.recentBy con defaultValue), u otro mecanismo de separación por fuente que decida el PO?
 - PA-007 (abierta, bloqueante): Sin where, un PIN sin eventos SISBEN recibe #sisben con nulos, pero §13 dice «para todo PIN con eventos SISBEN». ¿Es aceptable o se exige que no la reciban?
-- PA-008 (abierta, bloqueante): Si standardizedIdName queda nulo, ¿se publica null (spec §10.1/§10.4) o se omite la clave (steering 11 §3)?
+- PA-008 (resuelta, bloqueante): Si standardizedIdName queda nulo, ¿se publica null (spec §10.1/§10.4) o se omite la clave (steering 11 §3)?
 - PA-009 (abierta, bloqueante): ¿Quién hace la validación BDIIREGI → PENDIENTE_VALIDACION_REGIS / compra RNEC (HU §5.4, spec §11)? No está en la condición de unión ni en el matcher.
 - PA-010 (abierta, no bloqueante): Si Acceptance rechaza un delta (FQS < 0,90) o un registro, ¿el DNP reenvía esas novedades? Los archivos RT están fuera de alcance.
 - PA-011 (resuelta, no bloqueante): Archivo sin marca de tiempo (SISBEN_EXPERIAN_202601.txt): no cumple el filePattern de spec §2, el motor no lo procesa ni emite ERR_024 y queda en prepared/; HU R-01 y §5.1 se contradicen. ¿(a) se amplía el filePattern para que el processor lo rechace con ERR_024, o (b) se reescribe el escenario de HU §5.1?
@@ -111,3 +113,5 @@
 | RG-011 | medio | validation | abierto | Contador «REGISTROS MENORES DE EDAD» sin fuente exacta en el reporting estándar: el motor no distingue menores de líneas vacías (PA-012) |
 | RG-012 | alto | validation | abierto | Evidencia diferida de validation: aprobada sin ejecución de pipeline (observada null) |
 | RG-013 | medio | acceptance | abierto | Con carga delta, un mes sin novedades daría un rechazo de archivo en falso que se reportaría al DNP |
+| RG-014 | alto | acceptance | abierto | Evidencia diferida de acceptance: aprobada sin ejecución de pipeline (observada null) |
+| RG-015 | alto | curation_flow | abierto | Desviación de spec §10.1: standardizedIdName nulo omitido (SUP-APR-04) |

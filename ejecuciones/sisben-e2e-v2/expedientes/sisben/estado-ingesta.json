@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T13:40:56-05:00",
-    "vista_md_regenerada_en": "2026-11-29T13:40:56-05:00"
+    "actualizado_en": "2026-11-29T13:46:52-05:00",
+    "vista_md_regenerada_en": "2026-11-29T13:46:52-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -281,7 +281,7 @@
       "dag_airflow": "acceptance-curation-flow",
       "clasificacion_compromiso": "aceptacion",
       "riesgo_tipico": "medio",
-      "estado": "en_progreso",
+      "estado": "aprobada",
       "depende_de": [
         "validation"
       ],
@@ -308,13 +308,14 @@
           "nombre": "bloque HOCON de la ingesta (fileActions, recordAcceptance; umbral 0.90 parametrizable)",
           "ruta": "propuestas/acceptance/hocon/sisben-acc-tpl-01-acceptance-block.conf",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:b06b642ce422507370c7a34963fb2732111d7a197a275646f2824a67dd378531"
         },
         {
           "id": "ART-022",
@@ -322,13 +323,14 @@
           "nombre": "condiciones con nombre (fileConditions[])",
           "ruta": "propuestas/acceptance/hocon/sisben-acc-tpl-02-file-conditions.conf",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:50f964b87537fbddca88331b06890479d978eaf32e8d3dc43903b686525217f0"
         },
         {
           "id": "ART-023",
@@ -336,13 +338,14 @@
           "nombre": "AcceptanceExpressionsSpec + fixture de eventos validados sinteticos",
           "ruta": "propuestas/acceptance/src/test/",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:b9f283eae7622be15910b2fdeecd176c7c992995fea0edcb613d686d801c9219"
         }
       ],
       "evidencia_pipeline": {
@@ -359,7 +362,7 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": null,
+      "ref_aprobacion": "APR-012",
       "preguntas_abiertas": [
         "PA-010",
         "PA-015",
@@ -367,7 +370,8 @@
       ],
       "riesgos": [
         "RG-006",
-        "RG-013"
+        "RG-013",
+        "RG-014"
       ],
       "transicion_habilitada": false,
       "checklist_bloqueo": {
@@ -381,7 +385,8 @@
         "condiciones_fallidas": [],
         "evaluado_en": "2026-11-29T13:36:32-05:00"
       },
-      "iniciada_en": "2026-11-29T13:36:33-05:00"
+      "iniciada_en": "2026-11-29T13:36:33-05:00",
+      "cerrada_en": "2026-11-29T13:46:52-05:00"
     },
     {
       "id": "curation_flow",
@@ -446,10 +451,10 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [
-        "PA-008"
+      "preguntas_abiertas": [],
+      "riesgos": [
+        "RG-015"
       ],
-      "riesgos": [],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null
     },
@@ -966,6 +971,67 @@
       ],
       "resultado": "aplicado",
       "ref_bitacora": "BIT-0106"
+    },
+    {
+      "id": "APR-011",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-021",
+        "ART-022",
+        "ART-023"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T13:46:52-05:00",
+      "riesgo": "medio",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Auditoría §7.1 APROBADO a los tres, sin P0/P1; F1 reproducible y sin diferencias; F2 9/9 y 2/2; F6 150/150 (HF-107); F5 verificar-claves coherente; §7.3 cubre HU §5.2 y el marcador del archivo sin marca hasta rejected/files/; F8 fixtures sintéticos sin PII.",
+      "condiciones": [
+        "Hashes registrados antes de la aprobación (AUD-A-13): ART-021 sha256:b06b642ce422507370c7a34963fb2732111d7a197a275646f2824a67dd378531; ART-022 sha256:50f964b87537fbddca88331b06890479d978eaf32e8d3dc43903b686525217f0; ART-023 árbol sha256:b9f283eae7622be15910b2fdeecd176c7c992995fea0edcb613d686d801c9219 (find src/test -type f | sort | xargs sha256sum | sha256sum desde propuestas/acceptance/)",
+        "La condición 5 de APR-009 pasa a decir: SUP-T2-001, SUP-T2-002 y SUP-T2-003 (en comentarios, HF-110) se copian en la entrega con su dueño y marcador (AUD-A-12); evento correccion que cita APR-009",
+        "prevalidacion.compila = null (F-01); la compilación es criterio de cierre de RG-014",
+        "AUD-A-14 (HF-113) y AUD-A-15 (HF-114) quedan para el lote del framework; si el lote cambia la generación, §3d"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0119"
+    },
+    {
+      "id": "APR-012",
+      "tipo": "contexto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-020",
+        "ART-021",
+        "ART-022",
+        "ART-023"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T13:46:52-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Acceptance se aprueba con evidencia diferida: la corrida no tiene pipeline ni fork; observada null. Cumple §3b: ART-020 aprobado (APR-009) y ART-021..023 aprobados (APR-011). La auditoría §7 no deja P0/P1; sin preguntas bloqueantes en acceptance. Aprueba el Desarrollador con justificación (N3, no N4).",
+      "condiciones": [
+        "Evidencia diferida: Acceptance no se ejecutó en el pipeline (sin pipeline ni fork, F-01); evidencia_pipeline.observada = null; se abre RG-014 (alto) con el criterio de cierre (a)-(e), que se cierra después de RG-012",
+        "La etapa pasa a pendiente_evidencia y luego a aprobada; la bitácora registra «diferida» en Por qué",
+        "RG-005, RG-007 y RG-011 (Validation) y RG-006 y RG-013 (Acceptance) siguen abiertos; se citan aquí y en la aprobación de Curation (condición de APR-010)",
+        "SUP-APR-02 (D-05 / D-A01) y SUP-APR-03 (PA-014) los confirman sus dueños reales antes de integrar al fork o certificar",
+        "PA-013: el ingeniero verifica el orden de los bloques del inner al fusionar",
+        "PA-010, PA-015 y PA-016 siguen abiertas y no bloquean",
+        "La evidencia se toma solo con datos sintéticos; con datos reales, decisión escrita de Experian [A:OQ-07(a)]",
+        "La transición acceptance → curation_flow irá con riesgo alto y c6 (§3b paso 3) y queda bloqueada por c4 hasta resolver PA-008 y aprobar el insumo de Curation"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0122"
     }
   ],
   "preguntas_abiertas": [
@@ -1059,11 +1125,11 @@
       "origen": "Analista (INT-001): spec §10.1 («nulo si todos faltan»), §10.4 y HU §5.3 frente a steering 11 §3 y 04 §4.4 (omitir claves nulas); ficha en analisis/contexto-ingesta.md",
       "etapa_afectada": "curation_flow",
       "bloqueante": true,
-      "estado": "abierta",
+      "estado": "resuelta",
       "abierta_en": "2026-11-29T12:18:52-05:00",
-      "resuelta_en": null,
-      "respuesta": null,
-      "ref_bitacora": "BIT-0014"
+      "resuelta_en": "2026-11-29T13:46:52-05:00",
+      "respuesta": "SUP-APR-04 [P], opción (a): la clave standardizedId* nula se omite (parametros.omitir_si_nulas sobre todas las standardizedId*); las demás claves de §10.1 siguen saliendo con null (§10.4). Se aparta de spec §10.1/§10.4.3 y HU §5.3 en el caso límite de las cuatro partes del nombre nulas. Base: steering 11 §3 [C] («nunca null»), PA-001/PA-002 (job compartido; nombre ausente → PIN nuevo, RG-003), comportamiento-colombia-matcher §5 [P] (un null explícito detendría el job compartido de todas las fuentes), precedente RG-019 de la corrida 1. Dueños reales: el dueño de la spec y el dueño del job de Pinning de Colombia; si eligen (b), se reabre como bloqueante de curation_flow y pinning y escala por N3/N4.",
+      "ref_bitacora": "BIT-0125"
     },
     {
       "id": "PA-009",
@@ -1266,14 +1332,30 @@
       "etapa_afectada": "acceptance",
       "mitigacion": "SUP-APR-03: rechazo del cuerpo vacío; el reporte RPT_SISBEN_ACCEPTANCE_PROCESADOS y el aviso al DNP deben mostrar la causa «cuerpo vacío / sin novedades» con totales en 0, no una falla de calidad (dueño del reporting estándar, [PM]); sin reenvío (PA-003), aparte de PA-010",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-014",
+      "descripcion": "Evidencia diferida de acceptance: aprobada sin ejecución de pipeline (observada null)",
+      "nivel": "alto",
+      "etapa_afectada": "acceptance",
+      "mitigacion": "Cierre con el prompt 05, después de RG-012: (a) acceptance-curation-flow sobre la salida validada de la muestra, observada en acceptance/accepted/, joblog y reportada_por; (b) conteos = spec §15 (20 / 19 aceptados / 1 rechazado / quality_score 0.95; el menor fuera del FQS); (c) el archivo sin marca llega a rejected/files/ (HU §5.1 de punta a punta, HF-107); (d) compilación y SISBENAcceptanceExpressionsSpec en verde en el fork; (e) Zephyr de HU §5.2",
+      "estado": "abierto"
+    },
+    {
+      "id": "RG-015",
+      "descripcion": "Desviación de spec §10.1: standardizedIdName nulo omitido (SUP-APR-04)",
+      "nivel": "alto",
+      "etapa_afectada": "curation_flow",
+      "mitigacion": "El dueño de la spec confirma y corrige §10.1 y §10.4; el dueño del job de Pinning confirma §5 del matcher; mientras no se confirme, bloquea la integración al fork y la certificación de Curation y de Pinning; en el fork se confirma que el evento curado conserva la omisión [PM]; los eventos sin nombre con PIN nuevo se miden en la demo junto con RG-003",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0117",
-    "eventos_totales": 117,
+    "ultimo_evento": "BIT-0127",
+    "eventos_totales": 127,
     "append_only": true,
     "retencion_meses": 24
   }

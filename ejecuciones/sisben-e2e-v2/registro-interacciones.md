@@ -230,6 +230,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:45:05-05:00
 - **Pedido:** Aprobar ART-021..023 y la etapa acceptance (evidencia diferida); decidir PA-008 (standardizedIdName nulo: publicar null u omitir) para Curation.
+- **Respuesta:** Aprueba ART-021..023 (medio; hashes; condición 5 de APR-009 con SUP-T2-001; compila null), la etapa acceptance con evidencia diferida (alto; RG-014 con cierre (a)-(e) después de RG-012; 8 condiciones) y resuelve PA-008 con SUP-APR-04 (omitir la clave standardizedId* nula; desviación de spec §10.1; abrir RG-015 alto).
+- **Decisión:** Registradas APR-011, APR-012, RG-014, PA-008 resuelta, RG-015 (BIT-0117..BIT-0126); acceptance aprobada; insumos de Curation al analista.
+- **Bitácora:** —
+
+## INT-030 · Analista (edf-analisis) · insumos de Curation · `curation_flow`
+
+- **Cuándo:** 2026-11-29T13:47:02-05:00
+- **Pedido:** ART-030 source-spec-curation.yaml y ART-034 contrato-curation-pinning.md desde HU/spec 1.0.3, Acceptance aprobado y SUP-APR-04 (omitir_si_nulas).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
