@@ -438,8 +438,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:37:50-05:00
 - **Pedido:** Re-auditoría por diferencia.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-060 v1.1.0 APROBADO (§6), sin P0/P1; GDD igual (34 LFP); AUD-S-01..07 cerrados, F1..F4 en HF-132..135; verificadores OK y controles negativos fallan como deben; la cita original de AUD-S-06 (:1105-1126) era correcta. Nuevo AUD-S-08 (P2, solo citas, para la próxima versión). Observación: RG-010 colgado de synthesis.
+- **Decisión:** HC-09 (RG-010 a state_calculation); AUD-S-08 como condición de la aprobación.
 - **Bitácora:** —
 
 ## INT-056 · Auditor (edf-statecalc) · re-auditoría ART-070 · `state_calculation`

@@ -237,8 +237,12 @@ def cmd_riesgo(a) -> None:
         for k in ("descripcion", "nivel", "mitigacion", "estado"):
             if getattr(a, k):
                 r[k] = getattr(a, k)
-        if a.etapa:
+        if a.etapa and a.etapa != r.get("etapa_afectada"):  # HC-09: el riesgo se mueve a la lista de su etapa nueva
+            for x in e["etapas"]:
+                if r["id"] in x.get("riesgos", []):
+                    x["riesgos"].remove(r["id"])
             r["etapa_afectada"] = a.etapa
+            etapa(e, a.etapa).setdefault("riesgos", []).append(r["id"])
     bit = nuevo_evento(e, "riesgo", f"{r['id']} ({r['nivel']}, {r.get('etapa_afectada') or '—'}): {r['descripcion']}",
                        a.quien or "Orquestador (emulado) · `ORQ-E2E`", a.porque or "Registro o cambio de riesgo",
                        "aplicado", r.get("etapa_afectada") or "—", riesgo=r["nivel"], traza="R3.4 · riesgos")

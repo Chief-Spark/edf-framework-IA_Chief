@@ -3367,3 +3367,37 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0198 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-010 sale de la lista de riesgos de synthesis y entra en la de state_calculation, coherente con su etapa_afectada (HC-09) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:40:30-05:00 |
+| **Por qué** | Observación del auditor de Synthesis (INT-055) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | RG-010 |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 |
+| **Corrige** | BIT-0195 |
+
+---
+
+## BIT-0199 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:40:30-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---
