@@ -1,0 +1,103 @@
+{
+  "sintetico": true,
+  "eventos_entrada": 16,
+  "eventos_curados": 16,
+  "eventos_descartados_por_motor": [],
+  "eventos_con_advertencias": 5,
+  "advertencias": {
+    "evt-0004": [
+      "primerApellido:NO_NORMALIZABLE"
+    ],
+    "evt-0005": [
+      "idMarca:FORMATO_INVALIDO"
+    ],
+    "evt-0006": [
+      "primerApellido:NO_NORMALIZABLE",
+      "segundoApellido:NO_NORMALIZABLE",
+      "primerNombre:NO_NORMALIZABLE",
+      "segundoNombre:NO_NORMALIZABLE"
+    ],
+    "evt-0007": [
+      "tipoDocumento:HOMOLOGACION_PENDIENTE",
+      "subscriberRelation:COMPONENTE_FALTANTE"
+    ],
+    "evt-0011": [
+      "fechaActualizacionPersona:FORMATO_INVALIDO"
+    ]
+  },
+  "claves_omitidas_por_severidad": {},
+  "claves_omitidas_por_nulas": {
+    "evt-0006": [
+      "standardizedIdName"
+    ],
+    "evt-0007": [
+      "standardizedIdType"
+    ]
+  },
+  "homologacion_tipo_documento": {
+    "evt-0001": [
+      "3",
+      1
+    ],
+    "evt-0002": [
+      "3",
+      1
+    ],
+    "evt-0003": [
+      "3",
+      1
+    ],
+    "evt-0004": [
+      "3",
+      1
+    ],
+    "evt-0005": [
+      "3",
+      1
+    ],
+    "evt-0006": [
+      "3",
+      1
+    ],
+    "evt-0007": [
+      "7",
+      null
+    ],
+    "evt-0008": [
+      "PPT",
+      11
+    ],
+    "evt-0009": [
+      "6",
+      5
+    ],
+    "evt-0010": [
+      "3",
+      1
+    ],
+    "evt-0011": [
+      "3",
+      1
+    ],
+    "evt-0012": [
+      "3",
+      1
+    ],
+    "evt-0013": [
+      "3",
+      1
+    ],
+    "evt-0014": [
+      "4",
+      4
+    ],
+    "evt-0015": [
+      "5",
+      8
+    ],
+    "evt-0016": [
+      "8",
+      9
+    ]
+  }
+}

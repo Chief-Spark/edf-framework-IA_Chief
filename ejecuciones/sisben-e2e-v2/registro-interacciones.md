@@ -286,6 +286,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:11:22-05:00
 - **Pedido:** Generar propuestas/curation/ desde ART-030 v1.1.0 con 1.9.21; checklist, hocon_check, verificar-claves, reproducibilidad, HU §5.3.
+- **Respuesta:** 12 artefactos; --solo-verificar OK; hocon OK; verificar-claves 34 coherentes; suite 141; auditar-skills OK; reproducible (árbol 2faed984…); HU §5.3 8/8; nombre vacío y tipo 7 con la clave ausente; tipos 4/5/8 homologados; Spec = expected 16/16. ART-031 src/main 6a248797…, ART-032 fragmentos 9c0ae574…, ART-033 src/test 28ba87bf…, MANIFEST 7faadd29…. Supuestos abiertos C-CUR-05, C-CUR-07, CUR-PT01, CUR-PT02. Defecto: CUR-PT02 sin fila propia.
+- **Decisión:** ART-031..033 y ART-040 prevalidados con sus rutas; HF-118 (lote de cierre); auditoría de la generación.
+- **Bitácora:** —
+
+## INT-037 · Auditor (edf-curation) · generación · `curation_flow`
+
+- **Cuándo:** 2026-11-29T14:15:11-05:00
+- **Pedido:** Auditar ART-031..033 (y ART-040 por referencia) generados desde ART-030 v1.1.0 con 1.9.21.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

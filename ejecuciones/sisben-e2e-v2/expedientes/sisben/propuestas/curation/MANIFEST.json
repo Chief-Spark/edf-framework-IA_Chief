@@ -1,0 +1,139 @@
+{
+  "skill": "edf-curation",
+  "version": "0.1.0",
+  "compilacion": "no_certificada",
+  "sintetico": true,
+  "archivos": [
+    {
+      "plantilla": "CUR-TPL-01",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/common/FieldMapping.scala",
+      "fusionar": false,
+      "sha256": "c8427e958ae5c288b9ebb2d631c08388f74b029ded90a0d115fe09b09e40d5a3"
+    },
+    {
+      "plantilla": "CUR-TPL-02",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/common/Transformaciones.scala",
+      "fusionar": false,
+      "sha256": "5e951492c63aeb35d8fbdc384ddd8ff27c3362abc95cb7ff50640194b28ad02d"
+    },
+    {
+      "plantilla": "CUR-TPL-10",
+      "archivo": "src/test/scala/com/experian/edf/oxygen/curation/source/common/TransformacionesSpec.scala",
+      "fusionar": false,
+      "sha256": "b40e0669fe8cfe8c55c7a10d273ff44b97a370e629bfdfe761cdd2b5b4996b77"
+    },
+    {
+      "plantilla": "CUR-TPL-03",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/config/SISBENCurationSpec.scala",
+      "fusionar": false,
+      "sha256": "3e3f8e6c97519b9820ae40d5072b88053ffc5bee0bfec9411a841e98f00cf597"
+    },
+    {
+      "plantilla": "CUR-TPL-04",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/SISBENCuratedEvent.scala",
+      "fusionar": false,
+      "sha256": "240af7e270513b14130cdfa3cd136ae30290ea75a45f1cf8559d475668e9991d"
+    },
+    {
+      "plantilla": "CUR-TPL-05",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/SISBENAcceptedRecord.scala",
+      "fusionar": false,
+      "sha256": "e74e72d90e1e12e88dc075332a901d928375f0092aa68315bcd3d086ff514e6f"
+    },
+    {
+      "plantilla": "CUR-TPL-08",
+      "archivo": "fragmentos/colombia-domain-dictionary-inner.sisben.json",
+      "fusionar": true,
+      "sha256": "d1ee06e3281bef44a8edf12f361677a2e7c36f4faf5f2f04a22cd68132f5628c"
+    },
+    {
+      "plantilla": "CUR-TPL-12",
+      "archivo": "src/test/resources/sisben/accepted-events.json",
+      "fusionar": false,
+      "sha256": "295bca809196b91cbfe36d3046660c4a816f21cc4605e0f9057ef37fd1b5a3d5"
+    },
+    {
+      "plantilla": "CUR-TPL-06",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/processor/SISBENCurationProcessor.scala",
+      "fusionar": false,
+      "sha256": "4b513e3db15cf96975e849cda981b458b67f9ce0ff6a94f3bce7e2c9ef198be1"
+    },
+    {
+      "plantilla": "CUR-TPL-11",
+      "archivo": "src/test/scala/com/experian/edf/oxygen/curation/source/sisben/SISBENCurationProcessorSpec.scala",
+      "fusionar": false,
+      "sha256": "e5a87875ddeed634cc475704b74587aa4eb853d6fe796bdca52c656919ac89d6"
+    },
+    {
+      "plantilla": "CUR-TPL-07",
+      "archivo": "fragmentos/curation-common-application-inner.sisben.conf",
+      "fusionar": true,
+      "sha256": "6167bd10c2dd97019e1a72b7315638fd1af7fa3d42e092fe014249cff62130a7"
+    },
+    {
+      "plantilla": "CUR-TPL-09",
+      "archivo": "fragmentos/oxygen-lookup-inner.sisben.conf",
+      "fusionar": true,
+      "sha256": "b999cfe55cd2551e052b195b4241b126d446896d60f8b4464f1b03edd004a60c"
+    }
+  ],
+  "marcas_sintetico": [
+    {
+      "ruta": "src/test/resources/sisben/lookups/LEEME.md",
+      "sha256": "1c6e1a94c279892509b40245957cc8fc748e112e51e365ce60bc5d40d08c3bc2"
+    }
+  ],
+  "otros_archivos": [
+    {
+      "ruta": "src/test/resources/sisben/lookups/202_SISBEN_PROCESS_ID_TYPE_HO.csv",
+      "sha256": "b365484f903dd63983b920fae3cb22a75f3b7c11bec2d2e71051bd713991ec61"
+    },
+    {
+      "ruta": "expected/curated-events.json",
+      "sha256": "43fc91237b39a44c1e19f9ea29f3834791ba3cc117d5360387ba499e0b5e71f8"
+    },
+    {
+      "ruta": "expected/resumen.json",
+      "sha256": "f7d4eb7c5dbf26801566de93900b28b7b8bd1aebb103e81d90b2b82697d80b31"
+    }
+  ],
+  "zona_horaria_fechas": {
+    "valor": "America/Bogota",
+    "origen": "requisito"
+  },
+  "advertencias": [],
+  "supuestos_resueltos": [
+    {
+      "id": "C-CUR-03",
+      "fuente": "spec-sisben.md §10.2 (la Ñ se conserva)"
+    },
+    {
+      "id": "C-CUR-04",
+      "fuente": "hu-sisben.md R-23 y spec-sisben.md §10.1 (epoch UTC ms del inicio del día en America/Bogota)"
+    },
+    {
+      "id": "C-CUR-08",
+      "fuente": "spec-sisben.md §10.1 y hu-sisben.md R-18 (misma regla de documento para todos los tipos)"
+    },
+    {
+      "id": "CUR-PA04",
+      "fuente": "spec-sisben.md §1 (event type 30)"
+    },
+    {
+      "id": "CUR-PT05",
+      "fuente": "spec-sisben.md §10.1 (advertenciasCuracion)"
+    },
+    {
+      "id": "D8",
+      "fuente": "spec-sisben.md §2 (nombre con marca de tiempo, sin prefijos)"
+    },
+    {
+      "id": "F-07",
+      "fuente": "spec-sisben.md §2 (solo REGULAR; RT y EP fuera de alcance)"
+    },
+    {
+      "id": "F-12",
+      "fuente": "spec-sisben.md §9.4 (cod_sisben;cod_experian;descripcion, llave cod_sisben, delimitador ;)"
+    }
+  ]
+}

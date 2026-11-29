@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T14:11:14-05:00",
-    "vista_md_regenerada_en": "2026-11-29T14:11:14-05:00"
+    "actualizado_en": "2026-11-29T14:15:11-05:00",
+    "vista_md_regenerada_en": "2026-11-29T14:15:11-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -421,25 +421,43 @@
           "id": "ART-031",
           "tipo": "codigo",
           "nombre": "SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado",
-          "ruta": "propuestas/curation/",
+          "ruta": "propuestas/curation/src/main/",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-curation (INT-036): --solo-verificar OK; 12 artefactos; hocon OK; verificar-claves 34 coherentes; suite 141; reproducible; HU §5.3 8/8; Spec = expected 16/16",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-032",
           "tipo": "configuracion",
           "nombre": "bloque HOCON (filePattern + processor), lookups, entradas del domain dictionary",
-          "ruta": "propuestas/curation/",
+          "ruta": "propuestas/curation/fragmentos/",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-curation (INT-036): --solo-verificar OK; 12 artefactos; hocon OK; verificar-claves 34 coherentes; suite 141; reproducible; HU §5.3 8/8; Spec = expected 16/16",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-033",
           "tipo": "prueba",
           "nombre": "fixture sintetico y tests de curation",
-          "ruta": "propuestas/curation/",
+          "ruta": "propuestas/curation/src/test/",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-curation (INT-036): --solo-verificar OK; 12 artefactos; hocon OK; verificar-claves 34 coherentes; suite 141; reproducible; HU §5.3 8/8; Spec = expected 16/16",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-034",
@@ -503,9 +521,15 @@
           "id": "ART-040",
           "tipo": "documento",
           "nombre": "mismo processor de curation_flow corriendo en runMode stock (evidencia del DAG collection-stock)",
-          "ruta": "propuestas/curation/",
+          "ruta": "propuestas/curation/src/main/",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-curation (INT-036): --solo-verificar OK; 12 artefactos; hocon OK; verificar-claves 34 coherentes; suite 141; reproducible; HU §5.3 8/8; Spec = expected 16/16",
+            "reportada_en": "2026-11-29"
+          }
         }
       ],
       "evidencia_pipeline": {
@@ -1487,8 +1511,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0143",
-    "eventos_totales": 143,
+    "ultimo_evento": "BIT-0148",
+    "eventos_totales": 148,
     "append_only": true,
     "retencion_meses": 24
   }
