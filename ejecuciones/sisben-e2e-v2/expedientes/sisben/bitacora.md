@@ -4166,3 +4166,173 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0245 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-033 (artefacto): ART-061 (GDD de la ingesta) y ART-062 (bloque de verificación) de Synthesis en modo Colombia |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T17:00:18-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] synthesis.md §7.6 APROBADO a los dos, sin P0/P1; P2 reproducibles; P4 ARTEFACTOS OK en modo Colombia; GDD de 34 LFP sin handler con las seis claves y el recentBy de State Calculation (P6); ART-062 sin líneas activas (P9) con las 15 VERIFICAR; sin PII (P10). N3: GDD y conf compartidos de Colombia. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-061, ART-062 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0246 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `synthesis` → estado `pendiente_evidencia` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:00:18-05:00 |
+| **Por qué** | ART-060, ART-061 y ART-062 aprobados (APR-024, APR-033); no hay pipeline: aprobación con evidencia diferida (references/03 §3b paso 1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0247 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-034 (contexto): Aprobación de la etapa synthesis con evidencia diferida (references/03 §3b paso 1) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T17:00:18-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Synthesis se aprueba con evidencia diferida: sin pipeline ni fork. Cumple §3b: ART-060 (APR-024), ART-061 y ART-062 (APR-033) aprobados; sin preguntas bloqueantes en synthesis. Aprueba el Desarrollador con justificación (N3). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-060, ART-061, ART-062 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0248 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-023 (alto, synthesis): Evidencia diferida de synthesis: SISBEN aprobado en la Synthesis compartida de Colombia sin ejecución (observada null) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:00:18-05:00 |
+| **Por qué** | APR-034, references/03 §3b paso 1 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0249 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `synthesis` → estado `aprobada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:00:18-05:00 |
+| **Por qué** | Aplica APR-034 (SIMULADO, SIM-DEV-01, INT-066): aprobada con evidencia diferida. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0250 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-035 (transicion): Transición synthesis → state_calculation (N4) |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T17:00:18-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-PO-01] Checklist: c1 cumple (APR-034); c2 con esta aprobación; c3 cumple (ART-070 aprobado, APR-025); c4 cumple (synthesis y state_calculation sin preguntas; PA-004..007 y PA-018 resueltas como decisiones simuladas); c5 por §3b (RG-023 abierto; §3b admite la evidencia diferida de la etapa N y excluye aprobar state_calculation con ella); c6: riesgo crítico, actor PO; impacto en otras ingestas: foundation y calculation compartidos (RG-008); reversión: retirar las entradas de SISBEN; no afectación: ART-073 en el fork. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | critico |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | prompt 03 · R3.2 · N4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0251 · `guardrail_invocado`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Escalamiento N4: la transición synthesis → state_calculation (APR-035) la aprueba el PO SIMULADO; solo habilita generar y auditar ART-071/072; la integración, la certificación y producción requieren al PO real o al Aprobador designado |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:00:18-05:00 |
+| **Por qué** | Condición 1 de APR-035; references/03 §6, evento 10 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | references/03 §6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0252 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `synthesis` → estado `aprobada` · transicion_habilitada=True |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:00:18-05:00 |
+| **Por qué** | Transición synthesis → state_calculation aprobada (APR-035, N4 simulado); regla 7a |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0253 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `state_calculation` → estado `en_progreso` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:00:18-05:00 |
+| **Por qué** | Transición habilitada (APR-035) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0254 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:00:19-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

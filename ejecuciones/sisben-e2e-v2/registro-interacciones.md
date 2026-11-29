@@ -526,6 +526,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:58:51-05:00
 - **Pedido:** Consulta 15: ART-061, ART-062, etapa synthesis (diferida) y transición synthesis → state_calculation (N4).
+- **Respuesta:** Aprueba ART-061 y ART-062 (alto), la etapa synthesis con evidencia diferida (alto; RG-023 con cierre 1-6) y, como PO simulado, la transición synthesis → state_calculation (crítico, N4: solo habilita generar y auditar ART-071/072). State Calculation no se aprueba en esta corrida: ART-073 solo se puede hacer en el fork y la aprobación de la etapa la da el PO real.
+- **Decisión:** Registradas APR-033..APR-035, RG-023 y el escalamiento N4 (BIT-0243..BIT-0253); state_calculation en_progreso; generación de ART-071 y ART-072.
+- **Bitácora:** —
+
+## INT-067 · Generador (edf-statecalc) · modo Colombia · `state_calculation`
+
+- **Cuándo:** 2026-11-29T17:00:27-05:00
+- **Pedido:** Generar ART-071 (fields de la ingesta) y ART-072 (sección sisben) desde ART-070 v1.1.0 con SUP-APR-08.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

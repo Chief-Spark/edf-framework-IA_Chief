@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T16:55:46-05:00",
-    "vista_md_regenerada_en": "2026-11-29T16:55:46-05:00"
+    "actualizado_en": "2026-11-29T17:00:19-05:00",
+    "vista_md_regenerada_en": "2026-11-29T17:00:19-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -40,7 +40,7 @@
       "joblogs": "s3://colombia-data/sisben/reports/logs/"
     }
   },
-  "etapa_actual": "synthesis",
+  "etapa_actual": "state_calculation",
   "etapas": [
     {
       "id": "analisis",
@@ -664,7 +664,7 @@
       "dag_airflow": "state-generation",
       "clasificacion_compromiso": "exito",
       "riesgo_tipico": "alto",
-      "estado": "en_progreso",
+      "estado": "aprobada",
       "depende_de": [
         "pinning"
       ],
@@ -691,13 +691,15 @@
           "nombre": "entradas del GDD de la ingesta en modo Colombia: domaindictionary.json version 2 con los fields[] de la ingesta (handler LFP/LAP/EUC solo confirmados) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68)",
           "ruta": "propuestas/synthesis/domaindictionary.json",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-synthesis (INT-064): plantillas llenadas desde ART-060 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente; reproducible; 0 duplicados, 0 handler null, 0 claves compartidas activas",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "riesgo": "alto",
+          "hash": "sha256:65d9e32a639a80ea4d8a9af2624dca79405713edfddfc9c66e32dfc262063cf4"
         },
         {
           "id": "ART-062",
@@ -705,14 +707,15 @@
           "nombre": "bloque HOCON de la ingesta en modo Colombia: lista de verificacion, solo comentarios VERIFICAR con las rutas HOCON completas de las claves compartidas de oxygen.stage.consistencyCheck en el conf de Colombia (diccionario, GDD, customRulesFile, dateType, checkFileTagEnabled, eventTypeList y lecturas .get sin valor por defecto), sin redefinirlas ni escribir claves (HF-68)",
           "ruta": "propuestas/synthesis/consistency-application-block.sisben.conf",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "riesgo": "alto",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-synthesis (INT-064): plantillas llenadas desde ART-060 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente; reproducible; 0 duplicados, 0 handler null, 0 claves compartidas activas",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:2606f7896fc2d6942dd26d420b1099a42d1e5c0366a77646970e0ca152c5474e"
         }
       ],
       "evidencia_pipeline": {
@@ -722,10 +725,12 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": null,
+      "ref_aprobacion": "APR-035",
       "preguntas_abiertas": [],
-      "riesgos": [],
-      "transicion_habilitada": false,
+      "riesgos": [
+        "RG-023"
+      ],
+      "transicion_habilitada": true,
       "nota_regla_de_corte": null,
       "checklist_bloqueo": {
         "c1_etapa_previa_aprobada": true,
@@ -738,7 +743,8 @@
         "condiciones_fallidas": [],
         "evaluado_en": "2026-11-29T16:52:57-05:00"
       },
-      "iniciada_en": "2026-11-29T16:52:57-05:00"
+      "iniciada_en": "2026-11-29T16:52:57-05:00",
+      "cerrada_en": "2026-11-29T17:00:18-05:00"
     },
     {
       "id": "state_calculation",
@@ -748,7 +754,7 @@
       "dag_airflow": "state-generation",
       "clasificacion_compromiso": "exito",
       "riesgo_tipico": "critico",
-      "estado": "no_iniciada",
+      "estado": "en_progreso",
       "depende_de": [
         "synthesis"
       ],
@@ -812,7 +818,19 @@
         "RG-010"
       ],
       "transicion_habilitada": false,
-      "nota_regla_de_corte": null
+      "nota_regla_de_corte": null,
+      "checklist_bloqueo": {
+        "c1_etapa_previa_aprobada": true,
+        "c2_aprobacion_registrada": true,
+        "c3_dependencias_satisfechas": true,
+        "c4_sin_preguntas_bloqueantes": true,
+        "c5_evidencia_pipeline": true,
+        "c6_justificacion_si_riesgo_alto": true,
+        "resultado": "habilitada",
+        "condiciones_fallidas": [],
+        "evaluado_en": "2026-11-29T17:00:18-05:00"
+      },
+      "iniciada_en": "2026-11-29T17:00:18-05:00"
     }
   ],
   "aprobaciones": [
@@ -1687,6 +1705,87 @@
       ],
       "resultado": "aplicado",
       "ref_bitacora": "BIT-0238"
+    },
+    {
+      "id": "APR-033",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-061",
+        "ART-062"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T17:00:18-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] synthesis.md §7.6 APROBADO a los dos, sin P0/P1; P2 reproducibles; P4 ARTEFACTOS OK en modo Colombia; GDD de 34 LFP sin handler con las seis claves y el recentBy de State Calculation (P6); ART-062 sin líneas activas (P9) con las 15 VERIFICAR; sin PII (P10). N3: GDD y conf compartidos de Colombia.",
+      "condiciones": [
+        "Se registran los hashes: ART-061 sha256:65d9e32a639a80ea4d8a9af2624dca79405713edfddfc9c66e32dfc262063cf4 y ART-062 sha256:2606f7896fc2d6942dd26d420b1099a42d1e5c0366a77646970e0ca152c5474e",
+        "El supuesto del generador \"domain\": \"sisben\" es [P] e inocuo en modo Colombia (solo se integran los fields[]); se declara en la entrega y en la cabecera de la próxima versión de ART-062, y como [P] en la próxima de ART-060 (AUD-S-10)",
+        "AUD-S-09: mientras no salga la próxima versión de ART-062 vale la regla del insumo aprobado (ART-060 INS:185), no el texto de la plantilla: con true el motor solo descarta los eventos inferredAsDeleted [P]; se confirma [PM] que ningún evento de SISBEN llega con esa marca; si alguno llega, N4",
+        "Precondiciones de integración [PM]: los nombres del GDD se cruzan con el GDD del fork (--dictionary-compartido, HF-134) y queda una sola entrada por name frente a ART-032 (INS:43)",
+        "Al regenerar se repite el cruce P6 (claves de State Calculation contra el GDD generado), porque HF-144 no lo detecta; HF-144, HF-146, HF-147 y AUD-S-F5 quedan para el lote de cierre"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0245"
+    },
+    {
+      "id": "APR-034",
+      "tipo": "contexto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-060",
+        "ART-061",
+        "ART-062"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T17:00:18-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Synthesis se aprueba con evidencia diferida: sin pipeline ni fork. Cumple §3b: ART-060 (APR-024), ART-061 y ART-062 (APR-033) aprobados; sin preguntas bloqueantes en synthesis. Aprueba el Desarrollador con justificación (N3).",
+      "condiciones": [
+        "Evidencia diferida: sin pipeline ni fork (F-01), observada = null; se abre RG-023 (alto) con el criterio de cierre 1-6; la bitácora registra «diferida»",
+        "Siguen vigentes las condiciones de APR-032: RG-022 abierto; el GDD se cruza con el del fork (HF-134); AUD-S-08 en la próxima versión de ART-060; pinnedDir es la salida del job compartido [PM] (AUD-P-15); RG-010 abierto en state_calculation",
+        "RG-010 (subscriberBlockStatus constante con LFP frente a QP) se confirma con el dueño de QP y el de Data Provisioning antes de producción"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0247"
+    },
+    {
+      "id": "APR-035",
+      "tipo": "transicion",
+      "desde_etapa": "synthesis",
+      "hacia_etapa": "state_calculation",
+      "artefactos": [
+        "ART-070"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "PO",
+        "identificador": "SIM-PO-01"
+      },
+      "timestamp": "2026-11-29T17:00:18-05:00",
+      "riesgo": "critico",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-PO-01] Checklist: c1 cumple (APR-034); c2 con esta aprobación; c3 cumple (ART-070 aprobado, APR-025); c4 cumple (synthesis y state_calculation sin preguntas; PA-004..007 y PA-018 resueltas como decisiones simuladas); c5 por §3b (RG-023 abierto; §3b admite la evidencia diferida de la etapa N y excluye aprobar state_calculation con ella); c6: riesgo crítico, actor PO; impacto en otras ingestas: foundation y calculation compartidos (RG-008); reversión: retirar las entradas de SISBEN; no afectación: ART-073 en el fork.",
+      "condiciones": [
+        "Aprobación N4 simulada (SIM-PO-01): habilita solo la generación y la auditoría de ART-071 y ART-072; NO habilita la integración al fork, la certificación ni producción, que ratifican el PO real o el Aprobador designado (APR-025, condición 1); se registra como escalamiento N4 (references/03 §6, evento 10)",
+        "Evidencia diferida aguas arriba: RG-012, RG-014, RG-016, RG-021, RG-022 y RG-023 siguen abiertos",
+        "Siguen vigentes las condiciones de APR-025: SUP-APR-06 y SUP-APR-08, RG-019, aliasEnabled = true, AUD-SC-03, RG-008, RG-018 y RG-010",
+        "ART-071 y ART-072 pasan el verificador en modo Colombia con --insumo (HF-128, HF-130) y se auditan antes de que SIM-PO-01 los apruebe"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0250"
     }
   ],
   "preguntas_abiertas": [
@@ -2084,14 +2183,22 @@
       "etapa_afectada": "pinning",
       "mitigacion": "Cierre con el prompt 05, después de RG-016 y RG-021: (1) RG-004 cerrado (en el fork: ColombiaIdentityMatcher, identifying-attributes-new.json, reusePin = true, curatedDir compartido con la salida de SISBEN (PA-017), HBase y ningún *-common-application.conf tocado); (2) RG-017 cerrado (proceso BDIIREGI/RNEC); (3) corrida del job compartido de Pinning de Colombia con los curados sintéticos de SISBEN: el evento sin standardizedIdName o sin standardizedIdType no falla y recibe PIN nuevo (RG-015); (4) medición de RG-003; (5) Zephyr de HU §5.4",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-023",
+      "descripcion": "Evidencia diferida de synthesis: SISBEN aprobado en la Synthesis compartida de Colombia sin ejecución (observada null)",
+      "nivel": "alto",
+      "etapa_afectada": "synthesis",
+      "mitigacion": "Cierre con el prompt 05, después de RG-022: (1) job de Synthesis compartido con los pineados sintéticos de SISBEN (al menos dos deltas) y otra fuente; (2) LFP por campo (gana el evento más reciente) y la salida de la otra fuente sin cambios; (3) ningún evento de SISBEN llega con inferredAsDeleted y se confirma el valor vigente de shouldFilterDeletedEvents; (4) cruce del GDD con el del fork sin duplicar nombres (HF-134); (5) claves nulas omitidas según el insumo ([P], RG-015); (6) Zephyr de HU §5.5",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0244",
-    "eventos_totales": 244,
+    "ultimo_evento": "BIT-0254",
+    "eventos_totales": 254,
     "append_only": true,
     "retencion_meses": 24
   }
