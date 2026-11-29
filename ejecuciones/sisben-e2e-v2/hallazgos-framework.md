@@ -44,6 +44,7 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-119 (AUD-C-14) | curation | P1. El domain dictionary de Colombia es compartido y Synthesis indexa por nombre (`DomainDictionaryInternal.scala:47`): un nombre repetido pisa sin error la entrada de otra fuente. La skill no exige buscar los nombres comunes (`standardizedId*`, `currentParty*`, `subscriberBlock*`) antes de fusionar | runbook y checklist de `edf-curation` | 1.9.22 | c4aead3 |
 | HF-120 (AUD-C-15) | curation | P2. El runbook manda subir el CSV a `lookupHome/sisben/`, pero el fragmento lo busca en la raíz de `lookupHome` | runbook de `edf-curation`; `oxygen-lookup-inner.sisben.conf` | 1.9.22 | c4aead3 |
 | HF-121 (AUD-C-16) | curation | P2. Una `Ñ` descompuesta (N + tilde combinante) sale como `N`: la estandarización no normaliza a NFC antes de quitar tildes | `Transformaciones` (plantilla) | 1.9.22 | c4aead3 |
+| HF-122 (INT-040) | curation | P2. El aviso HF-119 solo sale por stderr y no queda en `MANIFEST.json["advertencias"]`; `SKILL.md` §3 no menciona HF-119 ni `--dictionary-compartido` | `edf-curation/scripts/render_templates.py:1105`; `SKILL.md` | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

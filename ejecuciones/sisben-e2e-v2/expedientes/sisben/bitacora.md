@@ -2568,3 +2568,54 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0151 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-031 registrado como prevalidado (propuestas/curation/src/main/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:31:37-05:00 |
+| **Por qué** | Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-031 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0152 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-032 registrado como prevalidado (propuestas/curation/fragmentos/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:31:37-05:00 |
+| **Por qué** | Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-032 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0153 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-033 registrado como prevalidado (propuestas/curation/src/test/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:31:37-05:00 |
+| **Por qué** | Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-033 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---

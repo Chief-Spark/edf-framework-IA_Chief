@@ -318,6 +318,6 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:30:24-05:00
 - **Pedido:** Regenerar propuestas/curation/ con 1.9.22 (NFC).
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** Solo cambian Transformaciones.scala (NFC), TransformacionesSpec.scala (Ñ descompuesta) y MANIFEST; fragmentos y expected iguales; verificaciones OK; suite 147; 16/16. ART-031 src/main d904d033…, ART-032 9c0ae574… (sin cambio), ART-033 src/test b902ef99…, MANIFEST 5c8401af…. Aviso HF-119 (7 nombres; cruzar con --dictionary-compartido en el fork). Defecto: el aviso no queda en el MANIFEST ni en SKILL.md §3.
+- **Decisión:** ART-031..033 prevalidados; HF-122 (lote de cierre); re-auditoría por diferencia junto con Acceptance.
 - **Bitácora:** —

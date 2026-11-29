@@ -3,7 +3,7 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T14:20:30-05:00",
+    "actualizado_en": "2026-11-29T14:31:37-05:00",
     "vista_md_regenerada_en": "2026-11-29T14:20:30-05:00"
   },
   "ingesta": {
@@ -427,7 +427,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-curation (INT-036): --solo-verificar OK; 12 artefactos; hocon OK; verificar-claves 34 coherentes; suite 141; reproducible; HU §5.3 8/8; Spec = expected 16/16",
+            "reportada_por": "Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes",
             "reportada_en": "2026-11-29"
           }
         },
@@ -441,7 +441,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-curation (INT-036): --solo-verificar OK; 12 artefactos; hocon OK; verificar-claves 34 coherentes; suite 141; reproducible; HU §5.3 8/8; Spec = expected 16/16",
+            "reportada_por": "Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes",
             "reportada_en": "2026-11-29"
           }
         },
@@ -455,7 +455,7 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-curation (INT-036): --solo-verificar OK; 12 artefactos; hocon OK; verificar-claves 34 coherentes; suite 141; reproducible; HU §5.3 8/8; Spec = expected 16/16",
+            "reportada_por": "Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes",
             "reportada_en": "2026-11-29"
           }
         },
@@ -1511,8 +1511,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0150",
-    "eventos_totales": 150,
+    "ultimo_evento": "BIT-0153",
+    "eventos_totales": 153,
     "append_only": true,
     "retencion_meses": 24
   }
