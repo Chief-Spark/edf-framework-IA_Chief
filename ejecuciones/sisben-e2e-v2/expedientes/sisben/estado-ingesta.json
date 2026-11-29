@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T13:36:33-05:00",
-    "vista_md_regenerada_en": "2026-11-29T13:36:33-05:00"
+    "actualizado_en": "2026-11-29T13:40:56-05:00",
+    "vista_md_regenerada_en": "2026-11-29T13:40:56-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -306,25 +306,43 @@
           "id": "ART-021",
           "tipo": "configuracion",
           "nombre": "bloque HOCON de la ingesta (fileActions, recordAcceptance; umbral 0.90 parametrizable)",
-          "ruta": "propuestas/acceptance/",
+          "ruta": "propuestas/acceptance/hocon/sisben-acc-tpl-01-acceptance-block.conf",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-022",
           "tipo": "configuracion",
           "nombre": "condiciones con nombre (fileConditions[])",
-          "ruta": "propuestas/acceptance/",
+          "ruta": "propuestas/acceptance/hocon/sisben-acc-tpl-02-file-conditions.conf",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-023",
           "tipo": "prueba",
           "nombre": "AcceptanceExpressionsSpec + fixture de eventos validados sinteticos",
-          "ruta": "propuestas/acceptance/",
+          "ruta": "propuestas/acceptance/src/test/",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf",
+            "reportada_en": "2026-11-29"
+          }
         }
       ],
       "evidencia_pipeline": {
@@ -1254,8 +1272,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0109",
-    "eventos_totales": 109,
+    "ultimo_evento": "BIT-0117",
+    "eventos_totales": 117,
     "append_only": true,
     "retencion_meses": 24
   }

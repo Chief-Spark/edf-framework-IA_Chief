@@ -1871,3 +1871,139 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0110 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-021 registrado como prevalidado (propuestas/acceptance/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:40:56-05:00 |
+| **Por qué** | Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | ART-021 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0111 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-022 registrado como prevalidado (propuestas/acceptance/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:40:56-05:00 |
+| **Por qué** | Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | ART-022 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0112 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-023 registrado como prevalidado (propuestas/acceptance/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:40:56-05:00 |
+| **Por qué** | Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | ART-023 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0113 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-021 registrado como prevalidado (propuestas/acceptance/hocon/sisben-acc-tpl-01-acceptance-block.conf) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:40:56-05:00 |
+| **Por qué** | Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | ART-021 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0114 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-022 registrado como prevalidado (propuestas/acceptance/hocon/sisben-acc-tpl-02-file-conditions.conf) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:40:56-05:00 |
+| **Por qué** | Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | ART-022 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0115 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-023 registrado como prevalidado (propuestas/acceptance/src/test/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:40:56-05:00 |
+| **Por qué** | Generador edf-acceptance (INT-027): --audit rc 0; simular_decision 9/9 y 2/2; hocon_check OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | ART-023 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0116 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | rutas de ART-021..023 precisadas a los archivos que genera la skill (hocon/…-01, hocon/…-02, src/test/); los eventos propuesta repetidos de esta precisión no son entregas nuevas |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:40:56-05:00 |
+| **Por qué** | Tabla ART → archivos del generador (INT-027) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | ART-021, ART-022, ART-023 |
+| **Trazabilidad** | prompt 08 |
+| **Corrige** | — |
+
+---
+
+## BIT-0117 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:40:56-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

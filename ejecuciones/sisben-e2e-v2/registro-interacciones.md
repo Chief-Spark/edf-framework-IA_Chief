@@ -214,6 +214,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:36:42-05:00
 - **Pedido:** Generar propuestas/acceptance/ desde ART-020 v1.1.0 con 1.9.21; --audit, simulador, hocon_check, checklist, reproducibilidad, HU §5.2.
+- **Respuesta:** 12 archivos (ACC-TPL-03 omitido); simulador 9/9 y 2/2 con selección por filePattern; hocon OK; verificar-claves coherente; suite 177; reproducible; sin 0.95/0.94 en .conf. ART-021 b06b642c…, ART-022 50f964b8…, ART-023 árbol src/test b9f283ea…. HF-110 sin cumplir en el insumo (SUP-T2 en comentarios); supuestos copiados con dueño. Defecto D-1: --audit solo mira el primer elemento de cada/por_cada.
+- **Decisión:** ART-021..023 prevalidados con sus rutas; HF-112; auditoría de la generación.
+- **Bitácora:** —
+
+## INT-028 · Auditor (edf-acceptance) · generación · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:40:56-05:00
+- **Pedido:** Auditar ART-021..023 generados desde ART-020 v1.1.0 con 1.9.21.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
