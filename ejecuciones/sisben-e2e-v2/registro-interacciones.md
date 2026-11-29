@@ -406,6 +406,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:18:46-05:00
 - **Pedido:** Lote 1.9.23: excepción estrecha de name repetido (HF-130) y HF-122..HF-129, HF-131.
+- **Respuesta:** HF-122..HF-135 corregidos con pruebas (tests 347, validation 238, acceptance 181, curation 150): excepción estrecha de name repetido (HF-130), verificar-claves cruza State Calculation con el GDD (HF-132), marcado de Pinning verificado (HF-125), cond. 4 por transición aprobada (HF-124), etc. Efecto en la corrida: verificar-insumo-pinning da dos errores HF-125 en ART-050 (comportamientos_fail_silent[2] y [3] en [C]); verificar-claves coherente.
+- **Decisión:** Commit f69577e (1.9.23). Ajustes de ART-050, ART-060 y ART-070 al analista.
+- **Bitácora:** —
+
+## INT-052 · Analista (edf-analisis) · ajustes de ART-050, ART-060, ART-070 · `pinning`
+
+- **Cuándo:** 2026-11-29T16:30:49-05:00
+- **Pedido:** Ajustes de las auditorías de Pinning, Synthesis y State Calculation; SUP-APR-08; 1.9.23.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
