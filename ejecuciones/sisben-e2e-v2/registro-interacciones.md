@@ -294,6 +294,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:15:11-05:00
 - **Pedido:** Auditar ART-031..033 (y ART-040 por referencia) generados desde ART-030 v1.1.0 con 1.9.21.
+- **Respuesta:** ART-031, ART-033 y MANIFEST APROBADOS; ART-032 APROBADO con condiciones de integración (HF-54: una sola entrada de la 202; AUD-C-14 P1: nombres del domain dictionary compartido); ART-040 AJUSTES (sin archivos propios ni evidencia: retención, curatedDir propio, lambdaSync, DAG). Framework: AUD-C-14 (P1), HF-118 confirmado, AUD-C-15 (ruta del lookup), AUD-C-16 (Ñ descompuesta, NFC). §7.
+- **Decisión:** ART-040 a ausente; HF-119..HF-121; lote 1.9.22 con HF-112..HF-121 antes de aprobar Curation (HF-121 cambia código generado); regenerar Curation y revisar ART-023 de Acceptance por §3d si HF-113 cambia la prueba.
+- **Bitácora:** —
+
+## INT-038 · Corrector del framework (HF-112..HF-121) · `curation_flow`
+
+- **Cuándo:** 2026-11-29T14:20:30-05:00
+- **Pedido:** Lote 1.9.22: HF-112..HF-121 (Acceptance, Analisis y Curation).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

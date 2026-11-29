@@ -41,6 +41,9 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-116 (INT-030 #2) | curation | P2. El generador exige un CSV sintético por cada catálogo declarado, también para los que solo usa Validation | `edf-curation/scripts/render_templates.py:988-990, 1034-1040` (AUD-C-11) | pendiente | pendiente |
 | HF-117 (AUD-C-06) | curation | P2. El esquema no declara `homologacion_tipo_documento.descripciones`, que el generador ya soporta: el CSV de la tabla de homologación sale con la columna `descripcion` vacía | `edf-curation/scripts/render_templates.py:945-948`; esquema de Curation | pendiente | pendiente |
 | HF-118 (INT-036) | curation | P2. CUR-PT02 no tiene fila propia en `decisiones-y-abiertos.md` (solo una referencia dentro de C-CUR-09), aunque las plantillas lo usan como ID de supuesto; la prueba de trazabilidad pasa por coincidencia de texto | `decisiones-y-abiertos.md:51`; `CurationProcessor.scala.tpl:41, 77`; `test_render_templates.py:385` | pendiente | pendiente |
+| HF-119 (AUD-C-14) | curation | P1. El domain dictionary de Colombia es compartido y Synthesis indexa por nombre (`DomainDictionaryInternal.scala:47`): un nombre repetido pisa sin error la entrada de otra fuente. La skill no exige buscar los nombres comunes (`standardizedId*`, `currentParty*`, `subscriberBlock*`) antes de fusionar | runbook y checklist de `edf-curation` | pendiente | pendiente |
+| HF-120 (AUD-C-15) | curation | P2. El runbook manda subir el CSV a `lookupHome/sisben/`, pero el fragmento lo busca en la raíz de `lookupHome` | runbook de `edf-curation`; `oxygen-lookup-inner.sisben.conf` | pendiente | pendiente |
+| HF-121 (AUD-C-16) | curation | P2. Una `Ñ` descompuesta (N + tilde combinante) sale como `N`: la estandarización no normaliza a NFC antes de quitar tildes | `Transformaciones` (plantilla) | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

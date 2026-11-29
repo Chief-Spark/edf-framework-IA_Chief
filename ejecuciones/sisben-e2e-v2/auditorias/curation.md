@@ -247,3 +247,106 @@ Comparé la generación de la v1.0.0 (`SCR/gen`) con la de la v1.1.0 (`SCR/gen-v
 Ninguno de estos artefactos tiene P0 ni P1 abiertos. Las condiciones de §5 siguen vigentes para la aprobación de Curation: RG-015, RG-009, RG-004, HF-54 y PA-013.
 
 **Adenda (ART-002 v1.1.2, sha256 `511b96edd25c9869cc2d990b8de68c796ae74ad28a1239b634bdcbf767e757e8`, recalculado: coincide).** Dictamen: **APROBADO**. El diff contra la v1.1.1 (`d318bb9a…`, leída con `git show d923a04`) solo cambia `:6` (la cabecera anota los dos cambios), `:76` (agrega «Resuelta con SUP-APR-04 `[P]`») y `:87` (el texto propuesto, con RG-015). Ningún mapeo cambia y `[A:PA-008]` ya solo aparece en el historial de la cabecera. Con esto se cierran AUD-C-09 y AUD-C-12; AUD-C-13 sigue abierto hasta que el Orquestador registre el hash `511b96ed…`.
+
+## 7. Fase 2: la propuesta `EXP/propuestas/curation/` (ART-031, ART-032, ART-033 y ART-040)
+
+Generada desde ART-030 v1.1.0 (APR-014, sha256 `95944b72…`, recalculado) con el framework 1.9.21. Abreviatura: `PRO` = `EXP/propuestas/curation`. Reglas: no corregí nada; escribí solo en este informe y en `SCR` (`SCR/f2`).
+
+### 7.1 Integridad y reproducibilidad
+
+| # | Verificación | Resultado |
+|---|---|---|
+| P1 | Hashes de carpeta (`find <c> -type f \| LC_ALL=C sort \| xargs sha256sum \| sha256sum` desde `PRO`) | `src/main` `6a248797…` · `fragmentos` `9c0ae574…` · `src/test` `28ba87bf…` · `MANIFEST.json` `7faadd29…`. Coinciden los cuatro |
+| P2 | Regeneración limpia en `SCR/f2` y `diff -r SCR/f2 PRO` | Vacío. La propuesta es la salida exacta del generador para ART-030 v1.1.0, e idéntica a `SCR/gen-v11` de §6 |
+| P3 | `MANIFEST.json` | Tiene 12 entradas en `archivos`. Los `sha256` de todas las entradas coinciden con los archivos, y cada archivo, salvo el manifest, aparece una sola vez (checklist, «Generación»). `fusionar: true` solo en CUR-TPL-07, -08 y -09 (los fragmentos) |
+| P4 | `--solo-verificar`, `hocon_check.py PRO/fragmentos/*.conf`, `verificar-claves.py`, suite, `auditar-skills.py` | OK (16 eventos) · OK ×2 · 34 claves coherentes · `141 passed, 2 skipped` · `AUDITORIA OK` (silencios sin marca: 0) |
+| P5 | Pruebas frente a la salida esperada (script ad hoc) | Los 16 `val esperado` de `SISBENCurationProcessorSpec.scala` son iguales, en valores y en orden de claves, a `PRO/expected/curated-events.json`. Las 16 aserciones de `relacion` coinciden con el `subscriberRelation` esperado (evt-0007 → el valor copiado). HU §5.3 sigue 8/8 (§3.2, R6) |
+| P6 | Supuestos abiertos | `C-CUR-05`, `C-CUR-07`, `CUR-PT01`, `CUR-PT02`, como reporta el generador. Los 8 `RESUELTO` coinciden con `supuestos_resueltos` del insumo |
+
+### 7.2 El processor frente a la API del motor (ART-031)
+
+| Contrato del motor | Propuesta | |
+|---|---|---|
+| `abstract class CurationProcessor(curationProcessorContext)`; `curateEvent(TaggedValidatedEvent): CuratedEvent` (`CUR/CurationProcessor.scala:17, 36`) | `class SISBENCurationProcessor(context: CurationProcessorContext) extends CurationProcessor(context)`; `override def curateEvent(event: TaggedValidatedEvent): CuratedEvent` (`PRO/src/main/.../processor/SISBENCurationProcessor.scala:29, 87`) | Cumple. El constructor tiene un solo parámetro, que es lo que instancia `CuratorUtils.scala:18-19` por reflexión |
+| `outputEventType` y `enrichEventWithPayload` (`CurationProcessor.scala:40, 56`, ambos `@deprecated`; el motor los usa en `Curator.scala:80, 83, 173-174`) | `override val outputEventType: Int = 30` y `enrichEventWithPayload = event.payload` (`:49, :52`) | Cumple spec §1 y CUR-AP08 |
+| `subscriberRelation(TaggedValidatedEvent): String` (`CurationProcessor.scala:59`). Se invoca después de `curateEvent`, con el mismo evento y en el mismo hilo (`Curator.scala:78`→`:89`, `:156`→`:179`) | `override def subscriberRelation` (`:71-85`) reutiliza el registro curado por hilo (`ThreadLocal` `@transient lazy`, identidad `eq`, `remove()` tras usarlo). Si el evento no es el mismo, vuelve a curar con el mismo núcleo; si falla, devuelve el valor copiado | Cumple. El orden de evaluación del motor hace válida la caché (HF-35) y nunca se devuelve `""` (`ST11:67`) |
+| `CuratedEvent.write` → `ScalaJacksonUtil.fromJson(write, Map)` → `curatedRecordJson` (`Curator.scala:101, 157`) | `SISBENCuratedEvent.write = curatedRecord` (JSON de Gson con `serializeNulls`, sobre un `LinkedHashMap` en el orden de §10.1; `SISBENCuratedEvent.scala:139-149`). Mismo patrón que `DefaultOxygenCuratedEvent.scala:12-14` | Cumple. Una clave omitida no está en el mapa y una clave nula llega como `null`. La conserva el `Map` del motor; la serialización a disco es `[PM]` (`CON:65`) |
+| Lookup: `OxygenLookup.get(tabla, Map(col -> valor))`, como en `Util.getLookup` (`extension/util/Util.scala:44-46`) | `cargarHomologacion` (`:111-120`) consulta una vez las 8 claves no pendientes (`SISBENCurationSpec.ClavesHomologacion`, sin el `7`), con la misma forma de acceso que `Util`. La fusión da prioridad al lookup sobre la tabla embebida (`:45`), y si faltan claves lo advierte con un `warn` sin datos | Cumple. La firma de `OxygenLookup` está en oxygen-core, que no está en `Motor-Oxigen/`, y por eso sigue `ASSUMPTION CUR-PT02` (C-CUR-09) |
+| Sin excepciones por registro (`SparkCurator.scala:278-284` descarta el evento si se lanza una) | `curar` envuelto en `NonFatal`; registra `registro:ERROR_INTERNO` y un log con `eventId` y la clase de la excepción, sin valores (`:152-160`) | Cumple CUR-RC03/06. No hay PII en los logs |
+
+### 7.3 Comportamiento pedido
+
+- **Omisión D-C01.** `SISBENCuratedRecord.toJavaMap` publica cada `standardizedId*` solo si tiene valor (`SISBENCuratedEvent.scala:80-82`) y las otras 30 claves con `.orNull` (`:54-86`).
+  - En `PRO/expected`, evt-0006 no trae `standardizedIdName` y evt-0007 no trae `standardizedIdType`.
+  - En evt-0007, `tipoDocumento` y `currentPartyType` sí salen como `null`.
+  - `OmitirSiNulas` tiene exactamente las tres claves.
+- **`subscriberRelation`.** Cumple spec §10.1. Se arma como `standardizedIdType_standardizedIdNumber` (`:123-141`). Si falta un componente, conserva el valor aceptado y advierte `subscriberRelation:COMPONENTE_FALTANTE`, como en evt-0007. Resultados: `4_1000000114`, `8_1000000115`, `9_1000000116`, `11_1000000108`, `5_PA1000109`.
+- **Fechas.**
+  - `ZonaFechas = America/Bogota`.
+  - Los formatos son `dd/MM/uuuu` y `uuuu-MM-dd`, en modo `ResolverStyle.STRICT` (`Transformaciones.scala:24-25`), así que `31/02/2025` sale `FORMATO_INVALIDO`.
+  - Cada fecha se lleva a `atStartOfDay(zona)` (`:56-63`).
+  - `fechaCorte` es `YearMonth.atEndOfMonth.atStartOfDay(zona)` (`:137-148`).
+  - Valores: `1768021200000` y `1769835600000` (HU §5.3).
+- **`Ñ`.** Se pasa a mayúsculas con `Locale.ROOT`, la `Ñ` se protege antes de la descomposición NFD y después se restaura (`Transformaciones.scala:36-46`): `PEÑA` → `PEÑA`, `josé` → `JOSE` y `Ruíz` → `RUIZ`. Hay un caso límite: una `Ñ` que llega descompuesta (`N` seguida del combinante U+0303) se pierde. Ver AUD-C-16.
+- **Original sin recorte.** `original` lee `registro.crudo` (`SISBENAcceptedRecord.scala`, `crudo`) y el resto de las transformaciones lee el valor recortado (`processor:186-190`).
+
+### 7.4 HOCON, lookups y diccionario (ART-032)
+
+- **Bloque de Curation** (`PRO/fragmentos/curation-common-application-inner.sisben.conf`).
+  - Un solo elemento `{filePattern, processor}`, con el patrón de spec §2 y el FQCN de la clase generada (`com.experian.edf.oxygen.curation.source.sisben.processor.SISBENCurationProcessor`).
+  - No trae claves de etapa: ni `runMode`, ni `excludes`, ni `include*`.
+  - Es una regla aditiva (checklist, «Configuración»).
+- **Lookups** (`oxygen-lookup-inner.sisben.conf`).
+  - Solo trae la 202 (`tableName`, `file = ${lookupHome}"/202_SISBEN_PROCESS_ID_TYPE_HO.csv"`, `delimiter = ";"`, `keys = [{index = "cod_sisben"}]`).
+  - **HF-54.** La entrada de Validation (`EXP/propuestas/validation/env/application-conf/innersource/propuesta/lookups-sisben.conf:37-45`) es equivalente: mismo archivo, mismo delimitador y misma llave, y además declara `fileFormat = "csv"`. El motor indexa por `tableName` (`SKC/SKILL.md:125`), así que si el inner es común debe quedar **una sola** entrada. Recomiendo conservar la de Validation, que es la más completa, y no agregar la de Curation. Eso es la condición 4 de APR-014, que queda `[PM]` para el ingeniero al fusionar.
+  - Según `runbook-ejecucion.md:42-43`, el CSV real se sube a `lookupHome/sisben/`, pero el fragmento lo busca en la raíz de `lookupHome`. Ver AUD-C-15.
+- **Diccionario** (`colombia-domain-dictionary-inner.sisben.json`).
+  - Trae 34 entradas `{name, description}` en el orden de §10.1, sin `dataType` ni `handler` (C-CUR-06; checklist). Las descripciones no tienen valores.
+  - **Riesgo.** El archivo destino es el diccionario **compartido** de Colombia, y Synthesis lo indexa con `fields.map(elem => (elem.name, elem)).toMap` (`Motor-Oxigen/oxygen-synthesis/.../consistencycheck/domain/DomainDictionaryInternal.scala:47`). Si un nombre se repite, gana el último, sin error.
+  - Siete nombres que SISBEN publica son de uso común en Colombia: `standardizedIdType`, `standardizedIdNumber`, `standardizedIdName`, `currentPartyType`, `currentPartyIdNumber`, `subscriberBlockStatus` y `subscriberBlockReason`. Es probable que ya existan en el diccionario del fork `[P]`. Si se agregan duplicados, se sobrescribe la entrada de otras fuentes. Ver AUD-C-14.
+
+### 7.5 Pruebas (ART-033)
+
+- **Fixture.** `SISBENCurationProcessorSpec.scala` cubre los 16 eventos sintéticos con comparación del JSON completo, lo que verifica la omisión, los `null` y el orden. Además, por evento, comprueba `relacion` y que `COMPONENTE_FALTANTE` solo aparezca en evt-0007.
+- **Transformaciones.** `TransformacionesSpec.scala` tiene 15 pruebas: nombres con `Ñ`, fechas, documento, homologación y concatenación.
+- **Datos.** `accepted-events.json` y el CSV de la 202 son sintéticos; el CSV es igual al de Validation. `lookups/LEEME.md` marca la carpeta como sintética (AC-30).
+- **Lo que falta.** Ninguna prueba ejercita `curateEvent` ni `subscriberRelation` con un `TaggedValidatedEvent` real. Es la prueba del lado del fork que la checklist deja pendiente hasta tener el JAR (AUD-C9; F-01). La compilación sigue **no certificada**.
+
+### 7.6 ART-040 (`curation_stock`): qué hace el motor y qué falta
+
+ART-040 no tiene ningún archivo propio: es el mismo processor y el mismo bloque, que corren con `runMode = stock`. Lo que hace el motor en ese modo es lo siguiente:
+
+- **Entrada.** `runInternal(STOCK)` llama a `performStockCuration()` y después a `performEventSyncFull()` (`CUR/SparkCurator.scala:75-77`). `performStockCuration` cura **todo** `ACCEPTED_DIRECTORY/*` hacia `curatedDir/stock`, con `archive = true` (`:137-151`).
+- **Selección del processor.** No pasa por la comprobación por dataset de `:188` ni por `excludes`: cada evento busca su processor por `lineage.fileName` (`:275`). El mismo `filePattern` sirve, y un evento sin processor se descarta sin log.
+- **Archivado.** `saveCuratedData(…, archive = true)` llama a `archiveCuratedDir()`, que mueve **todo** `curatedDir`, incluido `flow/`, a `archivedDir/curated-archived-on-<ts>/` antes de escribir `stock/` (`CUR/CuratorIOUtils.scala:42-54, 69-70`). Después de un stock, Pinning (`curatedDir/*/*`) solo ve `stock/`.
+- **Duplicados.** No se descartan (`dropDuplicates = false`, `:219-225`). Una persona que vino en varios deltas tiene varios eventos curados, y los resuelve Synthesis por LFP (spec §12).
+- **Orquestación.** Al terminar, todos los datasets pendientes se marcan como éxito (`:143`).
+
+Falta, antes de aprobar `curation_stock`:
+
+1. **RG-009.** Confirmar con plataforma que `acceptance/accepted/` retiene **todos** los deltas aceptados, sin expiración. Si no, una re-curación pierde personas.
+2. Confirmar que `ACCEPTED_DIRECTORY` y `curatedDir` del ambiente son los propios de SISBEN (spec §14: `s3://colombia-data/sisben/acceptance/accepted/` y `…/curation/curated/`) y no directorios compartidos. Si fueran compartidos, el archivado de `:47` movería la salida curada de otras fuentes `[PM]`.
+3. Confirmar que la configuración `lambdaSync` que exige `performEventSyncFull` (`:116-126`) existe en el ambiente de stock `[PM]`.
+4. **Evidencia.** Hace falta una corrida del DAG `collection-stock` con datos sintéticos que deje `curatedDir/stock`. El número de eventos debe ser igual a la suma de los aceptados de todos los deltas, y `flow/` debe quedar archivado.
+
+### 7.7 Hallazgos de la fase 2
+
+| ID | Clasificación | Sev. | Hallazgo | Evidencia | Corrección |
+|---|---|---|---|---|---|
+| AUD-C-14 | framework (y condición de integración de ART-032) | **P1** | Las instrucciones de fusión del diccionario dicen «agregar las entradas de `fields[]`», pero no dicen qué hacer si un `name` ya existe en el diccionario compartido de Colombia. El motor no falla con un duplicado: gana el último (`toMap`). Una entrada SISBEN sin `dataType` ni `handler` sustituiría la de otra fuente para siete nombres comunes, y el cambio dejaría de ser aditivo (guardarraíl 1, `SKC/SKILL.md:121-124`) sin que nadie lo detecte. Además, si esas entradas existen con un `handler`, SISBEN lo heredaría, en contra de spec §12 («todos usan el comportamiento por defecto») | `DomainDictionaryInternal.scala:47`; `SKC/references/runbook-ejecucion.md:44-45`; `PRO/fragmentos/colombia-domain-dictionary-inner.sisben.json` (`_generado_por`); `SPEC` §12 | **Para SISBEN**, como condición de la aprobación de ART-032, igual que HF-54: antes de fusionar, el ingeniero busca cada `name` en el diccionario del fork. Si ya existe, conserva la entrada existente, no agrega la de SISBEN y registra su `dataType`/`handler` `[PM]`. Si una de ellas tiene un `handler` distinto de LFP, se escala al dueño de la spec por §12. **Framework**: agregar esa regla al runbook, al `_generado_por` del fragmento y a la checklist («ningún `name` queda dos veces en el diccionario del fork») |
+| AUD-C-15 | framework | P2 | El runbook manda subir el CSV real a `lookupHome/sisben/`, pero el fragmento lo busca en `${lookupHome}/202_SISBEN_PROCESS_ID_TYPE_HO.csv`. Si se sigue el runbook, el lookup no encuentra el archivo; en el mejor caso se usa la tabla embebida con un `warn`, y Collibra deja de mandar | `SKC/references/runbook-ejecucion.md:42-43`; `PRO/fragmentos/oxygen-lookup-inner.sisben.conf` (`file`) | Alinear el runbook con la ruta del fragmento, o generar la ruta con la subcarpeta. Con HF-54, la ruta válida es la de la entrada que quede en el inner |
+| AUD-C-16 | framework | P2 | Una `Ñ` descompuesta (`N` + U+0303) sale como `N`: la protección de la `Ñ` se hace antes de la descomposición NFD y solo reconoce la forma compuesta. Lo reproduje con la referencia: `nombre('PEÑA', True)` → `PENA`. El Scala tiene la misma lógica. Con UTF-8 en NFC no ocurre, pero spec §10.2 no admite excepciones | `PRO/src/main/.../common/Transformaciones.scala:40-43`; `SKC/scripts/curation_reference.py:119-132` | Normalizar a NFC antes de pasar a mayúsculas, en Scala y en la referencia, y agregar una prueba con la `Ñ` descompuesta |
+| AUD-C-17 | framework (registro del Orquestador) | P2 | ART-040 está `prevalidado` con el mismo `reportada_por` que el generador de flow, pero su artefacto es «evidencia del DAG collection-stock», que no existe (§7.6). Además, ART-031..033 no tienen `hash` en el expediente, aunque el coordinador ya publicó los hashes de carpeta (es el precedente de AUD-A-13 y AUD-C-04) | `EXP/estado-ingesta.json:521` (ART-040); las entradas de ART-031..033 | ART-040 vuelve a `ausente` (o `pendiente_evidencia`) hasta que haya una corrida de stock. Registrar en ART-031..033 los hashes de §7.1 P1 antes de aprobarlos |
+| HF-118 | framework | P2 | **Confirmado.** CUR-PT02 no tiene fila propia en `decisiones-y-abiertos.md`: solo aparece en la columna de C-CUR-09 (`:51`). La lista de CUR-PT (`:82-84`) salta de PT01 a PT06. La prueba de trazabilidad pasa porque encuentra el texto | `SKC/references/decisiones-y-abiertos.md:51, 82-84`; `processor:41, :108` | Agregar la fila «CUR-PT02 · API de `OxygenLookup.get(tabla, Map)` (oxygen-core fuera del workspace) · como `Util.getLookup` · verificar en el fork» |
+
+### 7.8 Dictamen por artefacto
+
+| Artefacto | Dictamen | Motivo |
+|---|---|---|
+| **ART-031** `src/main` (`6a248797…`) | **APROBADO** | Es reproducible e idéntico a la regeneración. Cumple la API de `CurationProcessor` y el orden de invocación de `Curator`. Implementa D-C01, `subscriberRelation`, las fechas en Bogotá, la `Ñ` y el original sin recorte tal como fijan ART-030 y ART-034. El P2 AUD-C-16 es del framework. La compilación sigue **no certificada** (F-01) y CUR-PT02 sigue abierto |
+| **ART-032** `fragmentos` (`9c0ae574…`) | **APROBADO**, con dos condiciones de integración | El contenido es correcto y aditivo. La aprobación debe exigir HF-54 (una sola entrada para la 202) y AUD-C-14 (no duplicar `name` en el diccionario compartido). Las dos son `[PM]` del ingeniero al fusionar y no cambian el artefacto |
+| **ART-033** `src/test` (`28ba87bf…`) | **APROBADO** | Cubre los 16 casos con el JSON completo, el gancho de `subscriberRelation` y las transformaciones, todo con datos sintéticos. La prueba con un `TaggedValidatedEvent` real queda para el fork (AUD-C9) |
+| `MANIFEST.json` (`7faadd29…`) | **APROBADO** | Tiene 12 entradas, todos sus `sha256` son correctos y cubre todos los archivos |
+| **ART-040** (`curation_stock`) | **AJUSTES** (en el registro) | No tiene contenido propio que auditar: el processor y el bloque sirven en stock sin cambios (§7.6). Pero el expediente lo da por `prevalidado` sin evidencia (AUD-C-17), y la etapa sigue bloqueada por RG-009 y los puntos 2 a 4 de §7.6 |
+
+No hay P0. El único P1 (AUD-C-14) es de framework y se cubre con una condición de integración. La integración al fork sigue bloqueada por RG-015, y la certificación por RG-004, RG-012 y RG-014.
