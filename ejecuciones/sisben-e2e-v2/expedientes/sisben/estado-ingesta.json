@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T13:14:39-05:00",
-    "vista_md_regenerada_en": "2026-11-29T13:11:38-05:00"
+    "actualizado_en": "2026-11-29T13:16:01-05:00",
+    "vista_md_regenerada_en": "2026-11-29T13:16:01-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -143,7 +143,7 @@
       "dag_airflow": "daily-validation",
       "clasificacion_compromiso": "aceptacion",
       "riesgo_tipico": "medio",
-      "estado": "en_progreso",
+      "estado": "aprobada",
       "depende_de": [
         "analisis"
       ],
@@ -170,13 +170,14 @@
           "nombre": "SISBENValidationProcessor.scala + Spec, ValidatedEvent, FileMetadata",
           "ruta": "propuestas/validation/",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:143e90a3433bc84a46d472627bf272eaefb75bc0093b2c780d8f09a13d182d4b"
         },
         {
           "id": "ART-012",
@@ -184,13 +185,14 @@
           "nombre": "Capa A: FieldSpec, FieldValidators, FieldValidatorsSpec",
           "ruta": "propuestas/validation/",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:143e90a3433bc84a46d472627bf272eaefb75bc0093b2c780d8f09a13d182d4b"
         },
         {
           "id": "ART-013",
@@ -198,13 +200,14 @@
           "nombre": "SISBENValidationProcessorSpec + fixture y catalogos sinteticos + codigos-error-<fuente>.csv",
           "ruta": "propuestas/validation/",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:143e90a3433bc84a46d472627bf272eaefb75bc0093b2c780d8f09a13d182d4b"
         },
         {
           "id": "ART-014",
@@ -212,13 +215,14 @@
           "nombre": "HOCON aditivo: validation-configs-<fuente>.conf, lookups-<fuente>.conf",
           "ruta": "propuestas/validation/env/application-conf/innersource/propuesta/",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:189a7f0505114078b7defb334466674bd3b94c06620d46ce2f25b8db7c68305a"
         },
         {
           "id": "ART-015",
@@ -226,13 +230,14 @@
           "nombre": "manifest.json",
           "ruta": "propuestas/validation/manifest.json",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:a8acf157b69da1e81484d26a43aa0d9e98c8c7046d133957ce6c45246c8bb3f0"
         }
       ],
       "evidencia_pipeline": {
@@ -245,12 +250,13 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": null,
+      "ref_aprobacion": "APR-008",
       "preguntas_abiertas": [],
       "riesgos": [
         "RG-005",
         "RG-007",
-        "RG-011"
+        "RG-011",
+        "RG-012"
       ],
       "transicion_habilitada": false,
       "checklist_bloqueo": {
@@ -264,7 +270,8 @@
         "condiciones_fallidas": [],
         "evaluado_en": "2026-11-29T13:07:45-05:00"
       },
-      "iniciada_en": "2026-11-29T12:41:51-05:00"
+      "iniciada_en": "2026-11-29T12:41:51-05:00",
+      "cerrada_en": "2026-11-29T13:16:00-05:00"
     },
     {
       "id": "acceptance",
@@ -792,6 +799,75 @@
       ],
       "resultado": "aplicado",
       "ref_bitacora": "BIT-0073"
+    },
+    {
+      "id": "APR-007",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-011",
+        "ART-012",
+        "ART-013",
+        "ART-014",
+        "ART-015"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T13:16:00-05:00",
+      "riesgo": "medio",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Re-auditoría §10.1 APROBADO a los cinco, sin P0/P1; Q2 reproducible byte a byte; Q3 18/18 hashes; Q4 muestra = spec §15; Q5 fixture 26/26; Q6 HOCON OK; Q7 245 pruebas. Frente a b798304 solo cambian D-05, TRUNCADA_23 y HF-104 (Q1).",
+      "condiciones": [
+        "Hashes registrados antes de la aprobación (AUD-V-10): ART-015 sha256:a8acf157b69da1e81484d26a43aa0d9e98c8c7046d133957ce6c45246c8bb3f0; árbol de propuestas/validation/ f982aa58278ece9ea7373fbb8a20b8add091b1dd385b7c4d01c845d3dd4ab3b0 más los 18 hashes por archivo del manifiesto",
+        "prevalidacion.compila = null (no ejecutado; F-01 no certifica la compilación); se actualiza solo con la evidencia de RG-012",
+        "Evento correccion que cita la generación anterior (b798304) y el motivo: insumo v1.2.0 (APR-005) y framework 1.9.19",
+        "AUD-V-07, AUD-V-08 (residuo: tipos 5 y 8 sin caso Scala), AUD-V-11 y AUD-V-13 quedan como P2 abiertos; no cambian ningún desplegable"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0085"
+    },
+    {
+      "id": "APR-008",
+      "tipo": "contexto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-010",
+        "ART-011",
+        "ART-012",
+        "ART-013",
+        "ART-014",
+        "ART-015"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T13:16:00-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Validation se aprueba con evidencia diferida: la corrida no tiene pipeline ni fork; evidencia_pipeline.observada queda null. Cumple §3b: ART-010 aprobado (APR-005) y ART-011..015 aprobados (APR-007). Re-auditoría §10.1: la etapa se puede aprobar; §10.4 baja AUD-V-04 a P2 con C1..C3. Sin preguntas bloqueantes en validation (PA-012, PA-013 no lo son). Aprueba el Desarrollador con justificación (N3, no N4; 06 §4).",
+      "condiciones": [
+        "Evidencia diferida: la etapa no se ejecutó en el pipeline (sin pipeline ni fork, F-01); evidencia_pipeline.observada = null; se abre RG-012 (alto) con el criterio de cierre (a)-(e)",
+        "La etapa pasa a pendiente_evidencia y luego a aprobada (§3b paso 1); la bitácora registra «diferida» en Por qué",
+        "La evidencia (a)-(e) se toma solo con datos sintéticos; con datos reales se necesita decisión escrita de Experian [A:OQ-07(a)] (N4)",
+        "RG-005 sigue abierto: el fixture ya tiene ESTADO_10 (D-04); falta un caso de salida en la muestra o en el fork (condición de APR-004)",
+        "RG-007 sigue abierto: el volumen del delta se confirma con el DNP antes de certificar (condición de APR-004)",
+        "C1: el paso «el log incrementa REGISTROS MENORES DE EDAD» de HU §5.1 no se verifica en Validation; su evidencia Zephyr pasa a la certificación de Log_Sisben; el escenario no se marca pasado en Validation",
+        "C2 (RG-011): si separar menores de líneas vacías obliga a cambiar el filtro o el processor, Validation se reabre por §3c; dejar de filtrar las líneas vacías no es opción (RF-01)",
+        "C3: PA-012 sigue abierta con respuesta simulada parcial; la confirman el PO, el dueño del reporting y el dueño de la spec; si alguno exige el contador en Validation, AUD-V-04 vuelve a P1 y PA-012 pasa a bloquea: aprobacion",
+        "SUP-APR-02 (D-05) lo confirma el dueño de la spec antes de integrar al fork (APR-005)",
+        "AUD-V-12 / HF-107 sigue como condición de entrada del insumo de Acceptance (APR-006, condición 2)",
+        "PA-013 se verifica antes de integrar al fork (APR-006, condición 3)",
+        "La transición validation → acceptance irá con riesgo alto y justificación del Desarrollador (§3b paso 3, c6)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0087"
     }
   ],
   "preguntas_abiertas": [
@@ -1040,14 +1116,22 @@
       "etapa_afectada": "validation",
       "mitigacion": "Decisión del PO, del dueño del reporting y del dueño de la spec; bloquea la certificación del reporte Log_Sisben (evidencia Zephyr del paso «el log incrementa»), no la de Validation. Si separar menores de líneas vacías exige cambiar el processor, Validation se reabre por §3c (no filtrar las líneas vacías no es opción: llegarían como ERR_026 y distorsionarían el FQS, RF-01)",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-012",
+      "descripcion": "Evidencia diferida de validation: aprobada sin ejecución de pipeline (observada null)",
+      "nivel": "alto",
+      "etapa_afectada": "validation",
+      "mitigacion": "Cierre con el prompt 05: (a) daily-validation sobre la muestra sintética con evidencia_pipeline.observada en validation/validated/, joblog, cluster_id, step_id y reportada_por; (b) conteos = spec §15 (21/1/20/1 ERR_016/0 duplicados/RQS 0.95); (c) el archivo sin marca genera errorInFileName con SISBEN_ERR_024; (d) compilación y SISBENValidationProcessorSpec en verde en el fork (compila = true); (e) Zephyr de HU §5.1 salvo «el log incrementa» (C1). Bloquea la integración al fork y la certificación, no la propuesta ni la auditoría de Acceptance",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0083",
-    "eventos_totales": 83,
+    "ultimo_evento": "BIT-0090",
+    "eventos_totales": 90,
     "append_only": true,
     "retencion_meses": 24
   }

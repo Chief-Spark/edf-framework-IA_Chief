@@ -142,8 +142,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:14:39-05:00
 - **Pedido:** Aprobar ART-011..015 y la etapa validation con evidencia diferida (§3b).
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** Aprueba ART-011..015 (medio; compila = null por F-01) y la etapa validation con evidencia diferida (alto, N3): abre RG-012 con criterio de cierre (a) DAG, (b) conteos §15, (c) ERR_024 del archivo sin marca, (d) fork, (e) Zephyr; 12 condiciones (RG-005, RG-007, C1-C3, SUP-APR-02, HF-107, PA-013, transición alta).
+- **Decisión:** Registradas APR-007 y APR-008, RG-012; validation aprobada (BIT-0084..BIT-0089). Siguiente: insumo de Acceptance y transición validation → acceptance.
 - **Bitácora:** —
 
 ## INT-019 · Corrector del framework (HF-107) · `acceptance`

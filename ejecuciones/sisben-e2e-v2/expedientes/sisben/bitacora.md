@@ -1429,3 +1429,122 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0084 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | La propuesta de Validation que se aprueba es la regenerada con ART-010 v1.2.0 (APR-005) y el framework 1.9.19 (manifest a8acf157…, árbol f982aa58…); reemplaza la generación b798304 (v1.1.0, 1.9.17) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:16:00-05:00 |
+| **Por qué** | Condición 3 del aprobador (INT-018): D-05, TRUNCADA_23, HF-104/105/108 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-011, ART-012, ART-013, ART-014, ART-015 |
+| **Trazabilidad** | prompt 08 |
+| **Corrige** | — |
+
+---
+
+## BIT-0085 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-007 (artefacto): ART-011..015: propuesta de Validation regenerada con ART-010 v1.2.0 y 1.9.19 |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:16:00-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Re-auditoría §10.1 APROBADO a los cinco, sin P0/P1; Q2 reproducible byte a byte; Q3 18/18 hashes; Q4 muestra = spec §15; Q5 fixture 26/26; Q6 HOCON OK; Q7 245 pruebas. Frente a b798304 solo cambian D-05, TRUNCADA_23 y HF-104 (Q1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-011, ART-012, ART-013, ART-014, ART-015 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0086 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `validation` → estado `pendiente_evidencia` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:16:00-05:00 |
+| **Por qué** | Artefactos de Validation aprobados (APR-007); no hay pipeline en la corrida: se pide la aprobación con evidencia diferida (references/03 §3b paso 1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0087 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-008 (contexto): Aprobación de la etapa validation con evidencia diferida (references/03 §3b paso 1) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T13:16:00-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Validation se aprueba con evidencia diferida: la corrida no tiene pipeline ni fork; evidencia_pipeline.observada queda null. Cumple §3b: ART-010 aprobado (APR-005) y ART-011..015 aprobados (APR-007). Re-auditoría §10.1: la etapa se puede aprobar; §10.4 baja AUD-V-04 a P2 con C1..C3. Sin preguntas bloqueantes en validation (PA-012, PA-013 no lo son). Aprueba el Desarrollador con justificación (N3, no N4; 06 §4). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-010, ART-011, ART-012, ART-013, ART-014, ART-015 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0088 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-012 (alto, validation): Evidencia diferida de validation: aprobada sin ejecución de pipeline (observada null) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:16:00-05:00 |
+| **Por qué** | APR-008, references/03 §3b paso 1 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0089 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `validation` → estado `aprobada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:16:00-05:00 |
+| **Por qué** | Aplica APR-008 (SIMULADO, SIM-DEV-01, INT-018): aprobada con evidencia diferida. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0090 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:16:01-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---
