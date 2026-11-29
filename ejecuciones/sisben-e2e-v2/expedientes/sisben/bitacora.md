@@ -2619,3 +2619,20 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0154 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-023 regenerado con 1.9.22 (revisión §3d): solo cambia la cita SparkAcceptor.scala:190-198 → :193-200 en dos comentarios del Spec; árbol src/test 11776824…; sigue aprobado con el hash de APR-011 hasta su nueva aprobación (regla 7e) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T14:31:49-05:00 |
+| **Por qué** | HF-113 (1.9.22, c4aead3); INT-039 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | ART-023 |
+| **Trazabilidad** | references/03 §3d paso 1 |
+| **Corrige** | — |
+
+---

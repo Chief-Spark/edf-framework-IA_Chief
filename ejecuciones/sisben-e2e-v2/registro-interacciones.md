@@ -310,8 +310,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:30:24-05:00
 - **Pedido:** Regenerar propuestas/acceptance/ con 1.9.22 (solo cambia la cita del Spec).
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** Solo cambian las líneas 251 y 306 del Spec (cita :193-200); .conf y fixture idénticos; --audit recorre todos los casos; simulador 9/9 y 2/2; verificar-claves coherente (ahora cruza también Curation); reproducible; suite 181. ART-021 b06b642c… y ART-022 50f964b8… sin cambio; ART-023 árbol 11776824….
+- **Decisión:** ART-023 en revisión §3d (sigue aprobado con el hash anterior); re-auditoría por diferencia.
 - **Bitácora:** —
 
 ## INT-040 · Generador (edf-curation) · regeneración con 1.9.22 · `curation_flow`
@@ -320,4 +320,20 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Pedido:** Regenerar propuestas/curation/ con 1.9.22 (NFC).
 - **Respuesta:** Solo cambian Transformaciones.scala (NFC), TransformacionesSpec.scala (Ñ descompuesta) y MANIFEST; fragmentos y expected iguales; verificaciones OK; suite 147; 16/16. ART-031 src/main d904d033…, ART-032 9c0ae574… (sin cambio), ART-033 src/test b902ef99…, MANIFEST 5c8401af…. Aviso HF-119 (7 nombres; cruzar con --dictionary-compartido en el fork). Defecto: el aviso no queda en el MANIFEST ni en SKILL.md §3.
 - **Decisión:** ART-031..033 prevalidados; HF-122 (lote de cierre); re-auditoría por diferencia junto con Acceptance.
+- **Bitácora:** —
+
+## INT-041 · Auditor (edf-acceptance) · §3d de ART-023 · `acceptance`
+
+- **Cuándo:** 2026-11-29T14:31:49-05:00
+- **Pedido:** Re-auditar por diferencia ART-023 regenerado con 1.9.22.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-042 · Auditor (edf-curation) · re-auditoría de la generación · `curation_flow`
+
+- **Cuándo:** 2026-11-29T14:31:50-05:00
+- **Pedido:** Re-auditar por diferencia ART-031..033 regenerados con 1.9.22.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
 - **Bitácora:** —
