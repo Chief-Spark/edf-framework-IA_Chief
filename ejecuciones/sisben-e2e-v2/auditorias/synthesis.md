@@ -216,3 +216,95 @@ Una observación para el Orquestador, que no es un hallazgo de ART-060: en `EXP/
 No hay P0 ni P1. AUD-S-01 está cerrado por la decisión SUP-APR-08 y AUD-S-02 a AUD-S-07 están cerrados en el texto. El GDD sigue siendo de 34 entradas LFP, iguales a las claves de Curation y suficientes para las claves que lee State Calculation (R5). La verificación de Synthesis en modo Colombia y la de claves pasan, y los controles negativos de HF-132 a HF-134 fallan como deben.
 
 Queda un P2 (AUD-S-08, solo citas), que no cambia ningún valor desplegable y cabe en la próxima versión que se emita. Esta re-auditoría no encontró hallazgos nuevos de framework.
+
+## 7. Fase 2: la propuesta `EXP/propuestas/synthesis/` (ART-061 y ART-062)
+
+| Campo | Valor |
+|---|---|
+| Objeto | ART-061 `EXP/propuestas/synthesis/domaindictionary.json`, sha256 `65d9e32a639a80ea4d8a9af2624dca79405713edfddfc9c66e32dfc262063cf4`. ART-062 `EXP/propuestas/synthesis/consistency-application-block.sisben.conf`, sha256 `2606f7896fc2d6942dd26d420b1099a42d1e5c0366a77646970e0ca152c5474e`. Los dos hashes, recalculados, coinciden con el encargo. En `EXP/estado-ingesta.json` los dos artefactos están `prevalidado` |
+| Origen | ART-060 v1.1.0 (`5b68e09d…`, `aprobado`, APR-024), con la plantilla `SKS/assets/consistency-application-block.conf.template` (sha256 `65e9494e…`) y el script del generador `…/scratchpad/gen_synthesis.py` (sha256 `ec2c0fc0…`, 92 líneas; lo leí entero antes de ejecutarlo). La skill no trae generador propio (HF-146) |
+| Supuesto del generador | `"domain": "sisben"`. ART-060 no fija ese valor; el script lo toma de `documento.ingesta` (`gen_synthesis.py:16, :29`) |
+| Rutas | `PROP` = `EXP/propuestas/synthesis`; `GEN` = `/tmp/claude-0/-home-user-edf-framework-IA-Chief/17fd989e-8dfc-5ea8-ad37-44be188bb6cf/scratchpad/gen_synthesis.py`; `SCR2` = `SCR/fase2/` |
+
+### 7.1 Reproducibilidad y el script del generador
+
+| # | Verificación | Resultado |
+|---|---|---|
+| P1 | `python3 -I GEN INS SKS/assets/consistency-application-block.conf.template SCR2/regen` | `insumo sha256 5b68e09d…; 34 fields` |
+| P2 | `diff -r SCR2/regen PROP` | Vacío. Los sha256 regenerados son `65d9e32a…` y `2606f789…`: la propuesta es reproducible |
+| P3 | Comparé con mi propia generación (§6.2 R1, hecha con otro código desde la misma v1.1.0) | GDD: el mismo contenido JSON (mismos `fields`, en el mismo orden). Solo cambia `domain` (`colombia` en la mía, `sisben` en la del generador), que es el supuesto. ART-062: las mismas 15 líneas VERIFICAR de la plantilla; cambian solo la cabecera y el pie, que son comentarios |
+
+Qué hace bien el script:
+- Falla si el insumo no está en modo Colombia o no es `delta` (`:14-15`).
+- Para LFP omite la clave `handler` (`:23-27`), y cualquier valor de handler distinto de `EUC` o `LAP` hace fallar el `assert`: nunca puede escribir `"handler": "LFP"` ni `"handler": null`.
+- Comprueba que el texto JSON que escribe es igual al objeto que construyó (`:33`).
+- Copia la sección «Modo Colombia» de la plantilla sin tocarla (`:36-41`).
+- Es determinista: no usa fechas, no usa azar y el orden lo fija el insumo.
+
+Defectos menores del script (AUD-S-10, P2):
+- `:39` tiene un filtro sin efecto (`… or True`).
+- `:80` deja fijo el texto «los 34 name», en vez de usar `len(fields)` como hace `:62`.
+- `:47` firma «Generado por edf-synthesis», pero quien generó es un script propio, sin el nombre ni el hash del script.
+- El script no lee el `estado` ni el `decision_ref` de las entradas. Si una entrada `[P]` no tuviera decisión, la copiaría igual; hoy lo cubre `verificar-claves` sobre el insumo (HF-135).
+
+### 7.2 Verificaciones sobre la propuesta
+
+| # | Verificación | Resultado |
+|---|---|---|
+| P4 | `verificar-artefactos-etapa.py synthesis --modo colombia --gdd PROP/domaindictionary.json --hocon PROP/consistency-application-block.sisben.conf --insumo INS` | `ARTEFACTOS OK`, rc 0 |
+| P5 | `python3 tools/verificar-claves.py --dir EXP/insumos` | `Claves publicadas por Curation: 34 · citas revisadas: 124 · RESULTADO: claves coherentes`, rc 0 |
+| P6 | Crucé las claves que lee State Calculation contra el GDD **generado**, con mi propio script: los `name` de `campos_a_generar` y `plugin.recentBy` de `EXP/insumos/yaml-skill-statecalc.yaml` contra `PROP/domaindictionary.json` | Las seis claves que lee (`codDepartamentoSisben`, `codMunicipioSisben`, `fechaActualizacionCns`, `fechaDigitacion`, `grupoSisben`, `nivelSisben`) y el `recentBy` (`fechaActualizacionCns`) están en el GDD generado. No falta ninguna |
+| P7 | Control HF-144: quité `grupoSisben` del GDD generado (`SCR2/gdd-sin-grupo.json`) y dejé el insumo intacto | `verificar-artefactos-etapa.py synthesis --modo colombia --gdd …` da `ARTEFACTOS OK`, rc 0, y `verificar-claves.py --dir EXP/insumos` da rc 0. Ninguna herramienta detecta una clave de State Calculation que falta en el `domaindictionary.json` generado. Confirma HF-144 (`hallazgos-framework.md:69`): el cruce HF-132 se hace contra el insumo (`tools/verificar-claves.py:429-434`) |
+| P8 | GDD frente a Curation y frente al insumo | 34 `name`, iguales en el mismo orden a `campos_curados[].destino` más `advertenciasCuracion` y a `campos_a_generar[].name`. No hay nombres repetidos ni nombres de sistema. Cada entrada tiene solo `name` y `description`. `"version": 2`. No aparece ningún `"handler"` |
+| P9 | Líneas activas en ART-062 | 82 líneas, todas comentarios (`#`) o en blanco: 0 líneas activas. Ninguna clave compartida se escribe y `shouldFilterDeletedEvents` no está activa (la menciona solo en comentarios: `PROP/consistency-application-block.sisben.conf:20, :27, :64-66`). V6 ya mostró que una línea activa se detecta |
+| P10 | PII | No hay valores de dato: ni números de 7 o más dígitos, ni correos, ni nombres. Las `description` solo dicen «SISBEN · \<tipo\> (spec §10.1)» |
+
+### 7.3 Las 15 VERIFICAR contra el motor
+
+Revisé cada cita contra `SYN/engines/SparkConsistencyChecker.scala` (`SCC`), `SYN/engines/SynthesisIOUtils.scala` y `Motor-Oxigen/oxygen-synthesis/src/main/resources/local/oxygen-config-default-local.conf` (`DEF`).
+
+| Línea en ART-062 | Clave | Cita | Resultado |
+|---|---|---|---|
+| `:36-38` | `paths.dictionaryFile` | `dictionaryFile(0)`, `SCC:242` | Correcta |
+| `:39-41` | `paths.domainDictionaryFile` | `head`, `SCC:241`; `SparkCurator.scala:63-64` | Correcta. En Curation solo se registra en el log |
+| `:42-43` | `paths.customRulesFile` | `.head`, `SCC:245` | Correcta |
+| `:44-45` | `dateType` | `.get`, `SCC:47` | Correcta |
+| `:46-48` | `checkFileTagEnabled` | `HCUtil.scala:76-87` | Correcta. En Scala se llama `checkFileTag` (`SCC:48`) y en HOCON `checkFileTagEnabled` (`CONF:34`) |
+| `:49-51` | `eventTypeList` | `listFileTypes`, `SCC:46` | Correcta |
+| `:52-53` | `historicAttributeArgs` | `.get`, `SCC:122` | Correcta |
+| `:54-55` | `fieldHandlerHashFunction` | `.get`, `SCC:202` | Correcta. El nombre HOCON queda para confirmar en el fork, como dice la línea |
+| `:56-59` | `orchestration` | `SCC:68-69`; `DEF:459-468`, `:460-464` | Correcta: `orchestration` empieza en `DEF:460` y cierra en `:464` |
+| `:60-61` | `datasetFormat` | `readWriteFormat.get`, `SynthesisIOUtils.scala:129`; `DEF:465-468` | Correcta |
+| `:62-63` | `relationshipMigrationProcessorClassName` | `SCC:250-253` | Correcta: es el `Class.forName` |
+| `:64-66` | `shouldFilterDeletedEvents` | `SCC:51`; `ConsistencyCheckOps.scala:113`; ruta `[PM]` | Las citas son correctas. Sobre el texto, ver AUD-S-09 |
+| `:67-68` | `deltaMode` | `SCC:201, :227, :343`; `configMap`, por defecto `false` | Correcta. La ruta es literal: `configMap.get("oxygen.stage.consistencyCheck.deltaMode")` |
+| `:69-70` | `deltaModeAccountLevel` | `SCC:200, :224, :341`; anula `deltaMode`, `:201` | Correcta |
+| `:71-73` | `paths.consistencyReferenceDir` | `SCC:356-362`; `DEF:472` | Correcta: `SCC:356` es el `if` del modo delta, `:362` la lectura y `DEF:472` la clave dentro de `consistencyCheck.paths` |
+
+Las 15 corresponden a la lista `CLAVES_VERIFICAR_COLOMBIA` del verificador (P4) y a `SKS/SKILL.md:38`.
+
+### 7.4 Hallazgos de la fase 2
+
+| ID | Clasificación | Sev. | Evidencia | Corrección |
+|---|---|---|---|---|
+| AUD-S-09 | ART-062 dice menos que el insumo aprobado | P2 | `PROP/consistency-application-block.sisben.conf:26-27` («shouldFilterDeletedEvents debe valer false en el conf compartido») y `:64-66` («Con tipo_carga = delta debe ser false (HF-91): si es true, escalar»). ART-060 v1.1.0, tras AUD-S-06, dice otra cosa (`INS:185`): con `true` el motor solo descarta eventos con `inferredAsDeleted` `[P]`, y lo que hay que hacer es confirmar `[PM]` que ningún evento de SISBEN llega con esa marca; si llega, N4. El texto de `:64-66` viene de la plantilla (`SKS/assets/consistency-application-block.conf.template:60-62`) y de `SKS/SKILL.md:38`. El de `:26-27` lo escribe el script (`GEN:67-68`) | En ART-062, reemplazar «debe ser false … escalar» por la regla del insumo. Corregir la plantilla y `SKS/SKILL.md:38` (AUD-S-F5). No cambia ningún valor: el bloque sigue sin líneas activas |
+| AUD-S-10 | Trazabilidad de la generación | P2 | Los defectos del script de §7.1 (`GEN:39`, `:47`, `:80`; no lee `estado` ni `decision_ref`). Además, el supuesto `"domain": "sisben"` no queda escrito en ningún artefacto: el JSON no admite comentarios y la cabecera de ART-062 no lo menciona. El supuesto es inocuo `[P]`: en modo Colombia solo se integran los `fields[]` (`SKS/SKILL.md:37`; `.kiro/skills/edf-curation/references/dsl-config-reference.md:96`). Y el pie de ART-062 (`:78-79`) cita «AUD-S-02», que en este informe es otro hallazgo (el de los nulos); el que quiso citar es el AUD-S-02 de la corrida anterior que cita `SKS/SKILL.md:39` | Declarar el supuesto de `domain` en la cabecera de ART-062 y en la entrega, y como `[P]` en la próxima versión de ART-060 (`documento` o `alcance`). Escribir en la cabecera el nombre y el sha256 del script. En el pie, citar «`SKS/SKILL.md` «Modo Colombia», punto 3» en vez de «AUD-S-02» |
+
+Las dos son P2 y no cambian ningún valor desplegable: no hay líneas activas y las entradas del GDD no cambian.
+
+### 7.5 Framework
+
+| ID | Componente | Sev. | Evidencia | Corrección propuesta |
+|---|---|---|---|---|
+| HF-144 (ya registrado) | `tools/verificar-claves.py` | P2 | Confirmado con un control (P7): un GDD generado al que le falta una clave que lee State Calculation pasa los dos verificadores | Sigo de acuerdo con que es P2, porque hoy el GDD generado es igual al insumo (P2, P8). Propongo que `verificar-artefactos-etapa.py synthesis --gdd` acepte también `--statecalc <yaml-skill-statecalc.yaml>` y repita el cruce HF-132 contra el `domaindictionary.json` |
+| HF-146 (ya registrado) | `edf-synthesis` | P2 | Sin generador propio, cada generación usa un script distinto, y aparecen defectos como los de AUD-S-10 | Llevar a la skill un generador como `GEN`, con las correcciones de AUD-S-10 |
+| AUD-S-F5 | `SKS/assets/consistency-application-block.conf.template:60-62`; `SKS/SKILL.md:38` | P2 | La VERIFICAR de `shouldFilterDeletedEvents` dice «con `tipo_carga = delta` debe ser `false`; si es `true`, escalar». No recoge lo que muestra el motor (`ConsistencyCheckOps.scala:113-114, :1096-1126`): `true` en el conf compartido solo afecta a eventos con `inferredAsDeleted`. Por eso cada insumo tiene que corregir el texto a mano (AUD-S-06) y la propuesta lo vuelve a perder (AUD-S-09) | Cambiar el texto de la plantilla y de `SKILL.md` por «valor vigente; con `true`, confirmar `[PM]` que ningún evento de la ingesta llega con `inferredAsDeleted` (Acceptance sin `inferDelete` en carga delta); si llega, N4» |
+
+### 7.6 Dictamen por artefacto
+
+| Artefacto | Dictamen | Motivo |
+|---|---|---|
+| **ART-061** `domaindictionary.json` (`65d9e32a…`) | **APROBADO** | Es reproducible (P2) y pasa el verificador (P4). Tiene 34 entradas LFP sin `handler`, iguales a las claves de Curation y al insumo (P8). Contiene las seis claves y el `recentBy` que lee State Calculation, comprobados contra el GDD generado (P6). No tiene PII (P10). El supuesto `"domain": "sisben"` es inocuo en modo Colombia; falta declararlo (AUD-S-10, P2). Siguen como precondiciones de integración, en `[PM]`, los nombres existentes del GDD compartido (`INS:127`; `--dictionary-compartido`) y la regla de una sola entrada frente a ART-032 (`INS:43`; `SKS/SKILL.md:105`) |
+| **ART-062** `consistency-application-block.sisben.conf` (`2606f789…`) | **APROBADO** | Es reproducible (P2). No tiene líneas activas (P9) y trae las 15 VERIFICAR, con sus citas correctas en el motor (§7.3). `shouldFilterDeletedEvents` no está activa. No tiene PII. Quedan dos P2 de texto (AUD-S-09 y AUD-S-10), que pueden corregirse en la próxima regeneración sin cambiar ningún valor |
+
+No hay P0 ni P1. De framework, confirmo HF-144 y HF-146 y agrego AUD-S-F5 (P2).

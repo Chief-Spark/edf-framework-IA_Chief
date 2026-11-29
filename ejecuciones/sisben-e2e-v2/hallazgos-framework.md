@@ -69,6 +69,7 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-144 (INT-064) | tools | P2. El cruce HF-132 se hace contra el GDD del insumo de Synthesis, no contra el `domaindictionary.json` generado (ART-061) | `tools/verificar-claves.py:429-434` | pendiente | pendiente |
 | HF-145 (INT-064) | tools | P3. `verificar-artefactos-etapa.py` dice «1.9.0» en la cabecera y en el mensaje | `tools/verificar-artefactos-etapa.py:2, 574` | pendiente | pendiente |
 | HF-146 (INT-064) | synthesis | P2. La skill no trae generador y `SKILL.md` no fija el nombre del archivo de ART-062: cada generación llena las plantillas a mano o con un script propio | `edf-synthesis/SKILL.md` | pendiente | pendiente |
+| HF-147 (AUD-S-F5) | synthesis | P2. La plantilla del bloque y `SKILL.md` dicen «shouldFilterDeletedEvents debe ser false; si es true, escalar», mientras el insumo aprobado pide confirmar que ningún evento llega con `inferredAsDeleted` y solo entonces N4: la regla debe ser la misma en los tres | plantilla `consistency-application-block.conf.template`; `edf-synthesis/SKILL.md` | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

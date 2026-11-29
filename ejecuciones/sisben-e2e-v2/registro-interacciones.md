@@ -518,6 +518,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:55:45-05:00
 - **Pedido:** Auditar ART-061 y ART-062 generados desde ART-060 v1.1.0.
+- **Respuesta:** ART-061 y ART-062 APROBADOS (§7), sin P0/P1: regeneración con gen_synthesis.py idéntica; verificadores OK; las seis claves de State Calculation y el recentBy están en el GDD generado; las 15 VERIFICAR correctas contra el motor; sin claves activas ni PII. HF-144 confirmado (no detecta una clave ausente en el GDD generado). P2: AUD-S-09 (regla de shouldFilterDeletedEvents de la plantilla ≠ insumo), AUD-S-10 (trazabilidad del script; supuesto domain sin declarar). Framework: AUD-S-F5.
+- **Decisión:** HF-147; aprobación de ART-061, ART-062, la etapa synthesis (diferida) y la transición synthesis → state_calculation al aprobador.
+- **Bitácora:** —
+
+## INT-066 · Aprobador simulado SIM-DEV-01 / SIM-PO-01 (v2) · `synthesis`
+
+- **Cuándo:** 2026-11-29T16:58:51-05:00
+- **Pedido:** Consulta 15: ART-061, ART-062, etapa synthesis (diferida) y transición synthesis → state_calculation (N4).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
