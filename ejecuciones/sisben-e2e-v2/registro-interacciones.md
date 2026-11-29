@@ -94,6 +94,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:00:22-05:00
 - **Pedido:** ART-010 v1.2.0: AUD-V-01 (columnas_extra) y D-05 (filePattern ampliado, SUP-APR-02); generación y prevalidación.
+- **Respuesta:** ART-010 v1.2.0 (541b1a70…): TRUNCADA_23 con columnas_extra; D-05 filePattern .*SISBEN_EXPERIAN_\d{6}(\.\d{14}[+-]\d{4})?\.(txt|TXT); regex de RA-01 sin cambio; entre los desplegables solo cambian las 3 líneas filePattern; muestra = §15; fixture 26/26; el archivo sin marca llega al processor y se rechaza por RA-01. La 1.1.1 queda sustituida sin registrarse.
+- **Decisión:** ART-010 prevalidado; re-auditoría del insumo (§3c paso 3).
+- **Bitácora:** —
+
+## INT-013 · Auditor (edf-validation) · re-auditoría de ART-010 v1.2.0 (§3c) · `validation`
+
+- **Cuándo:** 2026-11-29T13:01:46-05:00
+- **Pedido:** Re-auditar el insumo v1.2.0: AUD-V-01 y D-05 (filePattern).
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

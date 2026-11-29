@@ -1,6 +1,6 @@
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Insumo de la etapa Validation · ingesta `sisben` · lo consume `edf-validation`
-# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.1.1 · fecha 2026-11-29
+# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.2.0 · fecha 2026-11-29
 # Fuentes: expedientes/sisben/fuentes/spec-sisben.md 1.0.3, Anexo A (base) y §2 a §9, §15;
 #          expedientes/sisben/fuentes/hu-sisben.md 1.0.3 §4.1 a §4.4 y §5.1.
 # Esquema: .kiro/skills/edf-validation/assets/schema/source-spec.schema.yaml (draft 2020-12).
@@ -25,11 +25,18 @@
 #        TRUNCADA_23 (fila con 23 columnas, HU §5.1); DUP_RECIENTE usa «0001000000199», el valor de
 #        HU §5.1 (duplicado con ceros a la izquierda), en lugar de «1000000199»; nombres_invalidos con
 #        nombres sintéticos que prueban RA-01 a RA-04 (HU §5.1). Los demás casos no cambian.
-#   El dueño de la spec debe llevar D-01 a D-04 al Anexo A (propuesta en la entrega al Orquestador).
-# Cambios respecto a la versión 1.1.0 (aprobada en APR-003):
-#   1.1.1 (AUD-V-01, auditorias/validation.md): TRUNCADA_23 usa `columnas_extra: ["X"]` en lugar de
-#        `columnas: 23`. Causa: `columnas` solo recorta la fila, y la fila salía con 22 columnas. Revisión no
-#        sustantiva: solo cambian el fixture y sus pruebas.
+#   D-05 (PA-011, SUP-APR-02, opción a) archivo.file_pattern: la marca de tiempo pasa a ser opcional en el
+#        filePattern del HOCON, `.*SISBEN_EXPERIAN_\d{6}(\.\d{14}[+-]\d{4})?\.(txt|TXT)`, para que el processor
+#        vea `SISBEN_EXPERIAN_202601.txt` (sin marca de tiempo) y lo rechace con SISBEN_ERR_024. Causa: spec §2
+#        RA-01, HU §5.1 («Archivo sin marca de tiempo se rechaza») y SUP-APR-02. Con el patrón del Anexo A ese
+#        archivo no llegaba al processor. `archivo.nombre.regex` (RA-01) no cambia; el prefijo sigue siendo
+#        `SISBEN_EXPERIAN_`, igual que en el Anexo A.
+#   El dueño de la spec debe llevar D-01 a D-05 al Anexo A (propuesta en la entrega al Orquestador).
+# Cambios respecto a la versión 1.1.0 (aprobada en APR-003). Revisión sustantiva (§3c): D-05 cambia un valor
+#   desplegable (filePattern del HOCON):
+#   - AUD-V-01 (auditorias/validation.md): TRUNCADA_23 usa `columnas_extra: ["X"]` en lugar de `columnas: 23`.
+#     Causa: `columnas` solo recorta la fila, y la fila salía con 22 columnas. Solo cambian el fixture y sus pruebas.
+#   - D-05 (nueva desviación, ver arriba): `archivo.file_pattern` ampliado.
 # Notas de lectura (no son desviaciones):
 #   - `spec_version: "sisben-iv-1.0.0"` es el valor literal del Anexo A; la versión del documento fuente es
 #     1.0.3. La 1.0.3 no cambió Validation (spec-sisben.md, cabecera «Cambios en 1.0.3»).
@@ -69,7 +76,7 @@ archivo:
   filas_footer: 0
   footer_regex: null
   encoding: null
-  file_pattern: '.*SISBEN_EXPERIAN_\d{6}\.\d{14}[+-]\d{4}\.(txt|TXT)'
+  file_pattern: '.*SISBEN_EXPERIAN_\d{6}(\.\d{14}[+-]\d{4})?\.(txt|TXT)'   # D-05
   nombre:
     descripcion: "SISBEN_EXPERIAN_AAAAMM.yyyyMMddHHmmss±ZZZZ.txt"
     regex: '()SISBEN_EXPERIAN_(\d{6})\.(\d{14})([+-]\d{4})\.(txt|TXT)'

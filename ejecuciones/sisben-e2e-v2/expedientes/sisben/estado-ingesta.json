@@ -3,7 +3,7 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T13:00:22-05:00",
+    "actualizado_en": "2026-11-29T13:01:46-05:00",
     "vista_md_regenerada_en": "2026-11-29T13:00:22-05:00"
   },
   "ingesta": {
@@ -154,12 +154,12 @@
           "nombre": "insumo: source-spec-validation.yaml (edf-analisis)",
           "ruta": "insumos/source-spec-validation.yaml",
           "obligatorio": true,
-          "estado_artefacto": "propuesto",
+          "estado_artefacto": "prevalidado",
           "riesgo": "medio",
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-003): v1.1.0 (0b373e65…) con desviaciones D-01..D-04 respecto al Anexo A; --solo-verificar OK (22 campos, 29 códigos); generación 18 archivos; muestra = spec §15; checklist-entrega §1-§2; re-auditoría APROBADO",
+            "reportada_por": "Analista (INT-012): v1.2.0 (541b1a70…): AUD-V-01 (columnas_extra) y D-05 (filePattern ampliado, SUP-APR-02); --solo-verificar OK; generación 18 archivos; solo cambia filePattern entre los desplegables; muestra = §15; fixture 26/26",
             "reportada_en": "2026-11-29"
           },
           "hash": "sha256:0b373e6536aafa9f130c632410b33adcc4c6cc610ce29039a65e59ce4825700c"
@@ -980,8 +980,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0066",
-    "eventos_totales": 66,
+    "ultimo_evento": "BIT-0067",
+    "eventos_totales": 67,
     "append_only": true,
     "retencion_meses": 24
   }

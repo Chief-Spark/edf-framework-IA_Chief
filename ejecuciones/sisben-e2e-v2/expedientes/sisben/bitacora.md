@@ -1140,3 +1140,20 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0067 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-010 registrado como prevalidado (insumos/source-spec-validation.yaml) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T13:01:46-05:00 |
+| **Por qué** | Analista (INT-012): v1.2.0 (541b1a70…): AUD-V-01 (columnas_extra) y D-05 (filePattern ampliado, SUP-APR-02); --solo-verificar OK; generación 18 archivos; solo cambia filePattern entre los desplegables; muestra = §15; fixture 26/26 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-010 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
