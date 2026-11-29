@@ -494,6 +494,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:48:05-05:00
 - **Pedido:** Auditar ART-053 y la revisión §3d-bis de ART-034 v1.1.2.
+- **Respuesta:** ART-053 APROBADO (§7): regeneración idéntica (también con el contrato v1.1.2); verificadores OK; 0 líneas activas, 13 VERIFICAR; [C] con cita; curatedDir compartido declarado [PM]. AUD-P-14 (P2: el pendiente copiado de INS:161 cita la ruta de §14 sin PA-017) y AUD-P-15 (P2: INS:174) para la próxima versión de ART-050. ART-034 v1.1.2: procede §3d-bis ((c) por HF-83 y por la condición 4 de APR-020). AUD-P-16 (P2) para la próxima versión de ART-034.
+- **Decisión:** Aprobación de ART-034 v1.1.2, ART-053, la etapa pinning (diferida) y la transición pinning → synthesis al aprobador.
+- **Bitácora:** —
+
+## INT-063 · Aprobador simulado SIM-DEV-01 (v2) · `pinning`
+
+- **Cuándo:** 2026-11-29T16:51:38-05:00
+- **Pedido:** Consulta 14: ART-034 v1.1.2 (§3d-bis), ART-053, etapa pinning (diferida) y transición pinning → synthesis.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

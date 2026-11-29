@@ -287,3 +287,116 @@ Si el aprobador leyera (d) al pie de la letra (cualquier RG nuevo citado cuenta 
 - **Comandos:** R1-R5, más las reconstrucciones y las pruebas negativas en `SCR/ins100/`, `SCR/con110/`, `SCR/neg/` y `SCR/neg2/`.
 - **Archivos leídos:** INS v1.1.0, CON v1.1.1, `CHANGELOG.md`, `SKP:30`, `ST11:45`, `:129`, `MAT:8-25`, `:42`, la plantilla de cabecera, `R03` §3c y §3d-bis, `estado-ingesta.json` (APR-015, APR-016, APR-019, PA-009, RG-017, ART-034 y ART-050) y `hallazgos-framework.md:50-52`.
 - **Lo que no hice:** no usé git, mvn, java ni PowerShell. No corregí nada ni escribí fuera de este informe y de `SCR`.
+
+## 7. Fase 2: ART-053 y re-auditoría de ART-034 v1.1.2
+
+| Campo | Valor |
+|---|---|
+| Fecha | 2026-11-29 |
+| Framework | EDF/Oxygen 1.9.23 (`VERSION`) |
+| Objeto 1 | ART-053 `EXP/propuestas/pinning/pinning-application-block.sisben.conf` (`BLK`), sha256 `4ad853819ca0a5aecfb735be42157b11becf69a176920ad9724dc8396a19c809` (recalculado: coincide). Insumos: ART-050 v1.1.0 (`e8f79eee…`, APR-023) y ART-034 |
+| Objeto 2 | ART-034 `CON` v1.1.2, sha256 `cbef63b1221189d1d9cc6920ae87fa84c2086289bbf8b90bdf20d76e44727484` (recalculado: coincide). Revisión §3d-bis de la v1.1.1 aprobada en APR-020 (`4d1cac10…`), por AUD-C-20 |
+| Decisión de referencia | PA-017, resuelta por decisión humana (BIT-0187): `ACCEPTED_DIRECTORY` y `curatedDir` son compartidos con las demás fuentes de Colombia |
+| Paso 0 | Se cumple. `curation_flow` y `curation_stock` están `aprobada` con `transicion_habilitada: true`, `pinning` está `en_progreso`, y ART-050 y ART-034 están `aprobado` (en `estado-ingesta.json` ART-034 sigue con el hash `4d1cac10…` de la v1.1.1, a la espera de la re-aprobación de la v1.1.2) |
+
+### 7.1 Verificaciones de ART-053
+
+| # | Verificación | Resultado |
+|---|---|---|
+| F1 | Generé el bloque desde cero, con `--insumo INS --contrato CON` (v1.1.2), en `SCR/f2/bloque-con112.conf`, y lo comparé con `BLK` usando `diff` | **Idéntico** (sha256 `4ad85381…`). Con el contrato v1.1.1 (reconstruido de forma exacta en `SCR/con111/`, que da `4d1cac10…`), y con mi bloque de §6 (`SCR/r2/bloque.conf`), también es idéntico byte a byte. El bloque no depende de la versión del contrato |
+| F2 | `render_bloque_colombia.py --verificar BLK --insumo INS --dir-propuesta EXP/propuestas/pinning` | `BLOQUE OK (modo Colombia)` (rc 0). Ese modo comprueba la cabecera (sha256 del insumo), la lista VERIFICAR y el cruce de `[PM]`, `[A:*]` y RG con el insumo (HF-81) |
+| F3 | `tools/verificar-insumo-pinning.py --dir EXP/insumos` (con el control de marcadores de HF-125) y `tools/verificar-claves.py --dir EXP/insumos` | `insumo de Pinning OK`; `claves coherentes` |
+| F4 | Líneas activas, contadas con `grep -vc` sin comentarios ni líneas vacías | **0**. El archivo es un documento HOCON vacío. No pude repetir la prueba con pyhocon que informa el generador: `pyhocon` no está instalado en este entorno y no lo instalé |
+| F5 | Claves compartidas activas | **Ninguna**. Ninguna línea sin `#`, ningún `= true` ni `= false` fuera de comentarios. `reusePin` solo aparece como «NO SE ESCRIBE», con el valor vigente esperado `true` como dato (`BLK:48-73`) |
+| F6 | Entradas VERIFICAR | **13**: `identifyingAttributesFile`, `identityMatcher`, `reusePin`, `domainDictionaryFile`, `nearNeighborBlockSize`, `pinningVleRange`, `groupSSR`, `pinnedReferenceDir`, `curatedDir`, HBase, `clusterSplitter`, `INPUT_REF_DIR` y `*-common-application.conf`. Es la lista completa que pide `SKP:40`. Las citas al motor son las ya comprobadas en §3.2 V10 y §6 |
+| F7 | Marcadores (HF-125) | Cumplen. Los `[C]` de `BLK:28`, `:37` y `:63` son decisiones con cita, copiadas literal del insumo: lista que no se redefine, FQCN con PA-002 y valor vigente esperado con PA-002 y HF-85. El comportamiento leído en código va `[P]` (`BLK:102`, `:135`). Lo que se confirma en el fork va `[PM]` con RG-004 o RG-017. BDIIREGI va `[PM]` (`BLK:127-130`) |
+| F8 | ART-051 y ART-052 | No existen en `EXP/propuestas/pinning/`, como corresponde en modo Colombia (`SKP` «Modo Colombia», HF-58) |
+| F9 | Concordancia con el insumo | Cumple. Todos los estados, fuentes y pendientes del bloque son copia literal de ART-050 v1.1.0. Lo confirma F1, porque el bloque es reproducible desde ese insumo |
+| F10 | PA-017 (`curatedDir` compartido) | **El hueco está declarado; la decisión no está citada.** La entrada `VERIFICAR oxygen.stage.curation.paths.curatedDir = contiene la salida curada de la ingesta (PinningIOUtils.scala:27, curatedDir/*/*)` (`BLK:82-84`) es correcta con un `curatedDir` compartido, y el encabezado (`BLK:13`) ya describe la aplicación compartida. El pendiente `[PM] (RG-004)` de `BLK:110-113`, copiado de `INS:161`, sigue citando la ruta propia de spec §14 (`s3://colombia-data/sisben/curation/curated/`) y no cita PA-017. Ver AUD-P-14 |
+
+### 7.2 Dictamen de ART-053
+
+**APROBADO, sin P0 ni P1.** Se cumple todo lo de F1 a F10.
+
+El bloque declara el hueco de `curatedDir`: lo deja `[PM]` (RG-004), con una entrada VERIFICAR que es válida con el `curatedDir` compartido. No afirma como confirmada la ruta propia de spec §14, ni pide cambiar una clave compartida: el encabezado (`BLK:17-18`) dice que eso sería un bloqueo que se reporta.
+
+Lo que falta es citar PA-017 y quitar la ruta de §14 como referencia (AUD-P-14). La corrección es en ART-050, porque el bloque copia literal del insumo (HF-81). Es un P2: va a la próxima versión de ART-050 y, con ella, a la regeneración de ART-053. Solo cambian comentarios, así que el documento HOCON sigue vacío.
+
+### 7.3 ART-034 v1.1.1 → v1.1.2 (§3d-bis por AUD-C-20)
+
+**Cambios.** Reconstruí la v1.1.1 a partir de la v1.1.2 y da exactamente `4d1cac10…`, así que la lista está completa:
+- `CON:6`: versión;
+- `CON:9`: fila nueva del registro de cambios;
+- `CON:58`: la casilla de la ruta de entrada a Pinning pasa de «`s3://colombia-data/sisben/curation/curated/` … `[C]` (spec §14); que el job compartido la incluya en su `curatedDir` es `[PM]`» a «`[PM]` ruta del `curatedDir` compartido de Colombia … PA-017 (decisión humana, BIT-0187) … la ruta propia de spec §14 queda como dato de la spec … (AUD-C-20)».
+
+La casilla sigue sin marcar (`[ ]`), igual que antes.
+
+| Condición (`R03` §3d-bis) | Dictamen | Evidencia |
+|---|---|---|
+| **(a)** Ningún valor desplegable cambia | **Cumple** | ART-034 no alimenta a ningún generador de Curation. El bloque generado con la v1.1.1 (`SCR/con111/bloque.conf`) y con la v1.1.2 es idéntico byte a byte (F1). `verificar-claves` y `verificar-insumo-pinning` dan OK con las dos. §1-§4 no cambian |
+| **(b)** Solo cambian citas o metadatos | **Cumple** | La versión y el registro de cambios son metadatos. La casilla de §5 es una lista de comprobación: cambian su cita (spec §14 → PA-017/BIT-0187) y su marcador, que se analiza en (c) |
+| **(c)** Ningún marcador de un hecho cambia | **Cumple, por la excepción de HF-83, como dice el analista** | El `[C]` anterior solo calificaba la evidencia citada (spec §14) de un dato de ruta. El contrato no tomaba ninguna decisión sobre esa ruta, y de ella no depende ningún valor ni ninguna clave de §1. El `[PM]` nuevo copia un estado que el expediente ya aprobó para este hecho, y lo hace en dos lugares: (1) PA-017, decisión humana registrada (BIT-0187), con la consecuencia aprobada en APR-021 («SISBEN entra al Stock compartido de Colombia (PA-017, decisión humana)») y APR-022 (c4); (2) **APR-020, condición 4**, que fija de forma literal esta corrección: «AUD-C-20 (ruta de entrada a Pinning [C] → [PM], por PA-017) va en la v1.1.2». La decisión (curatedDir compartido) conserva su carácter de decisión humana. **Condición:** la justificación de la re-aprobación debe nombrar APR-020 (condición 4) y PA-017/BIT-0187, y decir que ninguna decisión del contrato cambia de marcador |
+| **(d)** No se ganan ni se pierden dependencias de preguntas abiertas ni de riesgos | **Cumple** | PA-017 está `resuelta`: citarla no crea una dependencia de una pregunta abierta. No aparece ningún riesgo nuevo, porque la casilla no cita ningún RG; ver AUD-P-16. La aclaración pendiente del dueño de la spec sobre §14 ya es una condición de APR-020; no es una pregunta nueva del insumo |
+
+**Dictamen: §3d-bis procede; no corresponde §3c.** Las condiciones de registro son las de siempre:
+- marcador literal «revisión no sustantiva (§3d-bis)»;
+- (a)-(d) en la justificación;
+- riesgo `alto`, el mismo que APR-015 y APR-020;
+- lo decide el aprobador de la etapa;
+- evento `correccion` que cite APR-020 y AUD-C-20.
+
+### 7.4 ¿`INS:161` y `INS:174` bloquean la aprobación de ART-053?
+
+**No bloquean. Basta con anotarlo para la próxima versión de ART-050**, con la condición de que ART-053 se regenere en ese momento.
+
+| Línea | Qué dice | ¿Pasa al bloque? | Efecto | Decisión |
+|---|---|---|---|---|
+| `INS:161` | Pendiente de `curatedDir`: «[PM] que el job compartido lea los curados de SISBEN (s3://colombia-data/sisben/curation/curated/, spec §14; …) (RG-004)» | Sí, literal, en `BLK:110-113` | El marcador es correcto (`[PM]`, RG-004) y el hueco está declarado. La ruta citada no está confirmada con PA-017: el dueño de la spec debe aclarar si es un prefijo dentro del compartido o de otro ambiente (AUD-C-20, APR-020 condición 4). No cambia ningún valor ni ninguna clave, y la entrada VERIFICAR de `BLK:82-84` es correcta | P2, AUD-P-14: próxima versión de ART-050 y regeneración de ART-053 |
+| `INS:174` | `ruta_pinned` `s3://colombia-data/sisben/pinning/pinned/` con «[C] ruta (spec §14) · [PM] que el job compartido la escriba» | No: `artefactos_salida_hacia_synthesis` no se copia al bloque | No afecta a ART-053. Afecta a la frontera con Synthesis, que ya trata `pinnedDir` como salida del job compartido, `[PM]` (`EXP/insumos/yaml-skill-synthesis.yaml:188`) | P2, AUD-P-15: próxima versión de ART-050 |
+
+Es la misma clasificación que dio Curation a AUD-C-20: P2, porque no cambia ningún valor desplegable.
+
+### 7.5 Hallazgos
+
+#### AUD-P-14 · P2 · Insumo (ART-050), con efecto en ART-053 · El pendiente de `curatedDir` cita la ruta propia de spec §14 y no cita PA-017
+
+- **Evidencia:**
+  - `INS:161` y `BLK:110-113`: «… lea los curados de SISBEN (s3://colombia-data/sisben/curation/curated/, spec §14; …)».
+  - PA-017 (BIT-0187): `curatedDir` es compartido.
+  - Curation tiene el mismo hallazgo (`auditorias/curation.md:522`, `:529`, AUD-C-20), y ART-034 ya lo corrigió (`CON:58`).
+- **Corrección:**
+  - En la próxima versión de ART-050, `INS:161` debe decir: «[PM] que el `curatedDir` compartido de Colombia (PA-017, BIT-0187) contenga la salida curada de SISBEN; la ruta de spec §14 queda sin confirmar hasta que el dueño de la spec la aclare (AUD-C-20) (RG-004)».
+  - Después, regenerar ART-053. Solo cambian comentarios, así que es una re-aprobación del artefacto con la misma evidencia de F1-F9.
+  - Para ART-050 aplica §3d-bis: el marcador sigue `[PM]` y la alineación con PA-017 y APR-020 queda dentro de HF-83.
+
+#### AUD-P-15 · P2 · Insumo (ART-050) · `ruta_pinned` marcada `[C]` sobre una ruta propia de spec §14
+
+- **Evidencia:**
+  - `INS:174-176`: «[C] ruta (spec §14)».
+  - Con PA-002, SISBEN se pinea en el job compartido, que escribe su propia salida; `yaml-skill-synthesis.yaml:188` la trata como `[PM]`.
+  - La duda sobre §14 es la misma de AUD-C-20.
+- **Corrección:** en la próxima versión de ART-050, dejarla en «[PM] salida del job compartido (PA-002); ruta de spec §14 sin confirmar (AUD-C-20) (RG-004)». Hacerlo junto con AUD-P-11 y AUD-P-14.
+
+#### AUD-P-16 · P2 · Insumo (ART-034) · El `[PM]` de la casilla de `CON:58` no lleva RG, y `CON:66` todavía dice «`curatedDir` de SISBEN»
+
+- **Evidencia:**
+  - HF-125 pide «[PM] (RG-nnn)» para lo que se confirma en el fork (`CHANGELOG.md:39-44`). `CON:58` dice solo «que se confirma en el fork».
+  - `CON:66` (§6 #1): «que el job compartido lea `curatedDir` de SISBEN».
+- **Corrección:** en la próxima versión de ART-034, citar RG-004 en `CON:58` y escribir «el `curatedDir` compartido (PA-017)» en `CON:66`.
+  - RG-004 ya lo cita el contrato (`CON:44`, `:48`, `:70`) y la aprobación APR-015, así que no se gana ninguna dependencia: puede ir por §3d-bis.
+  - No bloquea la re-aprobación de la v1.1.2.
+
+### 7.6 Resumen
+
+| Objeto | Dictamen | P0 / P1 | P2 |
+|---|---|---|---|
+| ART-053 | **APROBADO** | — | AUD-P-14, que se corrige desde ART-050 |
+| ART-034 v1.1.2 | **§3d-bis procede**: (a)-(d) se cumplen y (c) por HF-83 (APR-020 condición 4 y PA-017). No corresponde §3c | — | AUD-P-16 (próxima versión) |
+| ART-050 v1.1.0 (aprobado) | Sin cambios en esta fase | — | Para la próxima versión, todos sin bloquear: AUD-P-11, AUD-P-14 y AUD-P-15 |
+
+RG-002, RG-003, RG-004, RG-015 y RG-017 siguen abiertos, con las condiciones de APR-023. RG-004 y RG-017 bloquean la integración al fork y la certificación de Pinning, no la aprobación de ART-053.
+
+**Trazabilidad.**
+- **Comandos:** F1-F5, y la reconstrucción de ART-034 v1.1.1 en `SCR/con111/` (da exactamente `4d1cac10…`). Las salidas de esta fase están en `SCR/f2/` y `SCR/con111/`.
+- **Archivos leídos:** `BLK`, INS v1.1.0, CON v1.1.2, `estado-ingesta.json` (PA-017, APR-020, APR-021, APR-022, APR-023, etapas, ART-034, ART-050, ART-053), `auditorias/curation.md` §9.4-§9.6 y `yaml-skill-synthesis.yaml:188`.
+- **Lo que no hice:** no usé git, mvn, java ni PowerShell. No instalé pyhocon. No corregí nada ni escribí fuera de este informe y de `SCR`.
