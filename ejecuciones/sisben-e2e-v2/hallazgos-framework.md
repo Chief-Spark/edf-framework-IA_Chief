@@ -37,8 +37,9 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-112 (INT-027 D-1) | acceptance | P2. En los bloques `cada` y `por_cada`, `--audit` solo revisa el primer elemento de cada lista (el docstring dice «todas las ramas»): un hueco en otro elemento no aparece en la auditoría | `render_templates.py:240, 259, 292` | pendiente | pendiente |
 | HF-113 (AUD-A-14) | acceptance | P2. La plantilla de la prueba cita `SparkAcceptor.scala:190-198`; el rechazo automático está en `:193-200` | plantilla `AcceptanceExpressionsSpec.scala.tpl` | pendiente | pendiente |
 | HF-114 (AUD-A-15) | acceptance | P2. Nadie comprueba que el `lineage.fileName` de cada evento cumpla el `filePattern` (`SparkAcceptor.scala:596`), y `render_templates.py` genera aunque un directorio del fixture no encuentre configuración | `render_templates.py`; `simular_decision.py` | pendiente | pendiente |
-| HF-115 (INT-030 #1) | analisis | P2. La plantilla del contrato Curation → Pinning titula la columna «¿Puede ser `null`?», contra steering 11 §4 («¿Puede faltar? (nunca `null`)») | `contrato-curation-pinning.md.tpl:17` | pendiente | pendiente |
-| HF-116 (INT-030 #2) | curation | P2. El generador exige un CSV sintético por cada catálogo declarado, también para los que solo usa Validation | `edf-curation/scripts/render_templates.py:988-990` | pendiente | pendiente |
+| HF-115 (INT-030 #1) | analisis | P2. La plantilla del contrato Curation → Pinning titula la columna «¿Puede ser `null`?», contra steering 11 §4 («¿Puede faltar? (nunca `null`)») | `contrato-curation-pinning.md.tpl:16` (AUD-C-10: tampoco trae la casilla de `omitir_si_nulas`) | pendiente | pendiente |
+| HF-116 (INT-030 #2) | curation | P2. El generador exige un CSV sintético por cada catálogo declarado, también para los que solo usa Validation | `edf-curation/scripts/render_templates.py:988-990, 1034-1040` (AUD-C-11) | pendiente | pendiente |
+| HF-117 (AUD-C-06) | curation | P2. El esquema no declara `homologacion_tipo_documento.descripciones`, que el generador ya soporta: el CSV de la tabla de homologación sale con la columna `descripcion` vacía | `edf-curation/scripts/render_templates.py:945-948`; esquema de Curation | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

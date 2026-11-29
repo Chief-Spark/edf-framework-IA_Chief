@@ -1,0 +1,171 @@
+# Auditoría de la etapa Curation — SISBEN, corrida v2 (fase 1: los insumos)
+
+| Campo | Valor |
+|---|---|
+| Versión | 1.0.0 |
+| Fecha | 2026-11-29 |
+| Estado | Dictamen del auditor independiente. No aprueba: la aprobación la registra el Orquestador |
+| Auditor | Auditor independiente de la etapa Curation (agente). No participó en INT-030 ni vio el trabajo del analista; revisó desde cero |
+| Framework | EDF/Oxygen 1.9.21 (`VERSION`) |
+| Objeto | ART-030 `EXP/insumos/source-spec-curation.yaml` v1.0.0, sha256 `beff7ae37362a0906f5f9684fbed7505d4ed97eff670651ef88062de0d6aad6f` (recalculado: coincide), con su fixture `EXP/insumos/fixture-curation/` (`accepted-events.input.yaml` sha256 `37c21247…`, `lookups/LEEME.md`). ART-034 `EXP/insumos/contrato-curation-pinning.md` v1.0.0, sha256 `4dcdaefa7f6ff491726c350b5bd05e0c6b483b17d56707e744e685b46410da38` (recalculado: coincide) |
+| Fuentes | `EXP/fuentes/spec-sisben.md` 1.0.3 (§1, §2, §3, §9.4, §10.1-§10.4, §11, §14); `EXP/fuentes/hu-sisben.md` 1.0.3 (R-05, R-09, R-17, R-18, R-23, R-24, §5.3, §5.4); insumos aprobados `source-spec-validation.yaml` v1.2.0 (sha256 `541b1a70…`) y `source-spec-acceptance.yaml` v1.1.0 (sha256 `cdba97f1…`); `EXP/estado-ingesta.json` (PA-001..PA-003, PA-008/SUP-APR-04, PA-013, RG-015, APR-012); `decisiones-externas/` (`propuesta-correccion-spec-11.md` §6, `brief-herencia-pin.md` §6); `.kiro/skills/edf-curation/` (SKILL, references, esquema, plantillas, scripts, checklist); steering `11`; `.kiro/skills/edf-pinning/references/comportamiento-colombia-matcher.md`; `.kiro/skills/edf-analisis/references/fuentes/pinning-muric.md` §3.1; `Motor-Oxigen/` (oxygen-curation, oxygen-pinning, oxygen-acceptance, oxygen-validation; solo lectura) |
+
+Rutas relativas a `ejecuciones/sisben-e2e-v2/` salvo que empiecen por `.kiro/`, `tools/` o `Motor-Oxigen/`. Abreviaturas: `EXP` = `expedientes/sisben`; `INS` = `EXP/insumos/source-spec-curation.yaml`; `FIX` = `EXP/insumos/fixture-curation/accepted-events.input.yaml`; `CON` = `EXP/insumos/contrato-curation-pinning.md`; `SPEC` = `EXP/fuentes/spec-sisben.md`; `HU` = `EXP/fuentes/hu-sisben.md`; `SKC` = `.kiro/skills/edf-curation`; `MAT` = `.kiro/skills/edf-pinning/references/comportamiento-colombia-matcher.md`; `ST11` = `.kiro/steering/11-contrato-curation-pinning.md`; `CUR` = `Motor-Oxigen/oxygen-curation/src/main/scala/com/experian/edf/oxygen/curation/engines`; `PIN` = `Motor-Oxigen/oxygen-pinning/src/main/scala/com/experian/edf/oxygen/pinning`. Scratchpad del auditor (`SCR`): `/tmp/claude-0/-home-user-edf-framework-IA-Chief/17fd989e-8dfc-5ea8-ad37-44be188bb6cf/scratchpad/v2-aud-cur/`.
+
+Escala de severidad (la de `auditorias/analisis.md`, `validation.md` y `acceptance.md`): **P0** = resultado incorrecto que nadie detectaría o guardrail roto; **P1** = una regla de la HU o la spec no queda implementada, o una regla del framework se incumple; hay que corregirlo antes de aprobar; **P2** = mejora o corrección menor que no cambia ningún valor desplegable. Los IDs `AUD-C-nn` son **locales** a este informe.
+
+## 1. Alcance
+
+| Incluido | Excluido |
+|---|---|
+| ART-030 completo (cabecera, D-C01, `archivo`, `parametros`, homologación, reglas de documento, catálogos, los 33 `campos_curados`, `extension_subscriber_relation`, fixture y lookups) | Los artefactos de la propuesta ART-031..033 y ART-040: `ausente` en `EXP/estado-ingesta.json` (etapa `curation_flow`) |
+| ART-034 completo, con cada cita al motor y a las decisiones | Compilar o ejecutar Scala, Spark, Maven o Java (prohibido por la tarea y por `SKC/SKILL.md:82-88`); el fork, el `inner` real y la lista real `identifying-attributes-new.json` |
+| La generación local del insumo con la skill (`--solo-verificar`, generación completa, `hocon_check.py`, suite, `verificar-claves.py`, `auditar-skills.py`) en `SCR/gen/`, solo como prueba | El código de `ColombiaIdentityMatcher` (no está en `Motor-Oxigen/`; RG-004) |
+| HF-115 y HF-116 de `hallazgos-framework.md:40-41` | Las decisiones humanas PA-001..PA-003: se toman como dadas |
+
+La etapa `curation_flow` está `no_iniciada`, con `transicion_habilitada: false`, y APR-012 (condición 8) la deja bloqueada hasta aprobar el insumo de Curation. El Paso 0 de la skill (`SKC/SKILL.md:20-27`) no deja generar la propuesta todavía: mi generación en `SCR/gen/` es solo de prueba.
+
+## 2. Dictamen por insumo
+
+| Insumo | Dictamen | Motivo |
+|---|---|---|
+| **ART-030** `source-spec-curation.yaml` v1.0.0 | **APROBADO** | No tiene P0 ni P1. Valida contra el esquema, genera los 12 artefactos de forma reproducible y su salida esperada cumple los 8 escenarios de HU §5.3. Los 33 campos curados siguen spec §10.1 en nombre, orden, tipo y transformación. `omitir_si_nulas` cubre todas las claves de identidad que SISBEN publica y el matcher lee (condición 3 de PA-008), y las demás claves de §10.1 siguen saliendo con `null`. Los P2 (AUD-C-02, -03, -04, -05, -06) se pueden llevar a la v1.0.1 sin cambiar ningún valor desplegable |
+| **ART-034** `contrato-curation-pinning.md` v1.0.0 | **AJUSTES** | Tiene un P1 (AUD-C-01): marca `[C]` la omisión de las claves nulas, que se apoya en SUP-APR-04 (aprobador simulado) y en `MAT` §5 `[P]`. `MAT:15-18` lo prohíbe de forma explícita («Nunca `[C]`»), y ART-030 la marca `[P]` (`INS:99`). La corrección solo cambia marcadores. Lo demás cumple: las tres filas siguen steering `11` §4, las citas al motor son correctas y no hay valores reales |
+
+## 3. Verificaciones
+
+### 3.1 Ejecuciones
+
+| # | Verificación | Resultado |
+|---|---|---|
+| V1 | Sumas sha256 de ART-030 y ART-034 | Coinciden con `beff7ae3…` y `4dcdaefa…` |
+| V2 | `render_templates.py --spec INS --solo-verificar` | `source-spec OK (33 campos curados, 1 con concatenacion; 12 plantillas y 13 eventos esperados calculados)`, rc 0 |
+| V3 | `render_templates.py --spec INS --out SCR/gen` | `OK: 12 artefactos … (compilación no_certificada)`, rc 0. Una segunda generación en `SCR/gen2` es idéntica (`diff -r` vacío) |
+| V4 | `hocon_check.py SCR/gen/fragmentos/*.conf` | `OK` en los 2 fragmentos |
+| V5 | `python3 tools/verificar-claves.py --dir EXP/insumos` | `Claves publicadas por Curation: 34 · citas revisadas: 3 · RESULTADO: claves coherentes`, rc 0 |
+| V6 | Suite de la skill (`pytest SKC/scripts/tests -q -p no:cacheprovider`) | `141 passed, 2 skipped` |
+| V7 | `python3 tools/auditar-skills.py --skill edf-curation` | `silencios sin marca: 0 · referencias obsoletas: 0 · AUDITORIA OK` |
+| V8 | `MANIFEST.json` | `zona_horaria_fechas: {America/Bogota, requisito}`, `advertencias: []`, 8 `supuestos_resueltos`. Quedan abiertos `C-CUR-05`, `C-CUR-07`, `CUR-PT01` y `CUR-PT02` (todos de la skill y con ID en `SKC/references/decisiones-y-abiertos.md`). Es correcto que `C-CUR-05` siga abierto: su parte de omisión depende de SUP-APR-04, que es simulado |
+| V9 | Script propio `SCR/scripts/check_hu53.py` sobre `SCR/gen/expected/curated-events.json` (épocas calculadas con `zoneinfo`, sin usar el generador) | 76 de 77 comprobaciones pasan. La que falla es un error de mi script, no del insumo: evaluaba `segundoNombre` de evt-0003 como booleano, y su valor es `null`, que es lo esperado |
+
+### 3.2 HU §5.3 y spec §10 frente a la salida esperada
+
+| Escenario (HU §5.3 / spec) | Esperado | Obtenido | |
+|---|---|---|---|
+| Estandarización de nombres (`HU:251-253`) | `GARCIA LOPEZ`, `JOSE` | evt-0002: `GARCIA LOPEZ`, `JOSE` | Cumple |
+| Nombre completo con `Ñ` (`HU:255-257`) | `ANA PEÑA RUIZ` | evt-0003: `ANA PEÑA RUIZ`; `segundoNombre` vacío → `null` sin advertencia | Cumple |
+| Homologación (`HU:259-261`) | `standardizedIdType = 1`, `tipoDocumentoSisben = "3"` | evt-0001: `1` y `"3"` | Cumple |
+| Número de documento (`HU:263-265`) | `"1000000101"` y original `" 0001000000101"` | evt-0001: `"1000000101"` y `" 0001000000101"`, con el espacio inicial | Cumple: el original no se recorta (`SKC/SKILL.md:53`) |
+| Fechas a epoch (`HU:267-269`) | `1768021200000` | evt-0001: `1768021200000`. Calculado aparte: 2026-01-10 00:00 America/Bogota = `1768021200000` | Cumple |
+| Fecha de corte y tipo (`HU:271-273`) | `1769835600000`, `REGULAR` | `1769835600000`, `REGULAR`. Calculado aparte: 2026-01-31 00:00 Bogotá = `1769835600000` | Cumple |
+| Nombre que queda vacío (`HU:275-277`) | `primerApellido` nulo y `primerApellido:NO_NORMALIZABLE` | evt-0004: la clave está presente con `null`, hay advertencia y el registro sigue | Cumple |
+| Severidad 3 (`HU:279-283`) | `idMarca` nulo y `idMarca:FORMATO_INVALIDO`; `RUIZ`; todas las claves de §10.1 | evt-0005: las 34 claves, `idMarca: null` con advertencia, `segundoApellido: "RUIZ"` | Cumple |
+| R-05 (`HU:61`), formato ISO | El mismo epoch que con `dd/MM/yyyy` | evt-0010 = evt-0001 en las tres fechas | Cumple |
+| Fecha vacía o inválida (`SPEC:267-268`) | Nulo; con advertencia si es inválida | evt-0011: `fechaDigitacion` nula sin advertencia; `fechaActualizacionPersona` nula con `FORMATO_INVALIDO` | Cumple |
+| Identificadores como texto (`HU:65`, R-09) | Texto, conserva los ceros | evt-0013: `idHogar` de 20 dígitos y `idFichaOrigen` `"0000000001"` como texto | Cumple |
+| Estado y marca como dato (R-26) | `10` y `10` | evt-0012: `idEstado 10`, `idMarca 10` | Cumple |
+| Homologación PPT y pasaporte (`SPEC:210, 213`) | `11`; `5` y número en mayúsculas | evt-0008: `11`; evt-0009: `5`, `PA1000109`, original `pa1000109` | Cumple |
+| Orden y tipos de §10.1 (`SPEC:246-281`) | 34 claves en el orden de la tabla | Los 13 eventos tienen las claves en ese orden. Los tipos `entero`/`largo`/`texto` coinciden con la columna «Tipo de salida» | Cumple |
+
+### 3.3 Puntos pedidos en particular
+
+**PA-008, condición 3: `omitir_si_nulas` cubre cada clave de identidad que SISBEN publica y el matcher lee.** Se cumple.
+
+- `INS:99` declara las tres claves `standardizedIdType`, `standardizedIdNumber` y `standardizedIdName`. Coincide con el valor por defecto del esquema (`SKC/assets/schema/source-spec.schema.yaml:124-127`) y con steering `11` §3 (`ST11:64`).
+- La lista que lee el matcher de Colombia (`pinning-muric.md` §3.1; `ST11:43`) trae además teléfonos y direcciones estandarizados, `pinningKeySSR` y banderas de fuente. SISBEN no publica ninguna de esas claves: ningún `campos_curados[].destino` de `INS:168-201` las nombra.
+- `currentPartyType`, `currentPartyIdNumber` y `subscriberBlockReason` pueden salir con `null`, pero no están en esa lista.
+- Lo que no se puede ver desde el repositorio es el contenido real de la lista en el fork. CON lo deja `[PM]` (`CON:64`). Ver AUD-C-07.
+
+**Las demás claves de §10.1 siguen saliendo con `null`.** Se cumple. En `SCR/gen/expected/curated-events.json` están presentes con `null`:
+
+- `segundoNombre` (evt-0003) y `primerApellido` (evt-0004);
+- `idMarca` (evt-0005);
+- las cuatro partes del nombre (evt-0006);
+- `tipoDocumento` y `currentPartyType` (evt-0007);
+- las dos fechas de evt-0011;
+- `subscriberBlockReason` (en todos los eventos).
+
+`resumen.json["claves_omitidas_por_nulas"]` solo lista `standardizedIdName` (evt-0006) y `standardizedIdType` (evt-0007), y `claves_omitidas_por_severidad` está vacío. Cumple `niveles_no_almacenar: []` y `niveles_anular: []` (`INS:96-97`; `SPEC:311`). El código generado aplica la omisión solo a las tres claves de identidad (`SISBENCurationSpec.OmitirSiNulas`; `SISBENCuratedEvent.scala:80-82`).
+
+**`subscriberRelation`.** Se cumple. El formato es `<standardizedIdType>_<standardizedIdNumber>` (`SPEC:285`; `INS:205-209`): `1_1000000101` y `5_PA1000109`. En evt-0007 falta el tipo, así que se conserva el valor del evento aceptado (`1000000107`) y se advierte `subscriberRelation:COMPONENTE_FALTANTE`. Nunca sale vacío (`ST11:67`). La prueba generada cubre el gancho (`SISBENCurationProcessorSpec.scala:91-104`).
+
+**Homologación de la tabla 202 con el tipo 7 pendiente (HF-86).** Se cumple.
+
+- `INS:141-150` reproduce `SPEC:203-213`: 1→10, 2→7, 3→1, 4→4, 5→8, 6→5, 7 pendiente, 8→9, PPT→11. Coincide con `SKC/assets/checklist-entrega.md:42-43`.
+- La tabla embebida no tiene el `7` (`SISBENCurationSpec.scala:74-76`).
+- El CSV sintético trae `7;;`, como permite HF-38.
+- evt-0007 da `tipoDocumento: null` con `HOMOLOGACION_PENDIENTE` y no publica `standardizedIdType`.
+- CON §4 (`CON:47-49`) describe el PIN nuevo duplicado `[P]` con su cita (`MAT` §4, punto 3) y explica por qué no debería llegar: Validation rechaza el tipo 7 con `SISBEN_ERR_023`.
+
+Observaciones menores: AUD-C-05 (el fixture no prueba los tipos 4, 5 y 8) y AUD-C-06 (el CSV no trae `descripcion`).
+
+**Fechas en America/Bogota, `Ñ` y original sin recorte.** Se cumplen.
+
+- `zona_horaria_fechas` y `zona_asofdate_etapa_anterior` valen `America/Bogota`, con origen `requisito` (`INS:91-93`; R-23). El manifest no tiene advertencias.
+- `conservar_enie: true` (`INS:95`; spec §10.2 paso 2). La referencia protege la `Ñ` antes de quitar las marcas diacríticas (`SKC/scripts/curation_reference.py:119-132`).
+- `original` publica el valor sin recortar (`curation_reference.py:111-116`). Lo comprueban evt-0001 y evt-0009.
+
+**`filePattern`: el de spec §2 es correcto para Curation, y es mejor que el ampliado.** El ampliado es el de Validation D-05 y Acceptance D-A01, que hace opcional la marca de tiempo.
+
+- El motor busca el processor dos veces:
+  - por dataset, con `removeExtension(processInstruction.location)` (`CUR/SparkCurator.scala:188`);
+  - por evento, con `lineage.fileName` (`CUR/SparkCurator.scala:275`).
+- Acceptance escribe el aceptado en `ACCEPTED_DIRECTORY/<getName(location)>` (`Motor-Oxigen/oxygen-acceptance/.../SparkDatasetAcceptor.scala:179, 193`). La ruta validada es `<fileName>.<fileId>` (`Motor-Oxigen/oxygen-validation/.../SparkValidator.scala:244-246`; `SKC/references/dsl-config-reference.md:33-36`).
+- `removeExtension` quita entonces el `.<datasetId>`, no el `.txt`, y la clave termina en `…-0500.txt`. Con un `datasetId` sintético (`SCR/scripts/fp.py`), el patrón `INS:79` acepta la clave de `:188` y el `lineage.fileName`, con `-0500` o `+0100` y con `txt` o `TXT`. Rechaza `SISBEN_EXPERIAN_202601.txt`.
+- Un archivo sin marca de tiempo nunca llega a `accepted/`: Validation lo rechaza por RA-01 (`SPEC:52`) y su marcador va a `rejected/files/` (condición 2 de APR-006). Ampliar el patrón no aporta nada a Curation y lo expondría a PA-013.
+- Solo hay que precisar la redacción del comentario `INS:34-36`, que dice «la ruta del aceptado sin extensión». Ver AUD-C-03.
+
+**Citas al motor en ART-034.** Son todas correctas.
+
+| Cita | Contenido verificado |
+|---|---|
+| `PIN/util/PinningIOUtils.scala:23-30` (`CON:31, 72`) | `readCuratedEvents`: `INPUT_REF_DIR` si está definido y no vacío; si no, `curatedDir/*/*` |
+| `PIN/util/IdentityMatcher.scala:46-49` (`CON:32`) | El comentario «If a curatedEvent does not contain the identifyingAttributes, then the value would be ""» |
+| `PIN/util/IdentityMatcher.scala:53-55` (`CON:29`) | `doesMatch` de la clase base: mismo `subscriberRelation` y `subscriber` ⇒ `(true, 0.0)` |
+| `PIN/extension/ISIdentityMatcher.scala:46-54` (`CON:43`) | `attributes.get(...).get.toString` en los ocho atributos |
+| Ausencia de `EventPinner.scala` (`CON:72`) | Correcto (`ST11:31`, HF-61) |
+| Citas de ART-030 a `SparkCurator.scala:275` y `:188` (`INS:34-35`) | Correctas |
+
+La única observación es de marcador y no de cita: AUD-C-08.
+
+**Sin PII ni valores copiados del ejemplo SISBEN de la skill.** Se cumple. Comparé con un script (`SCR/scripts/copias.py`) cada cadena del fixture contra:
+
+- `SKC/assets/examples/sisben/fixture/accepted-events.input.yaml` y `source-spec.sisben.yaml`;
+- `SKC/references/especificacion-sisben.md`;
+- el ejemplo de `ST11` §5.
+
+Con el ejemplo de la skill solo comparte los ID `evt-000n` (formato) y los códigos `SISBEN_INC_*` (vienen de spec §8). Con `ST11` §5 solo comparte los códigos DIVIPOLA `05`/`05001`/`ANTIOQUIA`/`MEDELLIN`, que son reales y públicos (`SPEC:13`). Los demás valores salen del Anexo A de la spec y de los ejemplos de HU §5.3, que son sintéticos. `lookups/LEEME.md` marca la carpeta como sintética (AC-30), y ni ART-030 ni ART-034 traen valores reales, rutas personales ni credenciales.
+
+**Contrato de entrada y coherencia con Validation y Acceptance.**
+
+- `campos_entrada` (`INS:101-104`) es igual, nombre por nombre y en orden, a `campos[].nombre` de Validation v1.2.0.
+- `codigos_error` coincide con Validation para los 22 códigos por campo. Los tres de `reglas_entre_campos` (`ERR_023`, `ERR_028`, `ERR_029`) son de severidad 1, no llegan a Curation y no tienen efecto con `niveles_* = []`.
+- El fixture solo trae errores de severidad 3 (`FIX:53-55, 85-86`), lo que es coherente con la regla de Acceptance v1.1.0.
+- La entrada 202 del fragmento de lookups es equivalente a la de Validation (archivo, `;` y `cod_sisben`). Solo cambia `fileFormat = "csv"`, que el insumo ya deja `[PM]` por HF-54 (`INS:31-33`).
+
+## 4. Hallazgos
+
+| ID | Clasificación | Sev. | Hallazgo | Evidencia | Corrección |
+|---|---|---|---|---|---|
+| AUD-C-01 | insumo (ART-034) | **P1** | La omisión de las claves de identidad nulas está marcada `[C]` en las filas de `standardizedIdType` y `standardizedIdName`, y la misma celda dice «`[P]` del aprobador simulado». Esa omisión es la desviación D-C01 de spec §10.1 y HU §5.3/§5.4. Se apoya en SUP-APR-04, que es simulado y `[P]` según `EXP/estado-ingesta.json:1137` y `BIT-0125`, y en el riesgo `MAT` §5 `[P]`. `MAT:15-18` dice que un hecho del insumo que se apoye en esa página «va `[PM]` […] Nunca `[C]`», y RG-015 sigue abierto (alto) hasta que confirmen los dueños reales. ART-030 la marca `[P]`: los dos insumos se contradicen | `CON:21`, `CON:23` (columna Estado); `INS:16`, `INS:99`; `EXP/estado-ingesta.json:1359-1364` | Cambiar las dos celdas a «`[C]` clave, tipo y normalización · `[P]` omisión (SUP-APR-04, simulado; D-C01; RG-015)». Citar `MAT` §5 como `[P]` y dejar `[PM]` que el fork conserve la omisión (ya está en `CON:65`). Publicar la v1.0.1 con su nuevo hash |
+| AUD-C-02 | insumo (ART-030, ART-034) y registro | P2 | El alcance de D-C01 está descrito de forma incompleta, en dos puntos: (1) D-C01 y RG-015 solo nombran `standardizedIdName`, aunque la omisión también aparta a `standardizedIdType` de la letra de spec §10.1 (`= tipoDocumento`, que es nulo con `HOMOLOGACION_PENDIENTE`) y de HU §5.4 («standardizedIdType nulo»); (2) la cabecera parafrasea §10.4.3 sin su condición, «por tener severidad 3». SUP-APR-04 sí cubre «todas las standardizedId*», así que no cambia ningún valor; pero el dueño de la spec debe ver las dos desviaciones al confirmar | `INS:16-21`; `SPEC:274, 276, 309`; `HU:283, 303-305`; `EXP/estado-ingesta.json:1360` | En `INS`, que D-C01 cite también `standardizedIdType` (evt-0007), HU §5.4 y §10.4.3 literal. El Orquestador amplía la descripción de RG-015 con un `correccion` |
+| AUD-C-03 | insumo (ART-030) | P2 | El comentario del `filePattern` dice que `:188` usa «la ruta del aceptado sin extensión». En realidad se quita el `.<datasetId>` y la clave conserva `.txt`: si se leyera literal, parecería que el patrón con `\.(txt\|TXT)` no puede coincidir. Además, el `.*` inicial acepta un nombre con prefijo y con marca de tiempo (p. ej. `QP_SISBEN_EXPERIAN_…-0500.txt`). Si QP compartiera el pipeline, PA-013 también tocaría a Curation, y el insumo no lo menciona. El valor del patrón es correcto (§3.3) | `INS:34-36`, `INS:79`; `CUR/SparkCurator.scala:188`; `SparkDatasetAcceptor.scala:193`; `EXP/estado-ingesta.json:1197` | Reescribir: «:188 compara la ruta del aceptado (`<fileName>.<datasetId>`) sin su última extensión, es decir, con `.txt`». Agregar una nota: «PA-013: el `.*` inicial también admitiría un nombre con prefijo y marca; se revisa con PA-013 al fusionar el inner». Opcional: agregar un ejemplo sintético con offset `+` |
+| AUD-C-04 | insumo (ART-030) y registro | P2 | ART-030 está registrado con riesgo `medio`, pero trae la desviación D-C01 (RG-015 alto) y la frontera de identidad con Pinning (N3, steering `11` §3; `analisis/plan-de-ruta.md:17`). ART-034 ya está en `alto`. Además, ninguno de los dos tiene `hash` en `estado-ingesta.json`, que es el precedente de AUD-A-13 y APR-011, condición 1 | `EXP/estado-ingesta.json:405-412, 444` | El Orquestador registra el `hash` de los dos insumos antes de aprobarlos y sube ART-030 a `alto`, o justifica por qué se queda en `medio` |
+| AUD-C-05 | insumo (fixture) | P2 | El fixture prueba la homologación de los tipos `3`, `6`, `7` y `PPT`, pero no la de `4`, `5` ni `8`, que son válidos (`SPEC:208-212`). La muestra de spec §15 usa `5` y `8`. La tabla embebida es correcta, pero ningún caso del `ProcessorSpec` la ejercita para esos tres códigos | `FIX:61-75`; `SCR/gen/expected/resumen.json` (`homologacion_tipo_documento`) | Agregar tres eventos sintéticos: `4`→`4`, `5`→`8` y `8`→`9` |
+| AUD-C-06 | insumo (ART-030) y framework | P2 | El CSV sintético de la 202 sale con la columna `descripcion` vacía (`1;10;`), mientras que Validation v1.2.0 registra la misma tabla con sus descripciones. El generador ya soporta `homologacion_tipo_documento.descripciones` (`render_templates.py:945-948`; el ejemplo de la skill lo usa en `source-spec.sisben.yaml:138`), pero el esquema no declara la clave y ningún reference la documenta. Por eso el analista no podía saber que existía | `SCR/gen/src/test/resources/sisben/lookups/202_SISBEN_PROCESS_ID_TYPE_HO.csv`; `SKC/assets/schema/source-spec.schema.yaml:136-156`; `EXP/insumos/source-spec-validation.yaml:184` | Insumo: agregar `descripciones` con los textos de spec §9.4. Framework: declarar `descripciones` en el esquema (objeto código → texto) y documentarla en `SKC/references/inventario-plantillas.md` |
+| AUD-C-07 | insumo (ART-034) | P2 | La casilla «`omitir_si_nulas` cubre las tres claves de identidad» (`CON:57`) no deja registrado lo que pide el residuo de `MAT:110-112`: que la ingesta no publica ninguna **otra** clave de la lista del matcher (teléfonos, direcciones, `pinningKeySSR`, banderas). Lo comprobé y se cumple (§3.3), pero el contrato no lo dice | `CON:57`; `MAT:108-112`; `ST11:43` | Completar la casilla: «SISBEN no publica otras claves de la lista (`ST11` §2.1, `pinning-muric.md` §3.1); el contenido real de la lista del fork es `[PM]` (§6 #1)» |
+| AUD-C-08 | insumo (ART-034) | P2 | La fila «Atributo ausente → el motor lo entrega como `""`» está marcada «`[C]` comentario del motor». Es el comentario de la clase base, pero la construcción de `TaggedIdentity`/`Identity` está en oxygen-core, que es `[A:oxygen-core]` en `ST11` §6 #2 | `CON:32`; `PIN/util/IdentityMatcher.scala:46-49`; `ST11:30, 125` | Marcarla «`[P]` (comentario de `IdentityMatcher.scala:46-49`; la construcción en oxygen-core es `[A:oxygen-core]`, `ST11` §6 #2)» |
+| AUD-C-09 | artefacto (análisis) | P2 | `mapeo-campos.md` D5 sigue con `[A:PA-008]` aunque PA-008 está resuelta (SUP-APR-04, BIT-0125). ART-030 y ART-034 lo citan como fuente (`INS:7`, `CON:8`) | `EXP/analisis/mapeo-campos.md:58, 76, 87` | `edf-analisis` actualiza D5 a «`[P]` SUP-APR-04 (D-C01): la clave se omite» y el Orquestador registra el cambio |
+| AUD-C-10 | framework | P2 | **HF-115 confirmado**, con una precisión de cita. La plantilla titula la columna «¿Puede ser `null`?» (`contrato-curation-pinning.md.tpl:16`, no `:17`, que es el separador), contra «¿Puede faltar? (nunca `null`, §3)» de `ST11:73`. Su lista de verificaciones (`:19-25`) tampoco incluye la comprobación de `omitir_si_nulas` que exige `MAT:110-112`; el analista la tuvo que agregar a mano (`CON:57`) | `.kiro/skills/edf-analisis/assets/templates/contrato-curation-pinning.md.tpl:16, 19-25`; `hallazgos-framework.md:40` | Corregir la cita de HF-115 a `:16`. En la plantilla: copiar literal el encabezado de `ST11` §4 y agregar las casillas «`omitir_si_nulas` cubre cada clave de la lista que publica la ingesta» y «ninguna otra clave de la lista sale con `null`» |
+| AUD-C-11 | framework | P2 | **HF-116 confirmado.** `preparar()` exige un CSV en `lookups_dir` para cada catálogo que no sea el de homologación, también para los `uso_curation: solo_validation` y `registrar_en_curation: false` que el esquema admite (`schema:176-177`). Después `generar()` los copia a `src/test/resources/<fuente>/lookups/` aunque Curation no los registre ni los consulte. El analista lo esquivó, con razón, declarando solo la 202 (`INS:158-165`). No afecta al resultado | `SKC/scripts/render_templates.py:987-990` y `:1034-1040`; `hallazgos-framework.md:41` | Ampliar la cita de HF-116 a `:1034-1040`. Exigir y copiar solo los CSV con `registrar_en_curation: true` o `uso_curation != solo_validation`, con una prueba |
+
+**Sin hallazgos de motor ni de spec nuevos.** Las tensiones con la spec (§10.1 «nulo si todos faltan» y HU §5.3/§5.4) ya están registradas como D-C01 y RG-015, y las resuelven los dueños reales.
+
+## 5. Conclusión
+
+- **ART-030: APROBADO.** Los P2 AUD-C-02, -03, -05 y -06 entran en una v1.0.1 cuando convenga. Ninguno cambia el HOCON, el mapeo ni los valores esperados, salvo los eventos que se agreguen al fixture.
+- **ART-034: AJUSTES.** Solo hay que corregir AUD-C-01, que es un cambio de marcadores, y conviene incluir AUD-C-07 y -08 en la misma versión.
+- **Antes de aprobar los dos:** el Orquestador registra los hashes y revisa el riesgo de ART-030 (AUD-C-04).
+- **Siguen vigentes, y la aprobación de Curation debe citarlos:** RG-015 (alto), RG-009 (Stock: retención de los deltas aceptados), RG-004 (verificación diferida del matcher), HF-54 (una sola entrada para la 202 en el inner) y PA-013.
+
+**Nota de procedimiento.** Durante la revisión ejecuté sin querer, una vez, `git status --porcelain` (solo lectura; descarté la salida). No volví a usar git y no escribí nada fuera de este informe y de `SCR`.

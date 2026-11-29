@@ -246,6 +246,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:53:31-05:00
 - **Pedido:** Auditar ART-030 y ART-034 contra HU/spec 1.0.3, insumos aprobados, edf-curation, steering 11 y Motor-Oxigen.
+- **Respuesta:** ART-030 APROBADO (sin P0/P1; omitir_si_nulas cubre las tres standardizedId* y SISBEN no publica otras claves de la lista del matcher; filePattern de spec §2 correcto para Curation); ART-034 AJUSTES por AUD-C-01 (P1: la omisión marcada [C] en vez de [P] con RG-015). P2: AUD-C-02 (D-C01/RG-015 sin standardizedIdType), -03 (comentario del filePattern), -04 (riesgo de ART-030 y hashes), -05 (tipos 4, 5 y 8 en el fixture), -06 (descripciones de la 202; framework), -07, -08 (ART-034), -09 (mapeo-campos D5 con [A:PA-008]); HF-115, HF-116 confirmados.
+- **Decisión:** RG-015 ampliado; HF-117; ajustes de ART-030 y ART-034 y de ART-002 (§3d) al analista.
+- **Bitácora:** —
+
+## INT-032 · Analista (edf-analisis) · ajustes de Curation · `curation_flow`
+
+- **Cuándo:** 2026-11-29T14:04:25-05:00
+- **Pedido:** AUD-C-01..09: ART-034 v1.1.0 ([P] RG-015, otras claves del matcher, oxygen-core [A:]); ART-030 v1.1.0 (D-C01 con standardizedIdType, comentario del filePattern, tipos 4/5/8, descripciones de la 202); ART-002 D5 por §3d.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
