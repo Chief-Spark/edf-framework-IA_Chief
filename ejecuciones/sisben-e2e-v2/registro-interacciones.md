@@ -366,8 +366,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:46:34-05:00
 - **Pedido:** Auditar ART-050 contra HU/spec 1.0.3, decisiones del expediente, la skill y Motor-Oxigen.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-050 AJUSTES, sin P0: herramientas OK; ninguna clave compartida escrita; reusePin solo como valor vigente esperado [C]; pendientes de RG-004 completos; BDIIREGI [PM]. P1 AUD-P-01: el colapso silencioso de HF-58 marcado [C] (debe ser [P] con RG-004). P2: AUD-P-02..06 (marcado desigual, cita SparkPinner.scala:979-985, segundo conf de Colombia, OQ-TR-6 resuelta, PA-008 en la cabecera), AUD-P-07 (ART-034 cita ART-030 v1.0.0 y [A:PA-009]). Framework: AUD-P-08..10.
+- **Decisión:** HF-125..HF-127; ajustes de ART-050 (y AUD-P-07 en ART-034, §3d-bis) al analista junto con los de Synthesis y State Calculation.
 - **Bitácora:** —
 
 ## INT-047 · Auditor independiente (edf-synthesis) · insumo · `synthesis`
