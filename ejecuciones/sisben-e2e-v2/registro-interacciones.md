@@ -534,6 +534,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T17:00:27-05:00
 - **Pedido:** Generar ART-071 (fields de la ingesta) y ART-072 (sección sisben) desde ART-070 v1.1.0 con SUP-APR-08.
+- **Respuesta:** ART-071 statecalc-foundation-local.json (98c7292d…): siete DERIVED (dos fechaActualizacionCns de SUP-APR-08 en el orden pedido); ART-072 statecalc-calculation-local.json (3faa1747…): sección sisben MOST_RECENT_VALUE, select con los seis publicados, plugin.recentBy fechaActualizacionCns, sin where ni groupBy. Verificador OK (HF-130); controles negativos con hallazgo; reproducible; verificar-claves y cruce P6 OK. Lista del fork de 9 puntos (aliasEnabled crítica). Defectos: groupBy en la plantilla, nombre de ART-071 en el expediente, MostRecentValueConfig como case class interna (refuerza HF-131).
+- **Decisión:** ART-071 y ART-072 prevalidados; nombre de ART-071 corregido; HF-148, HF-149; el riesgo de deserialización se suma a RG-019; auditoría de la generación.
+- **Bitácora:** —
+
+## INT-068 · Auditor (edf-statecalc) · generación · `state_calculation`
+
+- **Cuándo:** 2026-11-29T17:03:22-05:00
+- **Pedido:** Auditar ART-071 y ART-072 generados desde ART-070 v1.1.0.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

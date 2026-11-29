@@ -70,6 +70,8 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-145 (INT-064) | tools | P3. `verificar-artefactos-etapa.py` dice «1.9.0» en la cabecera y en el mensaje | `tools/verificar-artefactos-etapa.py:2, 574` | pendiente | pendiente |
 | HF-146 (INT-064) | synthesis | P2. La skill no trae generador y `SKILL.md` no fija el nombre del archivo de ART-062: cada generación llena las plantillas a mano o con un script propio | `edf-synthesis/SKILL.md` | pendiente | pendiente |
 | HF-147 (AUD-S-F5) | synthesis | P2. La plantilla del bloque y `SKILL.md` dicen «shouldFilterDeletedEvents debe ser false; si es true, escalar», mientras el insumo aprobado pide confirmar que ningún evento llega con `inferredAsDeleted` y solo entonces N4: la regla debe ser la misma en los tres | plantilla `consistency-application-block.conf.template`; `edf-synthesis/SKILL.md` | pendiente | pendiente |
+| HF-148 (INT-067) | state_calculation | P2. La Opción A (MOST_RECENT_VALUE) de la plantilla de la sección trae un `groupBy` con placeholder: en modo Colombia convierte la sección en lista, y la plantilla no avisa que se puede omitir (`CalculationStateCalculator.scala:116`) | `edf-statecalc/assets/calculation-section.json.template:59` | pendiente | pendiente |
+| HF-149 (INT-067) | state_calculation | P2. Ni la skill ni el generador traen script: cada corrida llena las plantillas con un generador propio (igual que Synthesis, HF-146) | `edf-statecalc/SKILL.md` | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

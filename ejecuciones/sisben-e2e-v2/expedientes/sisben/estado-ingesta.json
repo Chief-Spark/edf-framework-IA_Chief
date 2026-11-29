@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T17:00:19-05:00",
-    "vista_md_regenerada_en": "2026-11-29T17:00:19-05:00"
+    "actualizado_en": "2026-11-29T17:03:22-05:00",
+    "vista_md_regenerada_en": "2026-11-29T17:03:22-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -778,19 +778,31 @@
         {
           "id": "ART-071",
           "tipo": "configuracion",
-          "nombre": "entradas fields[] de la ingesta en modo Colombia: campos Foundation para integrar en el statecalc-foundation compartido de Colombia, sin repetir un name ni alias existente (un nombre duplicado gana para todas las fuentes), DERIVED con name = clave curada publicada, CALCULATED solo sobre campos Foundation declarados (HF-77)",
-          "ruta": "propuestas/statecalc/",
+          "nombre": "entradas fields[] de la ingesta en modo Colombia: campos Foundation solo DERIVED con aliases (JDK 17, sin CALCULATED; HF-88), sin repetir un name existente salvo la excepción HF-130 (SUP-APR-08)",
+          "ruta": "propuestas/statecalc/statecalc-foundation-local.json",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-statecalc (INT-067): plantillas llenadas desde ART-070 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa statecalc --modo colombia OK con la excepción HF-130; controles negativos where, CALCULATED y HF-128 con hallazgo; reproducible; verificar-claves coherente; cruce P6 contra el GDD generado OK",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-072",
           "tipo": "configuracion",
           "nombre": "secciones de la ingesta en modo Colombia: CalculationSection para integrar en el statecalc-calculation compartido de Colombia, sin where ni CALCULATED (JDK 17), cada una con separacion por fuente sin where (plugin.recentBy con defaultValue [P], u otro mecanismo declarado como decision del PO) y sin repetir una seccion existente; groupBy plano (HF-77, HF-88)",
-          "ruta": "propuestas/statecalc/",
+          "ruta": "propuestas/statecalc/statecalc-calculation-local.json",
           "obligatorio": true,
-          "estado_artefacto": "ausente",
-          "riesgo": "critico"
+          "estado_artefacto": "prevalidado",
+          "riesgo": "critico",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-statecalc (INT-067): plantillas llenadas desde ART-070 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa statecalc --modo colombia OK con la excepción HF-130; controles negativos where, CALCULATED y HF-128 con hallazgo; reproducible; verificar-claves coherente; cruce P6 contra el GDD generado OK",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-073",
@@ -2157,7 +2169,7 @@
       "descripcion": "Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true",
       "nivel": "alto",
       "etapa_afectada": "state_calculation",
-      "mitigacion": "El PO real confirma antes de certificar State Calculation; ART-073 prueba en el fork seis nulos sin 0 para un PIN sin eventos SISBEN, el evento SISBEN más reciente para un PIN mixto y que el resultado no dependa del orden de las dos entradas; [PM] aliasEnabled = true, deserialización de plugin.recentBy (AUD-SC-03) y que fechaActualizacionCns / fechaModificacion no existan en el foundation compartido",
+      "mitigacion": "El PO real confirma antes de certificar State Calculation; ART-073 prueba en el fork seis nulos sin 0 para un PIN sin eventos SISBEN, el evento SISBEN más reciente para un PIN mixto y que el resultado no dependa del orden de las dos entradas; [PM] aliasEnabled = true, deserialización de plugin.recentBy (AUD-SC-03, HF-131: MostRecentValueConfig es una case class interna de una clase, MostRecentValue.scala:29, y Jackson podría no instanciarla; CalculationStateCalculator.scala:66-72) y que fechaActualizacionCns / fechaModificacion no existan en el foundation compartido",
       "estado": "abierto"
     },
     {
@@ -2197,8 +2209,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0254",
-    "eventos_totales": 254,
+    "ultimo_evento": "BIT-0259",
+    "eventos_totales": 259,
     "append_only": true,
     "retencion_meses": 24
   }

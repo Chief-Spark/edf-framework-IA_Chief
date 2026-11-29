@@ -4336,3 +4336,88 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0255 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-071 registrado como prevalidado (propuestas/statecalc/statecalc-foundation-local.json) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:03:22-05:00 |
+| **Por qué** | Generador edf-statecalc (INT-067): plantillas llenadas desde ART-070 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa statecalc --modo colombia OK con la excepción HF-130; controles negativos where, CALCULATED y HF-128 con hallazgo; reproducible; verificar-claves coherente; cruce P6 contra el GDD generado OK |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-071 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0256 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-072 registrado como prevalidado (propuestas/statecalc/statecalc-calculation-local.json) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:03:22-05:00 |
+| **Por qué** | Generador edf-statecalc (INT-067): plantillas llenadas desde ART-070 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa statecalc --modo colombia OK con la excepción HF-130; controles negativos where, CALCULATED y HF-128 con hallazgo; reproducible; verificar-claves coherente; cruce P6 contra el GDD generado OK |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | critico |
+| **Artefactos** | ART-072 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0257 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Nombre de ART-071 actualizado (solo DERIVED con aliases; excepción HF-130), sin el «CALCULATED» heredado de la semilla anterior a HF-93 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:03:22-05:00 |
+| **Por qué** | Defecto reportado por el generador (INT-067) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-071 |
+| **Trazabilidad** | prompt 08 |
+| **Corrige** | — |
+
+---
+
+## BIT-0258 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-019 (alto, state_calculation): Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:03:22-05:00 |
+| **Por qué** | Evidencia del generador (INT-067) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0259 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T17:03:22-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

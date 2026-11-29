@@ -1,0 +1,12 @@
+{
+  "domain": "sisben",
+  "fields": [
+    {"name": "grupoSisben"},
+    {"name": "nivelSisben", "dataType": "INTEGER"},
+    {"name": "fechaDigitacion", "dataType": "LONG", "aliases": ["fechaEncuesta"]},
+    {"name": "fechaActualizacionCns", "dataType": "LONG", "defaultValue": "0"},
+    {"name": "fechaActualizacionCns", "dataType": "LONG", "aliases": ["fechaModificacion"]},
+    {"name": "codDepartamentoSisben"},
+    {"name": "codMunicipioSisben"}
+  ]
+}
