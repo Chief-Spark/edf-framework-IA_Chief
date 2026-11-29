@@ -3,7 +3,7 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T13:11:38-05:00",
+    "actualizado_en": "2026-11-29T13:14:39-05:00",
     "vista_md_regenerada_en": "2026-11-29T13:11:38-05:00"
   },
   "ingesta": {
@@ -1038,7 +1038,7 @@
       "descripcion": "Contador «REGISTROS MENORES DE EDAD» sin fuente exacta en el reporting estándar: el motor no distingue menores de líneas vacías (PA-012)",
       "nivel": "medio",
       "etapa_afectada": "validation",
-      "mitigacion": "Decisión del PO, del dueño del reporting y del dueño de la spec; bloquea la certificación del reporte Log_Sisben, no la de Validation",
+      "mitigacion": "Decisión del PO, del dueño del reporting y del dueño de la spec; bloquea la certificación del reporte Log_Sisben (evidencia Zephyr del paso «el log incrementa»), no la de Validation. Si separar menores de líneas vacías exige cambiar el processor, Validation se reabre por §3c (no filtrar las líneas vacías no es opción: llegarían como ERR_026 y distorsionarían el FQS, RF-01)",
       "estado": "abierto"
     }
   ],
@@ -1046,8 +1046,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0082",
-    "eventos_totales": 82,
+    "ultimo_evento": "BIT-0083",
+    "eventos_totales": 83,
     "append_only": true,
     "retencion_meses": 24
   }

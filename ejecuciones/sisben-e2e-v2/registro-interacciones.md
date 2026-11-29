@@ -134,6 +134,30 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T13:11:38-05:00
 - **Pedido:** Re-auditar por diferencia ART-011..015 regenerados con v1.2.0 y 1.9.19; conciliar AUD-V-04/PA-012 con la postura del aprobador.
+- **Respuesta:** ART-011..015 APROBADOS; la etapa se puede aprobar (§10). Cerrados AUD-V-01, -02, -05, -06, -09; AUD-V-03 cerrado en Validation (de punta a punta depende de HF-107); AUD-V-08 cerrado en el framework (P2: tipos 5 y 8 sin prueba Scala); AUD-V-10 parcial (hashes al aprobar). AUD-V-04 baja a P2 y deja de bloquear (C1: el paso «el log incrementa» va a la certificación de Log_Sisben; C2: RG-011 reabre Validation por §3c si hay que cambiar el processor; C3: si los dueños reales exigen el contador en Validation vuelve a P1 con bloquea: aprobacion).
+- **Decisión:** RG-011 con C1-C2; aprobación de ART-011..015 y de la etapa al aprobador; HF-107 al corrector; insumo de Acceptance al analista.
+- **Bitácora:** —
+
+## INT-018 · Aprobador simulado SIM-DEV-01 (v2) · `validation`
+
+- **Cuándo:** 2026-11-29T13:14:39-05:00
+- **Pedido:** Aprobar ART-011..015 y la etapa validation con evidencia diferida (§3b).
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-019 · Corrector del framework (HF-107) · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:14:39-05:00
+- **Pedido:** verificar-claves.py: el filePattern de Acceptance debe cubrir los nombres que selecciona Validation (marcador sin dos extensiones).
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-020 · Analista (edf-analisis) · insumo de Acceptance · `acceptance`
+
+- **Cuándo:** 2026-11-29T13:14:39-05:00
+- **Pedido:** ART-020 source-spec-acceptance.yaml desde HU/spec 1.0.3 con tipo_carga delta, filePattern que cubra el archivo sin marca (HF-107, condición 2 de APR-006) y las verificaciones de edf-acceptance.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

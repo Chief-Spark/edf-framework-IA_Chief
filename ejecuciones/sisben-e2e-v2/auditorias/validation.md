@@ -187,3 +187,72 @@ El insumo no tiene hallazgos P0 ni P1. Queda un P1 fuera de él (AUD-V-12, contr
 | AUD-V-12 | framework | P1 | Contrato Validation → Acceptance. Con D-05, el marcador del archivo sin marca llega a Acceptance como `…/SISBEN_EXPERIAN_202601.txt.errorInFileName.<fileId>`, y el motor lo cruza con el `filePattern` de Acceptance después de quitarle dos extensiones, es decir, como `…/SISBEN_EXPERIAN_202601.txt`. La forma de ejemplo de la skill de Acceptance (`.*<NOMBRE>_\d{6}\.\d{14}[+-]\d{4}\.txt`) no lo acepta, y entonces el archivo nunca llega a `rejected/files/`. Ni `tools/verificar-claves.py` ni la skill de Acceptance cruzan el `filePattern` entre etapas | `SparkValidator.scala:309`, `:1092`; `SparkAcceptor.scala:131`, `:144-146`, `:153-157`, `:544-555`; `.kiro/skills/edf-acceptance/SKILL.md:144`; `tools/verificar-claves.py` (sin `filePattern`) | El insumo de Acceptance debe llevar D-05 (marca opcional y `TXT`) y un caso de prueba con el marcador sin marca de tiempo. El framework debe agregar a `verificar-claves.py` que el `filePattern` de Acceptance acepte todo nombre que acepta el de Validation |
 | AUD-V-13 | spec | P2 | El `.*` inicial y la marca opcional hacen que SISBEN reciba y rechace con `SISBEN_ERR_024` cualquier archivo cuyo nombre termine en `SISBEN_EXPERIAN_AAAAMM.txt`, incluido un posible `QP_…` del proceso QP (otra ingesta, HU §2), cuyo nombre las fuentes no fijan. Antes el riesgo ya existía para los nombres con marca; D-05 lo extiende a los nombres sin marca. Además, el primer bloque del inner que coincida gana (`SparkValidator.scala:176`), y el inner del fork no está disponible | R9, R10; `hu-sisben.md:29`; `SparkValidator.scala:176` | El dueño de la spec confirma el nombre de los archivos QP y que no llegan a `sisben/preparation/prepared/`. Si llegan, anclar el `filePattern` a la ruta de entrada de spec §14. El ingeniero revisa el orden de los bloques al fusionar el inner |
 | AUD-V-14 | framework | P2 | Registro del expediente. ART-010 está en `prevalidado` con el texto de la v1.2.0 (`541b1a70…`), pero su `hash` sigue siendo el de la v1.1.0 (`0b373e65…`), así que el registro no dice qué versión se va a aprobar | `EXP/estado-ingesta.json` (ART-010); `EXP/bitacora.md:1080` | El Orquestador registra el hash propuesto (`541b1a70…`) y conserva `0b373e65…` solo en APR-003 |
+
+## 10. Re-auditoría de la propuesta regenerada (insumo v1.2.0, framework 1.9.19)
+
+| Campo | Valor |
+|---|---|
+| Fecha | 2026-11-29 |
+| Objeto | `PROP` regenerada con el insumo v1.2.0 (APR-005, `541b1a70…`) y el framework 1.9.19 (`VERSION`). Revisión por diferencia contra el commit `b798304` (primera auditoría) |
+| Hashes | `manifest.json` = `a8acf157b69da1e81484d26a43aa0d9e98c8c7046d133957ce6c45246c8bb3f0`; árbol (`sha256sum` ordenado de los 19 archivos) = `f982aa58…`: los dos iguales a los reportados |
+| Scratchpad | `SCR/reaud2/` |
+
+### 10.1 Dictamen por artefacto
+
+| ID | Dictamen | Motivo |
+|---|---|---|
+| ART-011 | **APROBADO** | No cambia respecto a `b798304`, y vale el dictamen de §2 |
+| ART-012 | **APROBADO** | No cambia |
+| ART-013 | **APROBADO** | El fixture tiene TRUNCADA_23 con 23 columnas (`…;10/01/2026;X`). La Spec agrega las aserciones HF-104: valores de `parsearNombre`, causa de `SISBEN_ERR_023`/`029` y RQS de cada caso con códigos. Prevalidación del fixture: 26 de 26 |
+| ART-014 | **APROBADO** | Solo cambian las tres `filePattern` de D-05, ya auditado en §9. `HOCON OK` |
+| ART-015 | **APROBADO** | Los 18 hashes coinciden; el bloque `insumo` usa la ruta portable `insumos/source-spec-validation.yaml` con `541b1a70…`, el insumo aprobado |
+
+**La etapa Validation se puede aprobar.** Los artefactos no tienen P0 ni P1. AUD-V-04 deja de bloquear (§10.4), con las condiciones que indico allí. Siguen abiertos P2 que no cambian ningún valor desplegable y el P1 de frontera HF-107 (AUD-V-12), que corresponde al insumo de Acceptance.
+
+### 10.2 Verificaciones
+
+| # | Verificación | Resultado |
+|---|---|---|
+| Q1 | `git diff --stat b798304 -- PROP` (solo lectura) | Cambian 4 archivos: `validation-configs-sisben.conf` (3 líneas de `filePattern`), el fixture (línea 24), `SISBENValidationProcessorSpec.scala` (+42/−2, todo HF-104 y TRUNCADA_23) y `manifest.json` (3 hashes y el bloque `insumo`) |
+| Q2 | `--solo-verificar` y generación limpia en `SCR/reaud2/gen`; `diff -r SCR/reaud2/gen PROP` | `source-spec OK (22 campos, 29 códigos)`, sin avisos; `diff` vacío: la propuesta se reproduce byte a byte |
+| Q3 | Hashes del manifiesto contra los archivos | 18 de 18 |
+| Q4 | Muestra (`prevalidar_archivo.py --hoy 2026-11-29`) | 1 filtrado / 20 / 1 sev. 1 (`ERR_016`) / 0 duplicados / RQS 0.95 / 19 aceptados: igual a §15 |
+| Q5 | Fixture contra los `esperado` (`SCR/reaud2/comparacion-fixture.txt`) | 26 de 26 |
+| Q6 | `verificar_hocon.py` sobre `PROP` (pyhocon desde los wheels por `PYTHONPATH`) | `HOCON OK` |
+| Q7 | Suite de la skill, con pyhocon | 245 passed |
+| Q8 | Controles nuevos del generador sobre variantes negativas (`SCR/reaud/v120-sin-D05.yaml`, `SCR/reaud/v110.yaml`, `SCR/reaud2/neg-esperado.yaml`) | Con el patrón sin D-05: `AVISO fixture.nombres_invalidos: SISBEN_EXPERIAN_202601.txt no cumple archivo.file_pattern…` (HF-103). Con la v1.1.0: error `columnas = 23 no recorta nada… (HF-101)`. Con un `esperado` alterado: `AVISO fixture GRUPO_INVALIDO: la réplica da … (HF-101)` |
+| Q9 | Marcas en el código | 10 IDs `ASSUMPTION` (11 marcas: VAL-SP08 aparece dos veces) = `manifest["supuestos"]` |
+
+### 10.3 Cierre de hallazgos
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| AUD-V-01 | **Cerrado** | Q1, Q5 (fixture línea 24 con 23 columnas → `ERR_026`) |
+| AUD-V-02 | **Cerrado** | Q8: error con `columnas` que no recorta y aviso si un caso difiere de su `esperado` (`render_templates.py`, `contrastar_fixture`) |
+| AUD-V-03 | **Cerrado dentro de Validation** | D-05 en las tres `filePattern` (Q1); recorrido del motor en §9.2 R6-R7. De punta a punta depende de HF-107 (AUD-V-12) en Acceptance |
+| AUD-V-05 | **Cerrado** | `SKILL.md:212`, `assets/checklist-entrega.md:17-18`, `references/interpretar-salida.md:36` (HF-102): el motor no cuenta filas filtradas y la petición de conteo se trata como discrepancia |
+| AUD-V-06 | **Cerrado** | Aviso del generador (Q8; `render_templates.py:1299-1310`, HF-103) y redacción corregida en `SKILL.md:208-210` («comportamiento del motor, no una decisión de la spec») |
+| AUD-V-08 | **Cerrado en el framework**, con un residuo P2 en el insumo | Aserciones HF-104 (Q1). Quedan sin prueba Scala los tipos 5 y 8, que la muestra sí cubre (Q4): para eso falta agregar casos al fixture del insumo. Las épocas de `SISBENFileMetadata` no se pueden probar sin el JAR (F-01), pero `parsearNombre`, del que salen, ya está afirmado |
+| AUD-V-09 | **Cerrado** | `manifest.json` con `insumo: {ruta portable, sha256}` (HF-105, HF-108) |
+| AUD-V-10 | **Cerrado en parte** | La ruta de ART-014 está corregida (`propuestas/validation/env/application-conf/innersource/propuesta/`). ART-011..015 siguen con `hash: null` en `EXP/estado-ingesta.json`. Corrección: registrar al menos el `sha256:a8acf157…` en ART-015 antes de aprobar |
+| AUD-V-14 | **Cerrado** | ART-010 aprobado con `sha256:541b1a70…` |
+| AUD-V-07 | Abierto, P2 | VAL-SP01 y VAL-PA04 siguen sin `supuestos_resueltos` |
+| AUD-V-11, 13 | Abiertos, P2 | Sin cambios; no bloquean |
+| AUD-V-12 | Abierto, P1 de frontera (HF-107 `pendiente`) | No bloquea Validation. Es condición de entrada del insumo de Acceptance, que debe aceptar `…/SISBEN_EXPERIAN_202601.txt` |
+
+### 10.4 Conciliación AUD-V-04 / PA-012
+
+**Conclusión: acepto la desviación. AUD-V-04 deja de bloquear la aprobación de Validation y no hace falta marcar PA-012 con `bloquea: aprobacion` (HF-106).** Lo bajo a P2 con las condiciones de abajo.
+
+Por qué:
+
+1. **El dueño del contador es el reporting, no Validation.** La spec define el «Conteo en el log» de RF-02 (`spec-sisben.md:115-118`) como una línea de `Log_Sisben` (`:373`), y dice que esos reportes son del «reporting estándar de EDF; las skills del framework no los generan» (`:369`). La HU lo pone en alcance como reporting estándar (`hu-sisben.md:27`, §2) y lo repite en R-27 (`:98`).
+2. **La definición de terminado de Validation no lo incluye.** HU §6 (`:355`) pide «Processor, HOCON y catálogos… desde la spec», probados con `SISBENValidationProcessorSpec` y con la prevalidación de la muestra frente a §15. Los dos pasan (Q4, Q5, Q7).
+3. **El resto del escenario de HU §5.1 sí se cumple en Validation.** «Se descarta sin error» y «no cuenta en el RQS ni en el FQS» (`:141`) están implementados y probados: `debeFiltrar`, fixture MENOR_RC/MENOR_TI y la línea 22 de la muestra. Solo el paso «el log incrementa» (`:142`) queda fuera de los artefactos de Validation.
+4. **Bloquear no corregiría nada.** El motor descarta las filas filtradas sin dejar rastro (`SparkValidator.scala:1127-1131`) y la API del processor no tiene cómo exponer un conteo por motivo. Ningún cambio en ART-011..015 produce el dato, así que el riesgo queda bien ubicado en la certificación de `Log_Sisben` (RG-011).
+
+Condiciones (P2, para el Orquestador):
+
+- **C1.** La desviación debe quedar escrita: el paso «el log incrementa REGISTROS MENORES DE EDAD» de HU §5.1 no se verifica en Validation, y su evidencia en Zephyr pasa a la certificación de `Log_Sisben`. El escenario no puede marcarse como pasado en Validation.
+- **C2.** RG-011 debe decir que, si la separación entre menores y líneas vacías obliga a cambiar el filtro o el processor, la etapa Validation se reabre por §3c. PA-012 dice «sin cambios al motor», pero no excluye cambios en el processor (p. ej., que Validation deje un rastro sin PII por motivo de filtro), y eso sí cambia ART-011. No vale dejar de filtrar las líneas vacías: saldrían como registros con `SISBEN_ERR_026` y alterarían el FQS, contra RF-01 (`spec-sisben.md:117`).
+- **C3.** PA-012 sigue abierta con respuesta simulada parcial (SIM-DEV-01). Los dueños reales (PO, reporting y spec) deben confirmarla. Si alguno exige que el contador salga de Validation, AUD-V-04 vuelve a P1 y la pregunta se marca `bloquea: aprobacion`.
