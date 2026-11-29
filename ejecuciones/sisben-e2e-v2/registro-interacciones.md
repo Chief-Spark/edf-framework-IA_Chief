@@ -502,6 +502,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:51:38-05:00
 - **Pedido:** Consulta 14: ART-034 v1.1.2 (§3d-bis), ART-053, etapa pinning (diferida) y transición pinning → synthesis.
+- **Respuesta:** Aprueba ART-034 v1.1.2 (§3d-bis, alto), ART-053 (alto), la etapa pinning con evidencia diferida (alto; RG-022 con cierre 1-5) y la transición pinning → synthesis (alto).
+- **Decisión:** Registradas APR-029..APR-032 y RG-022 (BIT-0230..BIT-0240); synthesis en_progreso; generación de Synthesis.
+- **Bitácora:** —
+
+## INT-064 · Generador (edf-synthesis) · modo Colombia · `synthesis`
+
+- **Cuándo:** 2026-11-29T16:53:13-05:00
+- **Pedido:** Generar ART-061 (entradas del GDD) y ART-062 (bloque de verificación) desde ART-060 v1.1.0.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

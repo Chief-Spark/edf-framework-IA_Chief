@@ -3928,3 +3928,190 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0231 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d-bis de ART-034 (v1.1.1 → v1.1.2): ruta de entrada a Pinning [C] → [PM] (curatedDir compartido, PA-017) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:52:56-05:00 |
+| **Por qué** | AUD-C-20; condición 4 de APR-020; re-auditoría pinning.md §7.3 (INT-062) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | references/03 §3d-bis |
+| **Corrige** | APR-020 |
+
+---
+
+## BIT-0232 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-029 (artefacto): Re-aprobación de ART-034 v1.1.2 (references/03 §3d-bis) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:52:56-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] pinning.md §7.3: (a) ningún valor desplegable cambia (bloque idéntico con v1.1.1 y v1.1.2, F1); (b) solo metadatos y la cita de una casilla; (c) cumple por la excepción HF-83: el [C] anterior calificaba la evidencia citada (spec §14) y el [PM] copia un estado ya registrado en la condición 4 de APR-020 y en PA-017 (decisión humana, BIT-0187); ninguna decisión cambia de marcador; (d) sin dependencias nuevas: PA-017 resuelta y ningún riesgo nuevo citado. Mismo riesgo que APR-015/APR-020 (alto). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3d-bis |
+| **Corrige** | — |
+
+---
+
+## BIT-0233 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-030 (artefacto): ART-053: bloque de verificación de Pinning en modo Colombia |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:52:56-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] pinning.md §7.2 APROBADO, sin P0/P1; F1 reproducible byte a byte desde ART-050 y ART-034; F2-F3 BLOQUE OK, insumo de Pinning OK y claves coherentes; F4-F7 0 líneas activas y marcadores según HF-125; respeta PA-002. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-053 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0234 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `pinning` → estado `pendiente_evidencia` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:52:56-05:00 |
+| **Por qué** | ART-050 y ART-053 aprobados (APR-023, APR-030); no hay pipeline: aprobación con evidencia diferida (references/03 §3b paso 1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0235 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-031 (contexto): Aprobación de la etapa pinning con evidencia diferida (references/03 §3b paso 1) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:52:56-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Pinning se aprueba con evidencia diferida: sin pipeline ni fork. Cumple §3b: ART-050 (APR-023) y ART-053 (APR-030) aprobados; sin preguntas bloqueantes en pinning. Aprueba el Desarrollador con justificación (N3, 06 §4). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-050, ART-053 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0236 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-022 (alto, pinning): Evidencia diferida de pinning: SISBEN aprobado en el job compartido de Pinning de Colombia sin ejecución (observada null) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:52:56-05:00 |
+| **Por qué** | APR-031, references/03 §3b paso 1 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0237 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `pinning` → estado `aprobada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:52:57-05:00 |
+| **Por qué** | Aplica APR-031 (SIMULADO, SIM-DEV-01, INT-063): aprobada con evidencia diferida. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0238 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-032 (transicion): Transición pinning → synthesis con evidencia diferida (references/03 §3b paso 3) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:52:57-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist: c1 cumple (APR-031); c2 con esta aprobación; c3 cumple (ART-060 aprobado, APR-024); c4 cumple (pinning y synthesis sin preguntas; PA-010/012/013/015/016 no bloqueantes); c5 por §3b (RG-022 abierto); c6: Pinning no se ejecutó; impacto en otras ingestas: Synthesis compartida, SISBEN solo agrega entradas LFP al GDD sin duplicar nombres; reversión: retirar las entradas de SISBEN o §3c; no afectación estática por verificar-claves, dinámica en RG-022. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-060 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 3 |
+| **Corrige** | — |
+
+---
+
+## BIT-0239 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `pinning` → estado `aprobada` · transicion_habilitada=True |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:52:57-05:00 |
+| **Por qué** | Transición pinning → synthesis aprobada (APR-032, diferida); regla 7a |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0240 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `synthesis` → estado `en_progreso` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:52:57-05:00 |
+| **Por qué** | Transición habilitada (APR-032) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0241 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:52:57-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

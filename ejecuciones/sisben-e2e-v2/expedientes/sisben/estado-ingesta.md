@@ -1,15 +1,15 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T16:48:05-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T16:52:57-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
 |---|---|
-| Etapa actual | `pinning` |
+| Etapa actual | `synthesis` |
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 230 eventos, último BIT-0230 |
+| Bitácora | 241 eventos, último BIT-0241 |
 
 ## Etapas
 
@@ -20,8 +20,8 @@
 | 2 | Acceptance | `aprobada` | medio | 4/4 | APR-016 | ✅ |
 | 3 | Curation - Flow | `aprobada` | medio | 5/5 | APR-028 | ✅ |
 | 4 | Curation - Stock | `aprobada` | medio | 1/1 | APR-027 | ✅ |
-| 5 | Pinning | `en_progreso` | alto | 1/4 | — | 🔒 |
-| 6 | Synthesis / Consistency | `no_iniciada` | alto | 1/3 | — | 🔒 |
+| 5 | Pinning | `aprobada` | alto | 2/4 | APR-032 | ✅ |
+| 6 | Synthesis / Consistency | `en_progreso` | alto | 1/3 | — | 🔒 |
 | 7 | State Calculation | `no_iniciada` | critico | 1/4 | — | 🔒 |
 
 ## Artefactos
@@ -46,12 +46,12 @@
 | curation_flow | ART-031 | SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado | `aprobado` | sha256:d904d033bb4d |
 | curation_flow | ART-032 | bloque HOCON (filePattern + processor), lookups, entradas del domain dictionary | `aprobado` | sha256:9c0ae574dc78 |
 | curation_flow | ART-033 | fixture sintetico y tests de curation | `aprobado` | sha256:b902ef996016 |
-| curation_flow | ART-034 | contrato Curation -> Pinning de la ingesta (steering 11 §4) | `aprobado` | sha256:4d1cac10c64d |
+| curation_flow | ART-034 | contrato Curation -> Pinning de la ingesta (steering 11 §4) | `aprobado` | sha256:cbef63b12211 |
 | curation_stock | ART-040 | mismo processor de curation_flow corriendo en runMode stock (evidencia del DAG collection-stock) | `aprobado` | sha256:d904d033bb4d |
 | pinning | ART-050 | insumo: yaml-skill-pinning.yaml (edf-analisis) | `aprobado` | sha256:e8f79eee0b93 |
 | pinning | ART-051 | SISBENIdentityMatcher.scala con la verificacion aritmetica del umbral (solo modo propio; no aplica en modo Colombia: se reutiliza el matcher compartido, edf-pinning SKILL «Modo Colombia») | `ausente` | — |
 | pinning | ART-052 | identifying-attributes.json (solo modo propio; no aplica en modo Colombia: se reutiliza la lista compartida identifying-attributes-new.json) | `ausente` | — |
-| pinning | ART-053 | bloque HOCON de la ingesta en modo Colombia: sin claves compartidas, solo la lista de verificacion de las claves compartidas en el conf de Colombia (matcher compartido y lista identifying-attributes-new.json referenciados), sin redefinirlas ni escribir reusePin (HF-57, HF-59) | `prevalidado` | — |
+| pinning | ART-053 | bloque HOCON de la ingesta en modo Colombia: sin claves compartidas, solo la lista de verificacion de las claves compartidas en el conf de Colombia (matcher compartido y lista identifying-attributes-new.json referenciados), sin redefinirlas ni escribir reusePin (HF-57, HF-59) | `aprobado` | sha256:4ad853819ca0 |
 | synthesis | ART-060 | insumo: yaml-skill-synthesis.yaml (edf-analisis) | `aprobado` | sha256:5b68e09d7648 |
 | synthesis | ART-061 | entradas del GDD de la ingesta en modo Colombia: domaindictionary.json version 2 con los fields[] de la ingesta (handler LFP/LAP/EUC solo confirmados) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68) | `ausente` | — |
 | synthesis | ART-062 | bloque HOCON de la ingesta en modo Colombia: lista de verificacion, solo comentarios VERIFICAR con las rutas HOCON completas de las claves compartidas de oxygen.stage.consistencyCheck en el conf de Colombia (diccionario, GDD, customRulesFile, dateType, checkFileTagEnabled, eventTypeList y lecturas .get sin valor por defecto), sin redefinirlas ni escribir claves (HF-68) | `ausente` | — |
@@ -92,6 +92,10 @@
 | APR-026 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0217 |
 | APR-027 | transicion | curation_stock → pinning | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0220 |
 | APR-028 | transicion | curation_flow → pinning | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0225 |
+| APR-029 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0232 |
+| APR-030 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0233 |
+| APR-031 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0235 |
+| APR-032 | transicion | pinning → synthesis | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0238 |
 
 ## Preguntas abiertas
 
@@ -139,3 +143,4 @@
 | RG-019 | alto | state_calculation | abierto | Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true |
 | RG-020 | alto | curation_stock | abierto | SISBEN entra al Curation Stock compartido de Colombia: una excepción no controlada del processor de SISBEN haría fallar la curación completa de todas las fuentes («Full curation FAILED», SparkCurator.scala:144-149) |
 | RG-021 | alto | curation_stock | abierto | Evidencia diferida de curation_stock: SISBEN aprobado en el Stock compartido sin ejecución de pipeline (observada null) |
+| RG-022 | alto | pinning | abierto | Evidencia diferida de pinning: SISBEN aprobado en el job compartido de Pinning de Colombia sin ejecución (observada null) |
