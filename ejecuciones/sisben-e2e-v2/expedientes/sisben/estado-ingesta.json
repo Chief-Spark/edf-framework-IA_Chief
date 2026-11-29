@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T12:42:04-05:00",
-    "vista_md_regenerada_en": "2026-11-29T12:42:04-05:00"
+    "actualizado_en": "2026-11-29T12:46:59-05:00",
+    "vista_md_regenerada_en": "2026-11-29T12:46:59-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -170,12 +170,12 @@
           "nombre": "SISBENValidationProcessor.scala + Spec, ValidatedEvent, FileMetadata",
           "ruta": "propuestas/validation/",
           "obligatorio": true,
-          "estado_artefacto": "ausente",
+          "estado_artefacto": "prevalidado",
           "prevalidacion": {
             "compila": null,
-            "linting": null,
-            "reportada_por": null,
-            "reportada_en": null
+            "linting": true,
+            "reportada_por": "Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado",
+            "reportada_en": "2026-11-29"
           }
         },
         {
@@ -184,7 +184,13 @@
           "nombre": "Capa A: FieldSpec, FieldValidators, FieldValidatorsSpec",
           "ruta": "propuestas/validation/",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-013",
@@ -192,7 +198,13 @@
           "nombre": "SISBENValidationProcessorSpec + fixture y catalogos sinteticos + codigos-error-<fuente>.csv",
           "ruta": "propuestas/validation/",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-014",
@@ -200,7 +212,13 @@
           "nombre": "HOCON aditivo: validation-configs-<fuente>.conf, lookups-<fuente>.conf",
           "ruta": "propuestas/validation/propuesta/",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado",
+            "reportada_en": "2026-11-29"
+          }
         },
         {
           "id": "ART-015",
@@ -208,7 +226,13 @@
           "nombre": "manifest.json",
           "ruta": "propuestas/validation/manifest.json",
           "obligatorio": true,
-          "estado_artefacto": "ausente"
+          "estado_artefacto": "prevalidado",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado",
+            "reportada_en": "2026-11-29"
+          }
         }
       ],
       "evidencia_pipeline": {
@@ -923,8 +947,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0046",
-    "eventos_totales": 46,
+    "ultimo_evento": "BIT-0052",
+    "eventos_totales": 52,
     "append_only": true,
     "retencion_meses": 24
   }

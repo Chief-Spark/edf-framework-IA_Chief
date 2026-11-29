@@ -54,6 +54,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T12:42:13-05:00
 - **Pedido:** Generar la propuesta de Validation desde ART-010 v1.1.0 en propuestas/validation/; checklist de entrega, verificar_hocon, prevalidación de la muestra y escenarios de HU §5.1; reportar ART-011..015.
+- **Respuesta:** 18 archivos + manifest (6f9b2565…), árbol 60fd53d9…, reproducible; --solo-verificar OK; verificar_hocon OK; muestra = spec §15; checklist §1-§2 OK; 10 ASSUMPTION abiertos. Defecto: TRUNCADA_23 se genera con 22 columnas (render_templates.py:190-191 recorta sin avisar; la Spec fallará en el fork). Discrepancias: contador de menores (HU §5.1) no implementado; archivo sin marca de tiempo no recibe ERR_024 en el motor (AUD-V-04).
+- **Decisión:** ART-011..015 prevalidados (BIT con HC-07); defecto como HF-101 pendiente; auditoría.
+- **Bitácora:** —
+
+## INT-008 · Auditor independiente (edf-validation) · `validation`
+
+- **Cuándo:** 2026-11-29T12:46:59-05:00
+- **Pedido:** Auditar ART-011..015 generados desde ART-010 v1.1.0 contra HU/spec 1.0.3, skill, checklist y Motor-Oxigen; confirmar HF-101 y las discrepancias del generador.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

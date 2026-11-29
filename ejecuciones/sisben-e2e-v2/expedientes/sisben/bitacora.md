@@ -800,3 +800,105 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0047 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-011 registrado como prevalidado (propuestas/validation/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:46:58-05:00 |
+| **Por qué** | Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-011 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0048 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-012 registrado como prevalidado (propuestas/validation/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:46:59-05:00 |
+| **Por qué** | Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-012 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0049 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-013 registrado como prevalidado (propuestas/validation/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:46:59-05:00 |
+| **Por qué** | Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-013 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0050 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-014 registrado como prevalidado (propuestas/validation/propuesta/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:46:59-05:00 |
+| **Por qué** | Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-014 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0051 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-015 registrado como prevalidado (propuestas/validation/manifest.json) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:46:59-05:00 |
+| **Por qué** | Generador edf-validation (INT-007): --solo-verificar OK; 18 archivos + manifest; reproducible; verificar_hocon OK (pyhocon desde wheels); muestra = spec §15; checklist §1-§2; defecto TRUNCADA_23 reportado |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-015 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0052 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:46:59-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

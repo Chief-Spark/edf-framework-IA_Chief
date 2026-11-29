@@ -23,6 +23,7 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-98 (INT-001 #6) | analisis | P2. La plantilla de mapeo no tiene sitio para los campos que agrega el proceso | `mapeo-campos.md.tpl:9,27` | 1.9.17 | 1d11187 |
 | HF-99 (INT-001 #7) | analisis | P2. `SKILL.md` indica `verificar-*.py <ingesta-id>` sin `--dir` (corrida fuera de la raíz) | `edf-analisis/SKILL.md:105-106` | 1.9.17 | 1d11187 |
 | HF-100 (AUD-E0-11) | analisis, validation | P1. La verificación del insumo de Validation en el Modo 2 se quedaba en `--solo-verificar`, que da OK con las reglas de fecha del nombre inactivas y la regla de ceros como lista literal (causa de AUD-E0-01/02) | `edf-analisis/SKILL.md:101`; `checklist-entrega.md:9-10, 24-25` | Modo 2 paso 4 aplica el checklist §1-§2; `--solo-verificar` avisa (se silencia con cita de la spec) | 1d11187 |
+| HF-101 (INT-007 #1) | validation | P1. Un caso de fixture con `columnas` mayor que el número de columnas se genera recortado (22 en vez de 23) sin aviso; `--solo-verificar` no contrasta el `esperado` del fixture | `render_templates.py:190-191, 592-599`; `source-spec.schema.yaml:441` | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

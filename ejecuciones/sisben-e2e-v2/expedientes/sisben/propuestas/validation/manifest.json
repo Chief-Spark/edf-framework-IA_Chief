@@ -1,0 +1,129 @@
+{
+  "skill": "edf-validation",
+  "spec_version": "sisben-iv-1.0.0",
+  "fuente": "SISBEN",
+  "estado": "PROPUESTA - requiere aprobación del técnico antes de copiar al fork (Human-in-the-Loop)",
+  "compilacion": "NO CERTIFICADA (F-01: sin acceso al JAR del framework)",
+  "archivos": [
+    {
+      "ruta": "src/main/scala/com/experian/edf/oxygen/validation/source/common/FieldSpec.scala",
+      "sha256": "a49b90c11cac96221a4309b3f08c8cf8c94f2899cbd41e81bb6e9cf581068111"
+    },
+    {
+      "ruta": "src/main/scala/com/experian/edf/oxygen/validation/source/common/FieldValidators.scala",
+      "sha256": "c90602cd43fb7635bf365226d6dae0c597da64a58c9c1acfcee2f8775417b8c6"
+    },
+    {
+      "ruta": "src/test/scala/com/experian/edf/oxygen/validation/source/common/FieldValidatorsSpec.scala",
+      "sha256": "0810182dd1a4405ea7fe76d011d8be0005d70789f418760a60f443e29b5e4bc0"
+    },
+    {
+      "ruta": "src/main/scala/com/experian/edf/oxygen/validation/source/sisben/config/SISBENSpec.scala",
+      "sha256": "4b3529fc3b59a102b86da94a1c0e3df215331d53d9daef36c04a77ba6edb3d4d"
+    },
+    {
+      "ruta": "src/main/scala/com/experian/edf/oxygen/validation/source/sisben/SISBENValidatedEvent.scala",
+      "sha256": "cf66285418b3e24018f9654c848e4d147a6b8e192faf13c7bf6d865fbed18def"
+    },
+    {
+      "ruta": "src/main/scala/com/experian/edf/oxygen/validation/source/sisben/validator/SISBENFileMetadata.scala",
+      "sha256": "e5c106230166041cb86511fad96828af626de76cfef7b11e01a824ded1a2e661"
+    },
+    {
+      "ruta": "src/main/scala/com/experian/edf/oxygen/validation/source/sisben/processor/SISBENValidationProcessor.scala",
+      "sha256": "9a61b69a0810edb95a9826a22eda3e167e38769ae394dcc4343925bffee8a57f"
+    },
+    {
+      "ruta": "src/test/scala/com/experian/edf/oxygen/validation/source/sisben/SISBENValidationProcessorSpec.scala",
+      "sha256": "8be9524405e7703c90772b994524765e0861a906d99efa31b8554880f7acbd24"
+    },
+    {
+      "ruta": "src/test/resources/sisben/SISBEN_EXPERIAN_202601.20260205093000-0500.txt",
+      "sha256": "f1f79f298ecf649e902cb540fff95aec5f1f89f58230828307c0683c6476ce92"
+    },
+    {
+      "ruta": "env/application-conf/innersource/propuesta/validation-configs-sisben.conf",
+      "sha256": "477b828b3a8ec596816e2ba2020e68c9b842ccda538f4a1d76b6257a4e3e4471"
+    },
+    {
+      "ruta": "env/application-conf/innersource/propuesta/lookups-sisben.conf",
+      "sha256": "366a38a2be64bc3c73cd17593b0ed22adae6f98b19d9c26659c72a19492d07e0"
+    },
+    {
+      "ruta": "docs/codigos-error-sisben.csv",
+      "sha256": "7cf216511c94d023109473bde19190f5c9b83cdced0bdb687632b2ad4459635c"
+    },
+    {
+      "ruta": "src/test/resources/sisben/lookup/102_DANE_DIVIPOLA_STATES_CODES_NH.csv",
+      "sha256": "48b805b8a64d2c300b9edc966b74b0c365fd89fcc4b6761abcb45d19e7280540"
+    },
+    {
+      "ruta": "src/test/resources/sisben/lookup/2_DANE_DIVIPOLA_CITIES_CODES_NH.csv",
+      "sha256": "96e2842dacf34e211f99e100dfc81f2f8677f0840c53255f765e81e61ab1ad5c"
+    },
+    {
+      "ruta": "src/test/resources/sisben/lookup/201_SISBEN_ZONES_NH.csv",
+      "sha256": "509421295d25533e9694d27935e224bb3ba2777f448c0372975d5110c51e2d90"
+    },
+    {
+      "ruta": "src/test/resources/sisben/lookup/202_SISBEN_PROCESS_ID_TYPE_HO.csv",
+      "sha256": "b365484f903dd63983b920fae3cb22a75f3b7c11bec2d2e71051bd713991ec61"
+    },
+    {
+      "ruta": "src/test/resources/sisben/lookup/234_SISBEN_GROUP_SUBGROUP_NH.csv",
+      "sha256": "7d3e179839779f4f06672a01b8d182413ffeab488aed95cf8ce0fd092a912a66"
+    },
+    {
+      "ruta": "src/test/resources/sisben/lookup/203_SISBEN_RECORD_STATUS_AND_MARK_NH.csv",
+      "sha256": "f2c7f4bc99bd5816ec3ced0eefe9265343385aa342bcab865f3be5624218be09"
+    }
+  ],
+  "requisitos_de_ambiente": {
+    "oxygen.application.lambda": "batch",
+    "oxygen.application.historicAttributes": false,
+    "oxygen.features.enable.defaultOutputStructure": true,
+    "oxygen.features.enable.emitStockMetrics": "debe existir (se lee con .get)"
+  },
+  "supuestos": [
+    "F-04",
+    "VAL-PA04",
+    "VAL-PT01",
+    "VAL-PT03",
+    "VAL-PT04",
+    "VAL-SP01",
+    "VAL-SP02",
+    "VAL-SP08",
+    "VAL-SP09",
+    "VAL-SP10"
+  ],
+  "supuestos_resueltos": [
+    {
+      "id": "F-07",
+      "fuente": "spec-sisben.md §2 (tipo de archivo siempre REGULAR; RT y EP fuera de alcance)"
+    },
+    {
+      "id": "F-09",
+      "fuente": "spec-sisben.md §8 (SISBEN_ERR_026, fila con distinto de 22 columnas)"
+    },
+    {
+      "id": "F-11",
+      "fuente": "spec-sisben.md §2 RA-01 y RA-05, §7 RQ-05 y §8 (SISBEN_ERR_024 y SISBEN_ERR_025)"
+    },
+    {
+      "id": "F-12",
+      "fuente": "spec-sisben.md §9 (seis catálogos con nombre, columnas, llave, delimitador ; y header)"
+    },
+    {
+      "id": "F-14",
+      "fuente": "spec-sisben.md §6 (mayor fec_actualizacion_cns; empate, mayor eventId)"
+    },
+    {
+      "id": "VAL-SP03",
+      "fuente": "spec-sisben.md §6 (un registro sin tipo o sin número no se agrupa)"
+    },
+    {
+      "id": "VAL-SP07",
+      "fuente": "spec-sisben.md §2 (fileAsOfDate = último día del periodo AAAAMM)"
+    }
+  ]
+}
