@@ -63,6 +63,8 @@ corrida anterior (HF-01..HF-83 en `ejecuciones/sisben-e2e/hallazgos-framework.md
 | HF-138 (AUD-P-12) | pinning | P2. El control de marcadores de HF-125 no revisa `instruccion_generacion`: un `[C]` sobre comportamiento no ejecutado ahí pasa sin aviso | `tools/verificar-insumo-pinning.py` | pendiente | pendiente |
 | HF-139 (AUD-P-13) | orquestador | P2. §3d-bis (d) no tiene una excepción como la de HF-83 para cuando una pregunta resuelta pasa a ser el riesgo §3e del mismo hecho: la regla admite dos lecturas (§3d-bis o §3c) | `references/03` §3d-bis (d) | pendiente | pendiente |
 | HF-140 (Orquestador, BIT-0224) | orquestador | P3. Una etapa con dos dependencias (pinning ← curation_flow + curation_stock) necesita una aprobación de transición por arista: la regla 7a exige que el `ref_aprobacion` de cada etapa previa sea una transición desde ella. Una sola decisión queda registrada dos veces (APR-027 y APR-028); el prompt 02/03 no lo documenta | `validar-expediente.py` regla 7a; prompts 02 y 03 | pendiente | pendiente |
+| HF-141 (INT-060) | pinning | P3. `render_bloque_colombia.py` solo ajusta a 78 columnas los huecos de párrafo; los huecos dentro de una línea quedan largos (estético) | `render_bloque_colombia.py:261`; plantilla `:27, 31, 46` | pendiente | pendiente |
+| HF-142 (INT-060) | pinning | P3. Cita distinta de la misma pieza: `SKILL.md` cita `PinningIOUtils.scala:23-31` y el contrato `:23-30` | `edf-pinning/SKILL.md` | pendiente | pendiente |
 
 ## Herramienta de la corrida (HC)
 

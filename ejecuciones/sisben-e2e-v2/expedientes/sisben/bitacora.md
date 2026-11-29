@@ -3894,3 +3894,37 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0229 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-053 registrado como prevalidado (propuestas/pinning/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:48:05-05:00 |
+| **Por qué** | Generador edf-pinning (INT-060): render_bloque_colombia --verificar --insumo BLOQUE OK; pyhocon {}; 0 líneas activas; reproducible; 13 VERIFICAR; verificar-insumo-pinning y verificar-claves OK; sha256 4ad85381… |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-053 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0230 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:48:05-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

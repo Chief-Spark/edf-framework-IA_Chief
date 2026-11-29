@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T16:47:33-05:00",
-    "vista_md_regenerada_en": "2026-11-29T16:46:07-05:00"
+    "actualizado_en": "2026-11-29T16:48:05-05:00",
+    "vista_md_regenerada_en": "2026-11-29T16:48:05-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -613,8 +613,14 @@
           "nombre": "bloque HOCON de la ingesta en modo Colombia: sin claves compartidas, solo la lista de verificacion de las claves compartidas en el conf de Colombia (matcher compartido y lista identifying-attributes-new.json referenciados), sin redefinirlas ni escribir reusePin (HF-57, HF-59)",
           "ruta": "propuestas/pinning/",
           "obligatorio": true,
-          "estado_artefacto": "ausente",
-          "riesgo": "alto"
+          "estado_artefacto": "prevalidado",
+          "riesgo": "alto",
+          "prevalidacion": {
+            "compila": null,
+            "linting": true,
+            "reportada_por": "Generador edf-pinning (INT-060): render_bloque_colombia --verificar --insumo BLOQUE OK; pyhocon {}; 0 líneas activas; reproducible; 13 VERIFICAR; verificar-insumo-pinning y verificar-claves OK; sha256 4ad85381…",
+            "reportada_en": "2026-11-29"
+          }
         }
       ],
       "evidencia_pipeline": {
@@ -1944,8 +1950,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0228",
-    "eventos_totales": 228,
+    "ultimo_evento": "BIT-0230",
+    "eventos_totales": 230,
     "append_only": true,
     "retencion_meses": 24
   }

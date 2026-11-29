@@ -478,8 +478,8 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:46:17-05:00
 - **Pedido:** Generar ART-053 (bloque de verificación en modo Colombia) desde ART-050 v1.1.0 con render_bloque_colombia.py; ART-051/052 no aplican.
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-053 (4ad85381…, 142 líneas, todas comentario): BLOQUE OK; pyhocon {}; 0 líneas activas; reproducible; 13 VERIFICAR (RG-004 con curatedDir, HBase y *-common-application.conf; segundo conf de Colombia; reusePin esperado true sin escribirlo; BDIIREGI [PM]). ART-051/052 no aplican en modo Colombia. Defectos menores: ajuste de líneas, cita PinningIOUtils, texto de prevalidación de ART-034.
+- **Decisión:** ART-053 prevalidado; HF-141, HF-142; auditoría de ART-053 junto con ART-034 v1.1.2.
 - **Bitácora:** —
 
 ## INT-061 · Analista (edf-analisis) · ART-034 v1.1.2 (AUD-C-20) · `curation_flow`
@@ -488,4 +488,12 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Pedido:** Ruta de entrada a Pinning [C] → [PM] por PA-017 (directorios compartidos); AUD-P-11 en ART-050 si aplica.
 - **Respuesta:** ART-034 v1.1.2 (cbef63b1…): solo la casilla :58 (ruta de entrada a Pinning [C] → [PM], cita PA-017) y la fila de cambios; (a)-(d) cumplen ((c) por HF-83: copia PA-017, decisión humana BIT-0187). Señala que ART-050 :161 y :174 citan rutas propias de spec §14 (próxima versión, con AUD-P-11). Verificaciones OK.
 - **Decisión:** Re-auditoría §3d-bis al auditor de Pinning junto con la generación de ART-053.
+- **Bitácora:** —
+
+## INT-062 · Auditor (edf-pinning) · generación ART-053 y §3d-bis ART-034 v1.1.2 · `pinning`
+
+- **Cuándo:** 2026-11-29T16:48:05-05:00
+- **Pedido:** Auditar ART-053 y la revisión §3d-bis de ART-034 v1.1.2.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
 - **Bitácora:** —
