@@ -462,6 +462,14 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T16:42:03-05:00
 - **Pedido:** Consulta 13: ART-034 v1.1.1 (§3d-bis); Stock (ART-040, transición, etapa diferida); ART-050 y transición a pinning; ART-060; ART-070 (N4, PO).
+- **Respuesta:** Aprueba ART-034 v1.1.1 (§3d-bis, alto), ART-040 por referencia (alto), la transición acceptance → curation_stock (alto), ART-050 (alto), ART-060 (alto) y, como PO simulado, ART-070 (crítico, N4, con escalamiento: no habilita fork, certificación ni producción). Deja condicionales la etapa curation_stock (RG-021) y la transición hacia pinning hasta que el auditor de Curation confirme que §9.4 es el criterio de cierre de la evidencia diferida.
+- **Decisión:** Registradas APR-020..APR-025 y el escalamiento N4 (BIT-0203..BIT-0213); curation_stock en_progreso; confirmación de §9.4 al auditor de Curation.
+- **Bitácora:** —
+
+## INT-059 · Auditor (edf-curation) · alcance de §9.4 · `curation_stock`
+
+- **Cuándo:** 2026-11-29T16:45:08-05:00
+- **Pedido:** Confirmar si §9.4 es el criterio de cierre de la evidencia diferida (§3b) o un requisito previo a aprobar curation_stock.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

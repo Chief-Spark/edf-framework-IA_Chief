@@ -3452,3 +3452,224 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0203 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d-bis de ART-034 (v1.1.0 → v1.1.1): cita de ART-030 v1.1.0 y pendiente BDIIREGI [PM] (RG-017, SUP-APR-05) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:44:54-05:00 |
+| **Por qué** | AUD-P-07; re-auditoría pinning.md §6.2 (INT-054) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | references/03 §3d-bis |
+| **Corrige** | APR-015 |
+
+---
+
+## BIT-0204 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-020 (artefacto): Re-aprobación de ART-034 v1.1.1 (references/03 §3d-bis) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:44:54-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] pinning.md §6.2: (a) ningún valor desplegable (el bloque generado con v1.1.0 y v1.1.1 es idéntico); (b) solo metadatos y citas; (c) cumple por la excepción HF-83: el [PM] copia el estado ya registrado para ese hecho en RG-017 y SUP-APR-05 (PA-009 resuelta, BIT-0168) y la decisión conserva su marcador; (d) RG-017 no es dependencia nueva: es la de PA-009 convertida en riesgo. Mismo riesgo que APR-015 (alto). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3d-bis |
+| **Corrige** | — |
+
+---
+
+## BIT-0205 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-040 aprobado por referencia: hash = el de ART-031 (d904d033…, APR-018); sin contenido propio |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:44:54-05:00 |
+| **Por qué** | Decisión 2a de la consulta 13 (INT-058) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | ART-040 |
+| **Trazabilidad** | prompt 08 |
+| **Corrige** | — |
+
+---
+
+## BIT-0206 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-021 (artefacto): ART-040: SISBEN en el Curation Stock compartido de Colombia (por referencia a ART-031/ART-032) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:44:55-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] curation.md §9.6 APROBADO por referencia; §9.1-§9.3: la selección por lineage.fileName funciona, ninguna Exception del processor se escapa (SparkCurator.scala:277-284) y lambdaSync no afecta a SISBEN. N3: job compartido de todas las fuentes de Colombia (06 §2.1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-040 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0207 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-022 (transicion): Transición acceptance → curation_stock con evidencia diferida de Acceptance (references/03 §3b paso 3) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:44:55-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist: c1 cumple (APR-012); c2 con esta aprobación, que por HF-124 habilita la arista hacia curation_stock; c3 cumple (ART-030 aprobado, APR-014); c4 cumple (PA-017 resuelta por decisión humana; curation_stock sin preguntas; PA-010/015/016 no bloqueantes); c5 por §3b (RG-014 abierto); c6: impacto en otras ingestas: Stock compartido, riesgo en RG-020; reversión: retirar el bloque y la entrada de lookup de SISBEN del inner; sin elevadores nuevos. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-030, ART-040 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3b paso 3 |
+| **Corrige** | — |
+
+---
+
+## BIT-0208 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_stock` → estado `en_progreso` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:44:55-05:00 |
+| **Por qué** | Transición acceptance → curation_stock aprobada (APR-022); ART-040 aprobado por referencia (APR-021) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0209 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-023 (artefacto): ART-050 yaml-skill-pinning.yaml v1.1.0 (insumo de Pinning, modo Colombia) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:44:55-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] pinning.md §6 APROBADO, sin P0/P1; AUD-P-01..06 cerrados; verificar-insumo-pinning.py OK y el control negativo detecta el defecto anterior; el bloque tiene 0 líneas activas y respeta PA-002. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-050 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0210 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-024 (artefacto): ART-060 yaml-skill-synthesis.yaml v1.1.0 (insumo de Synthesis, modo Colombia) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-11-29T16:44:55-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] synthesis.md §6.6 APROBADO, sin P0/P1; 34 entradas LFP; R5 verificar-claves coherente (124 citas), State Calculation lee fechaActualizacionCns y está en el GDD; controles HF-132..134 funcionan (R3, R4, R6, R7). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-060 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0211 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-025 (artefacto): ART-070 yaml-skill-statecalc.yaml v1.1.0 (insumo de State Calculation, N4) |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T16:44:55-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-PO-01] statecalc.md §7.1 APROBADO; AUD-SC-01..06 y F1..F4 cerrados; verificador en modo Colombia ARTEFACTOS OK; los controles negativos n5, n6, n8 y n9 confirman que la excepción HF-130 es estrecha; JDK 17 sin CALCULATED ni where y la separación por fuente con recentBy (PA-003, PA-006). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | critico |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | prompt 03 · R3.2 · N4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0212 · `guardrail_invocado`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Escalamiento N4: la aprobación de ART-070 (APR-026) es del PO SIMULADO; la integración al fork, la certificación y producción requieren la ratificación del PO real o del Aprobador designado (ART-070, PA-004..PA-007, PA-018, SUP-APR-06/08) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:44:55-05:00 |
+| **Por qué** | Condición 1 de APR-026; references/03 §6, evento 10 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | references/03 §6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0213 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:44:55-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0214 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | BIT-0211 cita la aprobación de ART-070 como APR-026; es APR-025 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:45:08-05:00 |
+| **Por qué** | Error de numeración en el registro |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | R4.1 |
+| **Corrige** | BIT-0211 |
+
+---
+
+## BIT-0215 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:45:08-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

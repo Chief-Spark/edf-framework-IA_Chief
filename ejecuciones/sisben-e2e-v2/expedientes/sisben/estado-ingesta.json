@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T16:40:43-05:00",
-    "vista_md_regenerada_en": "2026-11-29T16:40:43-05:00"
+    "actualizado_en": "2026-11-29T16:45:08-05:00",
+    "vista_md_regenerada_en": "2026-11-29T16:45:08-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -479,7 +479,7 @@
             "reportada_por": "Analista (INT-032): v1.1.0 tras AUD-C-01..08; ningún desplegable cambia (fragmentos y src/main idénticos); --solo-verificar OK (16 eventos); hocon OK; verificar-claves coherente; suite 141",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:8ca943ac8e50ef9ffe73bdf2f5c70b16eb06234f253c259eafaf1d6f5341cec1"
+          "hash": "sha256:4d1cac10c64d3b3aae70988542163c25a6132d23be16b0be1eaeb7c299e336c1"
         }
       ],
       "evidencia_pipeline": {
@@ -520,7 +520,7 @@
       "dag_airflow": "collection-stock",
       "clasificacion_compromiso": "exito",
       "riesgo_tipico": "medio",
-      "estado": "no_iniciada",
+      "estado": "en_progreso",
       "depende_de": [
         "acceptance"
       ],
@@ -531,13 +531,15 @@
           "nombre": "mismo processor de curation_flow corriendo en runMode stock (evidencia del DAG collection-stock)",
           "ruta": "propuestas/curation/src/main/",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Auditor de Curation (INT-057): ART-040 por referencia a ART-031 (d904d033…) y ART-032 (9c0ae574…) en el Stock compartido de Colombia (PA-017); selección por lineage.fileName (SparkCurator.scala:269-276); NonFatal capturado; lambdaSync no aplica",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:d904d033bb4da6582a9043f43172bf2161191a24abda838786df552e8bce9c13",
+          "riesgo": "alto"
         }
       ],
       "evidencia_pipeline": {
@@ -554,7 +556,8 @@
         "RG-020"
       ],
       "transicion_habilitada": false,
-      "nota_regla_de_corte": null
+      "nota_regla_de_corte": null,
+      "iniciada_en": "2026-11-29T16:44:55-05:00"
     },
     {
       "id": "pinning",
@@ -576,14 +579,15 @@
           "nombre": "insumo: yaml-skill-pinning.yaml (edf-analisis)",
           "ruta": "insumos/yaml-skill-pinning.yaml",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "riesgo": "alto",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Analista (INT-052): v1.1.0 (e8f79eee…) tras AUD-P-01..06; verificar-insumo-pinning OK (0 errores HF-125); render_bloque_colombia BLOQUE OK; verificar-claves coherente",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:e8f79eee0b93b970f6fe2980d99719332abd4545093ade7b63c6fd3656f922b3"
         },
         {
           "id": "ART-051",
@@ -648,14 +652,15 @@
           "nombre": "insumo: yaml-skill-synthesis.yaml (edf-analisis)",
           "ruta": "insumos/yaml-skill-synthesis.yaml",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "riesgo": "alto",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Analista (INT-052): v1.1.0 (5b68e09d…) tras AUD-S-02..07; verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente (HF-132)",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:5b68e09d76489ce06d3ee25e5f90ff9a1fd7b4d25ee35a6dfa5549c64ade6b76"
         },
         {
           "id": "ART-061",
@@ -707,14 +712,15 @@
           "nombre": "insumo: yaml-skill-statecalc.yaml (edf-analisis)",
           "ruta": "insumos/yaml-skill-statecalc.yaml",
           "obligatorio": true,
-          "estado_artefacto": "prevalidado",
+          "estado_artefacto": "aprobado",
           "riesgo": "critico",
           "prevalidacion": {
             "compila": null,
             "linting": true,
             "reportada_por": "Analista (INT-052): v1.1.0 (411b2da5…) con SUP-APR-08 (dos DERIVED fechaActualizacionCns), aliasEnabled precondición crítica; verificar-artefactos-etapa statecalc OK (HF-130); control negativo HF-128 da hallazgo",
             "reportada_en": "2026-11-29"
-          }
+          },
+          "hash": "sha256:411b2da5cfd100b12019a32f8e1a3547981ebe26b7605d782e51ef5a2e94ca73"
         },
         {
           "id": "ART-071",
@@ -1298,6 +1304,164 @@
       ],
       "resultado": "aplicado",
       "ref_bitacora": "BIT-0160"
+    },
+    {
+      "id": "APR-020",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-034"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T16:44:54-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] pinning.md §6.2: (a) ningún valor desplegable (el bloque generado con v1.1.0 y v1.1.1 es idéntico); (b) solo metadatos y citas; (c) cumple por la excepción HF-83: el [PM] copia el estado ya registrado para ese hecho en RG-017 y SUP-APR-05 (PA-009 resuelta, BIT-0168) y la decisión conserva su marcador; (d) RG-017 no es dependencia nueva: es la de PA-009 convertida en riesgo. Mismo riesgo que APR-015 (alto).",
+      "condiciones": [
+        "revisión no sustantiva (§3d-bis)",
+        "Se registra el hash sha256:4d1cac10c64d3b3aae70988542163c25a6132d23be16b0be1eaeb7c299e336c1; el evento correccion cita APR-015 y el motivo AUD-P-07",
+        "RG-017 no se extiende a curation_flow ni a curation_stock",
+        "AUD-C-20 (ruta de entrada a Pinning [C] → [PM], por PA-017) va en la v1.1.2 con su re-auditoría, antes de auditar la generación de ART-053; el dueño de la spec corrige §14"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0204"
+    },
+    {
+      "id": "APR-021",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-040"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T16:44:55-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] curation.md §9.6 APROBADO por referencia; §9.1-§9.3: la selección por lineage.fileName funciona, ninguna Exception del processor se escapa (SparkCurator.scala:277-284) y lambdaSync no afecta a SISBEN. N3: job compartido de todas las fuentes de Colombia (06 §2.1).",
+      "condiciones": [
+        "Aprobado por referencia a ART-031 (sha256:d904d033…, APR-018) y ART-032 (sha256:9c0ae574…); no tiene contenido propio; evidencia_pipeline.observada = null",
+        "SISBEN entra al Stock compartido de Colombia, sin Stock propio (PA-017, decisión humana)",
+        "RG-020 (alto) sigue abierto con la mitigación de AUD-C-19: compilación y mvn test en el fork, una corrida de flow antes del Stock y el JAR con SISBENCurationProcessor en la misma entrega que el bloque"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0206"
+    },
+    {
+      "id": "APR-022",
+      "tipo": "transicion",
+      "desde_etapa": "acceptance",
+      "hacia_etapa": "curation_stock",
+      "artefactos": [
+        "ART-030",
+        "ART-040"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T16:44:55-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Checklist: c1 cumple (APR-012); c2 con esta aprobación, que por HF-124 habilita la arista hacia curation_stock; c3 cumple (ART-030 aprobado, APR-014); c4 cumple (PA-017 resuelta por decisión humana; curation_stock sin preguntas; PA-010/015/016 no bloqueantes); c5 por §3b (RG-014 abierto); c6: impacto en otras ingestas: Stock compartido, riesgo en RG-020; reversión: retirar el bloque y la entrada de lookup de SISBEN del inner; sin elevadores nuevos.",
+      "condiciones": [
+        "Evidencia diferida: RG-014 sigue abierto",
+        "Siguen vigentes las condiciones de APR-012 y APR-016: RG-005, RG-007, RG-011, RG-006, RG-013, RG-015, HF-54, HF-119 y PA-013"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0207"
+    },
+    {
+      "id": "APR-023",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-050"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T16:44:55-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] pinning.md §6 APROBADO, sin P0/P1; AUD-P-01..06 cerrados; verificar-insumo-pinning.py OK y el control negativo detecta el defecto anterior; el bloque tiene 0 líneas activas y respeta PA-002.",
+      "condiciones": [
+        "Se registra el hash sha256:e8f79eee0b93b970f6fe2980d99719332abd4545093ade7b63c6fd3656f922b3",
+        "Siguen abiertos RG-002 (reusePin = true heredado, sin escribirlo; PA-002), RG-003, RG-004 (verificación diferida del matcher) y RG-017 (BDIIREGI); RG-004 y RG-017 bloquean la integración al fork y la certificación",
+        "AUD-P-11 (P2) va en la próxima versión"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0209"
+    },
+    {
+      "id": "APR-024",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-060"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-11-29T16:44:55-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] synthesis.md §6.6 APROBADO, sin P0/P1; 34 entradas LFP; R5 verificar-claves coherente (124 citas), State Calculation lee fechaActualizacionCns y está en el GDD; controles HF-132..134 funcionan (R3, R4, R6, R7).",
+      "condiciones": [
+        "Se registra el hash sha256:5b68e09d76489ce06d3ee25e5f90ff9a1fd7b4d25ee35a6dfa5549c64ade6b76",
+        "AUD-S-08 (P2, solo citas) va en la próxima versión",
+        "RG-010 en etapas[state_calculation].riesgos, su etapa_afectada (ya movido, HC-09, BIT-0198)",
+        "La transición hacia synthesis espera a que se apruebe pinning",
+        "Los 34 nombres del GDD se cruzan con el GDD del fork (--dictionary-compartido, HF-134); si un nombre existe, se conserva la entrada existente [PM]"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0210"
+    },
+    {
+      "id": "APR-025",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-070"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "PO",
+        "identificador": "SIM-PO-01"
+      },
+      "timestamp": "2026-11-29T16:44:55-05:00",
+      "riesgo": "critico",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-PO-01] statecalc.md §7.1 APROBADO; AUD-SC-01..06 y F1..F4 cerrados; verificador en modo Colombia ARTEFACTOS OK; los controles negativos n5, n6, n8 y n9 confirman que la excepción HF-130 es estrecha; JDK 17 sin CALCULATED ni where y la separación por fuente con recentBy (PA-003, PA-006).",
+      "condiciones": [
+        "Aprobación N4 simulada (SIM-PO-01): habilita la propuesta y la auditoría de ART-071..073; NO habilita la integración al fork, la certificación ni producción; para eso el PO real o el Aprobador designado ratifican esta aprobación y PA-004..PA-007, PA-018 y SUP-APR-06/08 (escalamiento N4, references/03 §6, evento 10)",
+        "Se registra el hash sha256:411b2da5cfd100b12019a32f8e1a3547981ebe26b7605d782e51ef5a2e94ca73",
+        "SUP-APR-08 [simulado]: dos DERIVED fechaActualizacionCns LONG (orden con \"0\" sin alias; publicada sin defaultValue con alias fechaModificacion); select nunca lleva fechaActualizacionCns; lo admite HF-130 (aplicado)",
+        "RG-019 (alto) sigue abierto: comportamiento [P]; ART-073 prueba en el fork seis nulos sin 0 para un PIN sin eventos SISBEN, el evento SISBEN más reciente para un PIN mixto y que el resultado no depende del orden de las entradas",
+        "Precondición crítica: aliasEnabled = true (computeAliasInFoundation) en el fork; sin ella fechaModificacion sale nula para todos los PIN",
+        "Deserialización de plugin.recentBy a MostRecentValueConfig (AUD-SC-03, HF-131) [PM]",
+        "Siguen abiertos RG-008, RG-018 (marca = 1 visible; PO real y Cumplimiento) y RG-010; AUD-SC-F5 y AUD-SC-F6 (P3) quedan para el framework",
+        "No aplica §3d-bis a este insumo: cualquier cambio futuro va por §3c"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0211"
     }
   ],
   "preguntas_abiertas": [
@@ -1685,8 +1849,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0202",
-    "eventos_totales": 202,
+    "ultimo_evento": "BIT-0215",
+    "eventos_totales": 215,
     "append_only": true,
     "retencion_meses": 24
   }
