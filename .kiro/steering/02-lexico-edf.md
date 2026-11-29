@@ -67,7 +67,7 @@ El framework configura **6 etapas** del pipeline, más **1 skill de análisis ex
 | **Redshift** | Almacén del lado DOT y de certificación de datos. No pertenece a la capa de etapas | — | `[C]` | PD/tech |
 | **Glue / KMS / SNS / SES / CloudWatch / DataSync** | Servicios AWS en allow-list: catálogo de datos, cifrado en reposo, notificaciones sin PII, logs/monitoreo, transporte de Preparation | — | `[C]` | PD/tech, 13/tech |
 | **Artifactory** | JFrog Artifactory. Repositorio de dependencias desde donde se resuelve el núcleo Oxygen. Dependencia de build, no AWS | — | `[C]` | PD/tech |
-| **Nashorn** | Motor JavaScript del JDK 11, atribuido a los campos `CALCULATED` y predicados `where` de State Calculation. **Eliminado en JDK 15.** Su uso en este sub-alcance no está confirmado | — | `[A:OQ-TR-2]` | PD/tech, 13/tech |
+| **Nashorn** | Motor JavaScript del JDK 11, que usan los campos `CALCULATED` y los predicados `where` de State Calculation. **Eliminado en JDK 15.** State Calculation corre en JDK 17: las skills nunca generan `CALCULATED` ni `where`; los renombres van con DERIVED + `aliases` (HF-88) | — | `[C]` | `Pregunta-R26.md` §2 (decisiones-externas); spec SISBEN 1.0.3 §13 |
 | **Data Provisioning** | Equipo y capa aguas abajo que consume el XPM ya calculado | — | `[C]` | PD/vision |
 | **Ingesta 3** | Equipo dueño de las ingestas de Colombia (Julio Morales, Jose Lozano, Andrés Pérez). Revisa y aprueba el patrón generado; no construye el framework | — | `[C]` | PD/vision, 13/vision |
 
@@ -105,6 +105,7 @@ Estos cuatro términos tienen más de un significado vigente en las fuentes. **U
 | **RT** | Reestructuración total. Tipo de archivo que se trata como ingesta aparte. Fuera de alcance | — | `[C]` | 12/tech |
 | **CUPES** | Eliminación parcial. Tipo de archivo que se trata como ingesta aparte. Fuera de alcance | — | `[C]` | 12/tech |
 | **EP** | Tipo de archivo/marca manejada en Curation y relacionada con borrado. **La expansión de la sigla no consta en ninguna fuente** | — | `[PM]` | 11/vision |
+| **QP** | Proceso de eliminaciones y modificaciones **fuera de la ingesta**: normalmente otra ingesta que hace eliminaciones lógicas (**bloqueos**), cada una con su razón, **permanentes** (no se desbloquean) o **temporales** (se desbloquean con el mismo proceso). Es otra ingesta: una skill no la diseña salvo que se pida | — | `[C]` | `Pregunta-R26.md` §7, Num3-Num4 (decisiones-externas) |
 | **Relationalize** | Proceso que corre por su cuenta desde el XPM. Fuera de alcance | — | `[C]` | PD/vision E2 |
 
 ## 6. Artefactos y configuración
@@ -149,7 +150,8 @@ Estos cuatro términos tienen más de un significado vigente en las fuentes. **U
 | **BDIIREGI** | Fuente de validación binaria de identidad contra Registraduría usada por Pinning | `[C]` | HU-006 |
 | **PIN** | Identificador de persona que asigna Pinning | `[C]` | 13/*, PD/tech |
 | **`reusePIN`** | Bandera que decide si Pinning reutiliza el PIN de la generación de referencia. `false` para una ingesta nueva | `[C]` | 12/tech |
-| **`inferDelete` / borrado inferido** | Mecanismo por el cual Pinning infiere que un registro fue eliminado. Si SISBEN lo usa o maneja solo EP está sin resolver | `[A:PT-12]` | PD/open-questions |
+| **`inferDelete` / borrado inferido** | Mecanismo de **Acceptance** (`contextualOverride.inferDelete`) que genera un evento «borrado» para lo que estaba en el periodo anterior y falta en el archivo actual; Synthesis lo filtra con `shouldFilterDeletedEvents`. Se deriva de `tipo_carga`: con **delta** está prohibido; con **completa** solo con decisión humana registrada (HF-89..91). Para SISBEN (delta, sin borrado inferido) el punto quedó resuelto por `Pregunta-R26.md` §7; para otras ingestas, `[A:PT-12]` | `[A:PT-12]` | PD/open-questions; `Pregunta-R26.md` §7 |
+| **Carga completa / delta (`tipo_carga`)** | **Completa:** cada archivo reemplaza lo anterior (lo que falta puede ser una salida). **Delta:** cada archivo trae solo registros nuevos o modificados; nada se borra por ausencia, las salidas llegan como cambio de estado o por QP. Pregunta obligatoria de la etapa 0 (`edf-analisis`) y dato de los insumos de Acceptance y Synthesis | `[C]` | HF-89 (1.9.16) |
 | **Regla EPOCH** | Toda fecha se almacena en epoch UTC como `Long` | `[C]` | 12/tech |
 | **DIVIPOLA** | Codificación oficial de departamento y municipio de Colombia. Código inexistente ⇒ rechazo | `[C]` | 12/vision |
 | **Catálogos 202 / 111 / 103** | Catálogos de homologación: 202 tipo de documento; 111 y 103 nombres estandarizados | `[C]` | 12/vision |

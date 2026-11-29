@@ -49,7 +49,7 @@ Verificaciones del inventario (las aplica el generador `scripts/render_templates
   claves de prueba (ruta sin extensión y `lineage.fileName`).
 - ACC-TPL-02: nombres y `reasonCode` únicos y con el nombre de la fuente. La unicidad **contra la
   configuración compartida** solo la puede comprobar el ingeniero en el fork (checklist).
-- ACC-TPL-04: nunca con valores por defecto; exige `decision_ref`.
+- ACC-TPL-04: nunca con valores por defecto; exige `decision_ref`. Con `tipo_carga = delta`, `inferDelete` habilitado es error; sin `tipo_carga`, también (HF-90).
 - ACC-TPL-06: solo datos sintéticos (`eventId` con prefijo `SINT-`); cada QS declarado vale 0 o 1 en
   cada evento (regla "QS por registro binario", AC-ACC-05, desde 2026-10-21).
 

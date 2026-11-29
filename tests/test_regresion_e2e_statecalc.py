@@ -38,87 +38,100 @@ def _statecalc(estado: dict) -> dict:
 
 # ── HF-75: el CALCULATED lee el registro Foundation; el DERIVED de origen va declarado ──
 
-def test_hf75_textos_declaran_el_derived_antes_del_calculated():
+def test_hf75_hf88_textos_ya_no_generan_calculated():
+    """HF-75 (1.9.11) describía el CALCULATED con su DERIVED; HF-88 (1.9.16): JDK 17, solo DERIVED + aliases."""
     esquema = leer(SC / "references" / "esquema-foundation-calculation.md")
     logica = leer(ANA / "references" / "logica-statecalc.md")
     tpl = leer(SC / "assets" / "foundation-fields.json.template")
     calc = '{ "name": "personIdType", "dataType": "INTEGER", "type": "CALCULATED", "value": "return field.standardizedIdType" }'
-    for texto in (esquema, logica):
-        i = texto.index(calc)
-        assert '"name": "standardizedIdType"' in texto[max(0, i - 200):i], "falta el DERIVED antes del CALCULATED"
-        assert "registro Foundation" in texto and "FoundationStateCalculator.scala:52-63" in texto
-    i = tpl.index('"value": "return field.standardizedIdType"')
-    assert '{ "name": "standardizedIdType", "dataType": "INTEGER" }' in tpl[i - 900:i]
-    assert "REGISTRO FOUNDATION" in tpl
+    i = esquema.index(calc)                       # se conserva como ejemplo histórico del motor
+    assert "histórico" in esquema[max(0, i - 900):i] and '"aliases": ["personIdType"]' in esquema
+    assert "[S]` parcial (HF-88, 1.9.16)" in logica and "registro Foundation" in logica
+    assert "NUNCA genera CALCULATED" in tpl and '"aliases": ["personIdType"]' in tpl
+    assert '"type": "CALCULATED",' not in tpl
     paso2 = plano(skill()[skill().index("### 2. Genera"):skill().index("### 3. Genera")])
-    assert "**En un CALCULATED, `field` es el registro Foundation, no el evento curado**" in paso2
+    assert "**Nunca `type: CALCULATED` (HF-88)**" in paso2 and "`StateCalculator.scala:11-12`" in paso2
     assert "**El `name` de un DERIVED es la clave curada que lee**" in paso2
+    assert "o un CALCULATED." not in paso2
 
 
 def test_hf75_golden_y_fixtures_declaran_el_derived():
     for p in sorted((SC / "evals" / "fixtures").rglob("statecalc-foundation-local.json")):
         texto = leer(p)
-        if "return field.standardizedId" not in texto:
-            continue
+        if "return field.standardizedId" not in texto or "18-calculated-lee-campo-sin-origen" in str(p):
+            continue                                   # 18 es el defecto deliberado (sin DERIVED de origen)
         for x in set(re.findall(r"return field\.(standardizedId\w+)", texto)):
             assert f'"name": "{x}"' in texto, (p, x)
+    for carpeta in ("sisben-camino-feliz", "sisben-camino-feliz-corrida2"):
+        assert "CALCULATED" not in leer(GOLDEN / carpeta / "statecalc-foundation-local.json"), carpeta
 
 
-def test_hf75_verificador_ps1_espera_los_4_campos_del_camino_feliz():
-    ps1 = leer(SC / "evals" / "verificar-artefacto.ps1")
-    assert "if ($campos.Count -ne 4)" in ps1 and "if ($campos.Count -ne 2)" not in ps1
-    assert "$permitidos = @('standardizedIdType', 'standardizedIdNumber', 'personIdType', 'personIdNumber')" in ps1
-    arnes = leer(SC / "evals" / "probar-arnes.ps1")
-    assert "exactamente 4 campos" in arnes and "mismos 4 elemento" in arnes and "exactamente 2" not in arnes
+def test_hf88_golden_con_aliases_y_ps1_declarado_pendiente():
     campos = json.loads(leer(GOLDEN / "sisben-camino-feliz" / "statecalc-foundation-local.json"))["fields"]
-    assert len(campos) == 4
+    assert [(c["name"], c["aliases"]) for c in campos] == [("standardizedIdType", ["personIdType"]),
+                                                           ("standardizedIdNumber", ["personIdNumber"])]
+    leeme = plano(leer(GOLDEN / "LEEME.md"))
+    assert "**Pendiente (HF-88):** `evals/verificar-artefacto.ps1` y `evals/probar-arnes.ps1`" in leeme
+    assert "el verificador vigente es el de Python" in leeme
+    # el .ps1 no se toca (sin PowerShell): sigue con la regla anterior, declarado pendiente
+    assert "if ($campos.Count -ne 4)" in leer(SC / "evals" / "verificar-artefacto.ps1")
 
 
-def test_hf75_hf77_evals_json_valido_con_los_casos_nuevos():
+def test_hf88_evals_json_valido_con_los_casos_nuevos():
     ev = json.loads(leer(SC / "evals" / "evals.json"))
-    assert ev["version"] == "1.2.0"
+    assert ev["version"] == "1.3.0" and "HF-88" in ev["nota"]
     casos = {c["id"]: c for c in ev["casos"]}
-    assert "exactamente 4 entradas" in casos["EVAL-SC-04"]["expected_behavior"][0]
-    assert "standardizedIdType" in casos["EVAL-SC-07"]["expected_behavior"][2]
+    assert "exactamente 2 entradas DERIVED" in casos["EVAL-SC-04"]["expected_behavior"][0]
+    assert "aliases" in casos["EVAL-SC-07"]["expected_behavior"][2]
+    assert "ni con uno confirmado por el usuario" in casos["EVAL-SC-11"]["expected_behavior"][0]
     c14 = plano(json.dumps(casos["EVAL-SC-14"], ensure_ascii=False))
-    for frase in ("MostRecentValue.scala:20-24", "QueryFunctions.scala:75-82", "ContextUtils.scala:15-19",
-                  "deltaMode", "--modo colombia", "[A:OQ-TR-2]"):
+    for frase in ("MostRecentValue.scala:20-24", "MostRecentValue.scala:22", "plugin.recentBy", "defaultValue",
+                  "[PM]", "descarta secciones con todos sus valores nulos", "ContextUtils.scala:15-19",
+                  "deltaMode", "--modo colombia", "decisión del PO"):
         assert frase in c14, frase
+    assert "[A:OQ-TR-2]" not in c14 and "aggregated_where_<name>" not in c14
 
 
 # ── HF-76: el patrón con flag queda condicionado a OQ-TR-2; migrate.md es antecedente ──
 
-def test_hf76_steering_07_condiciona_el_patron_isSisben_a_oq_tr_2():
+def test_hf76_hf88_steering_07_cierra_nashorn_para_la_generacion():
     t = leer(KIRO / "steering" / "07-contratos-frontera.md")
     sec = plano(t[t.index("### 5.7 State Calculation"):t.index("## 6.")])
-    assert "un flag aditivo por ingesta (patrón `isSisben`)." not in sec
-    assert "**Patrón «flag aditivo por ingesta» (`isSisben`): condicionado a `[A:OQ-TR-2]`.**" in sec
-    assert "Mientras OQ-TR-2 siga abierta, el patrón no se genera" in sec
-    assert "**No generar configuración que dependa de Nashorn sin resolverlo** `[A:OQ-TR-2]`" in sec
-    assert "Antecedente, no cierre: `Motor-Oxigen/oxygen-statecalculation/migrate.md:12-16`" in sec
-    assert "**el JDK del runtime del fork de Colombia**" in sec and "**la decisión de Experian**" in sec
-    assert "solo DERIVED** no depende de Nashorn" in sec
+    assert "**Patrón «flag aditivo por ingesta» (`isSisben`): no aplica (HF-88).**" in sec
+    assert "**JDK 17: nunca `CALCULATED` ni `where` `[C]` (HF-88, 1.9.16).**" in sec
+    assert "Mientras OQ-TR-2 siga abierta" not in sec and "condicionado a `[A:OQ-TR-2]`" not in sec
+    assert "`Pregunta-R26.md` §2" in sec and "`Motor-Oxigen/oxygen-statecalculation/migrate.md:12-16`" in sec
+    assert "solo DERIVED** (renombres con `aliases`) no depende de Nashorn" in sec
+    assert "`[S]` superada" in sec
     t06 = leer(KIRO / "steering" / "06-riesgo-y-aprobaciones.md")
-    assert "migrate.md:12-16" in t06 and "patrón de flag `isSisben`" in t06
+    assert "migrate.md:12-16" in t06 and "patrón de flag `isSisben`" in t06 and "Mitigado (HF-88" in t06
+    lex = leer(KIRO / "steering" / "02-lexico-edf.md")
+    assert "las skills nunca generan `CALCULATED` ni `where`" in lex
 
 
 # ── HF-77: modo Colombia de edf-statecalc ──
 
-def test_hf77_skill_tiene_modo_colombia():
+def test_hf77_hf88_skill_tiene_modo_colombia():
     s = skill()
     sec = plano(s[s.index("## Modo Colombia"):s.index("Este skill convierte")])
     for frase in ("**sin repetir un `name` (ni alias) existente**", "el último gana para **todas** las fuentes",
-                  "`ContextUtils.scala:15-19`", "**Toda sección filtra por fuente**", "`MostRecentValue.scala:20-24`",
-                  "`[A:OQ-TR-2]`", "nunca se entrega sin filtro", "`QueryFunctions.scala:75-82`", "**sin `#`**",
+                  "`ContextUtils.scala:15-19`", "**sin `where`** (HF-88: JDK 17)", "`MostRecentValue.scala:20-24`",
+                  "**toda sección lleva un mecanismo de separación por fuente**", "`\"plugin\": {\"recentBy\"",
+                  "`MostRecentValue.scala:22`", "decisión del PO", "`[P]`", "`[PM]`",
+                  "**si el XPM o Hydration descarta secciones con todos sus valores nulos**",
                   "**modo delta**", "`SparkStateCalculator.scala:187-188`", "(`:207-213`)", "`:246-271`",
                   "**conserva su XPM anterior**", "--modo colombia", "--campos-existentes", "--secciones-existentes",
                   "`modo_colombia.aplica`", "prompts/00-iniciar-ingesta.md", "(ART-071)", "(ART-072)", "ART-073"):
         assert frase in sec, frase
+    for vieja in ("**Toda sección filtra por fuente**", "nunca se entrega sin filtro", "`[A:OQ-TR-2]`", "**sin `#`**"):
+        assert vieja not in sec, vieja
     assert "`references/modo-colombia.md`" in s
     ref = leer(SC / "references" / "modo-colombia.md")
-    for frase in ("ContextUtils.scala:15-19", "MostRecentValue.scala:16-29", "QueryFunctions.scala:75-82",
-                  "SparkStateCalculator.scala:187-188", "getAndSaveUnchangedV2", "un PIN sin eventos nuevos conserva su XPM anterior",
-                  "CalculationStateCalculator.scala:123-143", "--modo colombia"):
+    for frase in ("ContextUtils.scala:15-19", "MostRecentValue.scala:16-24", "QueryFunctions.scala:22-29",
+                  "FoundationStateCalculator.scala:37-42", "CalculationStateCalculator.scala:146-163",
+                  "CalculationStateCalculator.scala:123-143", "NullPointerException", "SparkStateCalculator.scala:187-188",
+                  "getAndSaveUnchangedV2", "un PIN sin eventos nuevos conserva su XPM anterior", "--modo colombia",
+                  "**Sin él es hallazgo**", "decisiones_po"):
         assert frase in ref, frase
 
 
@@ -148,11 +161,13 @@ def test_hf77_caso_historico_rotulado():
         assert "ejemplo histórico del piloto SISBEN" in t, ref
 
 
-def test_hf77_plantillas_de_la_skill():
+def test_hf77_hf88_plantillas_de_la_skill():
     calc = leer(SC / "assets" / "calculation-section.json.template")
-    assert "MODO COLOMBIA (HF-77" in calc and "aggregated_where_<name>" in calc and "MostRecentValue.scala:20-24" in calc
+    assert "MODO COLOMBIA (HF-77, HF-88" in calc and "MostRecentValue.scala:20-24" in calc
+    assert '"plugin": { "recentBy"' in calc and "NUNCA \"where\"" in calc and "es HALLAZGO" in calc
+    assert "TODA sección lleva un where" not in calc
     found = leer(SC / "assets" / "foundation-fields.json.template")
-    assert "MODO COLOMBIA (HF-77" in found and "ContextUtils.scala:15-19" in found
+    assert "MODO COLOMBIA (HF-77" in found and "ContextUtils.scala:15-19" in found and '"defaultValue": "0"' in found
 
 
 def test_hf77_semilla_trae_artefactos_de_statecalc_de_modo_colombia():
@@ -163,7 +178,8 @@ def test_hf77_semilla_trae_artefactos_de_statecalc_de_modo_colombia():
     assert all(arts[a]["obligatorio"] for a in ("ART-070", "ART-071", "ART-072", "ART-073"))
     f, c, ca1 = arts["ART-071"]["nombre"], arts["ART-072"]["nombre"], arts["ART-073"]["nombre"]
     assert "integrar en el statecalc-foundation compartido de Colombia" in f and "sin repetir un name ni alias" in f
-    assert "where de filtro por fuente" in c and "sin #" in c and "[A:OQ-TR-2]" in c and arts["ART-072"]["riesgo"] == "critico"
+    assert "sin where ni CALCULATED (JDK 17)" in c and "plugin.recentBy con defaultValue [P]" in c
+    assert "decision del PO" in c and "where de filtro por fuente" not in c and arts["ART-072"]["riesgo"] == "critico"
     assert "XPM compartido" in ca1 and "modo delta" in ca1 and "conserva su XPM anterior" in ca1
     assert arts["ART-073"]["riesgo"] == "critico"
 
@@ -188,14 +204,16 @@ def test_hf77_contrato_04_y_prompt_00_distinguen_los_dos_modos():
     etapa6 = plano(c04[c04.index("## Etapa 6"):c04.index("## Diferencias")])
     for frase in ("**modo de State Calculation**", "Modo propio", "Modo Colombia",
                   "**entradas `fields[]` de la ingesta**", "**sin repetir un `name` ni alias existente**",
-                  "**cada una con `where` de filtro por fuente**", "sin `#`", "(`--modo colombia`)", "**modo delta**",
+                  "**sin `where` ni `CALCULATED` (JDK 17, HF-88), cada una con separación por fuente**",
+                  "`plugin.recentBy`", "(`--modo colombia`)", "**modo delta**", "JDK 17",
                   "**lista de verificación del fork**", "`modo_colombia.aplica`", "`[A:CQ-006]`",
                   "«fields[] de statecalc-foundation-local.json»"):
         assert frase in etapa6, frase
+    assert "**cada una con `where` de filtro por fuente**" not in etapa6
     assert "| Out | Bloque `fields[]` de `statecalc-foundation-local.json` | ✅ |" not in etapa6
     p00 = plano(leer(ORQ / "prompts" / "00-iniciar-ingesta.md"))
     for frase in ("**Modo de State Calculation**", "pregunta abierta bloqueante de `state_calculation`",
-                  "ART-072 las secciones con `where` de filtro por fuente", "incluido el modo delta",
+                  "ART-072 las secciones sin `where` (JDK 17), con separación por fuente", "incluido el modo delta",
                   "«CalculationSection de statecalc-calculation-local.json»"):
         assert frase in p00, frase
 
@@ -203,5 +221,9 @@ def test_hf77_contrato_04_y_prompt_00_distinguen_los_dos_modos():
 def test_hf77_plantilla_del_insumo_declara_el_modo():
     tpl = leer(ANA / "assets" / "templates" / "yaml-skill-statecalc.yaml.tpl")
     insumo = yaml.safe_load(tpl)
-    assert {"aplica", "filtro_fuente", "nombres_existentes_verificados", "modo_delta"} <= set(insumo["modo_colombia"])
+    assert {"aplica", "separacion_por_fuente", "nombres_existentes_verificados", "modo_delta"} <= set(insumo["modo_colombia"])
+    assert "filtro_fuente" not in insumo["modo_colombia"]
+    sep = insumo["modo_colombia"]["separacion_por_fuente"]
+    assert {"campo_recent_by", "decisiones_po", "secciones_nulas_en_xpm"} <= set(sep) and sep["decisiones_po"] == []
+    assert insumo["mapeo_campos"]["campos"][0]["tipo_foundation"] == "DERIVED"
     assert "modo_colombia" in tpl.splitlines()[2]

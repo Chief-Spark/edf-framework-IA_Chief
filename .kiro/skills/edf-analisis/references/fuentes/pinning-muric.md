@@ -53,6 +53,8 @@ El archivo \`identifying-attributes-new.json\` contiene la lista de atributos qu
 
 ## 4. Lógica de Matching (ColombiaIdentityMatcher)
 
+> Comportamiento consolidado del matcher compartido, con marcadores (`[P]` lo leído en código, `[C]` las decisiones del job compartido de Colombia): `.kiro/skills/edf-pinning/references/comportamiento-colombia-matcher.md` (HF-84). Una «prioridad 2 por nombre» de una spec no existe en este matcher (HF-87).
+
 La clase \`ColombiaIdentityMatcher\` extiende \`IdentityMatcher\` e implementa tres métodos fundamentales: \`doesMatch\`, \`nearNeighborKeys\` y \`matchingKeysForCelebrity\`.
 
 ### 4.1. Método \`doesMatch\`

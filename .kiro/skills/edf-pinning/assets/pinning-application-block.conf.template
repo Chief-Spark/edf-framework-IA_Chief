@@ -38,10 +38,14 @@
 #             existente recibe su PIN (:888-905). «Ingesta nueva → reusePIN =
 #             false» en una spec = la ingesta no tiene generación previa
 #             propia, no un valor de la clave global. Cambiar la clave es N4:
-#             se documenta y se escala (steering 06 §3). Si el valor vigente
-#             ya es false, la aplicación compartida renumera en cada corrida:
+#             se documenta y se escala (steering 06 §3). HF-85: el escalamiento
+#             N4 aplica solo si el valor vigente verificado en el fork difiere
+#             del valor vigente esperado que declara el insumo; sin valor
+#             declarado, si el vigente es false (renumera en cada corrida)
 #             también se escala (N4).
 #             Valor de la fuente (dato, no se genera): {{REUSE_PIN_VALOR_FUENTE}}
+#             Valor vigente esperado (dato del insumo, se verifica, no se
+#             escribe): {{REUSE_PIN_VALOR_VIGENTE_ESPERADO}}
 #             {{ESTADO_REUSE_PIN}}
 #   VERIFICAR oxygen.stage.pinning.paths.domainDictionaryFile = presente (si
 #             falta, solo un warn y sigue con "": SparkPinner.scala:192-198).

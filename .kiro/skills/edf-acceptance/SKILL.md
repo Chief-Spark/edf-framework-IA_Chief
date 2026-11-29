@@ -98,7 +98,7 @@ Esta skill **solo genera archivos**, con Python 3:
 3. **Sin credenciales**: no leer, copiar ni citar `settings-artifactory.xml` ni tokens. Si aparecen
    en el contexto, detenerse y pedir rotación.
 4. **Sin PII** en logs, mensajes o reportes.
-5. **`contextualOverride` solo con decisión humana registrada** (D2); nunca con valores por defecto.
+5. **`contextualOverride` solo con decisión humana registrada** (D2); nunca con valores por defecto. `inferDelete` se deriva de `tipo_carga` (HF-90): con `tipo_carga = delta` está **prohibido** (la ausencia de un registro no es un borrado; `verify_spec` da error); con `completa`, activarlo sigue siendo una decisión humana registrada, nunca automática; sin `tipo_carga`, no se puede habilitar. Las eliminaciones y bloqueos de información ya cargada son QP, otra ingesta: esta skill no los diseña salvo que se pida.
 6. **Compilación no certificada (F-01)**: decláralo siempre; no afirmes que el Scala compila.
 7. **HITL**: no entregues ni integres nada sin aprobación explícita.
 8. Todo valor sin evidencia lleva `ASSUMPTION <ID>` (p. ej. `ASSUMPTION S-ACC-02`) y aparece en el
@@ -147,7 +147,7 @@ de la HU y la spec de la ingesta, a través del insumo aprobado (Paso 1).
 | E8 | `reject` en sintaxis nueva sobre `fileConditions` | `anyOf(RQS_BAJO_UMBRAL_SISBEN)`; condición `average("qs.RQS") < 0.90`, `SISBFA00001` |
 | E9 | `accept` en sintaxis antigua, misma escala | `average("qs.RQS") >= 0.90` |
 | E10 | `recordAcceptance` | `errorlevelNotIn("1") and errorcodeNotIn("OxygenDuplicate")` |
-| E12 | `contextualOverride` | sin decisión humana (D2) ⇒ no se emite |
+| E12 | `contextualOverride` | sin decisión humana (D2) ⇒ no se emite; `inferDelete` con `tipo_carga = delta` ⇒ error (HF-90) |
 
 El generador falla (código 1) si la spec no valida contra el schema, si una verificación del inventario falla o si queda
 un hueco sin resolver. Reglas que verifica: ACC-R01 (subcadenas), ACC-R02 (nombres de QS),

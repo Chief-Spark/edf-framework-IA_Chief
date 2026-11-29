@@ -1,9 +1,7 @@
 {
   "domain": "FIXTURE-SINTETICO-sisben",
   "fields": [
-    { "name": "standardizedIdType", "dataType": "INTEGER" },
-    { "name": "standardizedIdNumber" },
-    { "name": "personIdType", "dataType": "INTEGER", "type": "CALCULATED", "value": "return field.standardizedIdType" },
-    { "name": "personIdNumber", "dataType": "STRING", "type": "CALCULATED", "value": "return field.standardizedIdNumber" }
+    { "name": "standardizedIdType", "dataType": "INTEGER", "aliases": ["personIdType"] },
+    { "name": "standardizedIdNumber", "aliases": ["personIdNumber"] }
   ]
 }

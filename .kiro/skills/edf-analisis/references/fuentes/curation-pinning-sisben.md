@@ -2,6 +2,8 @@ Voy a buscar documentación específica sobre las etapas de Curation y Pinning p
 
 ---
 
+> `[S]` superado (HF-92, 1.9.16): «Full Load», «no hay delta», «el archivo reemplaza al anterior», «sin Synthesis» y «solo el archivo más reciente / la sección desaparece» quedan superados por las respuestas del PO (decisiones-externas, `Pregunta-R26.md` §7, Num1-Num3): el archivo mensual es un **delta**, nada se borra por ausencia, las salidas llegan como cambio de `Estado` y los bloqueos son QP, otra ingesta. Ver también spec SISBEN 1.0.3 §10.3 y §13.
+
 # 🔧 Especificación de Skills — SISBEN V4
 ## Etapas: Curation (Stage 3) · Pinning (Stage 4)
 ### Pipeline EDF · High Throughput (Batch)
@@ -255,7 +257,7 @@ El resultado de Curation es el **evento curado** que se persiste y luego se pina
 
 La etapa **Pinning** recibe los eventos curados y asigna un **PIN (Personal Identification Number)** a cada evento, agrupando los eventos que corresponden a la misma persona bajo un identificador único. Es el corazón de la deduplicación de identidades en el bureau.
 
-> **Principio fundamental:** Para SISBEN, al ser una carga Full Load mensual y no una fuente de crédito tradicional, el pinning tiene comportamiento **especial**: se usa el pipeline EDF pero **sin síntesis (no synthesis)**. La periodicidad es `"Unique"` — similar a inquiry footprints. En state calculation solo se populan los eventos del **archivo más reciente**.
+> **Principio fundamental:** Para SISBEN, al ser una carga Full Load mensual y no una fuente de crédito tradicional, el pinning tiene comportamiento **especial**: se usa el pipeline EDF pero **sin síntesis (no synthesis)**. La periodicidad es `"Unique"` — similar a inquiry footprints. En state calculation solo se populan los eventos del **archivo más reciente**. *(`[S]`, HF-92: delta, sin borrado por ausencia; `Pregunta-R26.md` §7)*
 
 ---
 
@@ -417,11 +419,13 @@ Los thresholds de pinning aplican para **todos los tipos de ID** del bureau, inc
 
 ### 8. Reglas Específicas de Pinning SISBEN — Full Load
 
+> `[S]` superado (HF-92, 1.9.16): «Full Load», «no hay delta», «el archivo reemplaza al anterior», «sin Synthesis» y «solo el archivo más reciente / la sección desaparece» quedan superados por las respuestas del PO (decisiones-externas, `Pregunta-R26.md` §7, Num1-Num3): el archivo mensual es un **delta**, nada se borra por ausencia, las salidas llegan como cambio de `Estado` y los bloqueos son QP, otra ingesta. Ver también spec SISBEN 1.0.3 §10.3 y §13.
+
 > **SUPERADO PARA SISBEN (RG-010, HF-72).** Esta reference es evidencia de nivel 3 y no es fuente. Las filas «Sin Synthesis» y «Populated in State Calculation» (en lo que suponen sin Synthesis) y lo que dice esta sección de «sin síntesis (no synthesis)» y de la periodicidad `"Unique"` quedó superado por la spec de la ingesta: SISBEN **sí pasa por Synthesis** con el comportamiento por defecto del motor, LFP en todos sus campos (`spec-sisben.md` §12; HU R-25; steering `03` #11 «SISBEN: resuelto»). La periodicidad del evento la fija la spec, no esta reference. Manda siempre la spec.
 
 | Regla | Descripción | Impacto |
 |---|---|---|
-| **Full Load mensual** | El archivo completo de SISBEN reemplaza al anterior; no hay delta | En cada procesamiento batch, el pipeline regenera el estado completo para los ~28M registros |
+| **Full Load mensual** | El archivo completo de SISBEN reemplaza al anterior; no hay delta. `[S]` HF-92: es delta (`Pregunta-R26.md` §7, Num2) | En cada procesamiento batch, el pipeline regenera el estado completo para los ~28M registros |
 | **Sin Synthesis** | SISBEN no pasa por el stage de Consistency Check & Event Synthesis estándar | Diseño aprobado: *"Use EDF, but no synthesis for this. Periodicity will be Unique — similar to inquiry footprints"* |
 | **Populated in State Calculation** | En State Calculation, solo se populan los eventos del **archivo más reciente**. Si un individuo no está en el último archivo, su sección `#sisben` en XPM **NO se popula** | Esto implementa la lógica: si XYZ aparece en enero pero no en febrero → su sección SISBEN desaparece del XPM de febrero en adelante |
 | **Grain XPM** | 1 ocurrencia por: `businessLineCode + personIDType + personIDNumber` | La clave primaria de la sección SISBEN es la combinación de estos tres campos |
@@ -495,7 +499,7 @@ colombia-app/
 | **SCEND — Nueva Data SISBEN section** | ✅ Confirmado | Grain `businessLineCode+personIDType+personIDNumber`, regla "latest file only", mapeo de 25 campos al XPM |
 | **SCEND — Pinning and HC** | ✅ Confirmado | Configuración JSON `identifying-attributes-colombia.json`, `domainDictionaryFile`, `identitySufficiency`, `partitioner=BY_PIN` |
 | **CCBR — Pinning Rules for EDF** | ✅ Confirmado | Threshold scores (Partial/Conflict/Null), Pinning Special Rules, approvals |
-| **CCBR — Release 2 Design Questions** | ✅ Confirmado | Decisión aprobada: SISBEN Full Load → EDF sin Synthesis, periodicidad "Unique" |
+| **CCBR — Release 2 Design Questions** | ✅ Confirmado | Decisión aprobada: SISBEN Full Load → EDF sin Synthesis, periodicidad "Unique". `[S]` HF-92: delta (`Pregunta-R26.md` §7) y con Synthesis (spec §12) |
 | **SCSEYG — Explicación Básica XPM** | ✅ Complementado | Estado actual de `statecalc-aggregate-sisben.json` (configurado pero NO en Avro), integración en bestName/bestIdentifications |
 | **EITS SLA CO (SCKM)** | Complementado | Contexto operativo cubierto por CCBR/SCEND |
 

@@ -1,0 +1,7 @@
+{
+  "domain": "FIXTURE-SINTETICO-colsint",
+  "fields": [
+    { "name": "grupoColsint" },
+    { "name": "nivelColsint", "dataType": "INTEGER" }
+  ]
+}

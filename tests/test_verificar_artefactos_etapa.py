@@ -217,17 +217,20 @@ def test_hf73_cli_source_spec(tmp_path, capsys):
     assert va.main(args + ["--source-spec", str(tmp_path / "no.yaml")]) == 2
 
 
-# ── HF-74/HF-75: field.X de un CALCULATED es un campo Foundation ──
+# ── HF-74/HF-75 (1.9.11) y HF-88 (1.9.16): el CALCULATED es hallazgo; el análisis de field.X se conserva ──
 
-def test_hf75_golden_pasa_y_una_copia_sin_el_derived_falla():
+def test_hf88_golden_con_aliases_pasa_y_un_calculated_es_hallazgo():
     f = json.loads((GOLDEN_SC / "statecalc-foundation-local.json").read_text(encoding="utf-8"))
     c = json.loads((GOLDEN_SC / "statecalc-calculation-local.json").read_text(encoding="utf-8"))
     publicadas = {"standardizedIdType", "standardizedIdNumber"}
-    assert va.verificar_statecalc(c, f, publicadas=publicadas) == ([], [])
-    sin = {"fields": [x for x in f["fields"] if x.get("type") == "CALCULATED"]}
-    hall = va.verificar_calculation(c, sin, publicadas=publicadas)
-    assert len(hall) == 2 and all("no es un campo del registro Foundation" in h for h in hall), hall
-    assert "field.standardizedIdType" in hall[0] and "field.standardizedIdNumber" in hall[1]
+    hall, avisos = va.verificar_statecalc(c, f, publicadas=publicadas)
+    assert hall == [] and avisos and all("aliasEnabled" in a for a in avisos)
+    assert not any(str(x.get("type", "")).upper() == "CALCULATED" for x in f["fields"])
+    viejo = {"fields": [{"name": "personIdType", "type": "CALCULATED", "value": "return field.standardizedIdType"},
+                        {"name": "personIdNumber", "type": "CALCULATED", "value": "return field.standardizedIdNumber"}]}
+    hall = va.verificar_calculation(c, viejo, publicadas=publicadas)
+    assert sum("es CALCULATED" in h and "JDK 17" in h for h in hall) == 2, hall
+    assert sum("no es un campo del registro Foundation" in h for h in hall) == 2, hall
 
 
 def test_hf74_calculated_con_campos_inyectados_y_orden():
@@ -235,43 +238,108 @@ def test_hf74_calculated_con_campos_inyectados_y_orden():
                     {"name": "b", "type": "CALCULATED", "value": "return field.a + field.c"},
                     {"name": "c", "type": "CALCULATED", "value": "return 1"}]}
     hall = va.verificar_calculation({"calculations": []}, f)
-    assert hall == [next(h for h in hall if "field.c" in h)] and "se calcula después" in hall[0]
+    assert sum("es CALCULATED" in h for h in hall) == 3                      # HF-88: los tres son hallazgo
+    orden = [h for h in hall if "field.c" in h]
+    assert len(orden) == 1 and "se calcula después" in orden[0]              # HF-74 se conserva
     hall = va.verificar_calculation({"calculations": []}, {"fields": [{"name": "#x", "type": "CALCULATED", "value": "return 1"}]})
     assert any("foundation_calculated_<name>" in h for h in hall)
 
 
-# ── HF-77: name de sección con where y modo Colombia ──
+# ── HF-88: JDK 17, nunca `where`; modo Colombia exige separación por fuente sin `where` ──
 
-F_COL = {"fields": [{"name": "grupoSisben"}, {"name": "nivelSisben", "dataType": "INTEGER"}]}
+F_COL = {"fields": [{"name": "grupoSisben"}, {"name": "nivelSisben", "dataType": "INTEGER"},
+                    {"name": "fechaActualizacionCns", "dataType": "LONG", "defaultValue": "0"}]}
 
 
 def col(**kw):
     base = {"name": "sisben", "type": "MOST_RECENT_VALUE", "select": ["grupoSisben", "nivelSisben"],
-            "where": "return field.dataSource == 'DNP' && field.subscriber == '999722'"}
+            "plugin": {"recentBy": "fechaActualizacionCns"}}
     base.update(kw)
     return {"domain": "d", "calculations": [base]}
 
 
-def test_hf77_seccion_con_where_y_nombre_invalido_falla_en_los_dos_modos():
+def test_hf88_where_es_hallazgo_en_los_dos_modos():
     for modo in ("propio", "colombia"):
-        hall = va.verificar_calculation(col(name="#sisben"), F_COL, modo=modo)
-        assert any("aggregated_where_<name>" in h and "`#sisben`" in h for h in hall), (modo, hall)
-    # sin where, el name no forma una función: no se exige identificador (modo propio)
-    assert va.verificar_calculation(col(name="#sisben", where=None), F_COL) == []
+        for where in ("return field.dataSource == 'DNP'", "return field.balance < 0"):
+            hall = va.verificar_calculation(col(where=where), F_COL, modo=modo)
+            assert any("trae `where`" in h and "JDK 17" in h for h in hall), (modo, hall)
+    assert va.verificar_calculation(col(name="#sisben"), F_COL) == []        # sin where, el name no es función JS
 
 
-def test_hf77_modo_colombia_exige_filtro_por_fuente():
-    assert va.verificar_statecalc(col(), F_COL, modo="colombia", campos_existentes=set(),
-                                  secciones_existentes=set()) == ([], [])
-    sin_where = va.verificar_calculation(col(where=None), F_COL, modo="colombia")
-    assert len(sin_where) == 1 and "sin `where` en modo Colombia" in sin_where[0] and "MostRecentValue.scala:20-24" in sin_where[0]
-    otro = va.verificar_calculation(col(where="return field.grupoSisben != null"), F_COL, modo="colombia")
-    assert len(otro) == 1 and "no filtra por fuente" in otro[0]
-    bandera = col(where="return field.isSisben == true")
-    assert va.verificar_calculation(bandera, F_COL, modo="colombia")          # sin --campo-fuente: hallazgo
-    assert va.verificar_calculation(bandera, F_COL, modo="colombia", campos_fuente=("isSisben",)) == []
-    assert va.verificar_calculation(col(where=None), F_COL) == []           # modo propio: no se exige
-    assert va.verificar_calculation(col(where=None, enabled=False), F_COL, modo="colombia") == []
+def test_hf88_modo_propio_no_exige_separacion():
+    assert va.verificar_calculation(col(plugin=None), F_COL) == []
+
+
+def test_hf88_colombia_mrv_con_recent_by_y_default_pasa_con_aviso_pm():
+    hall, avisos = va.verificar_statecalc(col(), F_COL, modo="colombia", campos_existentes=set(),
+                                          secciones_existentes=set())
+    assert hall == [], hall
+    aviso = next(a for a in avisos if "recentBy" in a)
+    assert "[P]" in aviso and "[PM]" in aviso and "MostRecentValue.scala:17-24" in aviso
+    assert "XPM o Hydration descarta secciones con todos sus valores nulos" in aviso
+
+
+def test_hf88_colombia_mrv_sin_mecanismo_es_hallazgo():
+    hall = va.verificar_calculation(col(plugin=None), F_COL, modo="colombia")
+    assert len(hall) == 1 and "sin plugin.recentBy" in hall[0] and "MostRecentValue.scala:20-24" in hall[0]
+    assert "FoundationStateCalculator.scala:37-42" in hall[0]
+    # sin where y con groupBy [dataSource], sin decisión declarada: también hallazgo
+    hall = va.verificar_calculation(col(plugin=None, groupBy=["dataSource"]), F_COL, modo="colombia")
+    assert len(hall) == 1 and "decisión del PO" in hall[0]
+    # recentBy sobre un campo inyectado no separa
+    hall = va.verificar_calculation(col(plugin={"recentBy": "asOfPeriod"}), F_COL, modo="colombia")
+    assert any("inyecta el motor" in h for h in hall)
+    # otro tipo de sección sin decisión
+    agg = col(type="DISTINCT", plugin=None)
+    assert any("plugin.recentBy solo existe en MOST_RECENT_VALUE" in h
+               for h in va.verificar_calculation(agg, F_COL, modo="colombia"))
+    assert va.verificar_calculation(col(plugin=None, enabled=False), F_COL, modo="colombia") == []
+
+
+def test_hf88_colombia_recent_by_sin_default_es_hallazgo_npe():
+    f = {"fields": [{"name": "grupoSisben"}, {"name": "nivelSisben", "dataType": "INTEGER"},
+                    {"name": "fechaActualizacionCns", "dataType": "LONG"}]}
+    hall = va.verificar_calculation(col(), f, modo="colombia")
+    assert len(hall) == 1 and "sin defaultValue" in hall[0] and "NullPointerException" in hall[0]
+    assert "MostRecentValue.scala:22" in hall[0]
+    f["fields"][2].update(defaultValue="nunca")
+    assert any("usa un entero" in h for h in va.verificar_calculation(col(), f, modo="colombia"))
+    f["fields"][2].update(defaultValue="0", dataType="STRING")
+    assert any("declara LONG o INTEGER" in h for h in va.verificar_calculation(col(), f, modo="colombia"))
+    assert any("no es un DERIVED" in h for h in va.verificar_calculation(col(plugin={"recentBy": "otro"}), F_COL,
+                                                                          modo="colombia"))
+
+
+def test_hf88_colombia_otro_mecanismo_solo_con_decision_del_po_declarada():
+    seccion = col(plugin=None, groupBy=["dataSource"])
+    ok = {"modo_colombia": {"separacion_por_fuente": {"decisiones_po": [
+        {"seccion": "sisben", "mecanismo": "groupBy [dataSource]", "estado": "[C] decisión del PO",
+         "fuente": "acta sintética ACTA-SINT-9"}]}}}
+    decisiones = va.decisiones_separacion(ok)
+    hall, avisos = va.verificar_statecalc(seccion, F_COL, modo="colombia", decisiones=decisiones)
+    assert hall == [] and any("decisión del PO" in a for a in avisos)
+    for cambio in ({"estado": "[P] propuesta"}, {"fuente": ""}, {"mecanismo": ""}, {"seccion": "otra"}):
+        malo = json.loads(json.dumps(ok))
+        malo["modo_colombia"]["separacion_por_fuente"]["decisiones_po"][0].update(cambio)
+        assert va.verificar_calculation(seccion, F_COL, modo="colombia",
+                                        decisiones=va.decisiones_separacion(malo)), cambio
+
+
+DEFECTUOSOS = RAIZ / ".kiro/skills/edf-statecalc/evals/fixtures/defectuosos"
+
+
+@pytest.mark.parametrize("carpeta,motivos", [
+    ("16-calculated-nashorn", ["es CALCULATED"]),
+    ("17-where-cualquiera", ["trae `where`"]),
+    ("18-calculated-lee-campo-sin-origen", ["es CALCULATED", "no es un campo del registro Foundation"]),
+    ("19-select-alias-no-declarado", ["no existe en fields[] de Foundation"]),
+])
+def test_hf88_fixtures_defectuosos_adaptados(carpeta, motivos, capsys):
+    d = DEFECTUOSOS / carpeta
+    rc = va.main(["statecalc", "--calculation", str(d / "statecalc-calculation-local.json"),
+                  "--foundation", str(d / "statecalc-foundation-local.json")])
+    out = capsys.readouterr().out
+    assert rc == 1 and all(m in out for m in motivos), out
 
 
 def test_hf77_modo_colombia_nombres_que_chocan(tmp_path):
@@ -289,15 +357,54 @@ def test_hf77_modo_colombia_nombres_que_chocan(tmp_path):
     assert any("--campos-existentes" in a for a in avisos) and any("--secciones-existentes" in a for a in avisos)
 
 
-def test_hf77_cli_modo_colombia(tmp_path, capsys):
+def test_hf77_hf88_cli_modo_colombia(tmp_path, capsys):
+    import yaml
     (tmp_path / "f.json").write_text(json.dumps(F_COL), encoding="utf-8")
-    (tmp_path / "c.json").write_text(json.dumps(col(where=None)), encoding="utf-8")
+    (tmp_path / "c.json").write_text(json.dumps(col(plugin=None)), encoding="utf-8")
     (tmp_path / "fc.txt").write_text("nivelSisben\n", encoding="utf-8")
     base = ["statecalc", "--calculation", str(tmp_path / "c.json"), "--foundation", str(tmp_path / "f.json")]
     assert va.main(base) == 0
     capsys.readouterr()
     assert va.main(base + ["--modo", "colombia", "--campos-existentes", str(tmp_path / "fc.txt")]) == 1
     out = capsys.readouterr().out
-    assert "sin `where` en modo Colombia" in out and "`nivelSisben` ya existe" in out and "! AVISO" in out
+    assert "sin plugin.recentBy" in out and "`nivelSisben` ya existe" in out and "! AVISO" in out
+    assert "sin `where` en modo Colombia" not in out
+    (tmp_path / "i.yaml").write_text(yaml.safe_dump({"modo_colombia": {"separacion_por_fuente": {"decisiones_po": [
+        {"seccion": "sisben", "mecanismo": "groupBy [dataSource]", "estado": "[C] decisión del PO",
+         "fuente": "acta sintética"}]}}}), encoding="utf-8")
+    assert va.main(base + ["--modo", "colombia", "--insumo", str(tmp_path / "i.yaml")]) == 0
     assert va.main(base + ["--modo", "colombia", "--campos-existentes", str(tmp_path / "no.txt")]) == 2
     assert "--modo colombia" in va.__doc__ and "--campos-existentes" in va.__doc__ and "--source-spec" in va.__doc__
+
+
+# ── HF-91: shouldFilterDeletedEvents se deriva del tipo de carga ──
+
+HOCON_BORRADO = HOCON_OK.replace("  eventTypeList", "  shouldFilterDeletedEvents = true\n  eventTypeList")
+
+
+def test_hf91_borrado_prohibido_con_delta_y_sin_tipo_de_carga():
+    assert any("delta" in h and "prohibido" in h for h in va.verificar_borrado_synthesis(HOCON_BORRADO, "delta"))
+    assert any("sin tipo de carga" in h for h in va.verificar_borrado_synthesis(HOCON_BORRADO, None))
+    assert any("sin decisión humana" in h for h in va.verificar_borrado_synthesis(HOCON_BORRADO, "completa"))
+    assert va.verificar_borrado_synthesis(HOCON_BORRADO, "completa", "APR-901") == []
+    comentado = HOCON_OK + "  // shouldFilterDeletedEvents = true\n"
+    assert va.verificar_borrado_synthesis(comentado, "delta") == []          # comentado = default false
+    assert va.verificar_borrado_synthesis(HOCON_OK, "delta") == []
+
+
+def test_hf91_cli_lee_el_tipo_de_carga_del_insumo(tmp_path, capsys):
+    import yaml
+    b = tmp_path / "b.conf"
+    b.write_text(HOCON_BORRADO, encoding="utf-8")
+    base = ["synthesis", "--hocon", str(b)]
+    assert va.main(base + ["--tipo-carga", "delta"]) == 1
+    assert "prohibido" in capsys.readouterr().out
+    ins = tmp_path / "y.yaml"
+    ins.write_text(yaml.safe_dump({"carga": {"tipo_carga": "completa",
+                                             "shouldFilterDeletedEvents": {"decision_ref": "APR-901"}}}), encoding="utf-8")
+    assert va.main(base + ["--insumo", str(ins)]) == 0
+    ins.write_text(yaml.safe_dump({"carga": {"tipo_carga": "delta"}}), encoding="utf-8")
+    assert va.main(base + ["--insumo", str(ins)]) == 1
+    assert va.main(base) == 1                                                # sin tipo de carga
+    b.write_text(HOCON_OK, encoding="utf-8")
+    assert va.main(base + ["--tipo-carga", "delta"]) == 0

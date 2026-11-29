@@ -7,6 +7,12 @@
 > mandan su HU y su spec (`expedientes/<id>/fuentes/`) a través del insumo aprobado de `edf-analisis`; esta página
 > no se cita como fuente ni fija precedencias (Paso 1 de `SKILL.md`). Para el comportamiento del motor, el código
 > gana.
+>
+> **`[S]` superado (HF-92, 1.9.16):** «se supone `inferDelete`» y la carga completa de este ejemplo quedan superados.
+> La ingesta SISBEN vigente es **delta**: cada archivo trae solo registros nuevos o modificados, nada se borra por
+> ausencia y las salidas llegan como cambio de estado; las eliminaciones y bloqueos son QP, otra ingesta
+> (decisiones-externas, `Pregunta-R26.md` §7, Num1-Num3; spec SISBEN 1.0.3 §10.3). Con `tipo_carga = delta`,
+> `inferDelete` está prohibido (HF-90).
 
 ## Identidad (contexto)
 
@@ -66,7 +72,7 @@ se rechaza. `manualReject`/`manualAccept` no se configuran.
 
 ## IN-08 Borrados (D2, abierto)
 
-En este ejemplo histórico, SISBEN usaría `inferDelete` (carga completa) y/o `explicitDelete` (EP). Faltan modos, clave
+En este ejemplo histórico, SISBEN usaría `inferDelete` (carga completa) y/o `explicitDelete` (EP). `[S]` (HF-92): superado por `Pregunta-R26.md` §7; la SISBEN vigente es delta, sin `inferDelete`. Faltan modos, clave
 (`deletePredicates`) y ventana (`lookBackPeriod`), pendientes con el equipo Ingesta 3 / Pinning. El
 skill **no** emite `contextualOverride` hasta que exista una decisión registrada.
 

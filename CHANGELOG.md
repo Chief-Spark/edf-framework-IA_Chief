@@ -1,5 +1,113 @@
 # Changelog
 
+## 1.9.16 — 2026-11-29
+
+Fusión selectiva de mejoras de la rama paralela del usuario y de las decisiones del PO y del dueño del job de Pinning de Colombia (decisiones-externas de la corrida SISBEN v2: `propuesta-correccion-spec-11.md` §6, `brief-herencia-pin.md` §6, `Pregunta-R26.md` §7). No se fusionó la rama en bloque, no se ejecutó ningún script suyo y no se tocaron `ejecuciones/` ni `Motor-Oxigen/`. No se trajo la cadena R-26 de la rama paralela (`caso-r26-cadena.md`, fixtures 19-22, `golden/r26-cadena-arriba`, `inferDelete` habilitado) ni nada que escriba `reusePin = false` o `[A:herencia-pin]`.
+
+### edf-pinning
+- **HF-84:** `references/comportamiento-colombia-matcher.md` (nuevo, adaptado de la rama paralela).
+  - Cita «código del workspace del bureau, según decisiones-externas», sin `linea-base/` ni `Repos-Oxygen/`.
+  - El comportamiento leído en ese código (identidad, reglas 0-3, bloqueo solo por número, nombre ≥ 0,75 fijo) es `[P]`, con la nota de verificación diferida de `references/03` §3e.
+  - Las decisiones de personas son `[C]` con su cita: job compartido (opción 2; opciones 1 y 3 descartadas), `reusePin = true` heredado, FQCN `com.experian.edf.oxygen.pinning.extension.ColombiaIdentityMatcher`, `innersource/pinning-common-application-inner.conf` e `identifying-attributes-new.json`.
+  - §4 queda alineada con la opción A: se corrige la spec, no el matcher.
+  - §5 enlaza el riesgo de la clave con `null` explícito con `omitir_si_nulas` (AUD-C4), steering `11` §3, el contrato Curation → Pinning y RG-019 de la corrida.
+  - Enlazada desde `SKILL.md` y `edf-analisis/references/fuentes/pinning-muric.md`.
+- **HF-85:** el insumo puede declarar `reusePin.valor_vigente_esperado`.
+  - Es un texto `"true"` o `"false"`, con su `[C]` y su cita en `estado`; un booleano YAML es error en `tools/verificar-insumo-pinning.py`.
+  - La plantilla del bloque y `render_bloque_colombia.py` lo copian en el `VERIFICAR` de `reusePin` («no declarado en el insumo» si falta).
+  - `--verificar --insumo` exige que el bloque lo lleve.
+  - El disparador N4 pasa a «solo si el valor vigente verificado difiere del declarado; sin valor declarado, si el vigente es false».
+  - El bloque sigue sin líneas activas: `reusePin` nunca se escribe en modo Colombia.
+
+### edf-curation
+- **HF-86:** advertencia en `references/interpretar-salida.md` y nota en `decisiones-y-abiertos.md`.
+  - Un registro con `HOMOLOGACION_PENDIENTE` sale con el tipo nulo, así que `standardizedIdType` se omite.
+  - En el Pinning de Colombia no se une con nadie y recibe un PIN nuevo duplicado, sin error (`[P]`).
+
+### edf-analisis
+- **HF-87:** en modo Colombia, la «prioridad 2 por nombre» de una spec no existe en el matcher y se trata como ambigüedad bloqueante de `pinning`.
+  - Documentado en `deteccion-ambiguedades.md` (patrón 2 y paso 7b) y en `SKILL.md`.
+  - `tools/verificar-insumo-pinning.py` da error si `umbral_y_matcher_determinista.texto_spec` la menciona sin `diferencia` o con estado `[C]`.
+- **HF-89:** pregunta obligatoria de apertura: ¿carga completa o delta?, y ¿cómo llegan las salidas (por ausencia, por cambio de estado o por QP)?
+  - Va en `SKILL.md` Modo 1 paso 2, `deteccion-ambiguedades.md` §4 y paso 7a, y filas nuevas en `contexto-ingesta.md.tpl`.
+  - Dato `tipo_carga` en los insumos: `yaml-skill-synthesis.yaml.tpl` (sección `carga`, con `shouldFilterDeletedEvents.decision_ref` y la ruta `[PM]`) y el esquema de Acceptance.
+- `yaml-skill-pinning.yaml.tpl`: `valor_vigente_esperado` (HF-85) y nota de HF-87.
+- `yaml-skill-statecalc.yaml.tpl`: `filtro_fuente` pasa a `separacion_por_fuente` (`campo_recent_by`, `decisiones_po`, `secciones_nulas_en_xpm: [PM]`); `tipo_foundation` es siempre DERIVED y se agrega `aliases` (HF-88).
+
+### edf-statecalc (HF-88: JDK 17, nunca `CALCULATED` ni `where`)
+- **Regla:** nunca `CALCULATED` ni `where`, porque Nashorn no existe en JDK 17. Los renombres se hacen con DERIVED + `aliases` (`aliasEnabled = true`, `[PM]` en el fork).
+- **Modo Colombia, verificado en la copia del motor** (`references/modo-colombia.md` §2):
+  - sin `where` entran los registros de todas las fuentes del PIN (`FoundationStateCalculator.scala:37-42`, `QueryFunctions.scala:63`);
+  - MOST_RECENT_VALUE toma el más reciente de cualquier fuente y deja `null` en los campos ausentes (`MostRecentValue.scala:16-24`, `QueryFunctions.scala:22-29`);
+  - un PIN sin eventos de la fuente recibe la sección con nulos (`CalculationStateCalculator.scala:146-163`);
+  - `groupBy` convierte la sección en lista (`:123-143`);
+  - `recentBy` sin `defaultValue` lanza NPE (`MostRecentValue.scala:22`).
+- **Separación por fuente en modo Colombia:**
+  - una sección sin mecanismo de separación es **hallazgo** (el producto es N4);
+  - mecanismo admitido `[P]`: `plugin.recentBy` sobre un campo DERIVED que solo emite la fuente, `LONG` o `INTEGER`, con `defaultValue` entero;
+  - otro mecanismo (p. ej. `groupBy [dataSource]`), solo si el insumo lo declara como decisión del PO con su cita (`modo_colombia.separacion_por_fuente.decisiones_po`, con `[C]` y `fuente`);
+  - a la lista del fork, como `[PM]`: que solo la fuente emite el campo de `recentBy`, y si el XPM o Hydration descarta secciones con todos sus valores nulos.
+- **Archivos:** `SKILL.md`, `references/modo-colombia.md` (reescrita), `esquema-foundation-calculation.md`, `decisiones-pendientes.md` §5 y las dos plantillas JSON.
+- **R-26:** la regla del corte vigente de SISBEN queda `[S]` (`Pregunta-R26.md` §7; spec 1.0.3 §13).
+- **Fixtures:** golden `sisben-camino-feliz` y `-corrida2` migrados a DERIVED + `aliases`.
+  - Defectuosos nuevos, adaptados de la rama paralela solo como JSON: `16-calculated-nashorn`, `17-where-cualquiera` (el 21 generalizado a cualquier `where`), `18-calculated-lee-campo-sin-origen` y `19-select-alias-no-declarado`.
+  - Descartado el 14 de la rama paralela: depende del perfil PowerShell EVAL-SC-04.
+- **`evals.json` 1.3.0:** EVAL-SC-04, -07, -11 y -14 reescritos.
+- **Otros archivos:** semilla del orquestador (ART-072), `references/04-contratos-por-skill.md` etapa 6, prompt `00` y `edf-analisis/references/logica-statecalc.md` (nota `[S]` parcial).
+- **Steering:**
+  - `07` §5.7 cierra OQ-TR-2 para la generación (JDK 17, `[C]`), y el patrón `isSisben` no aplica;
+  - `06` fila 3 queda mitigada;
+  - `02`: fila Nashorn.
+
+### tools/verificar-artefactos-etapa.py
+- **statecalc (HF-88):**
+  - hallazgo por todo `where` y todo CALCULATED, en los dos modos;
+  - se quita el hallazgo «sin `where` en modo Colombia»;
+  - en modo Colombia, `separacion_por_fuente` da hallazgo si falta el mecanismo, si `recentBy` no tiene `defaultValue` o este no es entero, si el `dataType` no es numérico, si el campo es inyectado o si no es DERIVED. Da aviso `[P]`/`[PM]` cuando `recentBy` es correcto;
+  - `--insumo yaml-skill-statecalc.yaml` lee las decisiones del PO;
+  - `--campo-fuente` queda obsoleto y se acepta por compatibilidad.
+- **synthesis (HF-91):** `--tipo-carga` / `--insumo yaml-skill-synthesis.yaml`. Hallazgo si `shouldFilterDeletedEvents = true` está activo:
+  - con `delta`;
+  - sin tipo de carga;
+  - con `completa` sin `decision_ref`.
+
+### edf-acceptance (HF-90)
+- Esquema: `tipo_carga` opcional (`completa` | `delta`), para no invalidar insumos aprobados.
+- `render_templates.verify_spec`:
+  - error si `inferDelete.enabled = true` con `tipo_carga = delta`;
+  - error si `inferDelete.enabled = true` sin `tipo_carga`;
+  - con `completa`, nada se activa solo: sigue D2 / ACC-TPL-04.
+- Aviso si hay `decision_humana` sin `tipo_carga`.
+- `SKILL.md` (paso 5, E12), `decisiones-y-abiertos.md` (D2) e `inventario-plantillas.md` (IN-08).
+
+### edf-synthesis (HF-91)
+- La plantilla del bloque documenta `shouldFilterDeletedEvents`: no se escribe; prohibido con delta; con completa, solo con decisión registrada. Ruta HOCON `[PM]`.
+- Cambios también en `SKILL.md` paso 4, `references/decisiones-pendientes.md` §7 y `edf-analisis/references/logica-synthesis.md`.
+
+### Fuentes superadas y glosario (HF-92)
+- `[S]` citando `Pregunta-R26.md` §7:
+  - `edf-analisis/references/fuentes/curation-pinning-sisben.md` («Full Load / no hay delta / sin Synthesis»);
+  - `edf-acceptance/references/especificacion-sisben.md` («se supone `inferDelete`»).
+- Notas, sin rehacer los ejemplos: `yaml-skill-{pinning,synthesis,statecalc}.yaml` y `LEEME.md` de `edf-analisis/assets/examples/sisben/`, y `edf-acceptance/assets/examples/sisben/source-spec.sisben.yaml`.
+- Steering `02`:
+  - **QP**: otra ingesta de bloqueos permanentes o temporales; una skill no la diseña salvo que se pida;
+  - **Carga completa / delta (`tipo_carga`)**;
+  - `inferDelete` corregido: es de Acceptance y está prohibido con delta.
+
+### Pruebas
+- Nuevas: `tests/test_regresion_hf84_hf92.py` (17) y `edf-acceptance/scripts/tests/test_correcciones_1916.py` (9).
+- `tests/test_verificar_artefactos_etapa.py`: HF-88 (`where`/CALCULATED, separación por fuente, `recentBy` sin `defaultValue`, decisión del PO, fixtures 16-19) y HF-91.
+- Reescritas para la regla nueva: HF-75/76/77 de `tests/test_regresion_e2e_statecalc.py`, `test_verificar_artefactos_etapa.py` y `test_verificar_claves.py`, y la versión de `evals.json`.
+- Resultados: tests 306; validation 222; acceptance 170; curation 141; `tools/auditar-skills.py`: AUDITORIA OK.
+
+### Pendientes conocidos
+- `edf-statecalc/evals/verificar-artefacto.ps1` y `probar-arnes.ps1` siguen con la regla anterior: P04 exige 2 CALCULATED y C07 admite `where` con `-PermitirWhere`. No se ejecutan ni se editaron (sin PowerShell). Los fixtures defectuosos 01-15 traen CALCULATED.
+- La ruta HOCON exacta de `shouldFilterDeletedEvents` es `[PM]`: el parser está en oxygen-global.
+- `[PM]` en el fork:
+  - que el campo de `recentBy` solo lo emite la fuente;
+  - si el XPM o Hydration descarta secciones nulas;
+  - `aliasEnabled = true`.
+
 ## 1.9.15 — 2026-11-25
 
 - `edf-orquestador/references/03` §3d-bis, condición (c), y prompt `03`: se precisa qué es un cambio de marcador (HF-83, AUD-P-32 y AUD-C-26 de la corrida E2E SISBEN). Cuenta poner, quitar o cambiar el marcador de un hecho del que depende un valor o una decisión. No cuenta el marcador que solo califica la evidencia citada cuando copia un estado que el expediente ya aprobó; la justificación nombra esa aprobación. Prueba: `tests/test_regresion_e2e_gobierno.py` (tests 279).

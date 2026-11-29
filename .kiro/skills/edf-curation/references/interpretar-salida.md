@@ -33,6 +33,16 @@ El motor escribe `TaggedCuratedEventWithMap` en `curatedDir/<runMode>/<dataset>/
 | `NIVEL_DESCONOCIDO` | `<campo curado>:NIVEL_DESCONOCIDO` (uno por destino del campo de entrada, HF-53): código de Validation con nivel nulo; el campo se conserva (AUD-C7) | revisar el `errorLevel` en Validation |
 | `COMPONENTE_FALTANTE` | `subscriberRelation:COMPONENTE_FALTANTE`: falta un campo de `extension_subscriber_relation`; se conserva el `subscriberRelation` aceptado (AUD-C3) | revisar el dato de identidad |
 
+**Advertencia (HF-86): `HOMOLOGACION_PENDIENTE` deja la persona sin unir en Pinning.** Un registro con tipo de
+documento sin homologar sale con el tipo nulo, y la clave `standardizedIdType` se **omite** (`omitir_si_nulas`,
+AUD-C4). Pinning la recibe como `""` y, en modo Colombia, la regla 0 de `ColombiaIdentityMatcher` descarta el par
+frente a cualquier otro evento: el registro no se une con nadie (salvo con eventos de su mismo `subscriber` y
+`subscriberRelation`) y recibe un **PIN nuevo duplicado** de una persona que puede existir ya en EDF. No da error.
+Comportamiento `[P]`: leído en código del workspace del bureau, no en `Motor-Oxigen/`
+(`edf-pinning/references/comportamiento-colombia-matcher.md` §2 y §4, consecuencia 3; decisiones-externas,
+`propuesta-correccion-spec-11.md` §2). Cuéntalo en la entrega (cuántos registros salen con el motivo) y repórtalo como
+riesgo de la ingesta; la salida correcta no se cambia aquí (la homologación la fija la spec).
+
 Las advertencias nunca contienen valores del registro (CUR-RC06).
 
 **Motivos defensivos (HF-53, AUD-C-22).** `ERROR_INTERNO`, `NIVEL_DESCONOCIDO` y `COMPONENTE_FALTANTE` no salen con entradas aceptadas: solo ante una excepción, un `errorLevel` nulo o un componente de identidad nulo, que Validation rechaza antes. Si la spec de la ingesta cierra la lista de motivos (SISBEN: spec §10.1), quedan **fuera** de esa lista: se declaran en el contrato de la ingesta y se anotan en su pregunta abierta de motivos (SISBEN: PA-007) para la próxima versión de la spec. No se quitan: sin ellos el caso quedaría sin rastro (AUD-C3, AUD-C7, AUD-C2).

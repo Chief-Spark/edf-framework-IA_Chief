@@ -509,7 +509,7 @@
         {
           "id": "ART-072",
           "tipo": "configuracion",
-          "nombre": "secciones de la ingesta en modo Colombia: CalculationSection para integrar en el statecalc-calculation compartido de Colombia, cada una con where de filtro por fuente ([A:OQ-TR-2]), name valido como identificador JavaScript (sin #) y sin repetir una seccion existente; groupBy plano (HF-77)",
+          "nombre": "secciones de la ingesta en modo Colombia: CalculationSection para integrar en el statecalc-calculation compartido de Colombia, sin where ni CALCULATED (JDK 17), cada una con separacion por fuente sin where (plugin.recentBy con defaultValue [P], u otro mecanismo declarado como decision del PO) y sin repetir una seccion existente; groupBy plano (HF-77, HF-88)",
           "ruta": "propuestas/statecalc/",
           "obligatorio": true,
           "estado_artefacto": "ausente",

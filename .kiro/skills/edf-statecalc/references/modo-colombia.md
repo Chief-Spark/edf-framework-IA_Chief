@@ -1,6 +1,8 @@
-# Modo Colombia — configuración de State Calculation compartida (HF-77)
+# Modo Colombia — configuración de State Calculation compartida (HF-77, HF-88)
 
 Para ingestas del bureau de Colombia (`bureau.colombia_innersource`) la configuración de State Calculation es **compartida**. Esta referencia explica qué entrega la skill en ese modo y por qué. Rutas Scala abreviadas: `…/statecalculation/` = `Motor-Oxigen/oxygen-statecalculation/src/main/scala/com/experian/edf/oxygen/statecalculation/`.
+
+**JDK 17 (HF-88, 1.9.16).** State Calculation corre en JDK 17: nunca se generan campos `CALCULATED` ni secciones con `where`. Los dos son JavaScript (Nashorn), que no existe en JDK 17. El motor pide el motor de scripts con `getEngineByName("nashorn")` (`calculators/StateCalculator.scala:11-12`) y solo lo usa si hay un CALCULATED (`calculators/foundation/FoundationStateCalculator.scala:30`) o un `where` (`calculators/calculated/CalculationStateCalculator.scala:50-52`). Los renombres se hacen con DERIVED + `aliases`. Restricción decidida: decisiones-externas, `Pregunta-R26.md` §2 («Restricción ya decidida»); spec SISBEN 1.0.3 §13.
 
 ## 1. Por qué no hay un archivo propio por ingesta
 
@@ -8,31 +10,49 @@ Para ingestas del bureau de Colombia (`bureau.colombia_innersource`) la configur
 |---|---|---|
 | La entrada es todo el sintetizado: `synthesizedDir/*/*` | `utils/StateCalcIOUtils.scala:174-177` | El registro Foundation de un PIN mezcla los eventos de **todas** las fuentes (`calculators/foundation/FoundationStateCalculator.scala:37-51`) |
 | Los foundation de la corrida se fusionan: `domain` del primero, `fields` de todos con `addAll` | `utils/ContextUtils.scala:15-19` | El `domain` del archivo de la ingesta se ignora (`:17`). Un `name` repetido se procesa dos veces y el último `put` gana **para todos los registros de todas las fuentes** (`FoundationStateCalculator.scala:52-59`), incluidos los campos de nivel A |
-| Las secciones de Calculation se fusionan igual | `utils/ContextUtils.scala:25-30` | Dos secciones con el mismo `name` comparten la función `where` (la última registrada gana) y la clave de salida en el XPM |
-| MOST_RECENT_VALUE ordena por `asOfPeriod` todos los registros que recibe y toma el primero | `calculators/calculated/types/impl/MostRecentValue.scala:16-29` | **Sin un filtro por fuente**, la sección de la ingesta toma el registro más reciente de **cualquier** fuente del PIN (p. ej. un evento de Registraduría posterior deja la sección con nulos o con datos de otra fuente) |
+| Las secciones de Calculation se fusionan igual | `utils/ContextUtils.scala:25-30` | Dos secciones con el mismo `name` comparten la clave de salida en el XPM |
 
-## 2. Qué entrega la skill
+## 2. Qué hace una sección sin `where` (verificado en la copia del motor)
+
+| Hecho | Evidencia |
+|---|---|
+| A la sección entran **todos** los registros Foundation del PIN, de todas las fuentes. Solo se descartan antes los eventos con `isVisible = false` | `FoundationStateCalculator.scala:37-42`; `calculators/calculated/QueryFunctions.scala:49-50`, `:63`; `CalculationStateCalculator.scala:146-149` |
+| Un DERIVED que el evento no trae, sin `defaultValue`, **no entra** al registro de ese evento | `FoundationStateCalculator.scala:52-58`; `calculators/foundation/FoundationFunctions.scala:24-35` |
+| MOST_RECENT_VALUE hace `select` de todos los registros (no filtra), los ordena por `recentBy` (por defecto `asOfPeriod`) y toma el primero; un campo ausente sale `null` | `calculators/calculated/types/impl/MostRecentValue.scala:16-24`, `:29`; `QueryFunctions.scala:22-29`; `calculators/utils/CalculationUtils.scala:44-46` |
+| Por eso, si el evento más reciente del PIN es de **otra** fuente, la sección de la ingesta sale con `null` en sus campos, **sin error** | MRV `:20-24` |
+| Un PIN **sin** eventos de la ingesta también recibe la sección (con nulos). Con `where` recibía `null` | `CalculationStateCalculator.scala:146-163` (sin `where`, `whereFilter` = todos los registros); `QueryFunctions.scala:61` |
+| `groupBy` (sin Nashorn) parte por grupo, pero agrega un elemento por cada otro valor (otra fuente o el grupo `"null"`) y la sección pasa a ser una lista | `QueryFunctions.scala:36-40`; `CalculationStateCalculator.scala:123-143` |
+| `plugin.recentBy` cambia el campo de orden. Se convierte al modelo `MostRecentValueConfig` | `MostRecentValue.scala:17`, `:27-29`; `CalculationStateCalculator.scala:66-72` |
+| El orden hace `event(recentBy).toString.toLong`: un campo ausente (`null`) lanza **NullPointerException** y la etapa falla; un texto no numérico lanza `NumberFormatException` | `MostRecentValue.scala:22`; `FoundationStateCalculator.scala:54` (`defaultValue` cuando falta) |
+
+## 3. Separación por fuente: regla
+
+En modo Colombia toda sección habilitada lleva un mecanismo de separación por fuente. **Sin él es hallazgo** (`tools/verificar-artefactos-etapa.py statecalc --modo colombia`): daría datos nulos sin error, y el producto es N4.
+
+1. **Mecanismo admitido `[P]`: `plugin.recentBy` en MOST_RECENT_VALUE** sobre un campo DERIVED que **solo emite la fuente**, declarado `LONG` (o `INTEGER`) y con `defaultValue` entero (`"0"`). En los registros de otras fuentes el campo vale el defecto y quedan al final del orden; gana el evento más reciente de la fuente. Es `[P]`: verificado por lectura de la copia del motor (citas de §2), no ejecutado.
+   - `recentBy` sin `defaultValue`: hallazgo (NPE, `MostRecentValue.scala:22`).
+   - `recentBy` sobre un campo inyectado (`asOfPeriod`, `dataSource`…): hallazgo, no separa.
+   - Cambia el significado de «más reciente»: el orden es el del campo de la fuente, no `asOfPeriod`. La elección del campo sale de la spec o del PO.
+2. **Otro mecanismo** (p. ej. `groupBy [dataSource]`, que deja una lista con un elemento por fuente, o aceptar las secciones con nulos) **solo si el insumo lo declara como decisión del PO** con su cita, en `modo_colombia.separacion_por_fuente.decisiones_po` (`{seccion, mecanismo, estado: "[C] …", fuente}`). El verificador lo acepta solo con esa marca (`--insumo`).
+3. Lo que no se puede verificar aquí va a la **lista del fork como `[PM]`**: que el campo de `recentBy` solo lo emite la fuente; **si el XPM o Hydration descarta secciones con todos sus valores nulos** (un PIN sin eventos de la fuente recibe la sección con nulos); `aliasEnabled = true` si hay alias.
+
+## 4. Qué entrega la skill
 
 1. **ART-071 — entradas `fields[]` de la ingesta** para integrar en el foundation compartido de Colombia (no un archivo que lo reemplace):
-   - ningún `name` (ni alias) que ya exista en el foundation compartido. Si el campo ya existe y lee la misma clave curada con el mismo `dataType`, se **reutiliza** (no se vuelve a declarar). Si existe con otro `dataType` u otro significado, es un bloqueo N4 que se escala, no un nombre que se repite;
-   - el `name` de un DERIVED es la clave curada publicada por Curation (`FoundationFunctions.scala:24-35`), sin `value`;
-   - cada `field.X` de un CALCULATED es un campo Foundation declarado (DERIVED, o no DERIVED declarado antes) o inyectado (`pin`, `dataSource`, `subscriber`, `subscriberRelation`, `asOfPeriod`, `parentEventIds`) (`FoundationStateCalculator.scala:46-63`);
-   - se prefieren campos **solo DERIVED**: no dependen de Nashorn. Un CALCULATED depende de `[A:OQ-TR-2]` (steering `07` §5.7).
-2. **ART-072 — secciones `calculations[]` de la ingesta** para integrar en el calculation compartido:
-   - **toda sección filtra por fuente** con un `where`: `field.dataSource` y `field.subscriber` los inyecta el motor (`FoundationStateCalculator.scala:47-48`); también sirve una bandera de fuente que publique Curation o el enricher del fork. El predicado exacto sigue la regla general: solo si la fuente o el usuario lo confirman;
-   - el `where` es Nashorn: depende de `[A:OQ-TR-2]`. Mientras OQ-TR-2 esté abierta, la sección no se genera: queda como pendiente bloqueante. Una sección sin filtro **no** es una alternativa (da un dato erróneo visible al cliente);
-   - el `name` de una sección con `where` forma la función JavaScript `aggregated_where_<name>` (`calculators/calculated/QueryFunctions.scala:75-82`), que se compila al construir el calculador (`CalculationStateCalculator.scala:50-52`): **sin `#`**, espacios ni otros caracteres inválidos, o la etapa falla al arrancar. Si el XPM debe mostrar literalmente `#sisben`, el renombrado queda fuera de Calculation y es una decisión del PO;
-   - ningún `name` de sección que ya exista en el calculation compartido;
-   - «sin sección» depende de `groupBy`: sin `groupBy`, un `where` sin registros da `null`; con `groupBy`, la lista sale vacía `[]` (`CalculationStateCalculator.scala:123-143`, `:162`).
+   - ningún `name` (ni alias) que ya exista en el foundation compartido. Si el campo ya existe y lee la misma clave curada con el mismo `dataType`, se **reutiliza**. Si existe con otro `dataType` u otro significado, es un bloqueo N4 que se escala;
+   - solo DERIVED: el `name` es la clave curada publicada por Curation (`FoundationFunctions.scala:24-35`), sin `value`; un renombre va en `aliases`. Nunca CALCULATED;
+   - el campo de orden de `recentBy`, con `dataType` `LONG` y `defaultValue`.
+2. **ART-072 — secciones `calculations[]` de la ingesta**, sin `where`, cada una con su separación por fuente (§3) y sin repetir un `name` de sección existente. Sin `where` el `name` ya no forma una función JavaScript, pero el nombre visible en el XPM sigue siendo una decisión de forma.
 3. **Lista de verificación del fork** (en la respuesta de texto; es precondición de ART-073, la prueba CA1 en el XPM compartido):
    - nombres existentes del foundation y del calculation compartidos (contra ART-071 y ART-072);
-   - **modo delta**: `oxygen.stage.stateCalculation.deltaMode`, `deltaModeAccountLevel` y `doesComputeXpm` (`engines/SparkStateCalculator.scala:187-188`). En modo delta el motor lee solo el sintetizado delta (`:207-213`) y copia desde la generación de referencia el foundation y el XPM de los PIN sin cambios (`getAndSaveUnchangedV2`, `:246-271`): **un PIN sin eventos nuevos conserva su XPM anterior**, aunque haya salido del corte vigente. Ningún filtro de la configuración lo alcanza;
+   - **modo delta**: `oxygen.stage.stateCalculation.deltaMode`, `deltaModeAccountLevel` y `doesComputeXpm` (`engines/SparkStateCalculator.scala:187-188`). En modo delta el motor lee solo el sintetizado delta (`:207-213`) y copia desde la generación de referencia el foundation y el XPM de los PIN sin cambios (`getAndSaveUnchangedV2`, `:246-271`): **un PIN sin eventos nuevos conserva su XPM anterior**;
+   - `[PM]` separación por fuente (§3, punto 3) y descarte de secciones nulas en el XPM o Hydration;
    - `aliasEnabled` (`computeAliasInFoundation`, ruta viva `getSCContext`, `SparkStateCalculator.scala:166-171`) si la ingesta usa `aliases[]`;
-   - el enricher del fork (la App lo fija en código: `app/StateCalcApp.scala:15`) si un `where` lee campos que no están en Foundation;
-   - JDK del runtime del fork y aceptación de Nashorn por Experian (OQ-TR-2; antecedente: `Motor-Oxigen/oxygen-statecalculation/migrate.md:12-16`, JDK 11 del motor InnerSource);
+   - el enricher del fork (la App lo fija en código: `app/StateCalcApp.scala:15`);
+   - JDK 17 del runtime del fork (sin Nashorn);
    - si la corrida de la ingesta lee el sintetizado de Colombia y escribe el XPM compartido.
 
-## 3. Verificación mecánica
+## 5. Verificación mecánica
 
 ```
 python3 tools/verificar-artefactos-etapa.py statecalc --modo colombia \
@@ -40,12 +60,12 @@ python3 tools/verificar-artefactos-etapa.py statecalc --modo colombia \
     --source-spec <insumos/source-spec-curation.yaml> \
     --campos-existentes <foundation-compartido.json | nombres.txt> \
     --secciones-existentes <calculation-compartido.json | nombres.txt> \
-    [--campo-fuente <bandera-de-fuente> ...]
+    [--insumo <insumos/yaml-skill-statecalc.yaml>]
 ```
 
-Hallazgos (salida 1): sección sin `where` o con un `where` que no lee `dataSource`, `subscriber` ni un `--campo-fuente`; `name` de sección con `where` (o de un CALCULATED) que no sirve como sufijo de una función JavaScript; campo o sección con un nombre de las listas existentes; DERIVED cuyo `name` no es clave curada publicada; `field.X` sin campo Foundation. Sin `--campos-existentes` o `--secciones-existentes` sale un aviso: el choque queda en la lista de verificación del fork. El modo delta y los demás hechos del fork no se pueden verificar mecánicamente.
+Hallazgos (salida 1): una sección con `where` o un campo CALCULATED (en todos los modos); una sección sin separación por fuente ni decisión del PO declarada; `recentBy` sin `defaultValue`, con `defaultValue` no entero, con `dataType` no numérico, sobre un campo inyectado o sobre un campo que no es DERIVED de la ingesta; campo o sección con un nombre de las listas existentes; DERIVED cuyo `name` no es clave curada publicada. Avisos: el `[P]`/`[PM]` de `recentBy`, `aliasEnabled` y, sin `--campos-existentes` o `--secciones-existentes`, el choque de nombres que queda en la lista del fork. `--campo-fuente` se acepta por compatibilidad y ya no se usa (sin `where` no hay predicado de fuente).
 
-## 4. Lo que no cambia
+## 6. Lo que no cambia
 
-- La skill no genera Scala: ni el enricher que calcule el corte vigente ni un `CustomOnSectionProcessor`. Si la ingesta los necesita (p. ej. HU SISBEN R-26, corte vigente), es una decisión de alcance del PO (`[A:CQ-006]`) o una regla de corte (`edf-orquestador/references/03` §4).
-- El passthrough MOST_RECENT_VALUE describe la **forma** de la sección (los atributos sin cálculos), no basta para cumplir una regla de vigencia ni de fuente.
+- La skill no genera Scala: ni un enricher ni un `CustomOnSectionProcessor`. Si la ingesta los necesita, es una decisión de alcance del PO (`[A:CQ-006]`) o una regla de corte (`edf-orquestador/references/03` §4).
+- La antigua regla del corte vigente de SISBEN (HU R-26) quedó `[S]` superada: la ingesta es delta y un PIN que no viene en el corte conserva su sección (decisiones-externas, `Pregunta-R26.md` §7; spec SISBEN 1.0.3 §13). No se genera filtro de vigencia.

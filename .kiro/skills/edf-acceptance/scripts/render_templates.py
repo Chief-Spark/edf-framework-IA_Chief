@@ -427,6 +427,7 @@ def verify_spec(spec: dict) -> list[str]:
     co = spec["contextual_override"]
     if co["decision_humana"] and not co.get("decision_ref"):
         errors.append("contextualOverride habilitado sin referencia a la decisión humana (ACC-TPL-04)")
+    errors += tipo_carga_coherente(spec)
     if spec["intervencion_manual"]["habilitada"]:
         for key in ("manualReject", "manualAccept"):
             expr = spec["intervencion_manual"].get(key)
@@ -476,12 +477,32 @@ def umbrales_alternativos_coherentes(spec: dict) -> list[str]:
     return errors
 
 
+def tipo_carga_coherente(spec: dict) -> list[str]:
+    """HF-90: inferDelete se deriva de tipo_carga. Con `delta` está prohibido; sin tipo_carga no se puede habilitar.
+    Con `completa` no se activa solo: lo emite ACC-TPL-04 únicamente con decision_humana y decision_ref (D2)."""
+    co = spec.get("contextual_override") or {}
+    infer = co.get("inferDelete") or {}
+    tipo = spec.get("tipo_carga")
+    if infer.get("enabled") is not True:
+        return []
+    if tipo == "delta":
+        return ["contextualOverride.inferDelete habilitado con tipo_carga = delta: en una carga delta la ausencia de "
+                "un registro no es un borrado; inferDelete está prohibido (HF-90)"]
+    if tipo is None:
+        return ["contextualOverride.inferDelete habilitado sin tipo_carga: el borrado inferido solo se deriva de una "
+                "carga completa declarada (tipo_carga = completa) y con decisión humana registrada (HF-90, D2)"]
+    return []
+
+
 def avisos(spec: Any) -> list[str]:
     """Avisos que no impiden generar (claves deprecadas)."""
     out = []
     if isinstance(spec, dict) and "expresiones_propuestas_sisben" in spec:
         out.append("aviso  expresiones_propuestas_sisben está deprecada desde 1.9.5 (HF-21): renómbrela a "
                    "expresiones_propuestas")
+    if isinstance(spec, dict) and "tipo_carga" not in spec and (spec.get("contextual_override") or {}).get("decision_humana"):
+        out.append("aviso  contextual_override.decision_humana = true sin tipo_carga (HF-90): declare `completa` o "
+                   "`delta` (edf-analisis, contexto-ingesta.md §1); sin él inferDelete no se puede habilitar")
     archivo = spec.get("archivo") if isinstance(spec, dict) else None
     casos = (archivo.get("claves_de_prueba") or []) if isinstance(archivo, dict) else []
     for case in casos:

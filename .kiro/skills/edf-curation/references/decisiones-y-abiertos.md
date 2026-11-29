@@ -86,6 +86,10 @@ y la plantilla Scala.
 
 ## Discrepancias registradas (no resueltas por el skill)
 
+- HF-86 (1.9.16): un registro con `HOMOLOGACION_PENDIENTE` (tipo nulo, `standardizedIdType` omitido) no se une con
+  ningún otro en el Pinning de Colombia y recibe un PIN nuevo duplicado, sin error (`[P]`,
+  `edf-pinning/references/comportamiento-colombia-matcher.md` §4). Advertencia en `interpretar-salida.md`.
+
 - `ID_FICHA_ORIGEN` obligatorio en unas fuentes y opcional en otras (C19/C34): Curation lo publica
   como texto nullable.
 - La sesión Curation/Pinning describe la homologación en otro sentido; rige la tabla de la HU.

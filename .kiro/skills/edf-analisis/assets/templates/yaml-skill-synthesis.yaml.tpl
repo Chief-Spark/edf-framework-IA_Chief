@@ -14,6 +14,22 @@ modo_colombia:                                      # edf-synthesis SKILL «Modo
                                                     # que se integran en el GDD compartido (sin duplicar ni modificar names)
   estado: ""
 
+carga:                                              # HF-89 / HF-91: tipo de carga del archivo (edf-analisis, contexto-ingesta.md §1)
+  tipo_carga: null                                  # "completa" | "delta" (obligatorio: pregunta de apertura de la etapa 0)
+  salidas: ""                                       # cómo llegan las salidas: por ausencia | por cambio de estado | por QP
+                                                    # (QP = otra ingesta de eliminaciones lógicas y bloqueos; no se diseña aquí)
+  shouldFilterDeletedEvents:
+    valor_a_escribir: "no se escribe (default false, SynthesisOptions.scala:21)"
+                                                    # delta: PROHIBIDO true (tools/verificar-artefactos-etapa.py synthesis da
+                                                    # hallazgo). completa: true solo con decisión humana registrada en decision_ref
+    decision_ref: null                              # id de la decisión humana (APR-nnn / acta) si se activa con carga completa
+    ruta_hocon: "[PM] oxygen.stage.consistencyCheck.shouldFilterDeletedEvents"
+                                                    # el parser está en oxygen-global, fuera de la copia: el conf local la comenta
+                                                    # bajo consistencyCheck (consistency-application.conf:61) y logica-synthesis.md
+                                                    # (fila de la tabla de claves) la nombra bajo contextualOverrideAttributes
+  estado: ""
+  fuente: ""
+
 decision_nomenclatura_handlers:
   version_adoptada: "A"                             # logica-synthesis.md §5.1.1 — no cambiar sin decisión registrada
   definiciones:

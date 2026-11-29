@@ -12,6 +12,9 @@ encontró la auditoría y que el motor no reporta como error claro:
               - HOCON, modo propio (`--modo propio`, por defecto): raíz oxygen.stage.consistencyCheck, nunca
                 oxygen.stage.synthesis, `customRulesFile` presente y no null (el motor hace `.head`, AUD-S1), sin
                 {{huecos}}.
+              - HOCON, borrado (HF-91): `shouldFilterDeletedEvents = true` activo es hallazgo con tipo de carga
+                `delta` (--tipo-carga o carga.tipo_carga de --insumo yaml-skill-synthesis.yaml), sin tipo de carga, o
+                con `completa` sin carga.shouldFilterDeletedEvents.decision_ref (decisión humana registrada).
               - HOCON, modo Colombia (`--modo colombia`, HF-68): la configuración de Synthesis es compartida (una
                 corrida lee un solo GDD, un solo diccionario y un solo customRulesFile y procesa todo el HC de
                 Colombia, SparkConsistencyChecker.scala:241-245), así que el bloque de la ingesta es SOLO
@@ -22,9 +25,10 @@ encontró la auditoría y que el motor no reporta como error claro:
                 (el validador del motor compara literal, AUD-SC2); sin `grouping` anidado.
               - AGGREGATES: `aggregates[]` no vacío, `function` en MAYÚSCULAS de {SUM, MIN, MAX, COUNT, AVERAGE},
                 y `select` solo con `groupBy` y contenido en él (OXY-SC-2 y OXY-SC-3 del motor).
-              - Sección con `where`: su `name` es parte del identificador JavaScript `aggregated_where_<name>`
-                (QueryFunctions.scala:75-82): sin `#`, espacios ni otros caracteres inválidos (HF-77). Igual
-                para el `name` de un CALCULATED (`foundation_calculated_<name>`, FoundationFunctions.scala:52-56).
+              - JDK 17 (HF-88): toda sección con `where` y todo campo `CALCULATED` es hallazgo. Los dos son
+                JavaScript (Nashorn), que no existe en JDK 17: el motor pide getEngineByName("nashorn")
+                (StateCalculator.scala:11-12) y solo lo usa si hay un `where` (CalculationStateCalculator.scala:50-52)
+                o un CALCULATED (FoundationStateCalculator.scala:30). Los renombres van con DERIVED + aliases[].
               - Con --foundation (HF-73): cada campo de select/groupBy/aggregates[].field es un campo del registro
                 Foundation: el nombre final de un campo (un `name` con punto `a.b` queda como `b`,
                 FoundationFunctions.scala:68-71) o un campo que inyecta el motor. Un `aliases[]` vale con aviso:
@@ -36,10 +40,16 @@ encontró la auditoría y que el motor no reporta como error claro:
                 publicada (campos_curados[].destino o parametros.campo_advertencias). El motor lee el DERIVED por
                 `name` (FoundationFunctions.scala:24-35); con otro nombre vale null siempre. Un `value` en un
                 DERIVED no se usa: aviso.
-              - Modo Colombia (`--modo colombia`, HF-77): la configuración de State Calculation de Colombia es
-                compartida (un foundation y un calculation para todas las fuentes). Toda sección de la ingesta
-                tiene `where` con filtro por fuente (field.dataSource, field.subscriber o un campo de --campo-fuente):
-                sin él MOST_RECENT_VALUE toma el registro más reciente de cualquier fuente (MostRecentValue.scala:20-24).
+              - Modo Colombia (`--modo colombia`, HF-77, HF-88): la configuración de State Calculation de Colombia
+                es compartida (un foundation y un calculation para todas las fuentes). Sin `where`, a cada sección
+                entran todos los registros del PIN (FoundationStateCalculator.scala:37-42; QueryFunctions.scala:63) y
+                MOST_RECENT_VALUE toma el más reciente de CUALQUIER fuente (MostRecentValue.scala:20-24): los campos de
+                la ingesta salen null sin error. Toda sección habilitada necesita un mecanismo de separación por
+                fuente; si no, hallazgo. Admitido [P]: `plugin.recentBy` (MOST_RECENT_VALUE) sobre un campo DERIVED de
+                la ingesta con `defaultValue` entero y dataType LONG o INTEGER (MostRecentValue.scala:17, :22, :29):
+                sin defaultValue, `null.toString` lanza NPE y la etapa falla (hallazgo). Otro mecanismo (p. ej.
+                `groupBy [dataSource]`) solo si --insumo yaml-skill-statecalc.yaml lo declara en
+                modo_colombia.separacion_por_fuente.decisiones_po con estado [C] y su cita.
                 Con --campos-existentes / --secciones-existentes (el foundation / calculation compartido en JSON, o
                 un nombre por línea): ningún campo ni sección de la ingesta repite un nombre existente; un nombre
                 duplicado se procesa dos veces y el último gana para todas las fuentes (ContextUtils.scala:15-19).
@@ -52,7 +62,9 @@ Uso:
     python tools/verificar-artefactos-etapa.py statecalc --modo colombia --calculation calc.json
         --foundation foundation.json [--source-spec source-spec-curation.yaml]
         [--campos-existentes foundation-colombia.json] [--secciones-existentes calculation-colombia.json]
-        [--campo-fuente isSisben ...]
+        [--campo-fuente isSisben ...] [--insumo yaml-skill-statecalc.yaml]
+    python tools/verificar-artefactos-etapa.py synthesis --hocon bloque.conf [--tipo-carga delta|completa]
+        [--insumo yaml-skill-synthesis.yaml]
 Salida: 0 sin hallazgos (los avisos `!` no cambian la salida), 1 con hallazgos, 2 error de uso o archivo ilegible.
 """
 from __future__ import annotations
@@ -172,6 +184,26 @@ def verificar_hocon_synthesis(texto: str, modo: str = "propio") -> list[str]:
     return out
 
 
+FILTRO_BORRADOS = re.compile(r"\bshouldFilterDeletedEvents\s*[=:]\s*true\b")
+
+
+def verificar_borrado_synthesis(texto: str, tipo_carga: str | None, decision_ref: str | None = None) -> list[str]:
+    """HF-91: shouldFilterDeletedEvents se deriva del tipo de carga; con delta, true está prohibido."""
+    activa = any(FILTRO_BORRADOS.search(l) for l in texto.splitlines() if l.strip() and not es_comentario(l))
+    if not activa:
+        return []
+    if tipo_carga == "delta":
+        return ["shouldFilterDeletedEvents = true con tipo de carga delta: en una carga delta la ausencia de un registro "
+                "no es un borrado; está prohibido (HF-91; Pregunta-R26.md §7 para SISBEN)"]
+    if tipo_carga not in ("completa",):
+        return ["shouldFilterDeletedEvents = true sin tipo de carga declarado (--tipo-carga o carga.tipo_carga del "
+                "insumo): solo se activa con carga completa y decisión humana registrada (HF-91)"]
+    if not str(decision_ref or "").strip():
+        return ["shouldFilterDeletedEvents = true con carga completa sin decisión humana registrada "
+                "(carga.shouldFilterDeletedEvents.decision_ref): nunca se activa por deducción (HF-91)"]
+    return []
+
+
 def verificar_hocon_synthesis_colombia(texto: str) -> list[str]:
     """HF-68: en modo Colombia el bloque de la ingesta no escribe claves compartidas; solo la lista VERIFICAR."""
     out = []
@@ -246,8 +278,11 @@ def verificar_foundation(foundation: dict, publicadas: set[str] | None = None) -
                 if n not in publicadas and raiz not in publicadas and n not in INYECTADOS_GDD:
                     out.append(f"Foundation: el DERIVED `{n}` lee la clave curada `{n}` (FoundationFunctions.scala:24-35), "
                                "que Curation no publica: vale null (o su defaultValue) siempre. El `name` de un DERIVED "
-                               "es la clave curada; para otro nombre en el registro usa aliases[] o un CALCULATED")
+                               "es la clave curada; para otro nombre en el registro usa aliases[] (HF-88)")
         elif str(f.get("type") or "").upper() == "CALCULATED":
+            out.append(f"Foundation: `{n}` es CALCULATED: su `value` es JavaScript (Nashorn), que no existe en JDK 17 "
+                       "(StateCalculator.scala:11-12; FoundationStateCalculator.scala:30). Nunca se genera: para otro "
+                       "nombre usa un DERIVED con aliases[]; una transformación real es una decisión pendiente (HF-88)")
             if not SUFIJO_JS.match(n):
                 out.append(f"Foundation: el CALCULATED `{n}` no sirve como sufijo de la función JavaScript "
                            f"foundation_calculated_<name> (FoundationFunctions.scala:52-56): la etapa falla al arrancar")
@@ -289,10 +324,82 @@ def nombres_de(ruta: Path, clave: str) -> set[str]:
     return {l.strip() for l in texto.splitlines() if l.strip() and not l.lstrip().startswith("#")}
 
 
+TIPOS_ORDEN = {"LONG", "INTEGER"}
+
+
+def separacion_por_fuente(s: dict, foundation: dict | None, decisiones: dict[str, str]) -> tuple[list[str], list[str]]:
+    """HF-88: en modo Colombia, mecanismo de separación por fuente de una sección sin `where`.
+
+    Admitido [P]: plugin.recentBy de MOST_RECENT_VALUE sobre un DERIVED de la ingesta con defaultValue entero y dataType
+    LONG o INTEGER (MostRecentValue.scala:17-24, :29). Otro mecanismo, solo declarado como decisión del PO en el insumo."""
+    out, avisos = [], []
+    sn = s.get("name") or "?"
+    tipo = str(s.get("type") or "").upper()
+    recent = ((s.get("plugin") or {}) if isinstance(s.get("plugin"), dict) else {}).get("recentBy")
+    if sn in decisiones:
+        avisos.append(f"sección `{sn}`: separación por fuente declarada como decisión del PO en el insumo "
+                      f"({decisiones[sn]}); se acepta sin recentBy (HF-88)")
+        return out, avisos
+    if tipo != "MOST_RECENT_VALUE" or not recent:
+        motivo = ("sin plugin.recentBy" if tipo == "MOST_RECENT_VALUE" else
+                  f"de tipo {tipo or '?'} (plugin.recentBy solo existe en MOST_RECENT_VALUE)")
+        out.append(f"sección `{sn}`: {motivo} ni decisión del PO declarada en el insumo; en modo Colombia, sin `where`, "
+                   "entran los registros de todas las fuentes del PIN (FoundationStateCalculator.scala:37-42; "
+                   "QueryFunctions.scala:63) y MOST_RECENT_VALUE toma el más reciente de cualquier fuente "
+                   "(MostRecentValue.scala:20-24): los campos de la ingesta salen null sin error. Usa plugin.recentBy "
+                   "sobre un campo que solo emite la fuente, con defaultValue, o declara la decisión del PO en "
+                   "modo_colombia.separacion_por_fuente.decisiones_po (--insumo) (HF-88)")
+        return out, avisos
+    if recent in BASE_STATECALC:
+        out.append(f"sección `{sn}`: plugin.recentBy = `{recent}` es un campo que inyecta el motor para todas las fuentes: "
+                   "no separa por fuente (HF-88)")
+        return out, avisos
+    if foundation is None:
+        avisos.append(f"sección `{sn}`: plugin.recentBy = `{recent}` sin --foundation: no se comprobó su defaultValue "
+                      "(sin él la etapa falla con NPE, MostRecentValue.scala:22)")
+        return out, avisos
+    campo = next((f for f in (foundation.get("fields") or []) if isinstance(f, dict) and es_derived(f)
+                  and recent in [nombre_registro(f.get("name") or "")] + list(f.get("aliases") or [])), None)
+    if campo is None:
+        out.append(f"sección `{sn}`: plugin.recentBy = `{recent}` no es un DERIVED de fields[] de la ingesta (HF-88)")
+        return out, avisos
+    defecto = campo.get("defaultValue")
+    if defecto in (None, ""):
+        out.append(f"sección `{sn}`: plugin.recentBy = `{recent}` sin defaultValue: en los registros de otras fuentes el "
+                   "campo no existe (FoundationStateCalculator.scala:54-58) y `event(recentBy).toString` lanza "
+                   "NullPointerException: la etapa falla (MostRecentValue.scala:22) (HF-88)")
+    elif not re.fullmatch(r"-?\d+", str(defecto).strip()):
+        out.append(f"sección `{sn}`: plugin.recentBy = `{recent}` con defaultValue {defecto!r}: el motor ordena con "
+                   "toString.toLong (MostRecentValue.scala:22); usa un entero (p. ej. \"0\") (HF-88)")
+    if str(campo.get("dataType") or "STRING").upper() not in TIPOS_ORDEN:
+        out.append(f"sección `{sn}`: plugin.recentBy = `{recent}` con dataType {campo.get('dataType') or 'STRING'}: el "
+                   "motor ordena con toString.toLong (MostRecentValue.scala:22); declara LONG o INTEGER (HF-88)")
+    avisos.append(f"sección `{sn}`: separación por plugin.recentBy = `{recent}` [P] (MostRecentValue.scala:17-24, :29; "
+                  "CalculationStateCalculator.scala:66-72). Lista del fork [PM]: que solo la fuente emite `"
+                  f"{recent}` y si el XPM o Hydration descarta secciones con todos sus valores nulos (PIN sin eventos "
+                  "de la fuente)")
+    return out, avisos
+
+
+def decisiones_separacion(insumo: dict) -> dict[str, str]:
+    """HF-88: secciones cuya separación por fuente el insumo declara como decisión del PO ([C] y cita)."""
+    mc = (insumo or {}).get("modo_colombia") or {}
+    sep = mc.get("separacion_por_fuente") or {}
+    out = {}
+    for d in (sep.get("decisiones_po") or []) if isinstance(sep, dict) else []:
+        if not isinstance(d, dict):
+            continue
+        estado, fuente = str(d.get("estado") or "").strip(), str(d.get("fuente") or "").strip()
+        if d.get("seccion") and str(d.get("mecanismo") or "").strip() and estado.startswith("[C]") and fuente:
+            out[str(d["seccion"])] = f"{d['mecanismo']}; {estado}; {fuente}"
+    return out
+
+
 def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicadas: set[str] | None = None,
                         modo: str = "propio", campos_existentes: set[str] | None = None,
                         secciones_existentes: set[str] | None = None,
-                        campos_fuente: tuple[str, ...] = ()) -> tuple[list[str], list[str]]:
+                        campos_fuente: tuple[str, ...] = (),
+                        decisiones: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
     out, avisos = [], []
     secciones = calc.get("calculations") if isinstance(calc, dict) else None
     if not isinstance(secciones, list):
@@ -303,7 +410,7 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
         h, a = verificar_foundation(foundation, publicadas)
         out += h
         avisos += a
-    fuente = set(CAMPOS_FUENTE) | set(campos_fuente)
+    del campos_fuente  # HF-88: sin `where` ya no hay predicado que lea un campo de fuente (se acepta por compatibilidad)
     for s in secciones:
         sn = s.get("name") or "?"
         tipo = str(s.get("type") or "")
@@ -329,10 +436,10 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
                 if fn not in FUNCIONES:
                     out.append(f"sección `{sn}`: function {fn!r}; debe ser una de {sorted(FUNCIONES)} en MAYÚSCULAS")
         where = s.get("where")
-        if where is not None and not SUFIJO_JS.match(str(sn)):
-            out.append(f"sección `{sn}`: con `where`, el name forma la función JavaScript aggregated_where_<name> "
-                       "(QueryFunctions.scala:75-82); `#`, espacios u otros caracteres inválidos hacen fallar la etapa "
-                       "al arrancar. Usa un identificador válido (p. ej. `sisben`) (HF-77)")
+        if where is not None:
+            out.append(f"sección `{sn}`: trae `where`, que es JavaScript (Nashorn): no existe en JDK 17 y la etapa no "
+                       "puede compilarlo (QueryFunctions.scala:49-82; CalculationStateCalculator.scala:30, :50-52). "
+                       "Nunca se genera un `where` (HF-88)")
         if registro is not None:
             refs = select + group_by + [a.get("field") for a in aggs if a.get("field")]
             for r in refs:
@@ -348,13 +455,9 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
                     avisos.append(f"sección `{sn}`: el where lee field.{x}, que no está en Foundation: solo vale si lo "
                                   "agrega el enricher del fork (FoundationStateCalculator.scala:75)")
         if modo == "colombia" and s.get("enabled", True) is not False:
-            if where is None or not str(where).strip():
-                out.append(f"sección `{sn}`: sin `where` en modo Colombia; el foundation compartido mezcla todas las "
-                           "fuentes del PIN y sin filtro por fuente MOST_RECENT_VALUE toma el registro más reciente de "
-                           "cualquier fuente (MostRecentValue.scala:20-24) (HF-77)")
-            elif not set(refs_field(where)) & fuente:
-                out.append(f"sección `{sn}`: el where no filtra por fuente (lee {sorted(set(refs_field(where))) or 'nada'}; "
-                           f"se espera alguno de {sorted(fuente)}; otro campo de fuente se declara con --campo-fuente) (HF-77)")
+            h, a = separacion_por_fuente(s, foundation, decisiones or {})
+            out += h
+            avisos += a
             if secciones_existentes is not None and sn in secciones_existentes:
                 out.append(f"sección `{sn}`: ese nombre ya existe en el calculation compartido de Colombia; dos secciones "
                            "con el mismo nombre comparten función where y clave de salida (ContextUtils.scala:25-30)")
@@ -389,6 +492,9 @@ def main(argv: list[str] | None = None) -> int:
     syn = sub.add_parser("synthesis")
     syn.add_argument("--gdd", type=Path)
     syn.add_argument("--hocon", type=Path)
+    syn.add_argument("--tipo-carga", choices=("completa", "delta"),
+                     help="HF-91: tipo de carga (si no se da, se lee de carga.tipo_carga de --insumo)")
+    syn.add_argument("--insumo", type=Path, help="HF-91: yaml-skill-synthesis.yaml (carga.tipo_carga y decision_ref)")
     syn.add_argument("--modo", choices=("propio", "colombia"), default="propio",
                      help="propio (por defecto): bloque con raíz y customRulesFile; colombia: bloque solo de "
                           "comentarios con la lista VERIFICAR de las claves compartidas (HF-68)")
@@ -405,7 +511,9 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--secciones-existentes", type=Path,
                     help="modo colombia: calculation compartido (JSON con calculations[]) o un nombre por línea")
     sc.add_argument("--campo-fuente", action="append", default=[],
-                    help="modo colombia: campo que identifica la fuente en el where, además de dataSource y subscriber")
+                    help="obsoleto desde 1.9.16 (HF-88: sin where no hay predicado de fuente); se acepta y no se usa")
+    sc.add_argument("--insumo", type=Path,
+                    help="modo colombia: yaml-skill-statecalc.yaml (modo_colombia.separacion_por_fuente.decisiones_po)")
     args = ap.parse_args(argv)
     hallazgos: list[str] = []
     avisos: list[str] = []
@@ -418,7 +526,13 @@ def main(argv: list[str] | None = None) -> int:
             if args.hocon:
                 if not args.hocon.is_file():
                     raise ErrorArchivo(f"no existe {args.hocon}")
-                hallazgos += [f"HOCON: {h}" for h in verificar_hocon_synthesis(args.hocon.read_text(encoding="utf-8"), args.modo)]
+                texto = args.hocon.read_text(encoding="utf-8")
+                hallazgos += [f"HOCON: {h}" for h in verificar_hocon_synthesis(texto, args.modo)]
+                carga = ((leer_yaml(args.insumo) if args.insumo else {}).get("carga") or {})
+                tipo = args.tipo_carga or carga.get("tipo_carga")
+                ref = (carga.get("shouldFilterDeletedEvents") or {}).get("decision_ref") \
+                    if isinstance(carga.get("shouldFilterDeletedEvents"), dict) else None
+                hallazgos += [f"HOCON: {h}" for h in verificar_borrado_synthesis(texto, tipo, ref)]
         else:
             foundation = leer_json(args.foundation) if args.foundation else None
             publicadas = None
@@ -428,7 +542,8 @@ def main(argv: list[str] | None = None) -> int:
             secc = nombres_de(args.secciones_existentes, "calculations") if args.secciones_existentes else None
             h, a = verificar_statecalc(leer_json(args.calculation), foundation, publicadas=publicadas, modo=args.modo,
                                        campos_existentes=existentes, secciones_existentes=secc,
-                                       campos_fuente=tuple(args.campo_fuente))
+                                       campos_fuente=tuple(args.campo_fuente),
+                                       decisiones=decisiones_separacion(leer_yaml(args.insumo)) if args.insumo else None)
             hallazgos += h
             avisos += a
     except ErrorArchivo as e:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bloque de Pinning en modo Colombia: generador mínimo y verificador mecánico (HF-66, HF-67, HF-81, HF-82).
+"""Bloque de Pinning en modo Colombia: generador mínimo y verificador mecánico (HF-66, HF-67, HF-81, HF-82, HF-85).
 
 En modo Colombia (bureau.colombia_innersource) el bloque HOCON de la ingesta NO tiene claves: es la lista VERIFICAR
 de la sección «Modo Colombia» de assets/pinning-application-block.conf.template contra el conf compartido. Este script
@@ -17,7 +17,9 @@ Generar:
   2. toma la sección «Modo Colombia» de la plantilla tal cual y rellena sus huecos con datos del insumo:
      INGESTA_NOMBRE (documento.ingesta, en mayúsculas), IDENTIFYING_ATTRIBUTES_COMPARTIDO,
      IDENTITY_MATCHER_COLOMBIA, CLAVES_EVENTO_CURADO (obligatorias y opcional) y REUSE_PIN_VALOR_FUENTE
-     (valor_en_fuente de la entrada reusePin: un dato, nunca un booleano para escribir);
+     (valor_en_fuente de la entrada reusePin: un dato, nunca un booleano para escribir) y
+     REUSE_PIN_VALOR_VIGENTE_ESPERADO (valor_vigente_esperado de reusePin, HF-85: dato a verificar; «no declarado en
+     el insumo» si falta);
      copia además, literal y en el orden del insumo (HF-81, references/03 §3e regla 2 de edf-orquestador), el
      `estado` y la `fuente` de las entradas identifyingAttributesFile, identityMatcher y reusePin de
      claves_configuracion_pinning.bloque_oxygen_stage_pinning (con sus [PM] y RG-nnn), el hallazgo_N4_escalado de
@@ -39,7 +41,8 @@ Verificar (equivalente en Python de evals/verificar-artefacto.ps1 para modo Colo
     los [PM], [A:*] y RG-nnn que el insumo trae en su estado (reusePin, también los de sus pendientes de configuración
     y del hallazgo_N4_escalado); las
     «Referencias de la ingesta» llevan cada id y los marcadores de su estado; el VERIFICAR del matcher no cita
-    «steering 11 §6 #7» si el insumo no la cita.
+    «steering 11 §6 #7» si el insumo no la cita; el VERIFICAR de reusePin lleva el valor vigente esperado que
+    declara el insumo (HF-85).
   groupSSR se evalúa fuera de comentarios (HF-67): el comentario obligatorio del colapso («groupSSR = true (:676)»)
   no es un valor.
 
@@ -96,6 +99,8 @@ ANCHO = 78
 MARCADOR = re.compile(r"\[PM\]|\[A:[^\]]+\]|\bRG-\d+\b")
 ESTADO_EN_INSUMO = "Estado en el insumo:"
 TITULO_REFERENCIAS = "Referencias de la ingesta"
+NO_DECLARADO = "no declarado en el insumo"
+ETIQUETA_VIGENTE = "Valor vigente esperado"
 CITA_STEERING_MATCHER = "steering 11 §6 #7"
 
 
@@ -169,8 +174,17 @@ def valores(insumo: dict) -> dict[str, str]:
         "IDENTITY_MATCHER_COLOMBIA": _texto(mc.get("identity_matcher"), "modo_colombia.identity_matcher"),
         "CLAVES_EVENTO_CURADO": claves_txt,
         "REUSE_PIN_VALOR_FUENTE": _texto(reuse.get("valor_en_fuente"), "reusePin.valor_en_fuente"),
+        "REUSE_PIN_VALOR_VIGENTE_ESPERADO": vigente_esperado(insumo) or NO_DECLARADO,
         **parrafos,
     }
+
+
+def vigente_esperado(insumo: dict) -> str:
+    """HF-85: valor vigente esperado de reusePin que declara el insumo ("true" | "false"), o "" si no lo declara.
+
+    Es un dato a verificar en el conf compartido, nunca un valor a escribir: el bloque sigue sin líneas activas."""
+    e = entrada(insumo, "reusepin") or {}
+    return _plano(e.get("valor_vigente_esperado"))
 
 
 def _plano(valor) -> str:
@@ -314,6 +328,11 @@ def verificar_contra_insumo(texto: str, insumo: dict, sha256: str | None = None)
             for pid, _ in escalamientos(insumo):
                 if f"Escalamiento N4 en el insumo ({pid})" not in normal:
                     out.append(f"`VERIFICAR {ruta}` no lleva el escalamiento N4 de {pid} del insumo (HF-81)")
+    esperado = vigente_esperado(insumo)
+    reuse = _normal(parrafo_verificar(texto, "oxygen.stage.pinning.reusePin") or "")
+    if esperado and not re.search(re.escape(ETIQUETA_VIGENTE) + r".*?:\s*" + re.escape(esperado) + r"\b", reuse):
+        out.append(f"`VERIFICAR oxygen.stage.pinning.reusePin` no lleva el valor vigente esperado «{esperado}» que "
+                   "declara el insumo (HF-85)")
     refs = _normal(seccion_referencias(texto))
     for linea in referencias(insumo):
         clave, _, estado = linea.partition(": ")

@@ -103,6 +103,9 @@ severidades:
   estado: abierto
 
 # IN-08 / ACC-TPL-04 · contextualOverride (D2). ABIERTO: el skill nunca lo genera con valores por defecto.
+# HF-92 (1.9.16): nota sobre este ejemplo histórico. La ingesta SISBEN vigente es una carga DELTA, sin borrado inferido
+# (decisiones-externas, Pregunta-R26.md §7, Num1-Num2; spec-sisben 1.0.3 §10.3). Lo que diga este ejemplo de carga completa
+# o de inferDelete queda superado [S]. El ejemplo no se rehace: es solo de forma. Un insumo nuevo declara `tipo_carga`.
 contextual_override:
   decision_humana: false
   decision_ref: null

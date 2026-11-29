@@ -1,0 +1,7 @@
+{
+  "domain": "FIXTURE-SINTETICO-sisben",
+  "fields": [
+    { "name": "fechaDigitacion", "dataType": "LONG" },
+    { "name": "fechaEncuesta", "dataType": "LONG", "type": "CALCULATED", "value": "return field.fechaDigitacion" }
+  ]
+}

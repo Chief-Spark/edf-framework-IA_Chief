@@ -111,6 +111,16 @@ oxygen.stage.consistencyCheck {
   # historicAttributeArgs (.get, :122). No fijar sin confirmar explícitamente.
   checkFileTagEnabled = {{CHECK_FILE_TAG_ENABLED_O_PENDIENTE}}
 
+  # shouldFilterDeletedEvents (HF-91): NO SE ESCRIBE salvo carga completa con
+  # decisión humana registrada. Default false (SynthesisOptions.scala:21; lo lee
+  # SparkConsistencyChecker.scala:51 y actúa en ConsistencyCheckOps.scala:113:
+  # descarta el evento borrado y los anteriores de la relación). Se deriva de
+  # carga.tipo_carga del insumo: con delta está PROHIBIDO true (la ausencia de
+  # un registro no es un borrado); con completa, solo con carga.shouldFilterDeletedEvents.decision_ref.
+  # Ruta HOCON [PM]: el conf local la comenta bajo consistencyCheck
+  # (consistency-application.conf:61); el parser está fuera de la copia.
+  # Verificación: tools/verificar-artefactos-etapa.py synthesis --insumo <yaml-skill-synthesis.yaml>.
+
   # null salvo evidencia de que esta ingesta requiera migración de relaciones
   # suscriptor-cuenta entre generaciones.
   relationshipMigrationProcessorClassName = {{RELATIONSHIP_MIGRATION_PROCESSOR_FQCN_O_NULL}}

@@ -368,6 +368,8 @@ claves_configuracion_pinning:
       estado: "[C] para la ausencia de evidencia; no es un hueco de análisis"
       fuente: "logica-pinning.md §7.5"
 
+    # [S] HF-92 (1.9.16): superado. SISBEN se pinea en el job compartido de Colombia con reusePin = true heredado
+    # (decisiones-externas, brief-herencia-pin.md §6, opción 2); en modo Colombia reusePin nunca se escribe (HF-57).
     - clave: "oxygen.stage.pinning.reusePin"
       valor_a_escribir: false
       regla: >

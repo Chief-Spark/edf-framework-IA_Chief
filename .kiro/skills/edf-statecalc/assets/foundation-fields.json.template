@@ -20,10 +20,14 @@
 // existente: un nombre duplicado se procesa dos veces y el último gana para todas
 // las fuentes (ContextUtils.scala:15-19). El "domain" de este archivo se ignora.
 //
-// REGLA DE TIPO: este skill solo genera type=DERIVED (omitir la clave "type" por
-// completo, es el default) o type=CALCULATED con un "value" (script Nashorn)
-// confirmado por fuente. NUNCA genera CUSTOM, CUSTOM_WITH_HISTORY ni UNKNOWN --
-// los dos primeros requieren una clase Scala que este skill no produce.
+// REGLA DE TIPO (HF-88, JDK 17): este skill solo genera type=DERIVED (omitir la
+// clave "type" por completo, es el default). NUNCA genera CALCULATED: su "value"
+// es JavaScript (Nashorn), que no existe en JDK 17 (StateCalculator.scala:11-12;
+// FoundationStateCalculator.scala:30). Un RENOMBRE se hace con un DERIVED cuyo
+// "name" es la clave curada y "aliases": ["<nombre de salida>"] (requiere
+// aliasEnabled = true en el conf: [PM] en el fork). Una transformación real es
+// una decisión pendiente, no un script. NUNCA CUSTOM, CUSTOM_WITH_HISTORY ni
+// UNKNOWN -- los dos primeros requieren una clase Scala que este skill no produce.
 
 {
   "domain": "{{DOMINIO_NOMBRE}}",
@@ -40,19 +44,15 @@
       // "nullable": false          // omitir si true (default)
     }
 
-    // --- Un objeto por campo CALCULATED con script Nashorn confirmado ---
-    // `field` es el REGISTRO FOUNDATION (FoundationStateCalculator.scala:52-63), no el
-    // evento curado: cada field.X debe ser un DERIVED declarado en este fields[], un
-    // CALCULATED declarado antes o un campo inyectado (pin, dataSource, subscriber,
-    // subscriberRelation, asOfPeriod, parentEventIds). Sin él vale null en silencio.
-    // Ejemplo real verificado (fixture del motor, statecalc-foundation-local.json:369-379):
-    // { "name": "standardizedIdType", "dataType": "INTEGER" },   // DERIVED: name = clave curada
-    // {
-    //   "name": "personIdType",
-    //   "dataType": "INTEGER",
-    //   "type": "CALCULATED",
-    //   "value": "return field.standardizedIdType"
-    // }
+    // --- Renombre: DERIVED con aliases (HF-88, sin CALCULATED) ---
+    // El valor de la clave curada se escribe además bajo cada alias
+    // (FoundationStateCalculator.scala:103-105, solo con aliasEnabled = true).
+    // Antes (JDK 11) el fixture del motor usaba CALCULATED "return field.standardizedIdType"
+    // (statecalc-foundation-local.json:369-379); en JDK 17 no se genera. Forma:
+    // { "name": "standardizedIdType", "dataType": "INTEGER", "aliases": ["personIdType"] }
+    // MODO COLOMBIA, separación por fuente con plugin.recentBy (references/modo-colombia.md):
+    // el campo de orden lleva "dataType": "LONG" y "defaultValue": "0" (sin él, NPE,
+    // MostRecentValue.scala:22).
 
     // -- un objeto más por cada campo con cadena de mapeo confirmada --
     // -- NO agregues campos de nivel B (solo nombre XPM, sin origen confirmado) "por completitud" --

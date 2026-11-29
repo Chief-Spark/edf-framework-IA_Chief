@@ -83,7 +83,7 @@ Synthesis agrupa eventos ya pineados por `pin + cuenta + periodo` y genera un ú
 | `oxygen.stage.consistencyCheck.sendConsistencyInfoToKafka` | `false` | Si se emite el resultado de consistencia a Kafka |
 | `oxygen.stage.consistencyCheck.disabledCategories` | ejemplo con umbral 100 cuentas | Deshabilita checks de una `checkCategory` cuando el número de cuentas del HC supera un umbral — control de costo computacional |
 | `oxygen.stage.consistencyCheck.referenceEventsWindowInMonths` | comentado, sin default activo | Si se define, limita los eventos de referencia a una ventana temporal hacia atrás desde `asOfDate` |
-| `oxygen.stage.consistencyCheck.contextualOverrideAttributes.shouldFilterDeletedEvents` | comentado (`false` implícito) | Activa inferencia de borrado: eventos recibidos antes de un evento marcado como borrado se excluyen |
+| `oxygen.stage.consistencyCheck.contextualOverrideAttributes.shouldFilterDeletedEvents` | comentado (`false` implícito) | Activa inferencia de borrado: eventos recibidos antes de un evento marcado como borrado se excluyen. Ruta `[PM]`: el conf local la comenta directamente bajo `consistencyCheck` (`consistency-application.conf:61`). HF-91: se deriva de `carga.tipo_carga`; prohibida `true` con carga delta |
 | `oxygen.stage.consistencyCheck.datasetFormat.input/output` | `text` | Formato de lectura/escritura |
 
 (`[C]`, verificado — `src/main/resources/local/consistency-application.conf`)

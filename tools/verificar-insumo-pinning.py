@@ -23,7 +23,11 @@ Errores (salida 1):
                    renumera los PIN de todas las fuentes (HF-57, HF-59, HF-64);
                  - el matcher o la lista de referencia (ISIdentityMatcher, RIIdentityMatcher, identifying-attributes.json,
                    slots nationalId/firstName/…/cellPhone): con eventos de Colombia colapsan todo en un PIN (HF-58);
-                 - valor_resultante o reglas_matching_por_campo.reglas no vacíos (no se regenera la lista ni hay pesos).
+                 - valor_resultante o reglas_matching_por_campo.reglas no vacíos (no se regenera la lista ni hay pesos);
+                 - reusePin.valor_vigente_esperado que no es el texto "true" o "false" (HF-85: dato a verificar);
+                 - modo_colombia.umbral_y_matcher_determinista.texto_spec con una prioridad o un bloqueo por nombre
+                   («prioridad 2», «por nombre», NearNeighborKeys con el nombre) sin `diferencia` o con estado [C]:
+                   el matcher no la tiene, es una ambigüedad (HF-87).
   5. contrato    Una clave de identidad del insumo (modo_colombia.claves_obligatorias_en_evento_curado, clave_opcional
                  y campo_curado_* de los atributos [C]) no está en la tabla §1 de contrato-curation-pinning.md.
 Avisos (no cambian la salida): falta el contrato; una clave del contrato no aparece en el insumo; reusePin sin
@@ -56,6 +60,9 @@ CLAVES_COMPARTIDAS = ("identifyingAttributesFile", "identityMatcher", "reusePin"
 NO_SE_ESCRIBE = re.compile(r"no\s+se\s+escribe|no\s+se\s+redefine|no\s+redefinir", re.I)
 COMPARTIDAS_MIN = {c.lower(): c for c in CLAVES_COMPARTIDAS}
 MATCHER_REFERENCIA = re.compile(r"\b(ISIdentityMatcher|RIIdentityMatcher)\b|(?<![-\w])identifying-attributes\.json")
+# HF-87: texto de spec que pide buscar o priorizar por nombre (no existe en el matcher de Colombia).
+PRIORIDAD_NOMBRE = re.compile(r"prioridad\s*2|por\s+nombre|NearNeighborKeys?\b.*\b(nombre|Name)|"
+                              r"\b(nombre|standardizedIdName)\b.*NearNeighborKeys?", re.I)
 SLOTS_REFERENCIA = {"nationalId", "firstName", "firstLastName", "middleName", "secondLastName", "cellPhone"}
 
 
@@ -144,6 +151,13 @@ def verificar(insumo: dict, texto: str, contrato: str | None) -> tuple[list[str]
                                f"«no se escribe en modo Colombia». {motivo}")
             if clave == "reusePin" and not str(entrada.get("valor_en_fuente") or "").strip():
                 avisos.append("Colombia: reusePin sin valor_en_fuente (el valor de la spec se registra como dato, HF-57)")
+            if clave == "reusePin" and "valor_vigente_esperado" in entrada:
+                vigente = entrada.get("valor_vigente_esperado")
+                if vigente not in (None, "") and (not isinstance(vigente, str)
+                                                  or vigente.strip() not in ("true", "false")):
+                    errores.append(f"Colombia: reusePin.valor_vigente_esperado = {vigente!r}; debe ser el texto \"true\" "
+                                   "o \"false\" (dato a verificar en el conf compartido, nunca un valor a escribir; "
+                                   "un booleano YAML parece listo para escribir) (HF-85)")
             if isinstance(valor, str) and MATCHER_REFERENCIA.search(valor) and not no_se_escribe(valor):
                 errores.append(f"Colombia: {entrada.get('clave')} hereda el matcher o la lista de referencia (HF-58)")
         if MATCHER_REFERENCIA.search(str(mc.get("identity_matcher") or "")):
@@ -155,6 +169,15 @@ def verificar(insumo: dict, texto: str, contrato: str | None) -> tuple[list[str]
                                "con eventos de Colombia vale \"\" en todas las identidades (HF-58)")
         if resultante:
             errores.append("Colombia: instruccion_generacion.valor_resultante debe ser [] (se reutiliza la lista compartida)")
+        # HF-87: la «prioridad 2 por nombre» de una spec no existe en ColombiaIdentityMatcher (el nombre no bloquea).
+        umbral = mc.get("umbral_y_matcher_determinista") or {}
+        if isinstance(umbral, dict) and PRIORIDAD_NOMBRE.search(str(umbral.get("texto_spec") or "")):
+            if not str(umbral.get("diferencia") or "").strip() or confirmado(umbral.get("estado")):
+                errores.append("Colombia: modo_colombia.umbral_y_matcher_determinista.texto_spec describe una prioridad o "
+                               "un bloqueo por nombre, que ColombiaIdentityMatcher no tiene (nearNeighborKeys = "
+                               "standardizedIdNumber; el nombre solo confirma un par). Registra la diferencia y ábrela "
+                               "como pregunta (estado [A:<ID>]), no como [C] (HF-87; edf-pinning "
+                               "references/comportamiento-colombia-matcher.md §4)")
         if (insumo.get("reglas_matching_por_campo") or {}).get("reglas"):
             errores.append("Colombia: reglas_matching_por_campo.reglas debe ser [] (matcher determinista, sin pesos)")
 

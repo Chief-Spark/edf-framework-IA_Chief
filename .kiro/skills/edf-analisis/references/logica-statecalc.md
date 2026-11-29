@@ -4,6 +4,12 @@ inclusion: manual
 
 # Lógica de negocio operable — etapa State Calculation
 
+> **`[S]` parcial (HF-88, 1.9.16).** State Calculation corre en JDK 17, sin Nashorn: **no se generan** campos
+> `CALCULATED` ni secciones con `where` (decisiones-externas, `Pregunta-R26.md` §2, «Restricción ya decidida»; spec
+> SISBEN 1.0.3 §13). Lo que esta página propone con `CALCULATED` o `where` describe el motor, no lo que se genera: los
+> renombres van con DERIVED + `aliases` y, en modo Colombia, la separación por fuente con `plugin.recentBy`
+> (`edf-statecalc/references/modo-colombia.md` §2-§3).
+
 | Campo | Valor |
 |---|---|
 | Versión | 1.0.0 |

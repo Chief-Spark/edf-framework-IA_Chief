@@ -27,7 +27,9 @@ El documento de negocio describe decisiones que pertenecen a la capa de priorida
 
 ## 5. Sin código Scala — la necesidad de lógica propia es una decisión de alcance
 
-Este skill nunca genera código Scala: ni un enricher (`FoundationStateEnrichmentProcessor`), ni un `CustomOnSectionProcessor` del motor genérico, ni `ColombiaCustomOnSectionProcessorAlpha` (Z2, no verificable). Que la ingesta lo necesite **no** se da por descartado: el passthrough `MOST_RECENT_VALUE` describe la forma de una sección, pero no cumple por sí solo una regla de vigencia ni de fuente. Para SISBEN, la regla del corte vigente (HU SISBEN R-26) exige filtrar por fuente y por corte (`references/modo-colombia.md`), y si eso requiere lógica propia en el fork es `[A:CQ-006]`, una decisión de alcance del PO (o una regla de corte, `edf-orquestador/references/03` §4). La versión anterior de este párrafo daba el passthrough por suficiente para SISBEN citando `Diseño/templates-scala/statecalc/README.md`, que no existe en el repositorio y que R-26 contradice (HF-77).
+Este skill nunca genera código Scala: ni un enricher (`FoundationStateEnrichmentProcessor`), ni un `CustomOnSectionProcessor` del motor genérico, ni `ColombiaCustomOnSectionProcessorAlpha` (Z2, no verificable). Que la ingesta lo necesite **no** se da por descartado: el passthrough `MOST_RECENT_VALUE` describe la forma de una sección, pero no cumple por sí solo una regla de vigencia ni de fuente. Si una regla requiere lógica propia en el fork, es `[A:CQ-006]`, una decisión de alcance del PO (o una regla de corte, `edf-orquestador/references/03` §4). Tampoco se resuelve con `CALCULATED` ni `where`: no corren en JDK 17 (HF-88).
+
+`[S]` (HF-92, 1.9.16): para SISBEN la regla del corte vigente (HU R-26) que este párrafo exigía cumplir quedó superada. La ingesta es delta, nada se borra por ausencia y un PIN que no viene en el corte conserva su sección `#sisben`; las salidas llegan como cambio de `Estado` y los bloqueos son QP, otra ingesta (decisiones-externas, `Pregunta-R26.md` §7; spec SISBEN 1.0.3 §13). No se genera filtro de vigencia.
 
 ## 6. Ausencia de motor de calidad de datos de 4 dimensiones
 

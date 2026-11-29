@@ -24,26 +24,30 @@
 // AVERAGE) -- a diferencia de "type", este campo NO es case-insensitive en el
 // motor real.
 //
-// REGLA DE NOMBRE CON where (HF-77): el motor compila cada where como
-// function aggregated_where_<name>(field){...} (QueryFunctions.scala:75-82): el
-// "name" de una sección con where no lleva "#", espacios ni caracteres inválidos
-// para un identificador JavaScript (con "#sisben" la etapa falla al arrancar).
+// REGLA DE JDK 17 (HF-88): NUNCA "where". Es JavaScript (Nashorn), que no existe
+// en JDK 17 (QueryFunctions.scala:49-82; CalculationStateCalculator.scala:30, :50-52).
+// Sin where, a la sección entran todos los registros del PIN.
 //
-// MODO COLOMBIA (HF-77, references/modo-colombia.md): estas secciones se integran
-// en el calculation compartido de Colombia. TODA sección lleva un where que filtra
-// por fuente (field.dataSource / field.subscriber o una bandera de fuente): sin él
-// MOST_RECENT_VALUE toma el registro más reciente de CUALQUIER fuente del PIN
-// (MostRecentValue.scala:20-24). El where es Nashorn: depende de [A:OQ-TR-2]; si
-// sigue abierta, la sección queda pendiente, nunca se entrega sin filtro. Ningún
-// "name" repite una sección existente. Verificar con
-// tools/verificar-artefactos-etapa.py statecalc --modo colombia.
+// MODO COLOMBIA (HF-77, HF-88, references/modo-colombia.md): estas secciones se
+// integran en el calculation compartido de Colombia, que mezcla todas las fuentes
+// del PIN (FoundationStateCalculator.scala:37-42). Sin separación, MOST_RECENT_VALUE
+// toma el registro más reciente de CUALQUIER fuente (MostRecentValue.scala:20-24) y
+// los campos de la ingesta salen null sin error: es HALLAZGO. Mecanismo admitido [P]:
+//   "plugin": { "recentBy": "<campo DERIVED que solo emite la fuente>" }
+// con ese campo en Foundation con "dataType": "LONG" (o INTEGER) y "defaultValue": "0"
+// (MostRecentValue.scala:17-24, :29; sin defaultValue, NPE en :22). Otro mecanismo
+// (p. ej. groupBy [dataSource]) solo si el insumo lo declara como decisión del PO
+// (modo_colombia.separacion_por_fuente.decisiones_po). Lista del fork [PM]: que solo
+// la fuente emite el campo de orden y si el XPM o Hydration descarta secciones con
+// todos sus valores nulos. Ningún "name" repite una sección existente. Verificar con
+// tools/verificar-artefactos-etapa.py statecalc --modo colombia [--insumo ...].
 
 {
   "domain": "{{DOMINIO_NOMBRE}}",
   "calculations": [
 
     // --- Opción A: sección MOST_RECENT_VALUE (passthrough de atributos; en modo
-    //     Colombia, con su where de filtro por fuente) ---
+    //     Colombia, con su "plugin": {"recentBy": ...} de separación por fuente) ---
     {
       "name": "{{NOMBRE_SECCION}}",
       // "description": "...",   // propuesto por el skill si el usuario no da uno; nunca es [C] por fuente, aclarar en la respuesta
@@ -72,8 +76,7 @@
     //   ]
     // }
 
-    // -- NO agregues "where" sin que el usuario confirme el predicado exacto (en modo
-    //    Colombia, sin where confirmado la sección queda pendiente) --
+    // -- NUNCA agregues "where" (HF-88, JDK 17), aunque el usuario dé el predicado --
     // -- NO agregues "contains" sin que la sección referenciada ya exista antes en este array --
   ]
 }

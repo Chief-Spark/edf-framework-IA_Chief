@@ -237,6 +237,8 @@ claves_configuracion_synthesis:
       estado: "[C]"
       fuente: "logica-synthesis.md §4.1; Docs-General/SISBEN_V4_..._Levantamiento.md §7.7"
 
+    # [S] HF-92 (1.9.16): «Full Load mensual» superado: el archivo SISBEN es delta (decisiones-externas,
+    # Pregunta-R26.md §7, Num2). Ejemplo de forma: no se rehace.
     - clave: "oxygen.stage.consistencyCheck.checkFileTagEnabled"
       valor_a_escribir: "PENDIENTE — SISBEN es periodType=NA / Full Load mensual (Levantamiento.md §7.5), sin matiz de histórico multi-periodo nativo evaluado contra este flag"
       estado: "[A:sin-clasificar]"

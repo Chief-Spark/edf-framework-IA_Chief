@@ -210,6 +210,15 @@ properties:
             reasonCode: {type: string}
             severidad: {type: integer, description: "el motor la convierte con toInt"}
       estado: {$ref: "#/$defs/estado"}
+  tipo_carga:
+    description: >-
+      HF-90 (1.9.16). Tipo de carga del archivo, de edf-analisis (contexto-ingesta.md §1, pregunta obligatoria HF-89):
+      `completa` (cada archivo reemplaza lo anterior) o `delta` (solo nuevos o modificados). De él se deriva
+      contextualOverride.inferDelete: con `delta`, inferDelete habilitado está prohibido (verify_spec da error); con
+      `completa`, activarlo sigue siendo una decisión humana registrada (D2, ACC-TPL-04), nunca automática. Opcional
+      para no invalidar insumos ya aprobados; sin él, inferDelete no se puede habilitar.
+    type: string
+    enum: [completa, delta]
   contextual_override:
     description: IN-08 / ACC-TPL-04 (decisión humana obligatoria, D2)
     type: object

@@ -38,6 +38,10 @@ Dos ejemplos reales de este proyecto que debes usar como plantilla de cómo actu
 
 En modo Colombia (`SKILL.md` «Modo Colombia») cada clave de `oxygen.stage.consistencyCheck` vale para todas las fuentes del HC de Colombia. Si la ingesta parece necesitar un valor distinto del vigente (p. ej. otro `checkFileTagEnabled`, su fileTag en `eventTypeList` o una regla custom propia), no lo escribas en el bloque ni lo «arregles» para que pase el verificador del modo propio: es un bloqueo N3 que se reporta con el formato de abajo. Tampoco se cambia una entrada existente del GDD compartido con el mismo `name` (la entrada existente gobierna también a esta ingesta). Registro: HF-68 a HF-71 (corrida E2E SISBEN, `CHANGELOG.md` 1.9.10).
 
+## 7. Borrado: `shouldFilterDeletedEvents` se deriva del tipo de carga (HF-91)
+
+`shouldFilterDeletedEvents = true` descarta el evento borrado y los anteriores de su relación (`ConsistencyCheckOps.scala:113-117`). Solo tiene sentido con una **carga completa** con borrado inferido en Acceptance, y aun así es una decisión humana registrada (riesgo N3: cambia qué datos llegan al cliente). Con `tipo_carga = delta` está prohibido: el verificador lo marca como hallazgo. Si el insumo no trae `carga.tipo_carga`, no se activa y se reporta como pendiente. La ruta HOCON exacta queda `[PM]`.
+
 ## Formato de la nota en el artefacto generado
 
 Cuando un campo o clave queda sin resolver, dilo en tu respuesta de texto con esta forma, no solo en un comentario que después se pierde:

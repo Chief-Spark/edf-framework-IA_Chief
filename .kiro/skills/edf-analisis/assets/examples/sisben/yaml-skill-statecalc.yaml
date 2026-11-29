@@ -319,3 +319,6 @@ fuera_de_alcance_frontera_xpm:
     SUPERADO (HF-77): la cita original a Diseño/templates-scala/statecalc/README.md no existe en el
     repositorio, y el passthrough solo no cumple la regla del corte vigente (HU SISBEN R-26): ver
     edf-statecalc/references/modo-colombia.md y decisiones-pendientes.md §5.
+    SUPERADO (HF-92, 1.9.16): la regla del corte vigente (R-26) ya no aplica: la ingesta es delta y un PIN
+    que no viene en el corte conserva su sección (Pregunta-R26.md §7); State Calculation corre en JDK 17,
+    sin CALCULATED ni where (HF-88).

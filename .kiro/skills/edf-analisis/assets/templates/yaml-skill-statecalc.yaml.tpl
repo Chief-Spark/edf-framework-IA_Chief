@@ -11,9 +11,16 @@ modo_colombia:                                      # edf-statecalc SKILL «Modo
                                                     # de Colombia (un foundation y un calculation para todas las fuentes);
                                                     # el modo lo fija el expediente (orquestador, prompt 00, paso 2)
   regla: ""                                         # en modo Colombia: ART-071 son entradas fields[] sin nombres existentes;
-                                                    # ART-072 secciones con where de filtro por fuente ([A:OQ-TR-2]) y name
-                                                    # válido como identificador JavaScript (sin «#»)
-  filtro_fuente: ""                                 # predicado confirmado (field.dataSource / field.subscriber o bandera)
+                                                    # ART-072 secciones SIN where (HF-88, JDK 17), cada una con su separación
+                                                    # por fuente (edf-statecalc references/modo-colombia.md §3)
+  separacion_por_fuente:                            # HF-88: sin where, MOST_RECENT_VALUE toma el registro más reciente de
+                                                    # cualquier fuente del PIN (MostRecentValue.scala:20-24): sin separación es hallazgo
+    campo_recent_by: ""                             # [P] campo DERIVED que solo emite la fuente, LONG y con defaultValue "0", para
+                                                    # plugin.recentBy (sin defaultValue: NPE, MostRecentValue.scala:22); su elección
+                                                    # sale de la spec o del PO; [PM] en el fork que solo la fuente lo emite
+    decisiones_po: []                               # otro mecanismo (p. ej. groupBy [dataSource]) solo como decisión del PO:
+                                                    # - {seccion, mecanismo, estado: "[C] …", fuente}; el verificador lo acepta solo así
+    secciones_nulas_en_xpm: "[PM]"                  # ¿el XPM o Hydration descarta secciones con todos sus valores nulos?
   nombres_existentes_verificados: ""                # foundation y calculation compartidos contra los que se comprobó el choque
   modo_delta: ""                                    # deltaMode / deltaModeAccountLevel / doesComputeXpm del conf de Colombia:
                                                     # en modo delta un PIN sin cambios conserva su XPM anterior
@@ -31,9 +38,8 @@ mapeo_campos:
       campo_curado_{{ingesta}}_origen: ""           # clave publicada por Curation / sintetizada
       nombre_en_foundation: ""                      # [PM] si no está confirmado: NO se infiere del nombre de negocio.
                                                     # Un DERIVED se lee por name: su name ES la clave curada (HF-74)
-      tipo_foundation: ""                           # DERIVED | CALCULATED
-      valor_calculated: ""                          # solo si CALCULATED, script confirmado por fuente. `field` es el
-                                                    # registro Foundation: cada field.X necesita su DERIVED declarado
+      tipo_foundation: "DERIVED"                    # siempre DERIVED (HF-88: CALCULATED es Nashorn, no existe en JDK 17)
+      aliases: []                                   # renombre: nombre de salida distinto de la clave curada (aliasEnabled = true [PM])
       dataType: ""
       nivel_confianza: ""                           # A = cadena completa confirmada (se genera) | B = solo nombre XPM (no se genera)
       estado: ""
@@ -45,8 +51,8 @@ instruccion_generacion_foundation:
   seccion: "fields[]"
   contenido_a_escribir:
     regla: "solo campos nivel_confianza A"
-    campos_a_generar: []                            # - {name, type, value, dataType}. DERIVED: name = clave curada, sin
-                                                    # value. CALCULATED: field.X = DERIVED declarado o campo inyectado (pin…)
+    campos_a_generar: []                            # - {name, dataType, aliases, defaultValue}. Solo DERIVED: name = clave
+                                                    # curada, sin value; renombre con aliases. Nunca CALCULATED (HF-88)
     campos_excluidos_hasta_resolver: []
     advertencia: ""
     estado: ""

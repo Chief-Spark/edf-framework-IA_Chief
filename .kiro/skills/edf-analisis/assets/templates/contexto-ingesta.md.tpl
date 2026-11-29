@@ -20,6 +20,8 @@
 | Business Light Code (batch / oficial / high frequency) | | | |
 | ¿Ingesta nueva? → `reusePIN` | | | |
 | Periodicidad y volumen | | | |
+| Tipo de carga (`completa` = cada archivo reemplaza lo anterior · `delta` = solo nuevos o modificados) — obligatorio (HF-89) | | | |
+| Cómo llegan las salidas (por ausencia del registro · por cambio de estado · por QP, otra ingesta) — obligatorio (HF-89) | | | |
 
 ## 2. Contrato del archivo (las seis dimensiones de `04` §4.2)
 

@@ -40,7 +40,7 @@ Una sesión de transferencia sirve para detectar que falta una regla, no para fi
 | # | Patrón | Cómo se detecta | Dónde ver un caso real |
 |---|---|---|---|
 | 1 | **Dato no confirmado** | La fuente dice algo que alguien dejó "por validar", o lo dice una sola persona y nada lo respalda | `04` §5.1: `fec_digitacion`; regla retirada en vivo; semántica de LFP / LAP / EUC |
-| 2 | **Contradicción entre fuentes** | HU, spec y layout no dicen lo mismo sobre el mismo atributo | `04` §5.1: delimitador y número de campos |
+| 2 | **Contradicción entre fuentes** | HU, spec y layout no dicen lo mismo sobre el mismo atributo, o la spec describe un comportamiento que la pieza compartida que reutiliza no tiene | `04` §5.1: delimitador y número de campos; «prioridad 2 por nombre» frente a `ColombiaIdentityMatcher` (HF-87) |
 | 3 | **Regla en vuelo** | Una regla o un catálogo va a cambiar y no está claro cuándo | `04` §5.1: catálogos que cambian "a mitad de camino" |
 | 4 | **Colisión de códigos** | Dos fuentes comparten un identificador que debería discriminar | `04` §5.1: tipo de evento 30 |
 | 5 | **Jerarquía indeterminada** | No se sabe la precedencia o la clasificación de la fuente. **Nunca es bloqueante:** la fuente oficial es un dato informativo (`edf-orquestador/prompts/00`) | `04` §5.1: "¿SISBEN es fuente oficial?" |
@@ -56,6 +56,7 @@ Determina qué etapa queda detenida. **El bloqueo se mide por `etapa_afectada`:*
 
 - El efecto de la violación de una regla, sobre todo si pasa a ser o deja de ser **rechazo del registro** (`07` §5.1).
 - La llave de identidad de un campo (`07` §3, dimensión 8) o el valor de `reusePIN`.
+- El tipo de carga (`completa` o `delta`) o cómo llegan las salidas (por ausencia, por cambio de estado o por QP): de él se derivan `contextualOverride.inferDelete` de Acceptance y `shouldFilterDeletedEvents` de Synthesis (HF-89).
 - El contrato del archivo, en cualquiera de sus seis dimensiones (`04` §4.2).
 - La clasificación público / PII de un campo (`07` §3, dimensión 2; `08-seguridad-y-pii.md`).
 - El tipo de dato de un campo (`07` §3, dimensión 3).
@@ -112,6 +113,8 @@ Reglas de forma:
 5. Verificar códigos e identificadores contra otras fuentes que consten en lo leído o en `expedientes/` → patrón 4.
 6. Si las fuentes declaran la clasificación de fuente oficial, registrarla; si no, `indeterminado` sin pregunta (patrón 5, no bloqueante).
 7. Revisar si alguna regla o catálogo se anuncia como futuro o modificable → patrón 3.
+7a. **Tipo de carga (HF-89, obligatoria).** Confirmar en la HU y la spec si el archivo es **carga completa** (cada archivo reemplaza lo anterior) o **delta** (solo nuevos o modificados), y cómo llegan las salidas: por **ausencia** del registro, por **cambio de estado** o por **QP** (otra ingesta de eliminaciones lógicas y bloqueos; `02-lexico-edf.md`). Si las fuentes no lo dicen o se contradicen, es pregunta bloqueante de `acceptance` (patrón 6 o 2). Con `delta`, `inferDelete` y `shouldFilterDeletedEvents = true` están prohibidos; con `completa`, activarlos es una decisión humana registrada, nunca una deducción.
+7b. **Modo Colombia: la regla de identidad contra el matcher compartido (HF-87).** Contrastar lo que dice la spec de la llave de Pinning con `edf-pinning/references/comportamiento-colombia-matcher.md`. Una «prioridad 2 por nombre», un bloqueo por nombre o un umbral configurable **no existen** en `ColombiaIdentityMatcher` (el bloqueo es solo `standardizedIdNumber` y el nombre solo confirma un par, con 0,75 fijo). Es patrón 2, bloqueante de `pinning`: se registra en `modo_colombia.umbral_y_matcher_determinista` del insumo con su `diferencia` y `[A:PA-nnn]`, nunca como `[C]` (lo comprueba `tools/verificar-insumo-pinning.py`). La salida esperada es la opción A de las decisiones del PO: corregir el texto de la spec, no el matcher.
 8. Clasificar cada pregunta como bloqueante o no según §4.
 9. Registrar:
    - La pregunta en `contexto-ingesta.md` §6 y, si hay contradicción, en §4.

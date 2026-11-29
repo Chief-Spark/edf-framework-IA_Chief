@@ -24,7 +24,10 @@ modo_colombia:
     efecto: "sin bandera, la ingesta cae en la regla 2 (tipo + número + nombre)"
   subscriber_relation_formato: "[A:OQ-IL-6]"        # steering 11 §6 #8
   umbral_y_matcher_determinista:                    # HF-60: el matcher de Colombia es determinista (match / no match, sin similarityThreshold)
-    texto_spec: ""                                  # lo que dice la spec del umbral o de la similitud (p. ej. «NearNeighborKeys con el umbral vigente»), con su cita
+    texto_spec: ""                                  # lo que dice la spec del umbral o de la similitud (p. ej. «NearNeighborKeys con el umbral vigente»), con su cita.
+                                                    # HF-87: una «prioridad 2 por nombre» no existe en el matcher (el nombre solo
+                                                    # confirma; edf-pinning references/comportamiento-colombia-matcher.md §4): va
+                                                    # con `diferencia` y estado [A:<ID>], nunca [C]
     lectura_del_matcher: ""                         # lo que dice la descripción del matcher (pinning-muric.md §4.1.2, §4.2): reglas 0-4, sin umbral; nearNeighborKeys = standardizedIdNumber
     diferencia: ""                                  # en qué difieren y si cambia el resultado; si lo cambia, pregunta PA-nnn (deteccion-ambiguedades.md)
     estado: ""                                      # [A:<ID>] mientras la pregunta <ID> siga abierta y bloquee la etapa;
@@ -103,6 +106,10 @@ claves_configuracion_pinning:
     # cambiar la clave de la aplicación compartida es N4 y se escala (steering 06 §3).
     - clave: "oxygen.stage.pinning.reusePin"
       valor_en_fuente: ""                           # dato, no se genera: lo que dicen la spec / HU (p. ej. "reusePIN = false (spec §11)")
+      valor_vigente_esperado: ""                    # HF-85, opcional: valor vigente del conf compartido que declara la decisión
+                                                    # del dueño del job ("true" | "false", texto); su [C] y su cita van en
+                                                    # `estado`. Dato a verificar en el fork, nunca a escribir: N4 solo si el
+                                                    # vigente verificado difiere de este valor
       valor_a_escribir: "no se escribe en modo Colombia (clave global de la aplicación compartida)"   # fuera de modo Colombia: "true" | "false" confirmado [C] y la aplicación es propia
       estado: ""
       fuente: "logica-pinning.md §4.1, §8; edf-pinning SKILL.md «Modo Colombia»"

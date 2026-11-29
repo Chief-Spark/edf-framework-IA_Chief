@@ -1,0 +1,13 @@
+{
+  "domain": "FIXTURE-SINTETICO-colsint",
+  "calculations": [
+    {
+      "name": "colsint",
+      "type": "MOST_RECENT_VALUE",
+      "select": ["grupoColsint", "nivelColsint"],
+      "where": "return field.dataSource == 'PROVEEDOR-SINTETICO'",
+      "enabled": true,
+      "transient": false
+    }
+  ]
+}

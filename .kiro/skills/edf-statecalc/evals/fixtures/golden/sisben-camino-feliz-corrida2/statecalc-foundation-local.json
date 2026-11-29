@@ -1,9 +1,7 @@
 {
   "domain": "FIXTURE-SINTETICO-sisben",
   "fields": [
-    { "name": "standardizedIdType", "dataType": "INTEGER" },
-    { "name": "standardizedIdNumber" },
-    { "name": "personIdType", "description": "redaccion distinta en la corrida 2", "dataType": "INTEGER", "type": "CALCULATED", "value": "return field.standardizedIdType" },
-    { "name": "personIdNumber", "type": "CALCULATED", "value": "return field.standardizedIdNumber" }
+    { "name": "standardizedIdType", "description": "redaccion distinta en la corrida 2", "dataType": "INTEGER", "aliases": ["personIdType"] },
+    { "name": "standardizedIdNumber", "aliases": ["personIdNumber"] }
   ]
 }

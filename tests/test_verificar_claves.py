@@ -147,21 +147,24 @@ def test_hf74_mapeo_derived_se_cruza_por_nombre_en_foundation(base, capsys):
 GOLDEN = RAIZ / ".kiro/skills/edf-statecalc/evals/fixtures/golden"
 
 
-def test_hf75_golden_declara_el_derived_y_una_copia_sin_el_falla(base, capsys):
+def test_hf75_hf88_golden_solo_derived_con_aliases_y_un_calculated_sin_derived_falla(base, capsys):
+    """HF-88: el golden ya no trae CALCULATED (JDK 17): DERIVED de origen con aliases. El cruce field.X (HF-74/75)
+    sigue valiendo para insumos con CALCULATED, que el verificador de artefactos marca aparte como hallazgo."""
     import json
     for carpeta in ("sisben-camino-feliz", "sisben-camino-feliz-corrida2"):
         campos = json.loads((GOLDEN / carpeta / "statecalc-foundation-local.json").read_text(encoding="utf-8"))["fields"]
-        nombres = [c["name"] for c in campos]
-        assert nombres[:2] == ["standardizedIdType", "standardizedIdNumber"], carpeta
-        assert all(vc.es_derived(c.get("type")) and "value" not in c for c in campos[:2])
+        assert [c["name"] for c in campos] == ["standardizedIdType", "standardizedIdNumber"], carpeta
+        assert all(vc.es_derived(c.get("type")) and "value" not in c and c.get("aliases") for c in campos)
         escribir(base, "yaml-skill-statecalc.yaml", statecalc(campos))
         codigo, out = correr(base, capsys)
-        assert codigo == 0 and "referencias field.X: 2" in out, out
-        escribir(base, "yaml-skill-statecalc.yaml", statecalc(campos[2:]))      # sin los DERIVED
-        codigo, out = correr(base, capsys)
-        assert codigo == 1, out
-        assert "X NO ES CAMPO FOUNDATION  'standardizedIdType'" in out
-        assert "X NO ES CAMPO FOUNDATION  'standardizedIdNumber'" in out
+        assert codigo == 0 and "referencias field.X" not in out, out
+    escribir(base, "yaml-skill-statecalc.yaml", statecalc([
+        {"name": "personIdType", "type": "CALCULATED", "value": "return field.standardizedIdType"},
+        {"name": "personIdNumber", "type": "CALCULATED", "value": "return field.standardizedIdNumber"}]))
+    codigo, out = correr(base, capsys)
+    assert codigo == 1, out
+    assert "X NO ES CAMPO FOUNDATION  'standardizedIdType'" in out
+    assert "X NO ES CAMPO FOUNDATION  'standardizedIdNumber'" in out
 
 
 def test_pendientes_y_contrato(base, capsys):

@@ -1,0 +1,12 @@
+{
+  "domain": "FIXTURE-SINTETICO-sisben",
+  "calculations": [
+    {
+      "name": "#sisben",
+      "type": "MOST_RECENT_VALUE",
+      "select": ["personIdType"],
+      "enabled": true,
+      "transient": false
+    }
+  ]
+}

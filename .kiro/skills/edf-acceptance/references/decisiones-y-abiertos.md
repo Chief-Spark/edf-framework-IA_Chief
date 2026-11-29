@@ -9,7 +9,7 @@ resuelve.
 | Id | Decisión | Efecto en Acceptance | Estado |
 |---|---|---|---|
 | D7 | Umbral 0.90 + sintaxis nueva + `SISBFA00001` | `fileConditions`, `reject`, `accept` | cerrada |
-| D2 | Borrado RT/EP en Acceptance (`contextualOverride`) | ACC-TPL-04; clave y ventana pendientes (D2-a, Ingesta 3 / Pinning) | propuesta de frontera / **abierto** |
+| D2 | Borrado RT/EP en Acceptance (`contextualOverride`) | ACC-TPL-04; clave y ventana pendientes (D2-a, Ingesta 3 / Pinning). Desde 1.9.16 (HF-90) `inferDelete` se deriva de `tipo_carga`: prohibido con `delta`; con `completa`, solo con decisión registrada | propuesta de frontera / **abierto** |
 | D8 / D8-a | Nombre con marca de tiempo; `filePattern` con `.*` | ACC-TPL-01, ACC-R03 | propuesta de frontera |
 | D6.a / D14 | Menores filtrados en Validation (`shouldFilterRow`), fuera del FQS | Las expresiones de menores del diseño base no aplican | cerrada |
 | D9 | Duplicados `TIP_DOCUMENTO + NUM_DOCUMENTO` marcados `OxygenDuplicate` en Validation (EXTN) | `errorcodeNotIn("OxygenDuplicate")` | cerrada |

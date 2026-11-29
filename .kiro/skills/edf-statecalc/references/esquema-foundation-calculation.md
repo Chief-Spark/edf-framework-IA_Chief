@@ -20,9 +20,9 @@ Cada elemento de `fields[]` (DTO `FoundationField`):
 | `nullable` | boolean | no | `true` | — |
 | `handler` | objeto `{class, lookups}` | solo si `CUSTOM`/`CUSTOM_WITH_HISTORY` | — | FQCN cargado por reflexión con constructor **sin argumentos** — si falta, el motor lanza `StateCalculationConfigException` en construcción, antes de procesar cualquier evento |
 
-**Este skill solo genera campos `type=DERIVED` (implícito, sin la clave `type`) o `type=CALCULATED` con un `value` confirmado por fuente.** Nunca genera `CUSTOM`, `CUSTOM_WITH_HISTORY` ni `UNKNOWN` — los dos primeros requieren una clase Scala que este skill no produce (es config-driven puro, ver `references/decisiones-pendientes.md`), y el tercero está deprecado y siempre falla.
+**Este skill solo genera campos `type=DERIVED` (implícito, sin la clave `type`); un renombre es un DERIVED con `aliases` (HF-88).** El motor admite `CALCULATED`, pero su `value` es JavaScript (Nashorn), que no existe en el JDK 17 donde corre State Calculation (`StateCalculator.scala:11-12`; `FoundationStateCalculator.scala:30`): la skill nunca lo genera y el verificador lo marca como hallazgo. Nunca genera `CUSTOM`, `CUSTOM_WITH_HISTORY` ni `UNKNOWN` — los dos primeros requieren una clase Scala que este skill no produce (es config-driven puro, ver `references/decisiones-pendientes.md`), y el tercero está deprecado y siempre falla.
 
-Ejemplos reales transcritos del fixture (`Motor-Oxigen/oxygen-statecalculation/src/main/resources/local/statecalc-foundation-local.json:369-379`): el DERIVED `standardizedIdType` va declarado y el CALCULATED lo lee del registro Foundation.
+Ejemplo **histórico** (JDK 11) transcrito del fixture (`Motor-Oxigen/oxygen-statecalculation/src/main/resources/local/statecalc-foundation-local.json:369-379`): el DERIVED `standardizedIdType` va declarado y el CALCULATED lo lee del registro Foundation. En JDK 17 la misma salida se obtiene con `{ "name": "standardizedIdType", "dataType": "INTEGER", "aliases": ["personIdType"] }` (con `aliasEnabled = true`, `FoundationStateCalculator.scala:103-105`).
 ```json
 { "name": "standardizedIdType", "dataType": "INTEGER" },
 { "name": "personIdType", "dataType": "INTEGER", "type": "CALCULATED", "value": "return field.standardizedIdType" }
@@ -30,7 +30,7 @@ Ejemplos reales transcritos del fixture (`Motor-Oxigen/oxygen-statecalculation/s
 
 **Un DERIVED se lee por `name`; un CALCULATED lee el registro Foundation (HF-74, HF-75).** El DERIVED busca en `curatedRecordJson` la clave igual a su `name` (`FoundationFunctions.scala:24-35`; un `name` con punto `a.b` lee el anidado y se guarda como `b`, `:63-71`): el `name` de un DERIVED **es** la clave curada publicada, y un `value` en un DERIVED no se usa. En un CALCULATED, `field` es el registro Foundation que se está armando (`FoundationStateCalculator.scala:52-63`), no el evento curado: `field.X` solo vale si `X` es un DERIVED declarado en `fields[]` (todos los DERIVED se calculan antes que cualquier CALCULATED), un no DERIVED declarado **antes** o un campo inyectado (`pin`, `dataSource`, `subscriber`, `subscriberRelation`, `asOfPeriod`, `parentEventIds`). Sin el DERIVED, `field.standardizedIdType` es `undefined`, el campo no se escribe (`:86-90`) y el XPM lo muestra nulo en silencio. Verificación: `tools/verificar-artefactos-etapa.py statecalc --foundation … --source-spec …` y `tools/verificar-claves.py`.
 
-**Convención de nombre de función Nashorn para campos `CALCULATED`:** el motor compila el `value` dentro de `function foundation_calculated_<name>(field){ ... }`, donde `<name>` es el nombre exacto del campo. El script recibe el registro homogéneo actual como `field` (notación de punto sobre el `HashMap` del evento). Un error en el script se envuelve en `StateCalculationScriptExecutionException` citando el nombre del campo.
+**Convención de nombre de función Nashorn para campos `CALCULATED`** (referencia del motor; no se genera, HF-88): el motor compila el `value` dentro de `function foundation_calculated_<name>(field){ ... }`, donde `<name>` es el nombre exacto del campo. El script recibe el registro homogéneo actual como `field` (notación de punto sobre el `HashMap` del evento). Un error en el script se envuelve en `StateCalculationScriptExecutionException` citando el nombre del campo.
 
 **Campos base inyectados automáticamente, nunca declarados en `fields[]`:** `dataSource`, `subscriber`, `subscriberRelation`, `asOfPeriod` (los "guard rail fields" del motor, en mayúsculas internamente) más `pin` y `parentEventIds`. Declarar cualquiera de estos en `fields[]` es redundante — el motor ya los agrega al registro homogéneo antes de resolver los campos configurados.
 
@@ -47,7 +47,7 @@ Cada elemento de `calculations[]` (DTO `CalculationSection`):
 | `type` | string | sí | — | `AGGREGATES` \| `MOST_RECENT_VALUE` \| `MOST_FREQUENT_VALUE` \| `DISTINCT` \| `ALL` \| `CUSTOM_ON_SECTION` \| pluggable. Se resuelve case-insensitive contra un mapa de `CalculationType` registrados; si no existe, `UnsupportedOperationException` listando los tipos soportados |
 | `select` | lista de strings | no | — | campos a proyectar en el resultado |
 | `groupBy` | lista de strings | no | — | **el único campo real del DTO Java** — ver regla dura de §2.1 |
-| `where` | string (script JS) | no | — | predicado booleano Nashorn de filtro, ver §3 |
+| `where` | string (script JS) | no | — | predicado booleano Nashorn de filtro, ver §3. **No se genera (HF-88, JDK 17)** |
 | `contains` | lista de `{name, section}` | no | — | anida otra sección ya calculada; la sección referenciada debe declararse **antes** en el array `calculations[]` (procesamiento secuencial, el cache de secciones previas es lo único disponible) |
 | `transient` (clave JSON) | boolean | no | `false` | si `true`, se calcula y queda disponible para `contains`, pero no aparece en la salida final |
 | `enabled` | boolean | no | `true` | si `false`, la sección se omite por completo |
@@ -86,7 +86,9 @@ Ejemplo real verificado que usa la forma correcta (plana):
 }
 ```
 
-### 2.2 Convención de nombre de función Nashorn para `where`
+### 2.2 Convención de nombre de función Nashorn para `where` (referencia del motor; no se genera, HF-88)
+
+Sin `where` entran a la sección todos los registros del PIN; en modo Colombia eso exige una separación por fuente sin JavaScript (`references/modo-colombia.md` §2-§3).
 
 El motor compila cada `where` dentro de `function aggregated_where_<name>(field){ ... }`, donde `<name>` es el nombre exacto de la sección. Filtra registro por registro, convirtiendo el resultado a booleano. **Si la lista filtrada queda vacía, sin `groupBy` la sección vale `null`; con `groupBy` los grupos vacíos no salen y la sección es una lista vacía `[]`** (`QueryFunctions.scala:61`; `CalculationStateCalculator.scala:123-143`, `:162`) — distinción que cualquier artefacto generado debe tener presente si documenta el comportamiento esperado. Como `<name>` es parte de un identificador JavaScript, el `name` de una sección con `where` no lleva `#`, espacios ni otros caracteres inválidos: la función se compila al construir el calculador (`CalculationStateCalculator.scala:50-52`) y la etapa falla al arrancar (HF-77).
 
