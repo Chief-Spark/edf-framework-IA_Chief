@@ -156,6 +156,11 @@ def cmd_artefacto(a) -> None:
         art["contexto_precargado"] = json.loads(a.contexto)
     if a.hash_de:
         art["hash"] = "sha256:" + sha256(Path(a.hash_de))
+    if a.estado == "prevalidado":  # HC-07 (AUD-E0-10): prompt 08 paso 6, evento `propuesta` al registrar
+        nuevo_evento(e, "propuesta", f"{a.id} registrado como prevalidado ({art.get('ruta') or '—'})",
+                     "Orquestador (emulado) · `ORQ-E2E`",
+                     (art.get("prevalidacion") or {}).get("reportada_por") or "Artefacto entregado por su generador",
+                     "aplicado", a.etapa, art.get("riesgo") or "—", a.id, "prompt 08 · paso 6")
     guardar(e)
     print(a.id, art["estado_artefacto"], art.get("hash", ""))
 

@@ -3,7 +3,7 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T12:18:52-05:00",
+    "actualizado_en": "2026-11-29T12:32:50-05:00",
     "vista_md_regenerada_en": "2026-11-29T12:18:52-05:00"
   },
   "ingesta": {
@@ -762,7 +762,7 @@
     },
     {
       "id": "RG-007",
-      "descripcion": "~28M registros por archivo (spec §1) es el tamaño de toda la población y no cuadra con un delta",
+      "descripcion": "El volumen de ~28 M registros por archivo de spec §1 parece el de toda la población y habría que confirmarlo frente a un archivo delta (AUD-E0-09)",
       "nivel": "medio",
       "etapa_afectada": "validation",
       "mitigacion": "Confirmar el volumen esperado del delta con el DNP",
@@ -781,8 +781,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0023",
-    "eventos_totales": 23,
+    "ultimo_evento": "BIT-0025",
+    "eventos_totales": 25,
     "append_only": true,
     "retencion_meses": 24
   }

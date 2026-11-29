@@ -409,3 +409,37 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0024 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-001..004 (analisis/) y ART-010 (insumos/source-spec-validation.yaml) registrados como prevalidados (INT-001); el evento faltó al registrarlos |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:32:50-05:00 |
+| **Por qué** | Prompt 08 paso 6 (AUD-E0-10, HC-07) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `analisis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-001, ART-002, ART-003, ART-004, ART-010 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0025 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-007: el texto del expediente afirma más que ART-001; redacción vigente: «El volumen de ~28 M registros por archivo de spec §1 parece el de toda la población y habría que confirmarlo frente a un archivo delta» |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T12:32:50-05:00 |
+| **Por qué** | AUD-E0-09 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | RG-007 |
+| **Artefactos** | — |
+| **Trazabilidad** | R4.1 |
+| **Corrige** | BIT-0021 |
+
+---

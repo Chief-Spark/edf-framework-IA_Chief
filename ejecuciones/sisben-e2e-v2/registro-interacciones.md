@@ -14,6 +14,22 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T12:19:08-05:00
 - **Pedido:** Auditar ART-001..004 y ART-010 contra HU/spec 1.0.3, edf-analisis 1.9.16, steering y la muestra; validar PA-004..PA-010, RG-003..RG-008 y los defectos HF-93..HF-99.
+- **Respuesta:** ART-001 AJUSTES, ART-002 APROBADO (P2), ART-003 APROBADO, ART-004 AJUSTES, ART-010 AJUSTES. P1: AUD-E0-01 (RA-02..04 sin implementar: faltan las claves de fecha), AUD-E0-02 (RV-SIS-05 lista literal en vez de solo_ceros), AUD-E0-11 → HF-100 (la verificación del Modo 2 se queda en --solo-verificar). P2: supuestos_resueltos, fixture, alternativas que reabren PA-003, PA-004 fuera de §4, RG-009/RG-010 nuevos, marcadores, RG-007 (AUD-E0-09), evento propuesta (AUD-E0-10 → HC-07). HF-93..99 confirmados. auditorias/analisis.md.
+- **Decisión:** Ajustes al Analista; HF-93..HF-100 al corrector del framework (1.9.17); HC-07 y RG-007 corregidos por el Orquestador.
+- **Bitácora:** —
+
+## INT-003 · Analista (edf-analisis) · ajustes etapa 0 · `analisis`
+
+- **Cuándo:** 2026-11-29T12:32:50-05:00
+- **Pedido:** AUD-E0-01..08: claves de fecha, solo_ceros, supuestos_resueltos, fixture, alternativas, RG-009/010, marcadores; checklist-entrega §1-§2.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-004 · Corrector del framework (HF-93..HF-100) · `analisis`
+
+- **Cuándo:** 2026-11-29T12:32:50-05:00
+- **Pedido:** Lote 1.9.17: semilla, reusePIN en steering, BDIIREGI, paso JDK 17, plantillas de contexto y mapeo, --dir, checklist en Modo 2 y avisos de --solo-verificar.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —
