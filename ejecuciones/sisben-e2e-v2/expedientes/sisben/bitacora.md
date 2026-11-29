@@ -3078,3 +3078,54 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0181 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-018 resuelta: SUP-APR-07 [P], opción (b): Curation publica una clave técnica propia de SISBEN, ordenSisben (LONG = fechaActualizacionCns en epoch ms; nombre a fijar por el dueño de la spec), solo para ordenar; State Calculation usa plugin.recentBy: ordenSisben (DERIVED LONG, defaultValue "0", sin alias, fuera de la sección) y fechaModificacion queda alias de fechaActualizacionCns sin defaultValue: un PIN sin eventos SISBEN recibe seis nulos. Base en el motor [P]: MOST_RECENT_VALUE devuelve solo los campos de la sección (MostRecentValue.scala:20-24); un DERIVED lee la clave de su name (FoundationFunctions.scala:24-35); el alias hereda el defaultValue (FoundationStateCalculator.scala:103-105). Implica §3c de Curation (ART-030 v1.2.0), §3d de ART-002 y la entrada en el GDD; ART-034 no cambia. Condición: el §3c no empieza hasta la revisión del auditor de State Calculation; si hay una alternativa sin cambio en Curation, se prefiere. Dueños reales: el PO y el dueño de la spec (§10.1, §13); si rechazan la clave, queda (a) con decisión escrita del PO real. |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-11-29T16:12:29-05:00 |
+| **Por qué** | [SIMULADO · PO SIM-PO-01] INT-049 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0182 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-019 (alto, state_calculation): Desviación de spec §10.1 y §13: clave técnica ordenSisben solo para ordenar la sección (SUP-APR-07, PA-018) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:12:29-05:00 |
+| **Por qué** | Condiciones 1, 3 y 4 de PA-018 (INT-049) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0183 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T16:12:29-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

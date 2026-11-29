@@ -390,6 +390,6 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T14:46:34-05:00
 - **Pedido:** Decidir PA-018 (defaultValue 0 del campo de orden).
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** SUP-APR-07 [P], opción (b): clave técnica ordenSisben (LONG) solo para ordenar; recentBy ordenSisben con defaultValue 0 fuera de la sección; fechaModificacion sin defaultValue → seis nulos. Descarta (a) (dato inventado en el XPM) y (c) (sin candidato). Implica §3c de Curation, §3d de ART-002 y GDD. Condición: el §3c espera la revisión del auditor de State Calculation.
+- **Decisión:** PA-018 resuelta (condicionada); RG-019; se reanudan los tres auditores de insumos, cortados por el límite de uso.
 - **Bitácora:** —

@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T14:46:34-05:00",
-    "vista_md_regenerada_en": "2026-11-29T14:46:34-05:00"
+    "actualizado_en": "2026-11-29T16:12:29-05:00",
+    "vista_md_regenerada_en": "2026-11-29T16:12:29-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -754,12 +754,11 @@
       },
       "aprobacion_requerida": true,
       "ref_aprobacion": null,
-      "preguntas_abiertas": [
-        "PA-018"
-      ],
+      "preguntas_abiertas": [],
       "riesgos": [
         "RG-008",
-        "RG-018"
+        "RG-018",
+        "RG-019"
       ],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null
@@ -1515,11 +1514,11 @@
       "origen": "Analista (INT-045): ART-070; FoundationStateCalculator.scala:54-58, :103-105; PA-006, PA-007",
       "etapa_afectada": "state_calculation",
       "bloqueante": true,
-      "estado": "abierta",
+      "estado": "resuelta",
       "abierta_en": "2026-11-29T14:46:34-05:00",
-      "resuelta_en": null,
-      "respuesta": null,
-      "ref_bitacora": "BIT-0179"
+      "resuelta_en": "2026-11-29T16:12:29-05:00",
+      "respuesta": "SUP-APR-07 [P], opción (b): Curation publica una clave técnica propia de SISBEN, ordenSisben (LONG = fechaActualizacionCns en epoch ms; nombre a fijar por el dueño de la spec), solo para ordenar; State Calculation usa plugin.recentBy: ordenSisben (DERIVED LONG, defaultValue \"0\", sin alias, fuera de la sección) y fechaModificacion queda alias de fechaActualizacionCns sin defaultValue: un PIN sin eventos SISBEN recibe seis nulos. Base en el motor [P]: MOST_RECENT_VALUE devuelve solo los campos de la sección (MostRecentValue.scala:20-24); un DERIVED lee la clave de su name (FoundationFunctions.scala:24-35); el alias hereda el defaultValue (FoundationStateCalculator.scala:103-105). Implica §3c de Curation (ART-030 v1.2.0), §3d de ART-002 y la entrada en el GDD; ART-034 no cambia. Condición: el §3c no empieza hasta la revisión del auditor de State Calculation; si hay una alternativa sin cambio en Curation, se prefiere. Dueños reales: el PO y el dueño de la spec (§10.1, §13); si rechazan la clave, queda (a) con decisión escrita del PO real.",
+      "ref_bitacora": "BIT-0181"
     }
   ],
   "riesgos": [
@@ -1666,14 +1665,22 @@
       "etapa_afectada": "state_calculation",
       "mitigacion": "Decisión del PO real y de Cumplimiento; bloquea producción, no la generación",
       "estado": "abierto"
+    },
+    {
+      "id": "RG-019",
+      "descripcion": "Desviación de spec §10.1 y §13: clave técnica ordenSisben solo para ordenar la sección (SUP-APR-07, PA-018)",
+      "nivel": "alto",
+      "etapa_afectada": "state_calculation",
+      "mitigacion": "El PO real y el dueño de la spec confirman antes de certificar State Calculation; [PM] ordenSisben no existe en el foundation, el dictionary ni el GDD compartidos y el registro foundation que la contiene no se expone al cliente; ART-073 verifica en el fork seis nulos para un PIN sin eventos SISBEN y el evento SISBEN más reciente para un PIN mixto",
+      "estado": "abierto"
     }
   ],
   "backlog_evolutivo": [],
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0180",
-    "eventos_totales": 180,
+    "ultimo_evento": "BIT-0183",
+    "eventos_totales": 183,
     "append_only": true,
     "retencion_meses": 24
   }
