@@ -566,14 +566,22 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 
 - **Cuándo:** 2026-11-29T18:44:11-05:00
 - **Pedido:** ART-050 v1.2.0 (HF-138, AUD-P-11/14/15), ART-060 v1.2.0 (pendientes RG-010 y gdd-nombres-existentes, AUD-S-08/10), ART-034 v1.1.3 (HF-142, AUD-P-16).
-- **Respuesta:** (pendiente)
-- **Decisión:** (pendiente)
+- **Respuesta:** ART-050 v1.2.0 (d5bc1fe0…), ART-060 v1.2.0 (48fd8444…), ART-034 v1.1.3 (632bee83…); ningún desplegable cambia; verificar-insumo-pinning 0 errores; verificar-claves coherente; ART-053 y ART-062 cambian solo comentarios, ART-061 idéntico. §3d-bis con dos puntos a decidir: ART-060 (c) por el [P] nuevo de domain; ART-050 (c) por HF-83 sobre el pinnedDir [PM] de ART-060. Defecto: el generador de Synthesis no escribe los supuestos en la cabecera.
+- **Decisión:** Propuestas registradas; HF-151; regenerar ART-053 y ART-062 en propuestas y re-auditar por diferencia.
 - **Bitácora:** —
 
 ## INT-072 · Redactor · paquete de confirmación para el PO · `state_calculation`
 
 - **Cuándo:** 2026-11-29T18:44:11-05:00
 - **Pedido:** paquete-confirmacion-po.md desde el expediente, el informe y las auditorías.
+- **Respuesta:** (pendiente)
+- **Decisión:** (pendiente)
+- **Bitácora:** —
+
+## INT-073 · Generadores (edf-pinning, edf-synthesis) · regeneración con 1.9.24 · `pinning`
+
+- **Cuándo:** 2026-11-29T18:47:41-05:00
+- **Pedido:** Regenerar ART-053 y ART-061/062 en propuestas con los insumos alineados.
 - **Respuesta:** (pendiente)
 - **Decisión:** (pendiente)
 - **Bitácora:** —

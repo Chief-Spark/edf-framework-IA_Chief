@@ -15,12 +15,16 @@
 #   (RG-004), o [PM] (RG-004) donde el hecho es base de una consecuencia), AUD-P-03 (SparkPinner.scala:409, :979-985),
 #   AUD-P-04 (segundo conf de Colombia con otro FQCN), AUD-P-05 (OQ-TR-6 resuelta para SISBEN), AUD-P-06 (PA-008 en
 #   la cabecera). Ningún valor del bloque cambia.
+# Cambios respecto a la versión 1.1.0 (informe-ejecucion.md §7; auditorias/pinning.md): HF-138 (cita de la decisión en
+#   instruccion_generacion.contenido_a_escribir.estado), AUD-P-11 (marcado_heredado y precondición RG-004 con la
+#   regla de HF-125), AUD-P-14 (pendiente de curatedDir: compartido, PA-017), AUD-P-15 (ruta_pinned [PM], salida del
+#   job compartido). Ninguna clave ni valor del bloque cambia.
 
 documento:
   tipo: "intermediario-skill"
   etapa_pipeline: "Pinning"
   ingesta: "sisben"
-  version: "1.1.0"
+  version: "1.2.0"
   fecha: "2026-11-29"
   # Sin estado ni aprobador (HF-32).
 
@@ -53,13 +57,13 @@ alcance:
       efecto: "edf-pinning no genera el bloque sin la habilitación (edf-pinning SKILL.md Paso 0)"
     - id: "RG-004"
       descripcion: "Verificación diferida del matcher de Colombia y del conf compartido: el comportamiento del matcher es [P] (código del bureau fuera de Motor-Oxigen/, sin ejecutar); el contenido de la lista, el FQCN y el valor vigente de reusePin se verifican en el fork"
-      efecto: "Todo hecho que dependa de ello va [PM] (RG-004) en este insumo y en el bloque (edf-orquestador references/03 §3e)"
+      efecto: "El comportamiento leído en código sin ejecutar es [P] (RG-004); lo que debe confirmarse en el fork, [PM] (RG-004), en este insumo y en el bloque (edf-orquestador references/03 §3e; HF-125)"
     - id: "RG-017"
       descripcion: "Requiere confirmar qué proceso hace la validación BDIIREGI → PENDIENTE_VALIDACION_REGIS y la compra nocturna RNEC (HU §5.4, spec §11; SUP-APR-05)"
       efecto: "No bloquea la generación del bloque; bloquea la integración al fork y la certificación del escenario «Cédula no encontrada en Registraduría»"
 
 marcado_heredado:
-  nota: "Todo valor con marcador distinto de [C] en logica-pinning.md o en comportamiento-colombia-matcher.md se transcribe con su marcador original. Ningún [A:*] se resuelve en este YAML."
+  nota: "Todo valor con marcador distinto de [C] en logica-pinning.md se transcribe con su marcador original. Ningún [A:*] se resuelve en este YAML. HF-125: el comportamiento leído en código sin ejecutarlo (la copia de Motor-Oxigen o el matcher del bureau) es [P]; si un valor o una decisión del insumo depende de confirmarlo en el fork, ese hecho es [PM] (RG-nnn) (edf-orquestador references/03 §3e); [C] solo una decisión registrada con su cita."
 
 trazabilidad:
   citas_formato: "archivo §sección | ruta/archivo::símbolo"
@@ -138,7 +142,7 @@ instruccion_generacion:
     valor_resultante: []
     excluidos_hasta_resolver: []
     advertencia_consecuencia: "Nunca heredar la lista de ejemplo ni ISIdentityMatcher [C] (decisión: edf-pinning SKILL.md «Modo Colombia», HF-58). Mecanismo [P]: con eventos de Colombia todos los slots valen \"\" y todas las identidades colapsan en un PIN, sin error; la construcción de Identity está en oxygen-core [A:oxygen-core] (steering 11 §6 #2), verificación diferida (RG-004)"
-    estado: "[C] regla «no se regenera ni se hereda» · [P] consecuencia (RG-004)"
+    estado: "[C] regla «no se regenera ni se hereda» (decisión: spec §11 «SISBEN no lleva configuración de pinning propia»; brief-herencia-pin.md §6.4; PA-002) · [P] consecuencia (RG-004)"
 
 claves_configuracion_pinning:
   bloque_oxygen_stage_pinning:
@@ -158,7 +162,7 @@ claves_configuracion_pinning:
       fuente: "brief-herencia-pin.md §6.1; spec §11; SparkPinner.scala:223, :409; edf-pinning SKILL.md «Modo Colombia»"
   pendientes_de_configuracion:
     - {clave: "oxygen.stage.pinning.reusePin (valor vigente), pinnedReferenceDir, INPUT_REF_DIR", estado: "[PM] verificar en el fork (RG-004); si reusePin vigente no es true, escalar (N4, RG-002)"}
-    - {clave: "oxygen.stage.curation.paths.curatedDir", estado: "[PM] que el job compartido lea los curados de SISBEN (s3://colombia-data/sisben/curation/curated/, spec §14; PinningIOUtils.scala:23-30) (RG-004)"}
+    - {clave: "oxygen.stage.curation.paths.curatedDir", estado: "[PM] que el job compartido lea los curados de SISBEN en el curatedDir compartido de Colombia (PA-017, BIT-0187; PinningIOUtils.scala:23-31) (RG-004)"}
     - {clave: "integración estática con HBase (identity-pin-map)", estado: "[PM] que el job compartido use el identity-pin-map de Colombia, para que una persona existente conserve su PIN (HU §5.4) (RG-004)"}
     - {clave: "*-common-application.conf", estado: "[PM] verificar que el conf base no cambia: el bloque de SISBEN no agrega claves (steering 06 §2.2: tocarlo es N4) (RG-004)"}
     - {clave: "oxygen.stage.pinning.paths.domainDictionaryFile / clusterSplitter / nearNeighborBlockSize / pinningVleRange / groupSSR", estado: "[PM] compartidas de Colombia: no se redefinen; con ~28 M registros por archivo (spec §1, RG-007), confirmar que nearNeighborBlockSize no descarta bloques de SISBEN (RG-004)"}
@@ -171,9 +175,9 @@ keep_together_keep_apart:
 
 artefactos_salida_hacia_synthesis:
   nivel_contrato:
-    ruta_pinned: "s3://colombia-data/sisben/pinning/pinned/ (spec §14); en modo Colombia, la salida del job compartido"
+    ruta_pinned: "salida del job compartido de Pinning de Colombia (pinnedDir compartido); spec §14 da s3://colombia-data/sisben/pinning/pinned/ como dato de la spec"
     marcador_finalizacion: "_SUCCESS"
-    estado: "[C] ruta (spec §14) · [PM] que el job compartido la escriba (RG-004)"
+    estado: "[PM] ruta: salida del job compartido, a confirmar en el fork (RG-004; PA-002; misma duda de spec §14 que PA-017 para curatedDir)"
     fuente: "07-contratos-frontera.md §4; spec §14"
 
 comportamiento_del_motor_a_tener_en_cuenta:

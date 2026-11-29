@@ -4574,3 +4574,54 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0269 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-050 yaml-skill-pinning.yaml v1.2.0 (d5bc1fe0…): alineación con el framework 1.9.24; revisión no sustantiva propuesta (§3d-bis); sigue aprobado con su hash anterior hasta la nueva aprobación |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T18:47:41-05:00 |
+| **Por qué** | HF-138, AUD-P-11, AUD-P-14, AUD-P-15 (INT-071) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | ART-050 |
+| **Trazabilidad** | references/03 §3d-bis paso 1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0270 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-060 yaml-skill-synthesis.yaml v1.2.0 (48fd8444…): alineación con el framework 1.9.24; revisión no sustantiva propuesta (§3d-bis); sigue aprobado con su hash anterior hasta la nueva aprobación |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T18:47:41-05:00 |
+| **Por qué** | pendientes RG-010 y gdd-nombres-existentes, AUD-S-08, AUD-S-10 (INT-071) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-060 |
+| **Trazabilidad** | references/03 §3d-bis paso 1 |
+| **Corrige** | — |
+
+---
+
+## BIT-0271 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-034 contrato-curation-pinning.md v1.1.3 (632bee83…): alineación con el framework 1.9.24; revisión no sustantiva propuesta (§3d-bis); sigue aprobado con su hash anterior hasta la nueva aprobación |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-11-29T18:47:41-05:00 |
+| **Por qué** | HF-142, AUD-P-16 (INT-071) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | references/03 §3d-bis paso 1 |
+| **Corrige** | — |
+
+---
