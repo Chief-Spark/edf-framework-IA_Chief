@@ -131,7 +131,7 @@ El JSON no nombra un dueño individual para SUP-T2-003; `informe-ejecucion.md` �
 
 ## 3. Propuesta de cambios para la spec y la HU 1.0.4
 
-Cada cambio se aplica **solo si se confirma** la decisión que lo origina (§2). Si la decisión se rechaza, el cambio no se aplica y rige lo que diga la columna «Si se rechaza». Después de aplicar 3.1 a 3.6 hay que volver a verificar el Anexo A (cambio 3.15).
+Cada cambio se aplica **solo si se confirma** la decisión que lo origina (§2). Si la decisión se rechaza, el cambio no se aplica y rige lo que diga la columna «Si se rechaza». Después de aplicar 3.1 a 3.6 hay que volver a verificar el Anexo A (cambio 3.13).
 
 ### 3.0 Spec y HU, cabecera, «Versión / fecha» y nueva fila «Cambios en 1.0.4»
 
@@ -413,7 +413,7 @@ Se comprobó con un script (expresiones regulares sobre este documento, el JSON 
 | Dueño | Principales | Cofirmas | Total |
 |---|:-:|:-:|:-:|
 | PO real o Aprobador designado | 11 (6 decisiones, 4 ratificaciones N4 y el cierre de la etapa 0) | 2 | 13 |
-| Dueño de la spec | 4 | 2 (y 1 aplicación: PA-007) | 6 |
+| Dueño de la spec | 4 | 2 (y 1 aplicación: PA-007) | 7 |
 | Dueño del job de Pinning de Colombia | 1 | 1 | 2 |
 | Dueño del reporting estándar | 1 | 0 | 1 |
 | Dueño del framework | 0 | 1 | 1 |
