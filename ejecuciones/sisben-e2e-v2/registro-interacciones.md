@@ -631,3 +631,22 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
   - No se compiló nada: la compilación la hace el usuario en el ambiente de Experian.
 - **Decisión:** Ninguna decisión nueva. Siguen pendientes las del paquete de confirmación del PO.
 - **Bitácora:** —
+
+## INT-077 · Usuario · traslado a los repos corporativos del motor · `state_calculation`
+
+- **Cuándo:** 2026-12-01T18:29:57-05:00
+- **Pedido:** Llevar a los 6 repos corporativos del motor (Bitbucket) los commits de la rama `sisben-corrida-v2` de los repos `oxygen-*-chief`.
+- **Respuesta:** El usuario aplicó un `cherry-pick -x` desde `main` a la rama `feature/sisben_agentico` en los 6 repos y la subió, con un script de PowerShell que le preparó el Orquestador.
+  - No hubo conflictos.
+  - Archivos y líneas agregadas son idénticos a los commits de GitHub:
+
+    | Repo | Archivos | Líneas agregadas |
+    |---|---|---|
+    | validation | 29 | 2789 |
+    | acceptance | 16 | 1530 |
+    | curation | 26 | 3501 |
+    | pinning | 5 | 970 |
+    | synthesis | 7 | 880 |
+    | statecalculation | 7 | 617 |
+- **Decisión:** Ninguna rama se fusiona a `main` hasta compilar y probar en el ambiente de Experian y tener las confirmaciones del paquete del PO.
+- **Bitácora:** —
