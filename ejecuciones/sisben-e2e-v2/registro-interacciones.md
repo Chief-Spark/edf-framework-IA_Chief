@@ -601,3 +601,33 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Respuesta:** Aprueba las cinco: ART-050 v1.2.0, ART-034 v1.1.3 y ART-060 v1.2.0 por §3d-bis (alto), ART-053 y ART-062 por §3d (alto). La condición 2 de APR-033 queda modificada (la cabecera de ART-062 espera HF-151). Pide aclarar HF-83 para supuestos ya aprobados (HF-152).
 - **Decisión:** Registradas APR-038..APR-042 (BIT-0272..BIT-0282). La corrida queda alineada con 1.9.24.
 - **Bitácora:** —
+
+## INT-076 · Orquestador · entrega a los repos `Chief-Spark/oxygen-*-chief` · `state_calculation`
+
+- **Cuándo:** 2026-12-01T18:03:19-05:00
+- **Pedido:** El usuario pidió sumar a los 6 repos `oxygen-*-chief`, copias del motor, los artefactos de la corrida v2 de cada etapa.
+- **Respuesta:** En cada repo se creó la rama `sisben-corrida-v2`, con un cambio aditivo y `main` sin tocar. Los commits son:
+
+  | Repo | Commit |
+  |---|---|
+  | validation | 6a6e202 |
+  | acceptance | 84d587b |
+  | curation | 2a143e1 |
+  | pinning | 0729eeb |
+  | synthesis | 1cc77eb |
+  | statecalculation | e752f1c |
+
+  - **Código y pruebas:** van en la ruta del motor.
+  - **Validation, Acceptance y Curation:** sus elementos se agregaron con `+=` al final de los conf locales.
+  - **Pinning y Synthesis:** el bloque de consistency tiene 0 líneas activas, así que se dejó como documentación (job compartido, PA-002).
+  - **GDD de Synthesis:** se fusionó al final del diccionario del motor, porque el motor lee solo el primero (`domainDictionaryFile.head`).
+  - **State Calculation:** sus archivos se sumaron a las listas `foundationConfigurations` y `calculationConfigurations`.
+  - **Carpeta `ingesta-sisben/` en cada repo:** `LEEME.md` con el estado, los pendientes y cómo probarlo, el insumo y la auditoría.
+- **Verificación:**
+  - El texto previo de los conf quedó idéntico.
+  - Los elementos agregados son iguales a la propuesta.
+  - Las copias son idénticas a la propuesta y coinciden con los hashes de los manifiestos (15 en validation, 9 en curation).
+  - Los JSON parsean.
+  - No se compiló nada: la compilación la hace el usuario en el ambiente de Experian.
+- **Decisión:** Ninguna decisión nueva. Siguen pendientes las del paquete de confirmación del PO.
+- **Bitácora:** —
