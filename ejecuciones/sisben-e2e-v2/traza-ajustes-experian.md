@@ -102,9 +102,9 @@ Commits por repo:
 |---|---|
 | Fecha | 2026-12-02 |
 | Reporte | El usuario entrega `statecalc-aggregate-muric.json` como modelo del artefacto que genera State Calculation |
-| Decisiones del usuario | La raíz lleva solo `calculations`, sin `domain`. El `where` filtra con la bandera `isSisben`, que emite Curation. `groupBy` por `tipoDocumento` y `numeroDocumento`, y esos dos campos van también en el `select`. El orden es por `fechaActualizacionCns` (`plugin.recentBy`). El ambiente de Experian **sí ejecuta `where`**: MURIC corre con `where`. Eso contradice la premisa de JDK 17 sin Nashorn de PA-003 y de spec §13 (`:347`) |
+| Decisiones del usuario | La raíz lleva solo `calculations`, sin `domain`. El `where` filtra con la bandera `isSISBEN`, que emite Curation. `groupBy` por `tipoDocumento` y `numeroDocumento`, y esos dos campos van también en el `select`. El orden es por `fechaActualizacionCns` (`plugin.recentBy`). El ambiente de Experian **sí ejecuta `where`**: MURIC corre con `where`. Eso contradice la premisa de JDK 17 sin Nashorn de PA-003 y de spec §13 (`:347`) |
 | Vista previa | `statecalc-aggregate-sisben.json` (preliminar, entregado al usuario) |
-| Impacto | Exige §3c en Curation (bandera `isSisben`), en Synthesis (GDD con `isSisben` Boolean) y en State Calculation (foundation y calculation). Además, cambiar la regla HF-88 («nunca where») por un hecho del ambiente confirmado por una persona |
+| Impacto | Exige §3c en Curation (bandera `isSISBEN`), en Synthesis (GDD con `isSISBEN` Boolean) y en State Calculation (foundation y calculation). Además, cambiar la regla HF-88 («nunca where») por un hecho del ambiente confirmado por una persona |
 
 - **Estado:** en definición. Falta el plan de la revisión §3c en cadena.
 
