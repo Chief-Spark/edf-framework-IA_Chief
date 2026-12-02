@@ -189,8 +189,8 @@ def test_red_de_seguridad_registra_sin_datos(rendered):
     out, _ = rendered
     p = leer(out / SCALA_FUENTE / "processor/SISBENCurationProcessor.scala")
     assert "case NonFatal(_) =>" not in p.split("def relacion")[0]
-    assert ('logger.error("Error interno al curar el evento {} ({}); se publica vacío con advertencia", eventId, '
-            "e.getClass.getName)") in p
+    assert ('logger.error(s"Error interno al curar el evento $eventId (${e.getClass.getName}); '
+            'se publica vacío con advertencia")') in p
     assert "String.valueOf(event.eventId))" in p
     t = leer(out / "src/main/scala/com/experian/edf/oxygen/curation/source/common/Transformaciones.scala")
     assert "case Some(m) if m.groupCount < 2 => (None, None)" in t

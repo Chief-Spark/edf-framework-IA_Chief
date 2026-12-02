@@ -94,7 +94,7 @@ class {{Fuente}}ValidationProcessor(processorContext: ProcessorContext) extends 
       // SILENCIO-INTENCIONAL VAL-RC04: segunda barrera (validarRegistro ya no lanza, ADR-01); el registro sale con el código interno.
       case NonFatal(_) =>
         // Sin PII: solo el código. El registro sale con error severidad 1, no se pierde ni tumba el job.
-        logger.warn("Error interno al validar un registro; codigo={}", spec.codigos.interno)
+        logger.warn(s"Error interno al validar un registro; codigo=${spec.codigos.interno}") // HF-153: interpolación
         val interno = Seq(FieldError("REGISTRO", spec.codigos.interno, "1", "INTERNO"))
         (interno, RecordValidator.qualityScores(spec, interno))
     }

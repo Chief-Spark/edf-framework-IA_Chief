@@ -56,7 +56,7 @@
       "plantilla": "CUR-TPL-06",
       "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/processor/SISBENCurationProcessor.scala",
       "fusionar": false,
-      "sha256": "4b513e3db15cf96975e849cda981b458b67f9ce0ff6a94f3bce7e2c9ef198be1"
+      "sha256": "86f03d5c480334a797a905ab8d74d55889228c092605e47d7d6f5852a9d9f50e"
     },
     {
       "plantilla": "CUR-TPL-11",

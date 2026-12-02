@@ -1,6 +1,6 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-11-29T18:53:58-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-12-02T11:59:08-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
@@ -9,7 +9,7 @@
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 283 eventos, último BIT-0283 |
+| Bitácora | 290 eventos, último BIT-0290 |
 
 ## Etapas
 
@@ -33,21 +33,21 @@
 | analisis | ART-003 | dependencias.md | `aprobado` | sha256:a562aeb9274f |
 | analisis | ART-004 | plan-de-ruta.md | `aprobado` | sha256:736315a33e02 |
 | validation | ART-010 | insumo: source-spec-validation.yaml (edf-analisis) | `aprobado` | sha256:541b1a70c7de |
-| validation | ART-011 | SISBENValidationProcessor.scala + Spec, ValidatedEvent, FileMetadata | `aprobado` | sha256:143e90a3433b |
-| validation | ART-012 | Capa A: FieldSpec, FieldValidators, FieldValidatorsSpec | `aprobado` | sha256:143e90a3433b |
-| validation | ART-013 | SISBENValidationProcessorSpec + fixture y catalogos sinteticos + codigos-error-<fuente>.csv | `aprobado` | sha256:143e90a3433b |
+| validation | ART-011 | SISBENValidationProcessor.scala + Spec, ValidatedEvent, FileMetadata | `aprobado` | sha256:e06dcdd49b52 |
+| validation | ART-012 | Capa A: FieldSpec, FieldValidators, FieldValidatorsSpec | `aprobado` | sha256:e06dcdd49b52 |
+| validation | ART-013 | SISBENValidationProcessorSpec + fixture y catalogos sinteticos + codigos-error-<fuente>.csv | `aprobado` | sha256:e06dcdd49b52 |
 | validation | ART-014 | HOCON aditivo: validation-configs-<fuente>.conf, lookups-<fuente>.conf | `aprobado` | sha256:189a7f050511 |
-| validation | ART-015 | manifest.json | `aprobado` | sha256:a8acf157b69d |
+| validation | ART-015 | manifest.json | `aprobado` | sha256:8b199c6f76bb |
 | acceptance | ART-020 | insumo: source-spec-acceptance.yaml (edf-analisis) | `aprobado` | sha256:cdba97f1eb49 |
 | acceptance | ART-021 | bloque HOCON de la ingesta (fileActions, recordAcceptance; umbral 0.90 parametrizable) | `aprobado` | sha256:b06b642ce422 |
 | acceptance | ART-022 | condiciones con nombre (fileConditions[]) | `aprobado` | sha256:50f964b87537 |
 | acceptance | ART-023 | AcceptanceExpressionsSpec + fixture de eventos validados sinteticos | `aprobado` | sha256:11776824555a |
 | curation_flow | ART-030 | insumo: source-spec-curation.yaml (edf-analisis) | `aprobado` | sha256:95944b727dd7 |
-| curation_flow | ART-031 | SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado | `aprobado` | sha256:d904d033bb4d |
+| curation_flow | ART-031 | SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado | `aprobado` | sha256:f99bae06439e |
 | curation_flow | ART-032 | bloque HOCON (filePattern + processor), lookups, entradas del domain dictionary | `aprobado` | sha256:9c0ae574dc78 |
 | curation_flow | ART-033 | fixture sintetico y tests de curation | `aprobado` | sha256:b902ef996016 |
 | curation_flow | ART-034 | contrato Curation -> Pinning de la ingesta (steering 11 §4) | `aprobado` | sha256:632bee83868e |
-| curation_stock | ART-040 | mismo processor de curation_flow corriendo en runMode stock (evidencia del DAG collection-stock) | `aprobado` | sha256:d904d033bb4d |
+| curation_stock | ART-040 | mismo processor de curation_flow corriendo en runMode stock (evidencia del DAG collection-stock) | `aprobado` | sha256:f99bae06439e |
 | pinning | ART-050 | insumo: yaml-skill-pinning.yaml (edf-analisis) | `aprobado` | sha256:d5bc1fe01ee1 |
 | pinning | ART-051 | SISBENIdentityMatcher.scala con la verificacion aritmetica del umbral (solo modo propio; no aplica en modo Colombia: se reutiliza el matcher compartido, edf-pinning SKILL «Modo Colombia») | `ausente` | — |
 | pinning | ART-052 | identifying-attributes.json (solo modo propio; no aplica en modo Colombia: se reutiliza la lista compartida identifying-attributes-new.json) | `ausente` | — |
@@ -106,6 +106,9 @@
 | APR-040 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0277 |
 | APR-041 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0279 |
 | APR-042 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0281 |
+| APR-043 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0285 |
+| APR-044 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0287 |
+| APR-045 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0289 |
 
 ## Preguntas abiertas
 

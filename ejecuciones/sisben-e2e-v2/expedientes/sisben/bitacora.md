@@ -4829,3 +4829,122 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0284 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d de ART-011 (y ART-012, ART-013, ART-015, que comparten la ruta propuestas/validation/): SISBENValidationProcessor.scala:97 con interpolación s"..." (HF-153, framework 1.9.25); manifest.json con el hash nuevo del processor |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T11:58:53-05:00 |
+| **Por qué** | Primera compilación real en Experian (HF-153); re-auditoría AUD-HF153 APROBADO CON OBSERVACIONES |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-011, ART-012, ART-013, ART-015 |
+| **Trazabilidad** | references/03 §3d |
+| **Corrige** | APR-007 |
+
+---
+
+## BIT-0285 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-043 (artefacto): Nueva aprobación de ART-011, ART-012, ART-013 y ART-015 con HF-153 (references/03 §3d) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T11:58:53-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] AUD-HF153 APROBADO CON OBSERVACIONES: solo cambia la llamada al logger de SISBENValidationProcessor.scala:97 (un argumento, ya compilaba; se pasa a interpolación por consistencia). Texto del log y comportamiento iguales; sin PII; ningún insumo ni valor desplegable cambia. Mismo riesgo que APR-007 (medio). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-011, ART-012, ART-013, ART-015 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0286 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d de ART-031 (y ART-040, misma ruta propuestas/curation/src/main/): en SISBENCurationProcessor.scala solo se reemplazó lo que genera CUR-TPL-06 en las llamadas al logger (:42-45 y :160, interpolación s"...", HF-153, 1.9.25); MANIFEST.json con el hash nuevo del processor. No es una regeneración completa: la deriva previa de ART-032 (_generado_por con HF-123) y de MANIFEST.advertencias (HF-119) no se toca (AUD-HF153-02) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T11:59:07-05:00 |
+| **Por qué** | La primera compilación real en Experian falló por llamadas SLF4J ambiguas (HF-153); re-auditoría AUD-HF153 APROBADO CON OBSERVACIONES |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-031, ART-040 |
+| **Trazabilidad** | references/03 §3d |
+| **Corrige** | APR-018 |
+
+---
+
+## BIT-0287 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-044 (artefacto): Nueva aprobación de ART-031 con HF-153 (references/03 §3d) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T11:59:07-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] AUD-HF153 APROBADO CON OBSERVACIONES: solo cambian las dos llamadas al logger de SISBENCurationProcessor (warn y error con dos marcadores {}, ambiguas en Scala y causa del BUILD FAILURE) a interpolación; texto del log igual, sin PII; flujo, valores y códigos sin cambio; ningún insumo ni valor desplegable cambia (ART-030 y ART-032 intactos). Mismo riesgo que APR-018 (alto). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-031 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0288 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3d de ART-040 (curation_stock): mismo código que ART-031 con HF-153 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T11:59:08-05:00 |
+| **Por qué** | ART-040 comparte la ruta y el hash de ART-031 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | ART-040 |
+| **Trazabilidad** | references/03 §3d |
+| **Corrige** | APR-021 |
+
+---
+
+## BIT-0289 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-045 (artefacto): Nueva aprobación de ART-040 con HF-153 (references/03 §3d) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T11:59:08-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Mismo cambio y mismo dictamen que APR-044 (AUD-HF153): solo las llamadas al logger del processor que entra al Stock compartido. No cambia nada que afecte a RG-020. Mismo riesgo que APR-021 (alto). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-040 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0290 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T11:59:08-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---

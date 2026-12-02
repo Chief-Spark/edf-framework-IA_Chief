@@ -650,3 +650,27 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
     | statecalculation | 7 | 617 |
 - **Decisión:** Ninguna rama se fusiona a `main` hasta compilar y probar en el ambiente de Experian y tener las confirmaciones del paquete del PO.
 - **Bitácora:** —
+
+## INT-078 · Auditor independiente (edf-curation, edf-validation) · `curation_flow`
+
+- **Cuándo:** 2026-12-02T11:58:53-05:00
+- **Pedido:** Re-auditoría por diferencia de HF-153: plantillas CurationProcessor/ValidationProcessor con interpolación s"...", ART-011 y ART-031 regenerados, manifiestos y prueba tests/test_regresion_hf153.py
+- **Respuesta:** APROBADO CON OBSERVACIONES, sin P0/P1. Solo cambian las llamadas al logger; la interpolación compila en Scala 2.12/2.13; sin PII; no quedan marcadores {} en el Scala de las 8 skills ni en las propuestas; §3d sin reabrir etapas (ART-010 541b1a70 intacto). AUD-HF153-01 (P2): re-aprobar ART-011/012/013/015 (APR-007, medio) y ART-031 y ART-040 (APR-018 y APR-021, alto). AUD-HF153-02 (P3): en Curation solo se reemplazó CUR-TPL-06 (deriva previa en ART-032 y MANIFEST.advertencias, no tocada). AUD-HF153-03 (P3): huecos opcionales del detector. AUD-HF153-04 (P3): cierre con compilación real en Experian.
+- **Decisión:** Aplicar AUD-HF153-01 con APR-043..APR-045 por §3d; AUD-HF153-02 queda escrito en el evento correccion; AUD-HF153-03 y -04 quedan anotados en HF-153.
+- **Bitácora:** —
+
+## INT-079 · Usuario (compilación en Experian) · `curation_flow`
+
+- **Cuándo:** 2026-12-02T11:59:18-05:00
+- **Pedido:** BUILD FAILURE en oxygen-curation: SISBENCurationProcessor.scala:42 y :158, ambiguous reference to overloaded definition (Logger.warn/error, (String,Any,Any) vs (String,Object*))
+- **Respuesta:** Causa: la plantilla CurationProcessor.scala.tpl llama a SLF4J con marcadores {} y dos argumentos, ambiguo en Scala. Se corrige la skill (HF-153, 1.9.25: interpolación s"..." en Curation y Validation, prueba tests/test_regresion_hf153.py) y los artefactos
+- **Decisión:** Regenerar ART-011 y ART-031, re-auditar por diferencia y re-aprobar por §3d (APR-043..APR-045); subir a los repos -chief y dar al usuario el cherry-pick para Bitbucket
+- **Bitácora:** —
+
+## INT-080 · Aprobador simulado SIM-DEV-01 (v2) · `curation_flow`
+
+- **Cuándo:** 2026-12-02T11:59:18-05:00
+- **Pedido:** Re-aprobar ART-011/012/013/015, ART-031 y ART-040 tras HF-153 (AUD-HF153)
+- **Respuesta:** Aprueba por §3d con el mismo riesgo: APR-043 (validation, medio), APR-044 (ART-031, alto) y APR-045 (ART-040, alto); compilación pendiente de confirmar en Experian
+- **Decisión:** Registradas APR-043..APR-045 (BIT-0284..BIT-0289); expediente VÁLIDO
+- **Bitácora:** —

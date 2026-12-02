@@ -39,8 +39,10 @@ class SISBENCurationProcessor(context: CurationProcessorContext) extends Curatio
     val sinRespuesta = SISBENCurationSpec.ClavesHomologacion.count(c => !desdeLookup.contains(c))
     if (sinRespuesta > 0) {
       // ASSUMPTION CUR-PT02: si el lookup no responde se usa la tabla embebida (misma tabla de la HU).
-      logger.warn("Lookup {}: {} claves sin respuesta; se completan con la tabla de homologación embebida",
-        SISBENCurationSpec.TablaHomologacion, sinRespuesta.toString)
+      // HF-153: interpolación, no marcadores {} de SLF4J: con dos argumentos Scala no distingue entre
+      // warn(String, Object, Object) y warn(String, Object...) y la compilación falla por ambigüedad.
+      val tabla = SISBENCurationSpec.TablaHomologacion
+      logger.warn(s"Lookup $tabla: $sinRespuesta claves sin respuesta; se completan con la tabla de homologación embebida")
     }
     SISBENCurationSpec.Homologacion ++ desdeLookup
   }
@@ -104,7 +106,7 @@ object SISBENCurationProcessor {
     catch {
       // SILENCIO-INTENCIONAL D13: red de seguridad por registro; el error queda en el log y en registro:ERROR_INTERNO.
       case NonFatal(e) =>
-        logger.error("Error interno al curar el evento {} ({}); se publica vacío con advertencia", eventId, e.getClass.getName)
+        logger.error(s"Error interno al curar el evento $eventId (${e.getClass.getName}); se publica vacío con advertencia")
         SISBENCuratedRecord.vacio(Seq("registro:" + Motivos.ErrorInterno))
     }
 

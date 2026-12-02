@@ -31,7 +31,7 @@
     },
     {
       "ruta": "src/main/scala/com/experian/edf/oxygen/validation/source/sisben/processor/SISBENValidationProcessor.scala",
-      "sha256": "9a61b69a0810edb95a9826a22eda3e167e38769ae394dcc4343925bffee8a57f"
+      "sha256": "e56e0f891cb33f24fc397a763a8de3d0611eadd406a721038f2d8640f4ce69ba"
     },
     {
       "ruta": "src/test/scala/com/experian/edf/oxygen/validation/source/sisben/SISBENValidationProcessorSpec.scala",

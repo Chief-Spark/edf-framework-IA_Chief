@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.9.25] — HF-153: llamadas al logger que no compilan en Scala
+
+Lo encontró la primera compilación real, en el ambiente de Experian, del código que genera la corrida SISBEN v2.
+
+### Curation y Validation (plantillas)
+- HF-153 (P1): `CurationProcessor.scala.tpl` llamaba al logger de SLF4J con marcadores `{}` y dos argumentos, por ejemplo `logger.warn("... {} ... {}", a, b)`. Desde Scala esa llamada es ambigua entre `warn(String, Object, Object)` y `warn(String, Object...)`, y la compilación falla con «ambiguous reference to overloaded definition». Las plantillas pasan a interpolación (`s"..."`), como el resto del motor.
+- `ValidationProcessor.scala.tpl` usaba un solo argumento, que no es ambiguo. Igual se pasa a interpolación por consistencia.
+- Se regeneraron los ejemplos de las dos skills.
+
+### Pruebas
+- `tests/test_regresion_hf153.py` (nuevo): ninguna plantilla `.scala.tpl` ni ningún ejemplo ni propuesta Scala llama al logger con un literal con marcadores `{}`. Incluye controles positivos y negativos del detector.
+
 ## [1.9.24] — Cierre de la corrida SISBEN v2: HF-136 a HF-150
 
 ### State Calculation (verificador)

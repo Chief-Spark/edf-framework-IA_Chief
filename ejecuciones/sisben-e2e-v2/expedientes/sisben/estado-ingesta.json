@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-11-29T18:53:58-05:00",
-    "vista_md_regenerada_en": "2026-11-29T18:53:58-05:00"
+    "actualizado_en": "2026-12-02T11:59:08-05:00",
+    "vista_md_regenerada_en": "2026-12-02T11:59:08-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -177,7 +177,7 @@
             "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:143e90a3433bc84a46d472627bf272eaefb75bc0093b2c780d8f09a13d182d4b"
+          "hash": "sha256:e06dcdd49b521d4b6c65969f4b94e66a45363dea314525bb364091faf239ad3a"
         },
         {
           "id": "ART-012",
@@ -192,7 +192,7 @@
             "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:143e90a3433bc84a46d472627bf272eaefb75bc0093b2c780d8f09a13d182d4b"
+          "hash": "sha256:e06dcdd49b521d4b6c65969f4b94e66a45363dea314525bb364091faf239ad3a"
         },
         {
           "id": "ART-013",
@@ -207,7 +207,7 @@
             "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:143e90a3433bc84a46d472627bf272eaefb75bc0093b2c780d8f09a13d182d4b"
+          "hash": "sha256:e06dcdd49b521d4b6c65969f4b94e66a45363dea314525bb364091faf239ad3a"
         },
         {
           "id": "ART-014",
@@ -237,7 +237,7 @@
             "reportada_por": "Generador edf-validation (INT-015, INT-016): regenerado con ART-010 v1.2.0 y framework 1.9.19; --solo-verificar sin avisos; reproducible; HOCON OK; muestra = spec §15; fixture 26/26; manifest a8acf157…, árbol f982aa58…",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:a8acf157b69da1e81484d26a43aa0d9e98c8c7046d133957ce6c45246c8bb3f0"
+          "hash": "sha256:8b199c6f76bbf1fa506688323680a09ea604c1e50d4e67b85152eff6a217b5da"
         }
       ],
       "evidencia_pipeline": {
@@ -430,7 +430,7 @@
             "reportada_por": "Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:d904d033bb4da6582a9043f43172bf2161191a24abda838786df552e8bce9c13",
+          "hash": "sha256:f99bae06439ef17825511058ed718064573976b5525b649f851a25ab308eee5a",
           "riesgo": "alto"
         },
         {
@@ -538,7 +538,7 @@
             "reportada_por": "Auditor de Curation (INT-057): ART-040 por referencia a ART-031 (d904d033…) y ART-032 (9c0ae574…) en el Stock compartido de Colombia (PA-017); selección por lineage.fileName (SparkCurator.scala:269-276); NonFatal capturado; lambdaSync no aplica",
             "reportada_en": "2026-11-29"
           },
-          "hash": "sha256:d904d033bb4da6582a9043f43172bf2161191a24abda838786df552e8bce9c13",
+          "hash": "sha256:f99bae06439ef17825511058ed718064573976b5525b649f851a25ab308eee5a",
           "riesgo": "alto"
         }
       ],
@@ -1981,6 +1981,81 @@
       ],
       "resultado": "aplicado",
       "ref_bitacora": "BIT-0281"
+    },
+    {
+      "id": "APR-043",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-011",
+        "ART-012",
+        "ART-013",
+        "ART-015"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T11:58:53-05:00",
+      "riesgo": "medio",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] AUD-HF153 APROBADO CON OBSERVACIONES: solo cambia la llamada al logger de SISBENValidationProcessor.scala:97 (un argumento, ya compilaba; se pasa a interpolación por consistencia). Texto del log y comportamiento iguales; sin PII; ningún insumo ni valor desplegable cambia. Mismo riesgo que APR-007 (medio).",
+      "condiciones": [
+        "Hashes nuevos: propuestas/validation/ (receta orquestador_e2e.sha256) e06dcdd4…; manifest.json 8b199c6f…; processor e56e0f89…",
+        "Compilación aún no certificada: se confirma al volver a compilar oxygen-validation en Experian (AUD-HF153-04, RG-012)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0285"
+    },
+    {
+      "id": "APR-044",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-031"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T11:59:07-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] AUD-HF153 APROBADO CON OBSERVACIONES: solo cambian las dos llamadas al logger de SISBENCurationProcessor (warn y error con dos marcadores {}, ambiguas en Scala y causa del BUILD FAILURE) a interpolación; texto del log igual, sin PII; flujo, valores y códigos sin cambio; ningún insumo ni valor desplegable cambia (ART-030 y ART-032 intactos). Mismo riesgo que APR-018 (alto).",
+      "condiciones": [
+        "Hash nuevo de propuestas/curation/src/main/ con la receta orquestador_e2e.sha256: f99bae06…; processor 86f03d5c…; MANIFEST.json 408e4630…",
+        "Compilación aún no certificada: se confirma al volver a compilar oxygen-curation en Experian (AUD-HF153-04, RG-016)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0287"
+    },
+    {
+      "id": "APR-045",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-040"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T11:59:08-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "ligera",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Mismo cambio y mismo dictamen que APR-044 (AUD-HF153): solo las llamadas al logger del processor que entra al Stock compartido. No cambia nada que afecte a RG-020. Mismo riesgo que APR-021 (alto).",
+      "condiciones": [
+        "Mismo hash que ART-031: f99bae06…",
+        "Siguen vigentes las condiciones de APR-021 y APR-026 (RG-020, RG-021)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0289"
     }
   ],
   "preguntas_abiertas": [
@@ -2392,8 +2467,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0283",
-    "eventos_totales": 283,
+    "ultimo_evento": "BIT-0290",
+    "eventos_totales": 290,
     "append_only": true,
     "retencion_meses": 24
   }
