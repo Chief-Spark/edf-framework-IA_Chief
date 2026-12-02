@@ -24,6 +24,7 @@ como tales en la bitácora.**
 | `decisiones-externas/` | Los tres documentos de decisión de origen (sin enlaces internos) |
 | `expedientes/sisben/` | Expediente: `estado-ingesta.json` (fuente de verdad), vista `.md`, `bitacora.md` (append-only), fuentes, análisis, insumos y propuestas |
 | `registro-interacciones.md` | Cada mensaje a un agente y su respuesta (`INT-nnn` ↔ `BIT-nnnn`) |
+| `traza-ajustes-experian.md` | Cada ajuste que nace de compilar o ejecutar en Experian (`AJ-nnn`): reporte, causa, HF, re-aprobación y commits en GitHub y Bitbucket |
 | `auditorias/<etapa>.md` | Dictamen completo del auditor de cada etapa |
 | `hallazgos-framework.md` | Defectos del framework encontrados y su corrección |
 | `informe-ejecucion.md` | Resumen final |

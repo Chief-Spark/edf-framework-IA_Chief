@@ -674,3 +674,11 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Respuesta:** Aprueba por §3d con el mismo riesgo: APR-043 (validation, medio), APR-044 (ART-031, alto) y APR-045 (ART-040, alto); compilación pendiente de confirmar en Experian
 - **Decisión:** Registradas APR-043..APR-045 (BIT-0284..BIT-0289); expediente VÁLIDO
 - **Bitácora:** —
+
+## INT-081 · Usuario (Bitbucket) · `curation_flow`
+
+- **Cuándo:** 2026-12-02T12:04:12-05:00
+- **Pedido:** Traslado de HF-153 a feature/sisben_agentico en oxygen-curation y oxygen-validation (cherry-pick -x desde sisben-corrida-v2)
+- **Respuesta:** Sin conflictos: oxygen-curation 5bbad62 y oxygen-validation 4c0b9be1, 2 archivos cada uno, subidos
+- **Decisión:** Pendiente recompilar en Experian. Se crea traza-ajustes-experian.md para documentar cada ajuste (AJ-001, AJ-002)
+- **Bitácora:** —
