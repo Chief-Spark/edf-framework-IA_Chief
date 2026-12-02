@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.9.26] — HF-154: el GDD de Synthesis con el formato del diccionario del motor del equipo
+
+Decisión humana real del usuario (AJ-003 de la corrida SISBEN v2). Cada entrada de `fields[]` del GDD (`domaindictionary.json`, ART-061) es exactamente `{ "name": "...", "fieldType": "Int", "handler": "LFP" }`, en ese orden y sin `description`. Cambia la regla «LFP = ausencia de la clave `handler`»: el handler va siempre escrito, también LFP. `"handler": null` sigue prohibido (HF-78).
+
+El GDD pasa de `"version": 2` a `"version": 1` (decisión del orquestador sobre AJ-003). Esa forma es la de `DictionaryFieldV1` (`DomainDictionaryV1.java:44-51`). El motor elige el lector por `"version"` (`DomainDictionaryInternal.scala:90-96`) y `DictionaryFieldV2` no tiene `fieldType` (`DomainDictionaryV2.java:46-56`): con la versión 2 el tipo se perdería. El diccionario del motor del equipo también es versión 1. El aviso de deprecación de la versión 1 (`:94`) es aceptado.
+
+### Synthesis
+- HF-154 (P2): la plantilla `domaindictionary.json.template` tiene `"version": 1` y la entrada `name`, `fieldType`, `handler`.
+- `render_synthesis_colombia.py` toma la versión de la plantilla y falla si no es 1. Escribe las tres claves siempre. Falla con un mensaje claro si falta el handler o es null, si no está en EUC, LAP o LFP (`DomainDictionaryInternal.scala:36-38`), si falta `fieldType` o no es un tipo del motor (`String`, `Int`, `Integer`, `Long`, `Double`, `Boolean`, `Complex`, `Period`; `:56-63`), o si la entrada trae `description`.
+- SKILL.md y references (`diccionarios-oxygen-synthesis.md`, `decisiones-pendientes.md` §3) explican la forma nueva y la versión 1, con las claves de `DictionaryFieldV1`; la tabla de la versión 2 queda como referencia. `fieldType` lo lee el lector de la versión 1 (`DomainDictionaryV1.java:49`) y solo lo usa el DSL de consistencia (`ASTUtil.scala:561`).
+- Evals 1.3.0: EVAL-SYN-04 espera `"version": 1`, `"handler": "LFP"` explícito y `fieldType`. Se ajustaron el fixture Jurad y `verificar-artefacto.ps1`, que ahora da FAIL si la versión no es 1.
+
+### Análisis (insumo de Synthesis)
+- La plantilla `yaml-skill-synthesis.yaml.tpl` pide en `campos_a_generar` `name`, `fieldType` y `handler` (nunca null), y la cita del tipo en `fuente_fieldType`.
+- `fieldType` sale del `tipo_salida` de Curation: texto → String, entero → Int, largo → Long. La lista de advertencias va como String `[P]`, porque el motor no tiene tipo lista. Otro `tipo_salida` es una pregunta abierta, no se elige.
+- Se actualizaron `references/logica-synthesis.md` §5.1 (raíz con versión 1 y lector por versión), el SKILL.md y el ejemplo histórico de SISBEN (anotado `[S]`, no se rehace).
+
+### Herramientas
+- `verificar-artefactos-etapa.py synthesis`: cada entrada lleva `handler` en EUC, LAP o LFP y `fieldType` del motor, sin `description` y en el orden name, fieldType, handler. Un GDD con `fieldType` y `"version": 2` es hallazgo. En la versión 1 da hallazgo por las claves que `DictionaryFieldV1` no lee.
+- `verificar-claves.py`: cruza el `fieldType` de `campos_a_generar` con el `tipo_salida` de Curation. Un tipo distinto, un `tipo_salida` sin mapeo o un handler fuera del motor sale «X FIELDTYPE» o «X HANDLER» (salida 1). La forma vieja (sin `fieldType`, handler null o con `description`) es aviso. Si el GDD generado (ART-061) lleva `fieldType` y no declara `"version": 1`, sale «X VERSION GDD» (salida 1).
+
+### Orquestador y Curation
+- El contrato 04, el prompt 00 y la semilla nombran ART-061 con `name`, `fieldType` y `handler` explícito; el contrato 04 y la semilla, con versión 1.
+- `edf-curation` (C-CUR-06, `dsl-config-reference.md`): el fragmento `colombia-domain-dictionary-inner` no cambia; sus entradas `name` + `description` también son válidas en la versión 1. Si Curation y Synthesis traen el mismo `name`, gana la entrada de Synthesis.
+
+### Pruebas
+- Nuevo `tests/test_regresion_hf154.py`. Prueba la forma del GDD (versión 1) con el insumo de ejemplo y con el de la corrida, y los controles negativos: handler null o «XYZ», `fieldType` «Lista», `description` y versión 2 con `fieldType` (en el generador y en los dos verificadores).
+- Se ajustaron las pruebas que daban por hecha la regla vieja (`test_verificar_artefactos_etapa.py`, `test_verificar_claves.py`, `test_regresion_hf124_hf135.py`, `test_regresion_hf136_hf150.py`, `test_regresion_e2e_synthesis.py`, `test_lote_final_framework.py`).
+
 ## [1.9.25] — HF-153: llamadas al logger que no compilan en Scala
 
 Lo encontró la primera compilación real, en el ambiente de Experian, del código que genera la corrida SISBEN v2.

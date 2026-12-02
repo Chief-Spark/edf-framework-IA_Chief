@@ -93,7 +93,8 @@ la extensión de referencia: SUPUESTO (CUR-PT02; `OxygenLookup` no está en las 
 Archivo `colombia-domain-dictionary-inner.json`; lo consume Synthesis. El skill genera entradas
 `{name, description}` desde Capa B (AUD-C1). Formato verificado en la copia del motor (C-CUR-06):
 versión 2, `DomainDictionaryV2`. `dataType` y `handler` los fija Synthesis; `dataType` queda por
-verificar en el fork (enum fuera del repo). Se fusionan solo las entradas de `fields[]`. Entradas
+verificar en el fork (enum fuera del repo). Desde 1.9.26 (HF-154) el GDD de Synthesis va con versión 1 y
+entradas `{name, fieldType, handler}`; `{name, description}` también es válido en la versión 1. Se fusionan solo las entradas de `fields[]`. Entradas
 aditivas; nunca eliminar ni renombrar.
 
 ## Constructor y contexto

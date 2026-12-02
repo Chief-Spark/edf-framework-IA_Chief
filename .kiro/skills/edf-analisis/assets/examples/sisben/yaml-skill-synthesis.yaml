@@ -55,6 +55,8 @@ decision_nomenclatura_handlers:
 
 alcance:
   genera:
+    # [S] HF-154 (1.9.26, AJ-003): el GDD ya no expresa LFP con la ausencia de la clave: cada entrada es
+    # name, fieldType y handler, con el handler siempre escrito (LFP también). Ejemplo de forma: no se rehace.
     - "Bloque de fields[] para domaindictionary.json (GDD) — los campos SISBEN con cadena de mapeo confirmada, con su handler (LFP/LAP/EUC) o ausencia de handler según corresponda"
   no_genera:
     - "consistency-checks.json (diccionario de reglas de consistencia) — SISBEN_V4_..._Levantamiento.md §7.4 confirma que se usa consistencia ESTÁNDAR del framework, sin reglas CONS-* propias para V1; no hay nada que generar en este archivo para SISBEN"
@@ -177,6 +179,10 @@ instruccion_generacion_gdd:
       campo GDD confirmado (nombre_en_gdd = [PM] en mapeo_campos_handler). Generar una entrada
       de fields[] requiere el nombre EXACTO que el GDD usará, que no se puede inventar sin
       romper P8. El campo de fecha (EUC) tampoco tiene nombre de campo curado SISBEN confirmado.
+    # Forma vigente de cada entrada (HF-154, AJ-003), si hubiera alguna:
+    #   - {name: "<campos_curados[].destino>", fieldType: "String", handler: "LFP"}
+    # fieldType sale del tipo_salida de Curation (texto -> String, entero -> Int, largo -> Long; lista de
+    # advertencias -> String [P]); handler siempre escrito: LFP, EUC o LAP; sin description.
     campos_a_generar: []
     razon_de_lista_vacia: >
       A diferencia de Pinning (donde personIdType/personIdNumber ya existían como ejemplo

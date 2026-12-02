@@ -8,8 +8,13 @@ encontró la auditoría y que el motor no reporta como error claro:
   synthesis   GDD (domaindictionary.json) y bloque HOCON oxygen.stage.consistencyCheck
               - GDD: JSON sin comentarios, `version` presente, nombres únicos, sin campos que inyecta el motor
                 (inferredAsDeleted, shouldDelete, fileTag y los EUC subscriberRelationStartDate,
-                subscriberRelationEndDate, firstEventDate), `handler` solo EUC o LAP (LFP es la ausencia de la
-                clave), sin claves que la versión 2 ignora (p. ej. `fieldType`, `type`, `nullable`).
+                subscriberRelationEndDate, firstEventDate). HF-154 (AJ-003): cada entrada empieza por `name`,
+                `fieldType` y `handler`, en ese orden y sin `description`; `handler` siempre explícito y en
+                {EUC, LAP, LFP} (nunca null, HF-78), `fieldType` en los tipos del motor (String, Int, Integer, Long,
+                Double, Boolean, Complex, Period). Con `fieldType` el GDD va con `"version": 1`: esa forma es la de
+                DictionaryFieldV1 (DomainDictionaryV1.java:44-51), el lector se elige por version
+                (DomainDictionaryInternal.scala:90-96) y DictionaryFieldV2 no tiene fieldType; version 2 con
+                fieldType es hallazgo. Sin claves que la versión del GDD ignora (p. ej. `type`, `nullable`).
               - HOCON, modo propio (`--modo propio`, por defecto): raíz oxygen.stage.consistencyCheck, nunca
                 oxygen.stage.synthesis, `customRulesFile` presente y no null (el motor hace `.head`, AUD-S1), sin
                 {{huecos}}.
@@ -80,6 +85,15 @@ INYECTADOS_GDD = {"inferredAsDeleted", "shouldDelete", "fileTag",
                   "subscriberRelationStartDate", "subscriberRelationEndDate", "firstEventDate"}
 CLAVES_V2 = {"name", "handler", "periodicity", "complexTypeDefinition", "dataType", "synthesizer", "description",
              "section", "enabled"}
+# HF-154 (AJ-003): vocabulario del motor para la entrada del GDD. handler: assert de DictionaryFieldInternal
+# (DomainDictionaryInternal.scala:36-38) y enum DomainDictionaryFieldHandler (LFP, LAP, EUC). fieldType: constantes de
+# DomainDictionaryInternal.scala:56-63 (lo lee DomainDictionaryV1.java:49; lo usa ASTUtil.scala:561).
+HANDLERS_MOTOR = ("EUC", "LAP", "LFP")
+FIELD_TYPES_MOTOR = ("String", "Int", "Integer", "Long", "Double", "Boolean", "Complex", "Period")
+# HF-154: {name, fieldType, handler} es la forma de DictionaryFieldV1 (DomainDictionaryV1.java:44-51). El lector se
+# elige por `version` (DomainDictionaryInternal.scala:90-96) y DictionaryFieldV2 no tiene fieldType (DomainDictionaryV2
+# .java:46-56): un GDD con fieldType va con version 1; con version 2 es hallazgo.
+CLAVES_V1 = {"name", "handler", "periodicity", "complexTypeDefinition", "fieldType", "synthesizer", "description"}
 TIPOS_SECCION = {"AGGREGATES", "MOST_RECENT_VALUE", "DISTINCT", "ALL"}
 FUNCIONES = {"SUM", "MIN", "MAX", "COUNT", "AVERAGE"}
 # HF-68 (AUD-S-03): claves compartidas que el motor lee y que en modo Colombia la ingesta solo verifica.
@@ -162,12 +176,42 @@ def verificar_gdd(gdd: dict) -> list[str]:
         vistos.add(nombre)
         if nombre in INYECTADOS_GDD:
             out.append(f"`{nombre}` lo inyecta el motor: no se declara (AUD-S3)")
-        if "handler" in c and c["handler"] not in ("EUC", "LAP"):
-            out.append(f"`{nombre}`: handler {c['handler']!r}; solo EUC o LAP (LFP es la ausencia de la clave)")
+        out += verificar_entrada_gdd(nombre, c)
         if gdd.get("version") == 2:
-            sobran = sorted(set(c) - CLAVES_V2)
+            sobran = sorted(set(c) - CLAVES_V2 - {"fieldType"})   # fieldType: un solo hallazgo de versión, abajo
             if sobran:
                 out.append(f"`{nombre}`: claves que la versión 2 ignora: {', '.join(sobran)}")
+        elif gdd.get("version") == 1:
+            sobran = sorted(set(c) - CLAVES_V1)
+            if sobran:
+                out.append(f"`{nombre}`: claves que la versión 1 ignora: {', '.join(sobran)}")
+    if gdd.get("version") == 2 and any(isinstance(c, dict) and "fieldType" in c for c in campos):
+        out.append("GDD con version 2 y entradas con `fieldType`: DictionaryFieldV2 no tiene fieldType "
+                   "(DomainDictionaryV2.java:46-56) y el lector se elige por version (DomainDictionaryInternal.scala:"
+                   "90-96); la forma name, fieldType, handler es de DictionaryFieldV1 (DomainDictionaryV1.java:44-51): "
+                   "usa \"version\": 1 (HF-154)")
+    return out
+
+
+def verificar_entrada_gdd(nombre: str, c: dict) -> list[str]:
+    """HF-154 (AJ-003): forma de la entrada del diccionario del motor del equipo: name, fieldType, handler."""
+    out = []
+    if "handler" not in c:
+        out.append(f"`{nombre}`: sin `handler`; va siempre explícito, también LFP (HF-154)")
+    elif c["handler"] is None:
+        out.append(f"`{nombre}`: \"handler\": null; nunca null (HF-78): EUC, LAP o LFP explícito (HF-154)")
+    elif c["handler"] not in HANDLERS_MOTOR:
+        out.append(f"`{nombre}`: handler {c['handler']!r}; el motor solo acepta EUC, LAP o LFP "
+                   "(DomainDictionaryInternal.scala:36-38)")
+    if "fieldType" not in c:
+        out.append(f"`{nombre}`: sin `fieldType`; se deriva del tipo_salida de Curation (HF-154)")
+    elif c["fieldType"] not in FIELD_TYPES_MOTOR:
+        out.append(f"`{nombre}`: fieldType {c['fieldType']!r}; el motor solo conoce {', '.join(FIELD_TYPES_MOTOR)} "
+                   "(DomainDictionaryInternal.scala:56-63)")
+    if "description" in c:
+        out.append(f"`{nombre}`: lleva `description`; la entrada es name, fieldType y handler (HF-154)")
+    if all(k in c for k in ("name", "fieldType", "handler")) and list(c)[:3] != ["name", "fieldType", "handler"]:
+        out.append(f"`{nombre}`: orden de claves {list(c)[:3]}; va name, fieldType, handler (HF-154)")
     return out
 
 

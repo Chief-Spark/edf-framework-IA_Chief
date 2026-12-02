@@ -158,25 +158,27 @@ def test_hf69_plantilla_del_insumo_no_prellena_event_type_list():
         assert frase in bloque, frase
 
 
-# ── HF-71: GDD versión 2 en las references; forma de campos_a_generar ──
+# ── HF-71 / HF-154: versión del GDD en las references; forma de campos_a_generar ──
 
-def test_hf71_references_alineadas_con_el_gdd_v2():
+def test_hf71_hf154_references_alineadas_con_la_version_del_gdd():
     for ruta in (LOGICA, DICCIONARIOS):
         texto = leer(ruta)
-        assert '`{"domain": "<nombre>", "version": 2, "fields": [...]}`' in texto, ruta
-        assert '"version": 1, "fields"' not in texto, ruta
+        # HF-154 (1.9.26): el GDD va con version 1 (la forma name/fieldType/handler es de DictionaryFieldV1)
+        assert '`{"domain": "<nombre>", "version": 1, "fields": [...]}`' in texto, ruta
+        assert '`{"domain": "<nombre>", "version": 2, "fields": [...]}`' not in texto, ruta
+        assert "DomainDictionaryInternal.scala:90-96" in texto and "DomainDictionaryV1.java:44-51" in texto, ruta
         filas = [l for l in texto.splitlines() if re.match(r"^\| `(struct|singleValued)` \|", l)]
         assert filas == [], ruta
         for clave in ("complexTypeDefinition", "dataType", "description", "section", "enabled"):
             assert f"| `{clave}` |" in texto, (ruta, clave)
-        assert "DomainDictionaryV2.java:46-56" in texto and "solo histórica" in texto, ruta
+        assert "DomainDictionaryV2.java:46-56" in texto, ruta
     assert "no se profundizó en las diferencias exactas" not in leer(LOGICA)
 
 
 def test_hf71_plantilla_del_insumo_define_la_forma_de_campos_a_generar():
     insumo = yaml.safe_load(leer(TPL_INSUMO))
     entrada = insumo["instruccion_generacion_gdd"]["contenido_a_escribir"]["campos_a_generar"][0]
-    assert set(entrada) == {"name", "description", "handler"}
+    assert list(entrada) == ["name", "fieldType", "handler"]   # HF-154 (AJ-003): sin description, handler explícito
     assert "nombre_en_gdd está deprecado" in leer(TPL_INSUMO)
 
 
@@ -185,7 +187,7 @@ def test_hf71_plantilla_del_insumo_define_la_forma_de_campos_a_generar():
 def test_hf72_evals_validos_y_eval_syn_04_ya_no_espera_gdd_vacio():
     evals = json.loads(leer(SYN / "evals" / "evals.json"))
     casos = {c["id"]: c for c in evals["casos"]}
-    assert evals["version"] == "1.2.0" and "EVAL-SYN-13" in casos
+    assert evals["version"] == "1.3.0" and "EVAL-SYN-13" in casos   # 1.3.0: HF-154
     e4 = casos["EVAL-SYN-04"]
     texto = json.dumps(e4, ensure_ascii=False)
     assert "vacío es el resultado correcto" not in texto and '\\"fields\\": []' not in texto

@@ -44,7 +44,7 @@ mapeo_campos_handler:
   campos_con_mapeo_confirmado:
     - campo_curado_{{ingesta}}: ""                  # clave publicada por Curation
       nombre_en_gdd: ""
-      handler_propuesto: ""                         # LFP | LAP | EUC
+      handler_propuesto: ""                         # LFP | LAP | EUC (pasa tal cual a campos_a_generar.handler, HF-154)
       justificacion: ""
       nivel_confianza: ""                           # cita textual de fuente | propuesta razonada (NO genera)
       estado: ""                                    # solo [C] se genera, salvo HF-135: una clave [P] creada por una decisión
@@ -60,11 +60,18 @@ instruccion_generacion_gdd:
   archivo: "domaindictionary.json"
   seccion: "fields[]"
   contenido_a_escribir:
-    regla: "solo campos con handler [C]"
-    campos_a_generar:                               # forma de cada entrada = la del GDD v2 (HF-71); [] si no hay ninguna
+    regla: "solo campos con handler [C]; handler explícito (LFP también) y fieldType del tipo_salida de Curation (HF-154)"
+    campos_a_generar:                               # forma de cada entrada = la del GDD (HF-154, AJ-003): name, fieldType,
+                                                    # handler, en ese orden y sin description; [] si no hay ninguna
       - name: ""                                    # literal de campos_curados[].destino (nombre_en_gdd está deprecado)
-        description: ""                             # texto de la entrada del GDD (inerte para el motor)
-        handler: null                               # null = LFP (sin la clave en el GDD) | "EUC" | "LAP"
+        fieldType: ""                               # del tipo_salida de source-spec-curation.yaml: texto -> "String",
+                                                    # entero -> "Int", largo -> "Long"; campo de advertencias (lista de
+                                                    # texto) -> "String" [P] (el motor no tiene tipo lista). Otro tipo_salida:
+                                                    # pregunta abierta, no se elige. Tipos del motor: String, Int, Integer,
+                                                    # Long, Double, Boolean, Complex, Period (DomainDictionaryInternal.scala:56-63)
+        handler: ""                                 # SIEMPRE explícito: "LFP" | "EUC" | "LAP" (HF-154); nunca null (HF-78)
+    fuente_fieldType: ""                            # cita del tipo: source-spec-curation.yaml (versión) campos_curados[].tipo_salida
+                                                    # + spec §; el [P] del campo de advertencias va aquí
     razon_de_lista_vacia: ""                        # obligatorio si campos_a_generar queda vacío
     estado: ""
 

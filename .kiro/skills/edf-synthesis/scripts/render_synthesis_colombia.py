@@ -6,9 +6,12 @@ Uso (desde la raíz del framework):
         --out <propuestas/synthesis>
 
 Escribe (nombres fijos, SKILL.md «Modo Colombia»):
-  - domaindictionary.json                       ART-061: entradas del GDD v2 de la ingesta, con la forma de la plantilla
-                                                assets/domaindictionary.json.template (claves y orden de la entrada);
-                                                LFP = sin la clave handler (nunca "handler": null, HF-78).
+  - domaindictionary.json                       ART-061: entradas del GDD de la ingesta ("version": 1, la de la
+                                                plantilla; HF-154), con la forma de la plantilla
+                                                assets/domaindictionary.json.template: exactamente name, fieldType y
+                                                handler, en ese orden, sin description (HF-154, AJ-003). El handler va
+                                                siempre explícito (EUC, LAP o LFP; nunca null, HF-78) y fieldType es
+                                                uno de los tipos del motor; si falta o no es válido, error.
   - consistency-application-block.<ingesta>.conf ART-062: solo comentarios; cabecera con el script y su sha256
                                                 (AUD-S-10), la lista VERIFICAR copiada de la sección «Modo Colombia» de
                                                 assets/consistency-application-block.conf.template y los pendientes de
@@ -38,6 +41,13 @@ TPL_BLOQUE = SKILL / "assets" / "consistency-application-block.conf.template"
 VERIFICADOR = RAIZ / "tools" / "verificar-artefactos-etapa.py"
 ANCHO = 78
 MARCA_FIN = "# ── Fuera de modo Colombia"
+# HF-154 (AJ-003): forma exacta de la entrada del GDD, la del diccionario del motor del equipo.
+CLAVES_ENTRADA = ("name", "fieldType", "handler")
+# Esa forma es la de DictionaryFieldV1 (DomainDictionaryV1.java:44-51); el lector se elige por version
+# (DomainDictionaryInternal.scala:90-96) y DictionaryFieldV2 no tiene fieldType: el GDD va con version 1.
+VERSION_GDD = 1
+# Claves de campos_a_generar que son trazabilidad del insumo y no pasan al GDD (HF-135; cita del tipo, HF-154).
+CLAVES_INSUMO_NO_GDD = {"decision_ref", "fuente"}
 
 
 class ErrorUso(Exception):
@@ -65,23 +75,42 @@ def esqueleto_gdd(texto: str) -> tuple[list[str], list[str], int]:
 
 
 def generar_gdd(insumo: dict) -> str:
+    """HF-154 (AJ-003): cada entrada es exactamente {name, fieldType, handler}, en el orden de la plantilla, con el
+    handler siempre explícito (EUC, LAP o LFP; nunca null ni ausente) y fieldType de los tipos del motor."""
     claves, claves_entrada, version = esqueleto_gdd(TPL_GDD.read_text(encoding="utf-8"))
-    if claves != ["domain", "version", "fields"] or claves_entrada[:2] != ["name", "description"]:
+    if claves != ["domain", "version", "fields"] or claves_entrada != list(CLAVES_ENTRADA):
         raise ValueError(f"la plantilla del GDD cambió de forma: {claves} / {claves_entrada}")
+    if version != VERSION_GDD:
+        raise ValueError(f"la plantilla del GDD declara version {version!r}: la entrada con fieldType es de "
+                         "DictionaryFieldV1 y exige version 1 (DomainDictionaryInternal.scala:90-96; HF-154)")
+    va = _verificador()
     campos = insumo["instruccion_generacion_gdd"]["contenido_a_escribir"]["campos_a_generar"] or []
     filas = []
-    for c in campos:
-        entrada = {}
-        for k in claves_entrada:
-            v = c.get(k)
-            if k == "handler":
-                if v is None:
-                    continue  # LFP: sin la clave (HF-78)
-                if v not in ("EUC", "LAP"):
-                    raise ValueError(f"{c.get('name')}: handler {v!r}; solo EUC o LAP (LFP es la ausencia de la clave)")
-            if v is None:
-                raise ValueError(f"campos_a_generar: {c.get('name')!r} sin {k}")
-            entrada[k] = v
+    for i, c in enumerate(campos):
+        if not isinstance(c, dict):
+            raise ValueError(f"campos_a_generar[{i}] no es una entrada name/fieldType/handler: {c!r}")
+        nombre = c.get("name")
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise ValueError(f"campos_a_generar[{i}] sin name")
+        sobran = sorted(set(c) - set(CLAVES_ENTRADA) - CLAVES_INSUMO_NO_GDD)
+        if sobran:
+            raise ValueError(f"campos_a_generar: {nombre!r} trae {', '.join(sobran)}; la entrada del GDD es exactamente "
+                             "name, fieldType y handler (HF-154; sin description)")
+        handler = c.get("handler")
+        if handler is None:
+            raise ValueError(f"campos_a_generar: {nombre!r} sin handler (o handler null); el handler va siempre "
+                             f"explícito: {' | '.join(va.HANDLERS_MOTOR)} (HF-154; LFP también se escribe)")
+        if handler not in va.HANDLERS_MOTOR:
+            raise ValueError(f"campos_a_generar: {nombre!r} con handler {handler!r}; el motor solo acepta "
+                             f"{' | '.join(va.HANDLERS_MOTOR)} (DomainDictionaryInternal.scala:36-38)")
+        tipo = c.get("fieldType")
+        if tipo is None:
+            raise ValueError(f"campos_a_generar: {nombre!r} sin fieldType; se deriva del tipo_salida de Curation "
+                             "(HF-154)")
+        if tipo not in va.FIELD_TYPES_MOTOR:
+            raise ValueError(f"campos_a_generar: {nombre!r} con fieldType {tipo!r}; el motor solo conoce "
+                             f"{', '.join(va.FIELD_TYPES_MOTOR)} (DomainDictionaryInternal.scala:56-63)")
+        entrada = {k: c[k] for k in claves_entrada}
         filas.append(json.dumps(entrada, ensure_ascii=False))
     ingesta = insumo["documento"]["ingesta"]
     return ('{\n  "domain": ' + json.dumps(ingesta, ensure_ascii=False) + f',\n  "version": {version},\n  "fields": [\n    '

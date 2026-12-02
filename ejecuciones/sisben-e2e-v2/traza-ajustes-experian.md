@@ -82,6 +82,32 @@ Commits por repo:
 
 - **Estado:** pendiente de confirmar. Falta recompilar `oxygen-curation` y `oxygen-validation` en Experian.
 
+### AJ-003 · Formato del GDD de Synthesis igual al diccionario del motor (en curso)
+
+| Campo | Valor |
+|---|---|
+| Fecha | 2026-12-02 |
+| Reporte | El usuario pide que `domaindictionary.json` tenga la forma del diccionario del motor de su equipo: `{name, fieldType, handler}`. Decisiones del usuario: handler `"LFP"` explícito, sin `description`, y `"version": 1`, que es la versión del diccionario real del ambiente |
+| Causa | Convención del framework: «LFP = ausencia de la clave», `name` + `description` y `"version": 2` |
+| Hallazgo | HF-154 (P2) |
+| Corrección en la skill | 1.9.26 (sin cerrar): plantilla, generador, verificadores y prueba `tests/test_regresion_hf154.py` |
+| Re-auditoría | AUD-HF154: APROBADO CON OBSERVACIONES. Gobierno por §3c, no §3d-bis: suspende pinning→synthesis y, en cadena, synthesis→state_calculation |
+| Artefactos | ART-060 v1.3.0, ART-061 y ART-062 regenerados, **pendientes de re-aprobación** (siguen aprobados con el hash anterior, regla 7e) |
+
+- **Estado:** en curso. Se cierra junto con AJ-004 en una sola revisión §3c en cadena, desde Curation.
+
+### AJ-004 · State Calculation con la forma de MURIC: where, groupBy y sin domain (en definición)
+
+| Campo | Valor |
+|---|---|
+| Fecha | 2026-12-02 |
+| Reporte | El usuario entrega `statecalc-aggregate-muric.json` como modelo del artefacto que genera State Calculation |
+| Decisiones del usuario | La raíz lleva solo `calculations`, sin `domain`. El `where` filtra con la bandera `isSisben`, que emite Curation. `groupBy` por `tipoDocumento` y `numeroDocumento`, y esos dos campos van también en el `select`. El orden es por `fechaActualizacionCns` (`plugin.recentBy`). El ambiente de Experian **sí ejecuta `where`**: MURIC corre con `where`. Eso contradice la premisa de JDK 17 sin Nashorn de PA-003 y de spec §13 (`:347`) |
+| Vista previa | `statecalc-aggregate-sisben.json` (preliminar, entregado al usuario) |
+| Impacto | Exige §3c en Curation (bandera `isSisben`), en Synthesis (GDD con `isSisben` Boolean) y en State Calculation (foundation y calculation). Además, cambiar la regla HF-88 («nunca where») por un hecho del ambiente confirmado por una persona |
+
+- **Estado:** en definición. Falta el plan de la revisión §3c en cadena.
+
 <!-- Plantilla para el próximo ajuste:
 
 ### AJ-00N · <título corto>

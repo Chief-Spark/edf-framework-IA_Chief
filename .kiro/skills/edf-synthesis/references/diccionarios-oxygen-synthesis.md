@@ -6,29 +6,52 @@ Este skill solo genera contenido para el **primero** (GDD). Los otros dos se des
 
 ## 1. GDD — Global Domain Dictionary (`domaindictionary.json`) — EL QUE ESTE SKILL GENERA
 
-Raíz: `{"domain": "<nombre>", "version": 2, "fields": [...]}` (HF-71). Claves de cada elemento según `DictionaryFieldV2` (`DomainDictionaryV2.java:46-56`):
+Raíz que genera esta skill desde 1.9.26: `{"domain": "<nombre>", "version": 1, "fields": [...]}` (HF-154; antes, versión 2, HF-71). El motor elige el lector por `"version"` (`DomainDictionaryInternal.scala:90-96`): `1` → `DomainDictionaryV1` (deja un aviso de deprecación, `:94`), `2` → `DomainDictionaryV2`; otra versión o sin `version` → `OxygenException`.
+
+**Forma que genera esta skill (HF-154, decisión del usuario AJ-003).** Cada entrada de `fields[]` es exactamente, en este orden:
+
+```
+{ "name": "...", "fieldType": "Int", "handler": "LFP" }
+```
+
+Es la forma de `DictionaryFieldV1` (`DomainDictionaryV1.java:44-51`) y la del diccionario del motor del equipo, que también es versión 1 (`domaindictionary-local.json:3`). Por eso el GDD va con `"version": 1`: `DictionaryFieldV2` no tiene `fieldType` (`DomainDictionaryV2.java:46-56`; en la v2 el `fieldType` interno sale de `dataType`, `:35`), así que con `"version": 2` el tipo se perdería. `tools/verificar-artefactos-etapa.py` y `tools/verificar-claves.py` dan hallazgo si un GDD con `fieldType` declara versión 2.
+
+Claves de cada elemento según `DictionaryFieldV1` (`DomainDictionaryV1.java:44-51`):
 
 | Campo de cada elemento de `fields` | Tipo | Obligatorio | Efecto |
 |---|---|---|---|
 | `name` | string | sí | nombre del campo del dominio en el GDD: literal una clave publicada por Curation |
-| `handler` | `"EUC"` \| `"LAP"` \| ausente | no, default LFP | ausente = LFP implícito (comportamiento por defecto del motor, sin clase propia) |
+| `fieldType` | string | para el motor no (default `"String"`, `:49`); **esta skill lo escribe siempre** (HF-154) | ∈ {`String`, `Int`, `Integer`, `Long`, `Double`, `Boolean`, `Complex`, `Period`} (`DomainDictionaryInternal.scala:56-63`). Solo lo usa el DSL de consistencia (`ASTUtil.scala:547-561`) |
+| `handler` | `"EUC"` \| `"LAP"` \| `"LFP"` | para el motor no (default `"LFP"`, `:46`); **esta skill lo escribe siempre** (HF-154) | el `assert` de `DictionaryFieldInternal` acepta los tres (`DomainDictionaryInternal.scala:36-38`); otro valor rompe la lectura. Nunca `null` (HF-78) |
 | `periodicity` | boolean | no, default `true` | si el campo participa en la lógica periódica |
 | `complexTypeDefinition` | objeto (`SchemaElement`) | no | definición de un campo compuesto |
-| `dataType` | enum `Datatype` (oxygen-global) | no, default `STRING` | no se escribe sin confirmación (sus valores no están en el repo) |
 | `synthesizer` | string (FQCN) | no | clase `SynthesisProcessor` custom — este skill NUNCA la asigna, ver `decisiones-pendientes.md` |
+| `description` | string | no | texto descriptivo; inerte para el motor. **Esta skill no la escribe** (HF-154) |
+
+`fieldType` sale del `tipo_salida` de Curation: `texto` → `String`, `entero` → `Int`, `largo` → `Long`; la lista de advertencias → `String` `[P]` (el motor no tiene tipo lista; `String` es su valor por defecto). Otro `tipo_salida` es una decisión humana: el generador y `tools/verificar-claves.py` fallan.
+
+**Versión 2, referencia (esta skill ya no la genera).** Claves según `DictionaryFieldV2` (`DomainDictionaryV2.java:46-56`):
+
+| Campo de cada elemento de `fields` | Tipo | Obligatorio | Efecto |
+|---|---|---|---|
+| `name` | string | sí | nombre del campo |
+| `handler` | enum `DomainDictionaryFieldHandler` (`LFP`, `LAP`, `EUC`) | no, default LFP (`:48`) | igual que en v1 |
+| `periodicity` | boolean | no, default `true` | si el campo participa en la lógica periódica |
+| `complexTypeDefinition` | objeto (`SchemaElement`) | no | definición de un campo compuesto |
+| `dataType` | enum `Datatype` (oxygen-global) | no, default `STRING` | pasa a `fieldType` interno (`:35`); sus valores no están en el repo |
+| `synthesizer` | string (FQCN) | no | clase `SynthesisProcessor` custom |
 | `description` | string | no | texto descriptivo; inerte para el motor |
 | `section` | string | no, default `"default"` | sección del campo |
 | `enabled` | boolean | no, default `true` | si el campo está habilitado |
 
-**Versión 1, solo histórica:** `"version": 1` (deprecated, con warning del motor) es la del fixture local `domaindictionary-local.json`. `struct` y `singleValued` aparecen solo en ese fixture: no las lee ni el lector v1 ni el v2, así que no se generan.
+**Claves que no lee ningún lector:** `struct` y `singleValued` aparecen en el fixture local `domaindictionary-local.json` (versión 1, solo histórica en ese uso): no las lee ni el lector v1 ni el v2, así que no se generan.
 
 Reglas verificadas que debes respetar al generar:
 
 - **`handler` y `synthesizer` son ortogonales.** Un campo puede tener `handler` y `synthesizer` a la vez (el fixture real confirma esto con `accountInformationLAP` y `accountInformationEUC`, ambos con el mismo `synthesizer`). Esto no te habilita a asignar `synthesizer` por tu cuenta — solo significa que si el usuario ya confirmó uno, no entra en conflicto con el `handler`.
 - **Tres campos de sistema se inyectan automáticamente** por el motor (`inferredAsDeleted`, `shouldDelete`, `fileTag`, todos `LAP`) — **nunca los declares tú** en el array `fields[]` que generas; ya existen sin que el usuario los pida.
 - **Tres campos EUC más los agrega el motor** al calcular los EUC: `subscriberRelationStartDate`, `subscriberRelationEndDate` y `firstEventDate` (`DomainDictionaryInternal.scala`, `getAllEUCFields`). Tampoco se declaran (AUD-S3).
-- **Claves de un campo en la versión 2** (`DomainDictionaryV2.java`): `name`, `handler` (LFP por defecto), `periodicity` (true por defecto), `complexTypeDefinition`, `dataType` (enum `Datatype` de oxygen-global, `STRING` por defecto; sus valores no están en el repo, así que no se escribe sin confirmación), `synthesizer`, `description`, `section` y `enabled`. `fieldType` es del lector de la versión 1 y la versión 2 lo ignora.
-- El motor soporta versión 1 (deprecated, con warning) y versión 2 del formato. Usa siempre `"version": 2` salvo que el usuario pida explícitamente compatibilidad con sistemas que todavía leen versión 1.
+- **Versión del GDD (HF-154).** El motor soporta las versiones 1 (con aviso de deprecación) y 2. Esta skill genera siempre `"version": 1`, porque la forma `{name, fieldType, handler}` es la de `DictionaryFieldV1` y el diccionario del motor del equipo es versión 1. `"version": 2` con `fieldType` es un error: el tipo se pierde.
 - Si el GDD no declara ningún `"version"`, el motor real lanza `OxygenException` — nunca generes un GDD sin ese campo.
 
 ## 2. Diccionario de reglas de consistencia (`consistency-checks.json`) — ESTE SKILL NUNCA LO GENERA

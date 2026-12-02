@@ -113,10 +113,10 @@ if ($GddPath) {
             }
 
             $checked++
-            if ($parsed.version -ne 2) {
-                $warnings += "WARN - version=$($parsed.version), se esperaba 2 salvo compatibilidad explícita con v1 (deprecated)"
+            if ($parsed.version -ne 1) {
+                $failures += "FAIL - version=$($parsed.version); el GDD va con version 1: la forma name/fieldType/handler es de DictionaryFieldV1 y con version 2 el fieldType se pierde (DomainDictionaryInternal.scala:90-96, HF-154)"
             } else {
-                Write-Host "PASS - version = 2" -ForegroundColor Green
+                Write-Host "PASS - version = 1 (HF-154)" -ForegroundColor Green
             }
 
             # fields[] vacío vs. con contenido, según el caso que se esté probando
@@ -148,28 +148,41 @@ if ($GddPath) {
                 Write-Host "PASS - ningún campo de sistema (inferredAsDeleted/shouldDelete/fileTag) está declarado (EVAL-SYN-09)" -ForegroundColor Green
             }
 
-            # handler nunca debe ser el string literal "LFP"
+            # HF-154 (AJ-003) — cada entrada lleva handler explícito: EUC, LAP o LFP (LFP también se escribe)
             $checked++
-            $literalLfp = $parsed.fields | Where-Object { $_.handler -eq "LFP" }
-            if ($literalLfp) {
-                $failures += "FAIL - al menos un campo declara 'handler':'LFP' como string literal -- LFP debe ser la AUSENCIA de la clave handler"
+            $sinHandler = $parsed.fields | Where-Object { -not ($_.PSObject.Properties.Name -contains "handler") }
+            if ($sinHandler) {
+                $failures += "FAIL - campo(s) sin la clave handler (va siempre explícito, también LFP, HF-154): $(($sinHandler | ForEach-Object { $_.name }) -join ', ')"
             } else {
-                Write-Host "PASS - ningún campo usa 'handler':'LFP' como string literal" -ForegroundColor Green
+                Write-Host "PASS - todos los campos declaran handler (HF-154)" -ForegroundColor Green
             }
 
-            # HF-78 — nunca "handler": null (LFP = omitir la clave)
+            # HF-78 — nunca "handler": null
             Test-Contains -Content $raw -Pattern '"handler"\s*:\s*null' `
-                -Description "ningún campo escribe 'handler': null (LFP se expresa omitiendo la clave, HF-78)" `
+                -Description "ningún campo escribe 'handler': null (HF-78; LFP se escribe explícito, HF-154)" `
                 -ShouldNotMatch
 
-            # handler, cuando está presente, solo puede ser EUC o LAP
+            # handler solo puede ser EUC, LAP o LFP (DomainDictionaryInternal.scala:36-38)
             $checked++
-            $invalidHandlers = $parsed.fields | Where-Object { $_.handler -and $_.handler -notin @("EUC", "LAP") }
+            $invalidHandlers = $parsed.fields | Where-Object { $_.handler -and $_.handler -notin @("EUC", "LAP", "LFP") }
             if ($invalidHandlers) {
                 $invalidList = ($invalidHandlers | ForEach-Object { "$($_.name)=$($_.handler)" }) -join ', '
-                $failures += "FAIL - handler fuera de vocabulario real (solo EUC/LAP o ausente): $invalidList"
+                $failures += "FAIL - handler fuera del vocabulario del motor (EUC/LAP/LFP): $invalidList"
             } else {
-                Write-Host "PASS - todos los handlers declarados están en {EUC, LAP}" -ForegroundColor Green
+                Write-Host "PASS - todos los handlers están en {EUC, LAP, LFP}" -ForegroundColor Green
+            }
+
+            # HF-154 — fieldType de los tipos del motor (DomainDictionaryInternal.scala:56-63) y sin description
+            $checked++
+            $tiposMotor = @("String", "Int", "Integer", "Long", "Double", "Boolean", "Complex", "Period")
+            $malTipo = $parsed.fields | Where-Object { -not ($_.fieldType -cin $tiposMotor) }
+            $conDesc = $parsed.fields | Where-Object { $_.PSObject.Properties.Name -contains "description" }
+            if ($malTipo) {
+                $failures += "FAIL - fieldType ausente o fuera de los tipos del motor (HF-154): $(($malTipo | ForEach-Object { "$($_.name)=$($_.fieldType)" }) -join ', ')"
+            } elseif ($conDesc) {
+                $failures += "FAIL - campo(s) con description; la entrada es name, fieldType y handler (HF-154): $(($conDesc | ForEach-Object { $_.name }) -join ', ')"
+            } else {
+                Write-Host "PASS - fieldType válido y sin description en todos los campos (HF-154)" -ForegroundColor Green
             }
 
         } catch {

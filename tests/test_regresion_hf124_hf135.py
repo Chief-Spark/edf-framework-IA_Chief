@@ -171,7 +171,8 @@ def test_hf133_lista_verificar_de_colombia():
 
 def test_hf134_synthesis_cruza_el_gdd_compartido(tmp_path, capsys):
     gdd = tmp_path / "dd.json"
-    gdd.write_text(json.dumps({"domain": "x", "version": 2, "fields": [{"name": "grupoSisben"}, {"name": "nuevo"}]}),
+    gdd.write_text(json.dumps({"domain": "x", "version": 1, "fields": [{"name": "grupoSisben", "fieldType": "String", "handler": "LFP"},
+                                                                    {"name": "nuevo", "fieldType": "Int", "handler": "LFP"}]}),
                    encoding="utf-8")
     compartido = tmp_path / "compartido.txt"
     compartido.write_text("grupoSisben\n", encoding="utf-8")

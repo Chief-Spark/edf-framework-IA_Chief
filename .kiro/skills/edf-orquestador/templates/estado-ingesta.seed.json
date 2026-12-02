@@ -449,7 +449,7 @@
         {
           "id": "ART-061",
           "tipo": "configuracion",
-          "nombre": "entradas del GDD de la ingesta en modo Colombia: domaindictionary.json version 2 con los fields[] de la ingesta (handler LFP/LAP/EUC solo confirmados) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68)",
+          "nombre": "entradas del GDD de la ingesta en modo Colombia: domaindictionary.json version 1 con los fields[] de la ingesta (name, fieldType y handler LFP/LAP/EUC explícito, solo confirmados; HF-154) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68)",
           "ruta": "propuestas/synthesis/",
           "obligatorio": true,
           "estado_artefacto": "ausente"

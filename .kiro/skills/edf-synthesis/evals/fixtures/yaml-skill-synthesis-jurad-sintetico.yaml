@@ -10,8 +10,8 @@
 # sus campos confirmados como LFP: EVAL-SYN-04; el ejemplo histórico de
 # edf-analisis, con todo [P] y GDD vacío, ya no rige, HF-72):
 #   - un campo con handler EUC confirmado por fuente verificable ([C] real,
-#     no [P]), para ejercitar un handler explícito (SISBEN no tiene ninguno:
-#     todos sus campos van sin la clave handler),
+#     no [P]), para ejercitar un handler distinto de LFP (SISBEN no tiene
+#     ninguno: todos sus campos van con "handler": "LFP", HF-154),
 #   - un campo con handler LAP confirmado, para que no todo el fixture sea EUC,
 #   - un bloque de campos "restantes" sin desglosar (igual que SISBEN), para
 #     poder reusar EVAL-SYN-05 sobre un insumo distinto si se necesita en el
@@ -91,13 +91,13 @@ mapeo_campos_handler:
 
     - campo_curado_jurad: "NUM_RADICADO"
       nombre_en_gdd: "caseNumber"
-      handler_propuesto: null
+      handler_propuesto: "LFP"
       justificacion: >
         El número de radicado del caso debe reflejar siempre el último
-        evento recibido tal cual llega — comportamiento LFP implícito,
-        confirmado explícitamente (no se omite por descuido, se confirma
-        que la ausencia de handler es la intención real).
-      nivel_confianza: "confirmación explícita de LFP implícito (ausencia de handler), equivalente a HU formal para esta prueba"
+        evento recibido tal cual llega — comportamiento LFP (el por defecto
+        del motor), confirmado explícitamente; se escribe "handler": "LFP"
+        (HF-154).
+      nivel_confianza: "confirmación explícita de LFP, equivalente a HU formal para esta prueba"
       estado: "[C]"
       fuente: "fixture sintético — confirmación de prueba 2026-10-13"
 
@@ -116,20 +116,21 @@ instruccion_generacion_gdd:
   contenido_a_escribir:
     regla: >
       Generar ÚNICAMENTE los 3 campos de campos_con_mapeo_confirmado. El
-      campo "caseNumber" se declara en el GDD SIN la clave "handler" (LFP
-      implícito), nunca con el string literal "LFP".
-    # Forma de cada entrada (HF-71): la del GDD v2, name + description; handler
-    # solo EUC o LAP (null = LFP = sin la clave en el GDD).
+      campo "caseNumber" se declara con "handler": "LFP" explícito (HF-154),
+      nunca sin la clave ni con null.
+    # Forma de cada entrada (HF-154, AJ-003): name, fieldType y handler, en ese
+    # orden y sin description. handler siempre EUC, LAP o LFP. fieldType del
+    # tipo de salida del campo (fixture sintético: largo -> Long, texto -> String).
     campos_a_generar:
       - name: "filingDate"
-        description: "Fecha de radicación inicial del caso (fixture sintético)"
+        fieldType: "Long"
         handler: "EUC"
       - name: "caseStatus"
-        description: "Estado del proceso judicial (fixture sintético)"
+        fieldType: "String"
         handler: "LAP"
       - name: "caseNumber"
-        description: "Número de radicado del caso (fixture sintético)"
-        handler: null
+        fieldType: "String"
+        handler: "LFP"
     estado: "[C] para los 3 campos listados; el resto del dominio queda [A:sin-clasificar]"
 
 claves_configuracion_synthesis:

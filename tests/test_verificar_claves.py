@@ -291,7 +291,7 @@ def test_hf70_los_dos_verificadores_documentan_dir_y_fallan_sin_insumo(tmp_path,
         assert "--dir <carpeta-con-los-insumos>" in mod.__doc__ and "fuera de la raíz" in mod.__doc__
 
 
-# ── HF-71 (AUD-S defecto 4): forma de campos_a_generar (name + description) y alias deprecado ──
+# ── HF-71 (AUD-S defecto 4): `name` en campos_a_generar y alias deprecado; forma name/fieldType/handler (HF-154) ──
 
 def test_hf71_campos_a_generar_acepta_nombre_en_gdd_como_alias_deprecado(base, capsys):
     escribir(base, "yaml-skill-synthesis.yaml", {"instruccion_generacion_gdd": {"contenido_a_escribir": {
@@ -310,12 +310,14 @@ def test_hf71_campos_a_generar_sin_name_avisa(base, capsys):
     assert codigo == 0 and "campos_a_generar[0] sin `name`" in out and "campos_a_generar[1]" not in out
 
 
-def test_hf71_fixture_jurad_usa_name_y_description():
+def test_hf71_hf154_fixture_jurad_usa_name_fieldtype_y_handler():
     fixture = yaml.safe_load((RAIZ / ".kiro/skills/edf-synthesis/evals/fixtures/"
                               "yaml-skill-synthesis-jurad-sintetico.yaml").read_text(encoding="utf-8"))
     gen = fixture["instruccion_generacion_gdd"]["contenido_a_escribir"]["campos_a_generar"]
     assert [c["name"] for c in gen] == ["filingDate", "caseStatus", "caseNumber"]
-    assert all(c.get("description") and "nombre_en_gdd" not in c for c in gen)
+    assert all(list(c) == ["name", "fieldType", "handler"] for c in gen)          # HF-154: sin description
+    assert [c["handler"] for c in gen] == ["EUC", "LAP", "LFP"]                    # LFP explícito
+    assert vc.forma_gdd_synthesis(fixture, {}, "") == ([], [])
     assert vc.avisos_synthesis(fixture) == []
     assert {n for _, n, _ in vc.citas_synthesis(fixture)} >= {"filingDate", "caseStatus", "caseNumber"}
 

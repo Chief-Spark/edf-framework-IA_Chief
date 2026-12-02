@@ -148,7 +148,7 @@ def test_hf146_hf149_generadores_usan_las_plantillas_y_declaran_procedencia():
     orden = gsc.claves_de_bloque(leer(SC / "assets/calculation-section.json.template"), "Opción A", "Opción B")
     assert orden == ["name", "description", "type", "select", "groupBy", "plugin", "enabled", "transient"]
     claves, entrada, version = gsyn.esqueleto_gdd(leer(SYN / "assets/domaindictionary.json.template"))
-    assert claves == ["domain", "version", "fields"] and entrada == ["name", "description", "handler"] and version == 2
+    assert claves == ["domain", "version", "fields"] and entrada == ["name", "fieldType", "handler"] and version == 1   # HF-154
     for skill, nombres in ((SYN, ("domaindictionary.json", "consistency-application-block.<ingesta>.conf")),
                            (SC, ("statecalc-foundation-local.json", "statecalc-calculation-local.json"))):
         t = leer(skill / "SKILL.md")

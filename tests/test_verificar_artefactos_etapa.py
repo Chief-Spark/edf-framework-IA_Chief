@@ -13,8 +13,9 @@ va = importlib.util.module_from_spec(_spec)
 sys.modules["verificar_artefactos_etapa"] = va
 _spec.loader.exec_module(va)
 
-GDD_OK = {"domain": "sintetico", "version": 2,
-          "fields": [{"name": "grupoSisben", "handler": "LAP"}, {"name": "nivelSisben"}]}
+GDD_OK = {"domain": "sintetico", "version": 1,   # HF-154: la forma name/fieldType/handler es de la versión 1
+          "fields": [{"name": "grupoSisben", "fieldType": "String", "handler": "LAP"},
+                     {"name": "nivelSisben", "fieldType": "Int", "handler": "LFP"}]}
 HOCON_OK = """oxygen.stage.consistencyCheck {
   eventTypeList = ["30"]
   paths {
@@ -33,9 +34,19 @@ def test_gdd_correcto():
     (lambda g: g.pop("version"), "sin `version`"),
     (lambda g: g["fields"].append({"name": "fileTag"}), "inyecta el motor"),
     (lambda g: g["fields"].append({"name": "firstEventDate", "handler": "EUC"}), "inyecta el motor"),
-    (lambda g: g["fields"].append({"name": "x", "handler": "LFP"}), "solo EUC o LAP"),
-    (lambda g: g["fields"].append({"name": "x", "type": "string", "nullable": True}), "ignora: nullable, type"),
+    # HF-154 (AJ-003): handler siempre explícito en {EUC, LAP, LFP}, fieldType del motor, sin description, en orden.
+    (lambda g: g["fields"].append({"name": "x", "fieldType": "String", "handler": "XYZ"}), "solo acepta EUC, LAP o LFP"),
+    (lambda g: g["fields"].append({"name": "x", "fieldType": "String", "handler": None}), "nunca null (HF-78)"),
+    (lambda g: g["fields"].append({"name": "x", "fieldType": "String"}), "sin `handler`"),
+    (lambda g: g["fields"].append({"name": "x", "handler": "LFP"}), "sin `fieldType`"),
+    (lambda g: g["fields"].append({"name": "x", "fieldType": "Lista", "handler": "LFP"}), "fieldType 'Lista'"),
+    (lambda g: g["fields"].append({"name": "x", "fieldType": "String", "handler": "LFP", "description": "d"}),
+     "lleva `description`"),
+    (lambda g: g["fields"].append({"name": "x", "handler": "LFP", "fieldType": "String"}), "orden de claves"),
+    (lambda g: g["fields"].append({"name": "x", "fieldType": "String", "handler": "LFP", "type": "string",
+                                   "nullable": True}), "ignora: nullable, type"),
     (lambda g: g["fields"].append({"name": "grupoSisben"}), "repetido"),
+    (lambda g: g.update(version=2), "GDD con version 2 y entradas con `fieldType`"),
     (lambda g: g["fields"].append({"handler": "LAP"}), "sin `name`"),
 ])
 def test_gdd_con_defectos(cambio, texto):

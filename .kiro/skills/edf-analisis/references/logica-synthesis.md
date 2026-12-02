@@ -102,27 +102,36 @@ Synthesis se gobierna por **tres diccionarios independientes**, no uno. Confundi
 
 ### 5.1 GDD — Global Domain Dictionary (`domaindictionary.json`)
 
-Raíz: `{"domain": "<nombre>", "version": 2, "fields": [...]}` (HF-71). Cada elemento de `fields`, según `DictionaryFieldV2` (`DomainDictionaryV2.java:46-56`):
+Raíz que genera el framework desde 1.9.26: `{"domain": "<nombre>", "version": 1, "fields": [...]}` (HF-154; antes, versión 2, HF-71). El motor elige el lector por `"version"` (`DomainDictionaryInternal.scala:90-96`): `1` → `DomainDictionaryV1` (con aviso de deprecación, `:94`), `2` → `DomainDictionaryV2`. La entrada `{name, fieldType, handler}` es la de `DictionaryFieldV1` (`DomainDictionaryV1.java:44-51`: `name`, `handler` texto con default `"LFP"`, `periodicity`, `complexTypeDefinition`, `fieldType` con default `"String"`, `synthesizer`, `description`). `DictionaryFieldV2` no tiene `fieldType`, así que con `"version": 2` el tipo se perdería.
+
+Referencia de la versión 2 (el framework ya no la genera): cada elemento de `fields`, según `DictionaryFieldV2` (`DomainDictionaryV2.java:46-56`):
 
 | Campo | Tipo | Obligatorio | Efecto |
 |---|---|---|---|
 | `name` | string | sí | nombre del campo del dominio: literal una clave publicada por Curation |
-| `handler` | `"EUC"` \| `"LAP"` \| ausente | no, default LFP | ausente = LFP implícito (sin clase propia, es el comportamiento `else` del motor) |
+| `handler` | `"EUC"` \| `"LAP"` \| `"LFP"` | para el motor no (default LFP); el framework lo escribe siempre (HF-154) | LFP no tiene clase propia, es el comportamiento `else` del motor; el enum `DomainDictionaryFieldHandler` y el `assert` de `DictionaryFieldInternal` aceptan los tres (`DomainDictionaryInternal.scala:36-38`). Nunca `null` (HF-78) |
 | `periodicity` | boolean | no, default `true` | si el campo participa en la lógica periódica |
 | `complexTypeDefinition` | objeto (`SchemaElement`) | no | definición de un campo compuesto |
 | `dataType` | enum `Datatype` (oxygen-global, fuera del repo) | no, default `STRING` | solo lo lee el DSL de consistencia; no se escribe sin confirmación |
 | `synthesizer` | string (FQCN) | no | clase `SynthesisProcessor` custom, cargada por reflexión (ver §7) |
-| `description` | string | no | texto descriptivo; inerte para el motor |
+| `description` | string | no | texto descriptivo; inerte para el motor. El framework no la escribe (HF-154) |
 | `section` | string | no, default `"default"` | sección del campo |
 | `enabled` | boolean | no, default `true` | si el campo está habilitado |
 
-**Versión 1, solo histórica:** `"version": 1` está deprecada (el motor deja un warning) y es la del fixture local `domaindictionary-local.json`. Las claves `struct` y `singleValued` aparecen solo en ese fixture v1: no las lee ni `DomainDictionaryV1` (`DomainDictionaryV1.java:44-51`) ni `DomainDictionaryV2`, así que se ignoran y no se generan. `fieldType` es del lector v1 y la v2 lo ignora.
+**Claves que no lee ningún lector:** `struct` y `singleValued` aparecen solo en el fixture local `domaindictionary-local.json` (versión 1): no las lee ni `DomainDictionaryV1` (`DomainDictionaryV1.java:44-51`) ni `DomainDictionaryV2`, así que se ignoran y no se generan. `fieldType` es del lector v1 (`DomainDictionaryV1.java:49`); en la v2 el `fieldType` interno sale de `dataType` (`DomainDictionaryV2.java:35`).
+
+**Forma de la entrada que genera el framework (HF-154, decisión del usuario AJ-003).** La del diccionario del motor del equipo, exactamente `{ "name": "...", "fieldType": "Int", "handler": "LFP" }`, en ese orden y sin `description`. Para el insumo (`yaml-skill-synthesis.yaml`, `instruccion_generacion_gdd.contenido_a_escribir.campos_a_generar`) eso significa:
+
+- `handler` siempre escrito: `LFP`, `EUC` o `LAP`, el `handler_propuesto` confirmado de `mapeo_campos_handler`. LFP también se escribe; nunca `null` (HF-78).
+- `fieldType` derivado del `tipo_salida` de Curation (`source-spec-curation.yaml`, `campos_curados[].tipo_salida`), con la cita en `fuente_fieldType`: `texto` → `String`, `entero` → `Int`, `largo` → `Long`; el campo de advertencias (`parametros.campo_advertencias`, lista de texto) → `String` `[P]` (el motor no tiene tipo lista; `String` es su valor por defecto, `DomainDictionaryInternal.scala:33`). Un `tipo_salida` distinto (`decimal`, `booleano`) no se mapea por cuenta propia: es pregunta abierta. Tipos del motor: `String`, `Int`, `Integer`, `Long`, `Double`, `Boolean`, `Complex`, `Period` (`:56-63`).
+- `fieldType` solo lo usa el DSL de consistencia (`ASTUtil.scala:547-561`). Por esa clave el GDD va con `"version": 1`, igual que el diccionario del motor del equipo; los verificadores dan hallazgo si un GDD con `fieldType` declara la versión 2.
+- `tools/verificar-claves.py` cruza cada `fieldType` con el `tipo_salida` de Curation (`X FIELDTYPE`) y cada handler con el vocabulario del motor (`X HANDLER`); el generador de `edf-synthesis` falla si falta alguno.
 
 **Hallazgo verificado, no documentado en análisis previos**: `handler` y `synthesizer` son **ortogonales** — un campo puede declarar `synthesizer` custom combinado con cualquiera de los tres handlers base. El fixture real confirma esto con tres campos (`accountInformation` LFP+synthesizer, `accountInformationLAP` LAP+mismo synthesizer, `accountInformationEUC` EUC+mismo synthesizer) que comparten el mismo processor custom, el cual discrimina por `fieldName` internamente — es decir, **un solo processor puede atender varios campos del GDD simultáneamente**, contradiciendo la expectativa de "un handler por campo" que otros documentos de diseño podrían sugerir. `[C]`
 
 **Campos de sistema inyectados automáticamente** (no declarados por el usuario en el GDD, pero siempre presentes): `inferredAsDeleted`, `shouldDelete`, `fileTag` — los tres como `LAP` (`DomainDictionaryInternal.readDomainDictionary`). `[C]`
 
-Soporta versión 1 (deprecated, con warning) y versión 2 del formato; las claves de la v2 son las de la tabla de arriba (`DomainDictionaryV2.java:46-56`). Se genera siempre la versión 2. `[C]`
+Soporta versión 1 (deprecated, con warning) y versión 2 del formato; las claves de la v2 son las de la tabla de arriba (`DomainDictionaryV2.java:46-56`). Desde 1.9.26 se genera siempre la versión 1 (HF-154, decisión del usuario AJ-003). `[C]`
 
 ### 5.1.1 Resolución del conflicto de nomenclatura LFP/LAP/EUC — decisión del usuario `[C]`
 

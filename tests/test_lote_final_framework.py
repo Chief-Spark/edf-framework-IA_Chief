@@ -183,7 +183,8 @@ def test_hf78_handler_null_prohibido_en_skill_y_plantilla():
     skill = leer(SYN / "SKILL.md")
     paso3 = skill[skill.index("### 3. Genera el GDD"):skill.index("### 4.")]
     assert "**Nunca `\"handler\": null` en el JSON** (HF-78)" in paso3
-    assert 'NUNCA "handler": null (HF-78)' in leer(SYN / "assets" / "domaindictionary.json.template")
+    # HF-154: el handler va siempre explícito (también LFP); null sigue prohibido.
+    assert 'nunca "handler": null (HF-78)' in leer(SYN / "assets" / "domaindictionary.json.template")
 
 
 # ── HF-79: precondición por condición, python3, cita de oxygen-config-default-local.conf ──

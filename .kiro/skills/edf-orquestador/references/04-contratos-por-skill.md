@@ -104,10 +104,10 @@ Los artefactos dependen del modo, que el Orquestador fija al abrir el expediente
 
 | Artefacto (id de la semilla) | Modo propio (configuración de Synthesis propia) | Modo Colombia (configuración compartida, `edf-synthesis` SKILL «Modo Colombia») |
 |---|---|---|
-| ART-061 GDD | ✅ `domaindictionary.json` con el mapeo campo → handler (LFP / LAP / EUC) **solo para campos confirmados** | ✅ **entradas del GDD de la ingesta** (`"version": 2`, solo sus `fields[]`) que se integran en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes: es la pieza que aporta la ingesta |
+| ART-061 GDD | ✅ `domaindictionary.json` con el mapeo campo → handler (LFP / LAP / EUC, siempre explícito) y `fieldType` **solo para campos confirmados** (HF-154) | ✅ **entradas del GDD de la ingesta** (`"version": 1`, solo sus `fields[]`, cada una con `name`, `fieldType` y `handler` explícito, HF-154) que se integran en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes: es la pieza que aporta la ingesta |
 | ART-062 Bloque HOCON | ✅ bloque `oxygen.stage.consistencyCheck` con la raíz y `customRulesFile` no nulo (`--modo propio`) | ✅ **lista de verificación**: solo comentarios `VERIFICAR <ruta HOCON completa>` de las claves compartidas (diccionario, GDD, `customRulesFile`, `dateType`, `checkFileTagEnabled`, `eventTypeList` y las lecturas `.get` sin valor por defecto), **sin escribir claves** (`--modo colombia`); riesgo `alto` |
 
-La semilla (`templates/estado-ingesta.seed.json`) trae el modo Colombia. En modo propio, el Orquestador cambia el nombre de ART-061 a «GDD domaindictionary.json (campo -> handler LFP/LAP/EUC, solo confirmados)» y el de ART-062 a «bloque HOCON oxygen.stage.consistencyCheck con raíz y customRulesFile».
+La semilla (`templates/estado-ingesta.seed.json`) trae el modo Colombia. En modo propio, el Orquestador cambia el nombre de ART-061 a «GDD domaindictionary.json (name, fieldType y handler LFP/LAP/EUC explícito, solo confirmados)» y el de ART-062 a «bloque HOCON oxygen.stage.consistencyCheck con raíz y customRulesFile».
 
 ## Etapa 6 — State Calculation (`state_calculation`) · Éxito · **N4 `critico`**
 

@@ -6,13 +6,27 @@
 // Incluye en fields[] SOLO los campos cuyo handler esté confirmado por una
 // fuente verificable (código real, HU formal, o confirmación explícita del
 // usuario en esta sesión). Si el usuario no confirma el handler de un campo,
-// NO lo incluyas con un handler inventado -- o lo omites y lo reportas como
-// pendiente, o lo incluyes SIN la clave "handler" (que es LFP implícito) solo
-// si eso también fue confirmado como la intención real, no por default tuyo.
+// NO lo incluyas con un handler inventado: lo omites y lo reportas como
+// pendiente.
 //
-// NUNCA "handler": null (HF-78): si el insumo dice handler: null (= LFP), la
-// clave se OMITE. Un null explícito sustituye el default LFP de
-// DictionaryFieldV2 (DomainDictionaryV2.java:48) por un handler nulo [P].
+// FORMA DE LA ENTRADA (HF-154, decisión del usuario AJ-003): la del diccionario
+// del motor del equipo, exactamente {"name", "fieldType", "handler"}, en ese
+// orden y sin "description".
+//   - handler SIEMPRE explícito: "EUC" | "LAP" | "LFP" (DomainDictionaryInternal
+//     .scala:36-38; enum DomainDictionaryFieldHandler, DomainDictionaryV2.java:48).
+//     LFP también se escribe ("handler": "LFP"); nunca "handler": null (HF-78)
+//     ni se omite la clave.
+//   - fieldType: String | Int | Integer | Long | Double | Boolean | Complex |
+//     Period (DomainDictionaryInternal.scala:56-63), derivado del tipo_salida de
+//     Curation (texto -> String, entero -> Int, largo -> Long, lista de texto ->
+//     String [P]). Lo lee el lector de la versión 1 (DomainDictionaryV1.java:49)
+//     y solo lo usa el DSL de consistencia (ASTUtil.scala:561).
+//
+// VERSIÓN 1 (HF-154): {name, fieldType, handler} es la forma de DictionaryFieldV1
+// (DomainDictionaryV1.java:44-51). El motor elige el lector por "version"
+// (DomainDictionaryInternal.scala:90-96) y DictionaryFieldV2 no tiene fieldType:
+// con "version": 2 el fieldType se perdería. El diccionario del motor del equipo
+// también es versión 1. El motor deja un aviso de deprecación (:94): aceptado.
 //
 // REGLA DE SISTEMA: NUNCA declares aquí los 3 campos de sistema que el motor
 // inyecta automáticamente (inferredAsDeleted, shouldDelete, fileTag) -- ya
@@ -20,13 +34,13 @@
 
 {
   "domain": "{{DOMINIO_NOMBRE}}",
-  "version": 2,
+  "version": 1,
   "fields": [
     // --- Un objeto por campo con handler CONFIRMADO ---
     {
       "name": "{{NOMBRE_CAMPO_GDD_1}}",
-      "description": "{{DESCRIPCION_1}}",   // texto de la entrada (GDD v2: name + description, HF-71)
-      "handler": "{{HANDLER_1}}"   // "EUC" | "LAP" -- omitir esta clave por completo si es LFP
+      "fieldType": "{{FIELD_TYPE_1}}",   // del tipo_salida de Curation (HF-154)
+      "handler": "{{HANDLER_1}}"         // "EUC" | "LAP" | "LFP", siempre explícito (HF-154)
       // "periodicity": true,       // omitir salvo que el usuario confirme false explícitamente
       // "synthesizer": "{{FQCN_SYNTHESIZER}}"  // solo si el usuario confirma lógica custom (ver decisiones-pendientes.md)
     }

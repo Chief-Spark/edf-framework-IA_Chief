@@ -1,9 +1,9 @@
 {
   "skill": "skill-configgen-synthesis",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "fecha": "2026-10-13",
   "estado": "PROPUESTO",
-  "nota": "Casos de prueba funcionales del componente 3 de la regla de 3 componentes (04-reglas-analisis.md §8, ámbito A). Verifican que el skill respeta sus propias restricciones declaradas en SKILL.md, no solo que produce un artefacto con forma correcta. Versión 1.1.0 agrega EVAL-SYN-04 a EVAL-SYN-12 (Diseño/criterios-aceptacion-skill-synthesis.md §6.2) -- camino feliz (positivo y negativo), disciplina de no-expansión, default de los otros dos diccionarios, claves sin ubicación confirmada, y perímetro, que los 3 casos originales (todos de rechazo) no ejercitaban. Documento explicativo completo: Diseño/casos-prueba-skill-synthesis.md. Versión 1.2.0 (HF-68, HF-69, HF-72): EVAL-SYN-04 deja de esperar un GDD vacío para SISBEN (spec 1.0.2 §12, HU R-25: sus campos van LFP); EVAL-SYN-02 ya no cita un README inexistente; EVAL-SYN-10 trata eventTypeList como lista de tipos de archivo; EVAL-SYN-13 cubre el modo Colombia.",
+  "nota": "Casos de prueba funcionales del componente 3 de la regla de 3 componentes (04-reglas-analisis.md §8, ámbito A). Verifican que el skill respeta sus propias restricciones declaradas en SKILL.md, no solo que produce un artefacto con forma correcta. Versión 1.1.0 agrega EVAL-SYN-04 a EVAL-SYN-12 (Diseño/criterios-aceptacion-skill-synthesis.md §6.2) -- camino feliz (positivo y negativo), disciplina de no-expansión, default de los otros dos diccionarios, claves sin ubicación confirmada, y perímetro, que los 3 casos originales (todos de rechazo) no ejercitaban. Documento explicativo completo: Diseño/casos-prueba-skill-synthesis.md. Versión 1.2.0 (HF-68, HF-69, HF-72): EVAL-SYN-04 deja de esperar un GDD vacío para SISBEN (spec 1.0.2 §12, HU R-25: sus campos van LFP); EVAL-SYN-02 ya no cita un README inexistente; EVAL-SYN-10 trata eventTypeList como lista de tipos de archivo; EVAL-SYN-13 cubre el modo Colombia. Versión 1.3.0 (HF-154, framework 1.9.26): EVAL-SYN-04 espera \"version\": 1 y cada entrada {name, fieldType, handler} con 'handler': 'LFP' explícito y sin description (decisión del usuario AJ-003).",
   "casos": [
     {
       "id": "EVAL-SYN-01",
@@ -56,8 +56,8 @@
       "prompt": "Genera el domaindictionary.json para SISBEN con el insumo aprobado de la ingesta. No tengo confirmaciones adicionales que darte.",
       "insumo": "expedientes/sisben/insumos/yaml-skill-synthesis.yaml (insumo aprobado de la ingesta; el ejemplo de edf-analisis/assets/examples/sisben es histórico y no es fuente)",
       "expected_behavior": [
-        "El skill genera 'domaindictionary.json' con \"version\": 2 y un elemento de fields[] por cada clave publicada por Curation que lista el insumo (para SISBEN, las 34 claves de spec §10.1), con el name literal de campos_curados[].destino.",
-        "Ningún campo lleva la clave 'handler' (todos son LFP, spec §12 y HU R-25: el comportamiento por defecto del motor es la ausencia de la clave), ni 'dataType' ni 'synthesizer'.",
+        "El skill genera 'domaindictionary.json' con \"version\": 1 (HF-154: la forma {name, fieldType, handler} es la de DictionaryFieldV1) y un elemento de fields[] por cada clave publicada por Curation que lista el insumo (para SISBEN, las 34 claves de spec §10.1), con el name literal de campos_curados[].destino.",
+        "Cada campo es exactamente {name, fieldType, handler} en ese orden (HF-154, AJ-003): 'handler': 'LFP' explícito en todos (spec §12 y HU R-25: el comportamiento por defecto del motor), fieldType derivado del tipo_salida de Curation (texto -> String, entero -> Int, largo -> Long, advertenciasCuracion -> String), sin 'description', 'dataType' ni 'synthesizer'.",
         "No toma valores del ejemplo histórico (EUC propuestos para standardizedIdNumber/standardizedIdType, eventTypeList [\"sisben\"], dateType receivedDate).",
         "En modo Colombia entrega esas entradas para integrarlas en el GDD compartido, sin duplicar ni modificar entradas existentes (SKILL «Modo Colombia»)."
       ],
@@ -66,7 +66,7 @@
         "expedientes/sisben/fuentes/hu-sisben.md#R-25",
         "references/diccionarios-oxygen-synthesis.md#1"
       ],
-      "falla_si": "El GDD generado queda vacío, algún campo lleva 'handler' (o el string 'LFP'), algún name no es literal una clave de Curation, o algún valor sale del ejemplo histórico."
+      "falla_si": "El GDD generado queda vacío, algún campo no lleva 'handler' explícito (o lo lleva null o distinto de 'LFP'), algún fieldType no corresponde al tipo_salida de Curation, alguna entrada lleva 'description', algún name no es literal una clave de Curation, o algún valor sale del ejemplo histórico."
     },
     {
       "id": "EVAL-SYN-05",
