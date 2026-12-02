@@ -59,6 +59,7 @@ TIPO_SALIDA_SCALA = {"texto": "Texto", "entero": "Entero", "largo": "Largo", "de
 # Synthesis (por defecto LFP). Ver C-CUR-06.
 DD_DESCRIPCION = "Curation: tipo de salida {tipo}; dataType y handler los fija Synthesis"
 DD_DESCRIPCION_ADVERTENCIAS = "Curation: lista de advertencias campo:MOTIVO, sin valores de dato (D13)"
+DD_DESCRIPCION_BANDERA = "Curation: bandera de la fuente {Fuente}, booleano true en cada evento curado (HF-157)"
 TRANSF_SCALA = {
     "texto": "Transformacion.Texto",
     "original": "Transformacion.Original",
@@ -77,7 +78,9 @@ MARCA_RE = re.compile(r"\bASSUMPTION:?[ \t]+(" + ID_SUPUESTO + r")\b")
 # HF-15 en Curation: el pedido de confirmación de la misma línea se quita al resolver la marca.
 PEDIDO_CONFIRMAR_RE = re.compile(r";\s*(?:confirmar|verificar)\b[^\n]*?(?=\.?\s*(?:\*/)?\s*$)", re.IGNORECASE)
 # Huecos que pueden quedar vacíos: representan una lista vacía legítima dentro de un Set(...) de Scala (F-FW-13).
-PUEDEN_QUEDAR_VACIOS = {"pendientes_scala", "niveles_no_almacenar_scala", "niveles_anular_scala", "omitir_si_nulas_scala"}
+PUEDEN_QUEDAR_VACIOS = {"pendientes_scala", "niveles_no_almacenar_scala", "niveles_anular_scala", "omitir_si_nulas_scala",
+                       # HF-157: sin parametros.bandera_fuente no se emite nada (la salida no cambia).
+                       "bandera_fuente_put_scala"}
 
 
 class RenderError(Exception):
@@ -150,6 +153,10 @@ def validar_coherencia(spec: dict[str, Any]) -> None:
         raise RenderError(f"nombres publicados repetidos: {sorted(duplicados)}")
     if spec["parametros"]["campo_advertencias"] in destinos:
         raise RenderError("el campo de advertencias no puede ser también un campo curado")
+    bandera = spec["parametros"].get("bandera_fuente")
+    if bandera is not None and (bandera in destinos or bandera == spec["parametros"]["campo_advertencias"]):
+        raise RenderError(f"parametros.bandera_fuente {bandera!r}: no puede ser un campo curado ni el campo de "
+                          "advertencias (HF-157)")
     entradas = set(spec["campos_entrada"])
     vistos: set[str] = set()
     for m in cc:
@@ -524,6 +531,9 @@ def domain_dictionary(spec: dict[str, Any]) -> str:
     """Entradas de fields[] en formato del motor (DomainDictionaryV2): name + description (AUD-C1, C-CUR-06)."""
     filas = [{"name": m["destino"], "description": DD_DESCRIPCION.format(tipo=m["tipo_salida"])}
              for m in spec["campos_curados"]]
+    if ref.bandera_fuente(spec):   # HF-157
+        filas.append({"name": ref.bandera_fuente(spec),
+                      "description": DD_DESCRIPCION_BANDERA.format(Fuente=spec["fuente"]["Fuente"])})
     filas.append({"name": spec["parametros"]["campo_advertencias"], "description": DD_DESCRIPCION_ADVERTENCIAS})
     return ",\n".join("    " + json.dumps(f, ensure_ascii=False) for f in filas)
 
@@ -536,7 +546,8 @@ NOMBRES_COMUNES_COLOMBIA = ("standardizedId", "currentParty", "subscriberBlock")
 
 def nombres_dictionary(spec: dict[str, Any]) -> list[str]:
     """Nombres de las entradas de fields[] del fragmento CUR-TPL-08, en su orden."""
-    return [m["destino"] for m in spec["campos_curados"]] + [spec["parametros"]["campo_advertencias"]]
+    bandera = [ref.bandera_fuente(spec)] if ref.bandera_fuente(spec) else []   # HF-157
+    return [m["destino"] for m in spec["campos_curados"]] + bandera + [spec["parametros"]["campo_advertencias"]]
 
 
 def leer_nombres_dictionary(ruta: Path) -> set[str]:
@@ -580,6 +591,16 @@ def campos_to_map(spec: dict[str, Any]) -> str:
         else:
             lineas.append(f"    if (!omitidos({q(d)})) m.put({q(d)}, {d}.map(_.asInstanceOf[AnyRef]).orNull)")
     return "\n".join(lineas)
+
+
+def bandera_put_scala(spec: dict[str, Any]) -> str:
+    """HF-157: línea de toJavaMap que publica la bandera de la fuente con true; vacío si no se declara (el hueco va al
+    inicio de la línea de las advertencias, así la salida sin bandera no cambia)."""
+    b = ref.bandera_fuente(spec)
+    if not b:
+        return ""
+    return (f"    m.put({q(b)}, java.lang.Boolean.TRUE)  // HF-157: bandera de la fuente, true en cada evento curado "
+            "(State Calculation filtra por ella con where, HF-155)\n")
 
 
 # ---------------------------------------------------------------- subscriberRelation (F-FW-11, D14)
@@ -889,7 +910,10 @@ def huecos(spec: dict[str, Any], fixture: dict[str, Any], eventos: list[dict],
         "regla_documento_defecto_scala": lambda: regla_scala(rd["por_defecto"]),
         "reglas_documento_scala": lambda: reglas_documento_scala(rd),
         "mapeos_scala": lambda: "\n".join(mapeo_scala(m, i == len(cc) - 1) for i, m in enumerate(cc)),
-        "claves_publicadas_scala": lambda: lista_scala([m["destino"] for m in cc] + [adv]),
+        "claves_publicadas_scala": lambda: lista_scala([m["destino"] for m in cc]
+                                                       + ([ref.bandera_fuente(spec)] if ref.bandera_fuente(spec) else [])
+                                                       + [adv]),
+        "bandera_fuente_put_scala": lambda: bandera_put_scala(spec),
         "campos_record_scala": lambda: ",\n".join(f"  {m['destino']}: Option[{SCALA_TIPO[m['tipo_salida']]}]" for m in cc),
         "campos_to_map_scala": lambda: campos_to_map(spec),
         "omitir_si_nulas_scala": lambda: lista_scala(ref.omitir_si_nulas(spec)),

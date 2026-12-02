@@ -28,7 +28,7 @@ Claves de cada elemento según `DictionaryFieldV1` (`DomainDictionaryV1.java:44-
 | `synthesizer` | string (FQCN) | no | clase `SynthesisProcessor` custom — este skill NUNCA la asigna, ver `decisiones-pendientes.md` |
 | `description` | string | no | texto descriptivo; inerte para el motor. **Esta skill no la escribe** (HF-154) |
 
-`fieldType` sale del `tipo_salida` de Curation: `texto` → `String`, `entero` → `Int`, `largo` → `Long`; la lista de advertencias → `String` `[P]` (el motor no tiene tipo lista; `String` es su valor por defecto). Otro `tipo_salida` es una decisión humana: el generador y `tools/verificar-claves.py` fallan.
+`fieldType` sale del `tipo_salida` de Curation: `texto` → `String`, `entero` → `Int`, `largo` → `Long`, `booleano` → `Boolean` (la bandera de fuente, HF-157); la lista de advertencias → `String` `[P]` (el motor no tiene tipo lista; `String` es su valor por defecto). Otro `tipo_salida` es una decisión humana: el generador y `tools/verificar-claves.py` fallan.
 
 **Versión 2, referencia (esta skill ya no la genera).** Claves según `DictionaryFieldV2` (`DomainDictionaryV2.java:46-56`):
 

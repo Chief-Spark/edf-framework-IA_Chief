@@ -30,6 +30,10 @@ El repo tiene clases (`CalculationSchemaGenerator`, `CalculationType.getSchema`)
 
 Los JSON de ejemplo del repo (`statecalc-foundation-local.json`, `statecalc-calculation-local.json`) usan nombres de dominio y de sección específicos del fixture local (`AggregationOnBalanceGroupBySubSR`, `dataSources`, `counterparties`, etc.) — son del dominio de ejemplo del propio repositorio InnerSource, no una convención de nombres que debas copiar para una ingesta nueva. El único nombre de sección o campo que corresponde a una ingesta nueva es el que confirme el usuario o una fuente verificable para esa ingesta específica.
 
+### 6.1 Nombres de archivo de la ingesta en modo Colombia (HF-156)
+
+La convención del equipo (decisión humana AJ-004) para los archivos de una ingesta en la configuración compartida de Colombia es `statecalc-foundation-<fuente>.json` y `statecalc-aggregate-<fuente>.json`, con `<fuente>` en minúsculas. El foundation lleva el `domain` del foundation compartido y entradas `{name, description, dataType, aliases?}`; el aggregate lleva solo `calculations` (sin `domain`). Lo escribe `scripts/render_statecalc_colombia.py`; detalle en `references/modo-colombia.md` §4. En modo propio siguen los nombres del fixture (`statecalc-foundation-local.json`, `statecalc-calculation-local.json`).
+
 ## 7. Verbos y nombres reales del dominio, si anotas comentarios
 
 Si el usuario pide anotar el JSON generado con comentarios explicativos (el JSON real no admite comentarios `//` — solo aplicaría a una plantilla intermedia, nunca al archivo final), usa esta terminología real:

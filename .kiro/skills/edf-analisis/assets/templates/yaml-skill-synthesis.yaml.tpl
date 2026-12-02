@@ -65,7 +65,9 @@ instruccion_generacion_gdd:
                                                     # handler, en ese orden y sin description; [] si no hay ninguna
       - name: ""                                    # literal de campos_curados[].destino (nombre_en_gdd está deprecado)
         fieldType: ""                               # del tipo_salida de source-spec-curation.yaml: texto -> "String",
-                                                    # entero -> "Int", largo -> "Long"; campo de advertencias (lista de
+                                                    # entero -> "Int", largo -> "Long", booleano -> "Boolean" (la bandera
+                                                    # de fuente, parametros.bandera_fuente, HF-157: {name, "Boolean", "LFP"});
+                                                    # campo de advertencias (lista de
                                                     # texto) -> "String" [P] (el motor no tiene tipo lista). Otro tipo_salida:
                                                     # pregunta abierta, no se elige. Tipos del motor: String, Int, Integer,
                                                     # Long, Double, Boolean, Complex, Period (DomainDictionaryInternal.scala:56-63)

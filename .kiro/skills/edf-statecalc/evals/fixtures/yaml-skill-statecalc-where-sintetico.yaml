@@ -1,0 +1,51 @@
+# Insumo SINTÉTICO de edf-statecalc en modo Colombia con where (HF-155, HF-156, HF-157). Fuente inventada FUENTEX;
+# el foundation compartido es foundation-compartido-sintetico.json (inventado). No describe ninguna ingesta real.
+documento:
+  tipo: "intermediario-skill"
+  etapa_pipeline: "State Calculation"
+  ingesta: "fuentex"
+  version: "0.1.0"
+
+ambiente:                                           # HF-155: qué ejecuta el ambiente de State Calculation
+  soporta_where: true                               # solo con esta declaración y su evidencia se genera where
+  evidencia: "[C] decisión humana sintética DH-SINT-01: el ambiente del equipo ejecuta where"
+  soporta_calculated: false                         # el framework no genera CALCULATED en ningún caso
+
+modo_colombia:
+  aplica: true
+  fuente: "fuentex"                                 # HF-156: statecalc-foundation-fuentex.json / statecalc-aggregate-fuentex.json
+  foundation_compartido:                            # HF-156: forma y domain del foundation compartido
+    domain: "dominiosintetico"
+    referencia: "evals/fixtures/foundation-compartido-sintetico.json (sintético)"
+  separacion_por_fuente:
+    mecanismo: "where"
+    bandera_fuente: "isFUENTEX"                     # BOOLEAN que emite Curation (parametros.bandera_fuente, HF-157)
+    campo_recent_by: "fechaCorteFuentex"            # orden de la fuente, sin defaultValue (el where ya filtra)
+    decisiones_po: []
+    secciones_nulas_en_xpm: "[PM]"
+  estado: "[C] sintético"
+
+mapeo_campos:
+  campos:
+    - {nombre_en_foundation: "isFUENTEX", tipo_foundation: "DERIVED", dataType: "BOOLEAN", nivel_confianza: "A"}
+    - {nombre_en_foundation: "valorFuentex", tipo_foundation: "DERIVED", dataType: "STRING", nivel_confianza: "A"}
+    - {nombre_en_foundation: "fechaCorteFuentex", tipo_foundation: "DERIVED", dataType: "LONG", nivel_confianza: "A"}
+
+instruccion_generacion_foundation:
+  contenido_a_escribir:
+    campos_a_generar:
+      - {name: "isFUENTEX", description: "Bandera de la fuente sintética FUENTEX", dataType: "BOOLEAN"}   # ya en el compartido: se omite
+      - {name: "valorFuentex", description: "Valor sintético de FUENTEX", dataType: "STRING"}
+      - {name: "fechaCorteFuentex", description: "Fecha de corte sintética (epoch ms)", dataType: "LONG", aliases: ["fechaCorteX"]}
+
+instruccion_generacion_calculation:
+  contenido_a_escribir:
+    valor_resultante:
+      name: "fuentex"
+      description: "Sección sintética de FUENTEX"
+      type: "MOST_RECENT_VALUE"
+      select: ["personIdType", "personIdNumber", "valorFuentex", "fechaCorteX"]
+      groupBy: ["personIdType", "personIdNumber"]
+      plugin: {recentBy: "fechaCorteFuentex"}
+      enabled: true
+      transient: false

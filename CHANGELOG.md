@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.9.27] — HF-155 a HF-157: `where` según el ambiente, archivos de State Calculation del equipo y bandera de fuente
+
+Decisiones humanas reales del usuario (AJ-004). Su ambiente de State Calculation **sí ejecuta `where`**: un aggregate del equipo corre con un `where` sobre una bandera de la fuente. Eso contradice la premisa de HF-88 («JDK 17 sin Nashorn») para ese ambiente. El usuario también fijó la forma y el nombre de los archivos que entrega la ingesta y cómo se separa por fuente. Los archivos reales del ambiente se consultaron solo como referencia y no se copian al repositorio: las pruebas usan un foundation compartido inventado.
+
+### State Calculation
+- HF-155 (P1): `where` según el ambiente. La regla de HF-88 queda como regla por defecto. Si el insumo declara `ambiente.soporta_where: true` con `ambiente.evidencia` (cita `[C]` de la decisión humana), se admite un solo `where` por sección, con la forma exacta `return (field.containsKey('<bandera>') && field.<bandera>)`. `<bandera>` es BOOLEAN y existe en el foundation compartido (`--foundation-compartido`) o en el de la ingesta, y es la `modo_colombia.separacion_por_fuente.bandera_fuente` del insumo. Con ese `where` no se exige `recentBy` con `defaultValue` ni la excepción HF-130 (siguen valiendo sin `where`). El `groupBy` plano va por los campos que pide el insumo, que también van en `select`. El orden es `plugin.recentBy` sobre un campo LONG o INTEGER de la fuente, sin `defaultValue`. Sin la declaración, un `where` sigue siendo hallazgo.
+- `CALCULATED` sigue prohibido también con `soporta_where`. Decisión: el framework no genera JavaScript de transformación; un renombre es un DERIVED con `aliases` y una transformación es una decisión pendiente. `ambiente.soporta_calculated` es informativo.
+- HF-156 (P2): `render_statecalc_colombia.py` escribe `statecalc-foundation-<fuente>.json` y `statecalc-aggregate-<fuente>.json` (fuente en minúsculas: `modo_colombia.fuente` o `documento.ingesta`), más `generacion.json`.
+  - Foundation (ART-071): `domain` = `modo_colombia.foundation_compartido.domain`; entradas `name, description, dataType, aliases` en ese orden, con `dataType` siempre escrito. `defaultValue` solo sin `where`. Con `foundation_compartido` declarado, `description` es obligatoria.
+  - Aggregate (ART-072): raíz solo `calculations` (sin `domain`). Sección `name, description, type, select, groupBy?, where?, plugin?`. `enabled` y `transient` no se escriben cuando valen el defecto (`true` y `false`, `CalculationSection.java:33`, `:35`).
+  - Opción `--foundation-compartido <ruta>`: cruza nombres y alias. Un `name` que ya existe ahí con el mismo `dataType` (p. ej. la bandera) no se re-declara: se omite con aviso. Con otro `dataType`, o con un alias que ya existe, falla (N4). Avisa las entradas del compartido con la clave `datatype` en minúscula (el motor las lee STRING).
+  - Compatibilidad: sin `where` el contenido es el de siempre (separación por `recentBy` con `defaultValue`, HF-130). Cambian para todos los casos los nombres y la forma. Decisión: unificar con la convención del equipo, porque es el destino de los archivos. La prueba de la corrida SISBEN v2 compara el contenido con la normalización.
+- Plantillas: la entrada del foundation es `name, description, dataType, aliases, defaultValue, nullable`; la Opción A de la sección incluye `where` (comentado, solo HF-155).
+- SKILL.md, `references/modo-colombia.md` (nuevo §3-bis y forma de los archivos en §4), `esquema-foundation-calculation.md` y `convenciones-oxygen-statecalc.md` §6.1 explican la regla y la forma.
+- Evals 1.4.0: EVAL-SC-11 y EVAL-SC-14 valen sin la declaración; EVAL-SC-15 cubre el caso con `where`. Fixtures sintéticos nuevos: `yaml-skill-statecalc-where-sintetico.yaml` y `foundation-compartido-sintetico.json` (bandera `isFUENTEX`).
+
+### Curation y Synthesis
+- HF-157 (P2): el source-spec admite `parametros.bandera_fuente: <nombre>`. El processor generado la publica con `true` en cada evento curado, también en el registro vacío de último recurso, justo antes del campo de advertencias. Entra en `ClavesPublicadas`, en la salida esperada del fixture y en el fragmento del domain dictionary. No puede ser un campo curado ni el campo de advertencias. Sin la clave la salida no cambia; el ejemplo SISBEN se regeneró solo por el comentario nuevo de `CuratedEvent.scala`.
+- Synthesis: el mapeo `tipo_salida` → `fieldType` suma `booleano` → `Boolean`. La bandera va en el GDD como `{"name": "<bandera>", "fieldType": "Boolean", "handler": "LFP"}`.
+
+### Análisis y orquestador
+- La plantilla `yaml-skill-statecalc.yaml.tpl` trae el bloque `ambiente` (`soporta_where`, `evidencia`, `soporta_calculated`), `modo_colombia.fuente`, `modo_colombia.foundation_compartido` (`domain`, `referencia`) y `separacion_por_fuente.mecanismo` y `bandera_fuente`. `campos_a_generar` lleva `description`; `valor_resultante` lleva `where` y `plugin`.
+- `yaml-skill-synthesis.yaml.tpl`, `logica-synthesis.md`, `logica-statecalc.md` y los SKILL.md de análisis, Synthesis y Curation documentan la bandera y el tipo `Boolean`.
+- Contrato 04, semilla y steering 02 y 07: la excepción HF-155 y los nombres de HF-156.
+
+### Herramientas
+- `verificar-artefactos-etapa.py statecalc`: lee `ambiente` y `bandera_fuente` de `--insumo`. Nueva opción `--foundation-compartido`: sus nombres y alias cuentan como existentes y como campos del registro. Da hallazgo por un `where` con otra forma, una bandera inexistente o no BOOLEAN, una bandera distinta de la del insumo, un `name` de sección que no sirve de sufijo JavaScript, un campo de `groupBy` fuera de `select` o un `recentBy` no numérico. `field.containsKey(...)` ya no cuenta como lectura de campo. La bandera de Curation cuenta como clave publicada.
+- `verificar-claves.py`: la bandera de Curation es una clave publicada de tipo `booleano`. La bandera que usa State Calculation (la del insumo o la del `where`) debe ser la de Curation; si no, sale «X BANDERA» (salida 1). Si State Calculation la usa, el cruce HF-132 exige que esté en el GDD. Si Curation la declara y el GDD no la trae, sale un aviso.
+
+### Pruebas
+- Nuevo `tests/test_regresion_hf155_hf157.py`: `where` admitido solo con `soporta_where`, forma exacta, bandera inexistente o no BOOLEAN, nombres de archivo, aggregate sin `domain`, foundation con `description` y `dataType`, no re-declarar un nombre del compartido, Curation emite la bandera, GDD con `Boolean` y el cruce de `verificar-claves.py`. Todo con datos sintéticos.
+- Se ajustaron `test_regresion_hf136_hf150.py` (orden de las plantillas, nombres y comparación normalizada con la corrida), `test_regresion_hf154.py` (mapeo con `booleano`) y `test_regresion_e2e_statecalc.py` (evals 1.4.0). Las pruebas que exigen «sin `where`» siguen cubriendo el caso sin declaración.
+
 ## [1.9.26] — HF-154: el GDD de Synthesis con el formato del diccionario del motor del equipo
 
 Decisión humana real del usuario (AJ-003 de la corrida SISBEN v2). Cada entrada de `fields[]` del GDD (`domaindictionary.json`, ART-061) es exactamente `{ "name": "...", "fieldType": "Int", "handler": "LFP" }`, en ese orden y sin `description`. Cambia la regla «LFP = ausencia de la clave `handler`»: el handler va siempre escrito, también LFP. `"handler": null` sigue prohibido (HF-78).

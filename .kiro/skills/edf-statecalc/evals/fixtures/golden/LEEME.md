@@ -8,3 +8,5 @@ SINTETICO: material de prueba del verificador `verificar-artefacto.ps1`. NO son 
 | `sin-confirmaciones` | Resultado correcto cuando no hay cadena de mapeo confirmada (`fields` vacio) | PASS con `-Caso EVAL-SC-01` |
 
 **Pendiente (HF-88):** `evals/verificar-artefacto.ps1` y `evals/probar-arnes.ps1` siguen con la regla anterior: el perfil P04 (EVAL-SC-04/13) exige 4 campos con 2 CALCULATED y C07 acepta `where` con `-PermitirWhere`. No se ejecutan en este framework (sin PowerShell) y quedan desactualizados frente a estos golden; el verificador vigente es el de Python.
+
+**Modo Colombia con where (1.9.27, HF-155 a HF-157):** `../yaml-skill-statecalc-where-sintetico.yaml` (insumo con `ambiente.soporta_where`, la bandera `isFUENTEX` y el `domain` del compartido) y `../foundation-compartido-sintetico.json` (foundation compartido INVENTADO: `isFUENTEX` BOOLEAN y `isFUENTEY` con `datatype` en minúscula). No hay golden escrito: la salida la genera y la comprueba `tests/test_regresion_hf155_hf157.py` con `scripts/render_statecalc_colombia.py --foundation-compartido` (EVAL-SC-15).

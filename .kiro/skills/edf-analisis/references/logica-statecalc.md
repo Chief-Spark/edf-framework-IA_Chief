@@ -9,6 +9,14 @@ inclusion: manual
 > SISBEN 1.0.3 §13). Lo que esta página propone con `CALCULATED` o `where` describe el motor, no lo que se genera: los
 > renombres van con DERIVED + `aliases` y, en modo Colombia, la separación por fuente con `plugin.recentBy`
 > (`edf-statecalc/references/modo-colombia.md` §2-§3).
+>
+> **Excepción por ambiente (HF-155, 1.9.27, decisión humana AJ-004).** El ambiente del equipo **sí ejecuta `where`**. Si
+> el insumo de State Calculation declara `ambiente.soporta_where: true` con `ambiente.evidencia` (cita `[C]` de la
+> decisión humana), se admite un solo `where` por sección: `return (field.containsKey('<bandera>') && field.<bandera>)`,
+> sobre la bandera BOOLEAN de la fuente que publica Curation (`parametros.bandera_fuente`, HF-157) y que ya existe en el
+> foundation compartido o se declara en el de la ingesta (`modo-colombia.md` §3-bis). `CALCULATED` sigue sin generarse.
+> Los archivos de modo Colombia se llaman `statecalc-foundation-<fuente>.json` y `statecalc-aggregate-<fuente>.json`
+> (HF-156).
 
 | Campo | Valor |
 |---|---|

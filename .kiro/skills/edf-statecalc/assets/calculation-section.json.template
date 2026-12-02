@@ -27,6 +27,12 @@
 // REGLA DE JDK 17 (HF-88): NUNCA "where". Es JavaScript (Nashorn), que no existe
 // en JDK 17 (QueryFunctions.scala:49-82; CalculationStateCalculator.scala:30, :50-52).
 // Sin where, a la sección entran todos los registros del PIN.
+// EXCEPCIÓN HF-155 (decisión humana AJ-004): si el insumo declara
+// ambiente.soporta_where: true con su evidencia, el ambiente ejecuta where y se admite
+// UNO solo, con esta forma exacta (bandera BOOLEAN de la fuente que emite Curation,
+// HF-157, declarada en el foundation compartido o en el de la ingesta):
+//   "where": "return (field.containsKey('<bandera>') && field.<bandera>)"
+// Con ese where no se exige recentBy + defaultValue ni la excepción HF-130.
 //
 // MODO COLOMBIA (HF-77, HF-88, references/modo-colombia.md): estas secciones se
 // integran en el calculation compartido de Colombia, que mezcla todas las fuentes
@@ -41,6 +47,10 @@
 // la fuente emite el campo de orden y si el XPM o Hydration descarta secciones con
 // todos sus valores nulos. Ningún "name" repite una sección existente. Verificar con
 // tools/verificar-artefactos-etapa.py statecalc --modo colombia [--insumo ...].
+// Convención del equipo (HF-156): el archivo es statecalc-aggregate-<fuente>.json, con
+// raíz SOLO "calculations" (sin "domain"; el merge toma el domain del primer archivo,
+// ContextUtils.scala:26) y sin "enabled"/"transient" cuando valen el defecto (true/false,
+// CalculationSection.java:33, :35).
 
 {
   "domain": "{{DOMINIO_NOMBRE}}",
@@ -58,11 +68,15 @@
       ],
       // "groupBy": ["{{NOMBRE_CAMPO_FOUNDATION_1}}"],   // HF-148: OPCIONAL. Sin groupBy la sección es un objeto
       //   (withoutGrouping, CalculationStateCalculator.scala:116, :146-163); con groupBy es una LISTA con un elemento por
-      //   grupo (:123-143). En modo Colombia, solo con decisión del PO registrada en el insumo (HF-150). Omítelo si el
-      //   insumo trae groupBy vacío.
+      //   grupo (:123-143). En modo Colombia, solo con decisión del PO registrada en el insumo (HF-150) o con where
+      //   (HF-155: groupBy plano por los campos del insumo, que también van en select). Omítelo si el insumo trae
+      //   groupBy vacío.
+      // "where": "return (field.containsKey('{{BANDERA_FUENTE}}') && field.{{BANDERA_FUENTE}})",   // HF-155: SOLO con
+      //   ambiente.soporta_where: true y evidencia en el insumo; nunca otra forma.
       // "plugin": { "recentBy": "{{CAMPO_ORDEN}}" },   // HF-129: MOST_RECENT_VALUE; en modo Colombia, obligatorio
       //   para separar por fuente (references/modo-colombia.md §3). El campo de orden NO va en "select" si lleva
-      //   defaultValue (HF-128): se publica con un alias de una entrada sin defaultValue (HF-130).
+      //   defaultValue (HF-128): se publica con un alias de una entrada sin defaultValue (HF-130). Con where (HF-155)
+      //   es opcional y el campo de orden va sin defaultValue.
       "enabled": true,
       "transient": false
     }

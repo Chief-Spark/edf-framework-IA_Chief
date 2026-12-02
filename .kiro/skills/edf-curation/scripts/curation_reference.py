@@ -235,6 +235,12 @@ def tabla_homologacion(spec: dict[str, Any]) -> dict[str, str]:
     return {str(k): str(v) for k, v in tabla.items() if v not in (None, "")}
 
 
+def bandera_fuente(spec: dict[str, Any]) -> str | None:
+    """HF-157: parametros.bandera_fuente (BOOLEAN, true en cada evento curado), o None."""
+    b = (spec.get("parametros") or {}).get("bandera_fuente")
+    return b if isinstance(b, str) and b else None
+
+
 def omitir_si_nulas(spec: dict[str, Any]) -> list[str]:
     """AUD-C4 (C-CUR-05): claves curadas que se omiten del registro cuando su valor es nulo.
 
@@ -483,6 +489,8 @@ def curar(validated_record_json: str | None, file_name: str | None, errores: lis
     for destino in omitir_si_nulas(spec):
         if destino in salida and salida[destino] is None:
             del salida[destino]  # AUD-C4: clave de identidad nula → ausente, nunca null
+    if bandera_fuente(spec):
+        salida[bandera_fuente(spec)] = True   # HF-157: siempre true, antes de las advertencias (orden de toJavaMap)
     salida[params["campo_advertencias"]] = advertencias
     return salida
 

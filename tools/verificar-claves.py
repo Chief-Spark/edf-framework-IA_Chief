@@ -23,7 +23,8 @@ Lee (de expedientes/<ingesta-id>/insumos/ o de --dir):
                                    (HF-71). `nombre_en_gdd` en campos_a_generar se acepta como alias
                                    deprecado, con aviso. HF-154 (AJ-003): la entrada es name, fieldType y
                                    handler (sin description). fieldType se cruza con el tipo_salida de
-                                   Curation: texto -> String, entero -> Int, largo -> Long y el campo de
+                                   Curation: texto -> String, entero -> Int, largo -> Long, booleano -> Boolean
+                                   (HF-157) y el campo de
                                    advertencias (lista de texto) -> String; otro tipo_salida, un fieldType
                                    distinto o un handler fuera de EUC/LAP/LFP es «X FIELDTYPE» o
                                    «X HANDLER» (salida 1). Sin fieldType, con handler null o ausente, o con
@@ -31,6 +32,12 @@ Lee (de expedientes/<ingesta-id>/insumos/ o de --dir):
                                    generado (--gdd-generado o propuestas/synthesis/domaindictionary.json) con
                                    fieldType debe declarar "version": 1 (DictionaryFieldV1); si no, «X VERSION
                                    GDD» (salida 1)
+  - (HF-157) bandera de fuente: parametros.bandera_fuente de source-spec-curation.yaml es una clave publicada
+                                   con tipo_salida booleano (fieldType Boolean en el GDD). La bandera que usa
+                                   State Calculation (modo_colombia.separacion_por_fuente.bandera_fuente y el
+                                   where `return (field.containsKey('<b>') && field.<b>)`, HF-155) debe ser esa;
+                                   si no, «X BANDERA» (salida 1). Si State Calculation la usa, el cruce HF-132
+                                   exige que esté en el GDD; si Curation la declara y el GDD no la trae, aviso
   - yaml-skill-statecalc.yaml   -> (HF-74) el `name` de los campos DERIVED de
                                    instruccion_generacion_foundation...campos_a_generar (y `nombre_en_foundation` de un
                                    DERIVED de mapeo_campos): el motor lee un DERIVED por `name`
@@ -115,7 +122,7 @@ REF_FIELD = re.compile(r"\bfield\.([A-Za-z_][A-Za-z0-9_]*)")
 # el valor por defecto (DomainDictionaryInternal.scala:33) [P].
 HANDLERS_MOTOR = ("EUC", "LAP", "LFP")
 FIELD_TYPES_MOTOR = ("String", "Int", "Integer", "Long", "Double", "Boolean", "Complex", "Period")
-FIELD_TYPE_POR_TIPO_SALIDA = {"texto": "String", "entero": "Int", "largo": "Long"}
+FIELD_TYPE_POR_TIPO_SALIDA = {"texto": "String", "entero": "Int", "largo": "Long", "booleano": "Boolean"}   # HF-157
 FIELD_TYPE_ADVERTENCIAS = "String"
 
 
@@ -257,6 +264,8 @@ def citas_statecalc(sc):
         nombre = c.get("name")
         if es_derived(c.get("type")) and isinstance(nombre, str) and concreto(clave_leida(nombre)):
             out.append(("yaml-skill-statecalc.yaml (foundation DERIVED name)", clave_leida(nombre), True))
+    for b, origen in banderas_statecalc(sc):   # HF-157: Curation debe publicar la bandera (parametros.bandera_fuente)
+        out.append((f"yaml-skill-statecalc.yaml (bandera de fuente, {origen})", b, True))
     return out
 
 
@@ -390,6 +399,35 @@ def _recent_by(nodo):
     return out
 
 
+WHERE_BANDERA = re.compile(r"return \(field\.containsKey\('([A-Za-z_$][A-Za-z0-9_$]*)'\) && field\.([A-Za-z_$][A-Za-z0-9_$]*)\)")
+
+
+def banderas_statecalc(sc):
+    """HF-155/HF-157: (bandera, de dónde sale) que State Calculation usa para separar por fuente: la de
+    modo_colombia.separacion_por_fuente.bandera_fuente y la de cada `where` con la forma
+    return (field.containsKey('<b>') && field.<b>). Un where con otra forma no da bandera."""
+    out = []
+    sep = (((sc or {}).get("modo_colombia") or {}).get("separacion_por_fuente") or {})
+    b = sep.get("bandera_fuente") if isinstance(sep, dict) else None
+    if isinstance(b, str) and concreto(b):
+        out.append((b.strip(), "modo_colombia.separacion_por_fuente.bandera_fuente"))
+
+    def recorrer(nodo):
+        if isinstance(nodo, dict):
+            w = nodo.get("where")
+            if isinstance(w, str):
+                m = WHERE_BANDERA.fullmatch(w.strip())
+                if m and m.group(1) == m.group(2):
+                    out.append((m.group(1), "where de valor_resultante"))
+            for v in nodo.values():
+                recorrer(v)
+        elif isinstance(nodo, list):
+            for v in nodo:
+                recorrer(v)
+    recorrer((sc or {}).get("instruccion_generacion_calculation") or {})
+    return out
+
+
 def claves_statecalc_para_gdd(sc):
     """HF-132: (clave curada, de dónde sale) que State Calculation lee del sintetizado."""
     out, alias_de = [], {}
@@ -407,6 +445,8 @@ def claves_statecalc_para_gdd(sc):
     for r in _recent_by(sc.get("instruccion_generacion_calculation") or {}):
         if concreto(r):
             out.append((alias_de.get(r, r), f"plugin.recentBy = {r}"))
+    for b, origen in banderas_statecalc(sc):   # HF-157: la bandera del where se lee del sintetizado
+        out.append((b, f"bandera de fuente ({origen})"))
     vistos, unicas = set(), []
     for clave, origen in out:
         if clave not in vistos and clave not in INYECTADOS and clave not in BASE_FOUNDATION:
@@ -557,6 +597,12 @@ def main(argv=None):
         publicadas.add(advertencias.strip())
     abiertas = {str(c.get("destino")) for c in spec.get("campos_abiertos", []) if c.get("destino")}
     tipos_salida = {c["destino"]: c.get("tipo_salida") for c in spec.get("campos_curados", []) if c.get("destino")}
+    # HF-157: la bandera de la fuente es una clave publicada BOOLEAN (true en cada evento curado).
+    bandera_cur = (spec.get("parametros") or {}).get("bandera_fuente")
+    bandera_cur = bandera_cur.strip() if isinstance(bandera_cur, str) and bandera_cur.strip() else None
+    if bandera_cur:
+        publicadas.add(bandera_cur)
+        tipos_salida[bandera_cur] = "booleano"
 
     citas = []  # (archivo, clave)
     avisos_previos = []  # (archivo, clave) de entradas no confirmadas
@@ -595,6 +641,24 @@ def main(argv=None):
         if clave in INYECTADOS:
             continue
         (citas if obligatoria else avisos_previos).append((archivo, clave))
+    # HF-157: la bandera que usa State Calculation (where / bandera_fuente) es la que publica Curation, y el GDD de
+    # Synthesis la incluye con fieldType Boolean (si State Calculation la usa, el cruce HF-132 ya exige que esté).
+    errores_bandera, avisos_bandera = [], []
+    for b, origen in (banderas_statecalc(sc) if sc else []):
+        if bandera_cur and b != bandera_cur:
+            errores_bandera.append((b, f"{origen} en yaml-skill-statecalc.yaml usa `{b}`, pero Curation publica la "
+                                       f"bandera `{bandera_cur}` (parametros.bandera_fuente)"))
+        elif not bandera_cur:
+            errores_bandera.append((b, f"{origen} en yaml-skill-statecalc.yaml usa `{b}` y source-spec-curation.yaml no "
+                                       "declara parametros.bandera_fuente: nadie la emite y el where deja la sección "
+                                       "null siempre"))
+    if bandera_cur and syn:
+        en_gdd_syn = nombres_gdd_synthesis(syn) | gdd_compartido
+        if bandera_cur not in en_gdd_syn:   # su fieldType (Boolean) lo cruza forma_gdd_synthesis (X FIELDTYPE)
+            avisos_bandera.append(f"la bandera `{bandera_cur}` de Curation no está en el GDD de yaml-skill-synthesis.yaml "
+                                  "(ni en --gdd-compartido): sin ella no llega al sintetizado (EventSynthesizer.scala:"
+                                  "105-141). Agrégala como {name, \"fieldType\": \"Boolean\", \"handler\": \"LFP\"} "
+                                  "(HF-157)")
     contrato = base / "contrato-curation-pinning.md"
     if contrato.is_file():
         for clave in claves_contrato(contrato.read_text(encoding="utf-8")):
@@ -637,10 +701,17 @@ def main(argv=None):
               "clave [P] creada por una decisión registrada que otra etapa necesita entra al GDD (HF-135)")
     for marca, nombre, motivo in errores_forma:
         print(f"  {marca}  {nombre!r} en campos_a_generar de yaml-skill-synthesis.yaml: {motivo}")
+    for aviso in avisos_bandera:
+        print(f"  ! AVISO      {aviso}")
+    for nombre, motivo in errores_bandera:
+        print(f"  X BANDERA  {nombre!r}: {motivo} (HF-155, HF-157)")
     if error_version:
         print(f"  X VERSION GDD  {error_version} (HF-154)")
     if errores_patron:
         print("RESULTADO: filePattern de Acceptance incoherente con el de Validation (HF-107).")
+        return 1
+    if errores_bandera:
+        print("RESULTADO: la bandera de fuente de State Calculation no coincide con la que publica Curation (HF-157).")
         return 1
     if errores_forma or error_version:
         print("RESULTADO: entradas del GDD de Synthesis con handler o fieldType fuera del motor o distinto del "

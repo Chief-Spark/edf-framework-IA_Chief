@@ -1,8 +1,10 @@
-# Modo Colombia — configuración de State Calculation compartida (HF-77, HF-88)
+# Modo Colombia — configuración de State Calculation compartida (HF-77, HF-88, HF-155, HF-156)
 
 Para ingestas del bureau de Colombia (`bureau.colombia_innersource`) la configuración de State Calculation es **compartida**. Esta referencia explica qué entrega la skill en ese modo y por qué. Rutas Scala abreviadas: `…/statecalculation/` = `Motor-Oxigen/oxygen-statecalculation/src/main/scala/com/experian/edf/oxygen/statecalculation/`.
 
 **JDK 17 (HF-88, 1.9.16).** State Calculation corre en JDK 17: nunca se generan campos `CALCULATED` ni secciones con `where`. Los dos son JavaScript (Nashorn), que no existe en JDK 17. El motor pide el motor de scripts con `getEngineByName("nashorn")` (`calculators/StateCalculator.scala:11-12`) y solo lo usa si hay un CALCULATED (`calculators/foundation/FoundationStateCalculator.scala:30`) o un `where` (`calculators/calculated/CalculationStateCalculator.scala:50-52`). Los renombres se hacen con DERIVED + `aliases`. Restricción decidida: decisiones-externas, `Pregunta-R26.md` §2 («Restricción ya decidida»); spec SISBEN 1.0.3 §13.
+
+**Excepción por ambiente (HF-155, 1.9.27, decisión humana AJ-004).** El usuario confirmó que su ambiente de State Calculation **sí ejecuta `where`**: un aggregate del equipo corre con un `where` sobre una bandera de la fuente. La regla de JDK 17 queda como regla **por defecto**: vale mientras el insumo no declare lo contrario. Si el insumo declara `ambiente.soporta_where: true` con `ambiente.evidencia` (la cita de la decisión humana), se admite el `where` de §3-bis y nada más. `CALCULATED` sigue sin generarse (decisión del framework: un renombre es un DERIVED con `aliases`; una transformación es una decisión pendiente).
 
 ## 1. Por qué no hay un archivo propio por ingesta
 
@@ -43,13 +45,31 @@ En modo Colombia toda sección habilitada lleva un mecanismo de separación por 
 2. **Otro mecanismo** (p. ej. `groupBy [dataSource]`, que deja una lista con un elemento por fuente, o aceptar las secciones con nulos) **solo si el insumo lo declara como decisión del PO** con su cita, en `modo_colombia.separacion_por_fuente.decisiones_po` (`{seccion, mecanismo, estado: "[C] …", fuente}`). El verificador lo acepta solo con esa marca (`--insumo`).
 3. Lo que no se puede verificar aquí va a la **lista del fork como `[PM]`**: que el campo de `recentBy` solo lo emite la fuente; **si el XPM o Hydration descarta secciones con todos sus valores nulos** (un PIN sin eventos de la fuente recibe la sección con nulos); `aliasEnabled = true` si hay alias.
 
+## 3-bis. Separación por fuente con `where` (HF-155)
+
+Solo si el insumo declara `ambiente.soporta_where: true` con su `evidencia` (`[C]` y la cita). Sin esa declaración, un `where` es hallazgo (§3 y HF-88).
+
+| Regla | Evidencia o motivo |
+|---|---|
+| Un solo `where` por sección, con esta forma exacta: `return (field.containsKey('<bandera>') && field.<bandera>)` | El motor lo envuelve en `function aggregated_where_<name>(field){…}` y lo evalúa por registro Foundation (`QueryFunctions.scala:49-63`, `:75-82`); `field` es un `java.util.Map` (`:55`). `containsKey` evita leer una clave ausente. Es la forma de los aggregates del equipo (AJ-004) |
+| `<bandera>` es la bandera BOOLEAN de la fuente que emite Curation con `true` en cada evento (`parametros.bandera_fuente`, HF-157), igual a `modo_colombia.separacion_por_fuente.bandera_fuente` | Un campo de texto «false» también es verdadero en JavaScript. Sin la bandera en el registro, `containsKey` da false y la sección sale `null` siempre (`QueryFunctions.scala:61`) |
+| La bandera existe en el foundation compartido (no se re-declara) o, si no existe, se declara en el de la ingesta con `dataType` BOOLEAN | Un `name` repetido se procesa dos veces y gana el último (`ContextUtils.scala:15-19`) |
+| El `name` de la sección sirve de sufijo de la función JavaScript (letras, dígitos, `_`, `$`) | `QueryFunctions.scala:54`, `:76` |
+| `groupBy` plano por los campos que pide el insumo, y esos campos también en `select` | Decisión AJ-004. La sección pasa a ser una lista con un elemento por grupo (`CalculationStateCalculator.scala:123-143`) |
+| Orden: `plugin.recentBy` sobre un campo LONG o INTEGER de la fuente, **sin** `defaultValue` | El `where` ya deja solo eventos de la fuente; `[PM]` que todo evento de la fuente traiga el campo (sin él, NPE, `MostRecentValue.scala:22`) |
+| No se exige `recentBy` con `defaultValue` (§3.1) ni la excepción HF-130 | Siguen valiendo para el caso sin `where` |
+
+El verificador (`--insumo` con la declaración) da hallazgo por: otra forma de `where`; una bandera que no existe en el foundation de la ingesta ni en el compartido; una bandera que no es BOOLEAN (incluida una entrada del compartido con la clave `datatype` en minúscula, que el motor lee STRING); una bandera distinta de la del insumo; un `name` de sección que no sirve de sufijo; un campo de `groupBy` fuera de `select`; un `recentBy` no numérico. `tools/verificar-claves.py` cruza la bandera con Curation (`X BANDERA`) y con el GDD de Synthesis (`fieldType` `Boolean`, HF-157).
+
 ## 4. Qué entrega la skill
+
+Nombres y forma (HF-156, convención del equipo, AJ-004): `statecalc-foundation-<fuente>.json` y `statecalc-aggregate-<fuente>.json`, con `<fuente>` en minúsculas (`modo_colombia.fuente`, o `documento.ingesta`). El foundation lleva el `domain` del foundation compartido (`modo_colombia.foundation_compartido.domain`; el merge igual toma el del primer archivo, `ContextUtils.scala:17`) y entradas `{name, description, dataType, aliases?}` en ese orden, con `dataType` siempre escrito. El aggregate lleva la raíz **solo** `calculations` (sin `domain`) y cada sección `name, description, type, select, groupBy?, where?, plugin?`, sin `enabled` ni `transient` cuando valen el defecto (`true`, `false`: `CalculationSection.java:33`, `:35`). `[PM]` el `domain` de `CalculationConfiguration` es `required` (`CalculationConfiguration.java:15`) y el merge usa el del primer archivo (`ContextUtils.scala:26`): el ambiente del equipo ya corre aggregates sin `domain`; comprobar en el fork que el aggregate compartido va primero en la lista de archivos o que el ambiente lo tolera.
 
 1. **ART-071 — entradas `fields[]` de la ingesta** para integrar en el foundation compartido de Colombia (no un archivo que lo reemplace):
    - ningún `name` (ni alias) que ya exista en el foundation compartido. Si el campo ya existe y lee la misma clave curada con el mismo `dataType`, se **reutiliza**. Si existe con otro `dataType` u otro significado, es un bloqueo N4 que se escala;
    - solo DERIVED: el `name` es la clave curada publicada por Curation (`FoundationFunctions.scala:24-35`), sin `value`; un renombre va en `aliases`. Nunca CALCULATED;
-   - el campo de orden de `recentBy`, con `dataType` `LONG` y `defaultValue`.
-2. **ART-072 — secciones `calculations[]` de la ingesta**, sin `where`, cada una con su separación por fuente (§3) y sin repetir un `name` de sección existente. Sin `where` el `name` ya no forma una función JavaScript, pero el nombre visible en el XPM sigue siendo una decisión de forma.
+   - el campo de orden de `recentBy`, con `dataType` `LONG` y `defaultValue` (sin `where`); con `where` (§3-bis), sin `defaultValue`.
+2. **ART-072 — secciones `calculations[]` de la ingesta**, sin `where` (o con el de §3-bis si el ambiente lo ejecuta), cada una con su separación por fuente (§3) y sin repetir un `name` de sección existente. Sin `where` el `name` ya no forma una función JavaScript, pero el nombre visible en el XPM sigue siendo una decisión de forma.
 3. **Lista de verificación del fork** (en la respuesta de texto; es precondición de ART-073, la prueba CA1 en el XPM compartido):
    - nombres existentes del foundation y del calculation compartidos (contra ART-071 y ART-072);
    - **modo delta**: `oxygen.stage.stateCalculation.deltaMode`, `deltaModeAccountLevel` y `doesComputeXpm` (`engines/SparkStateCalculator.scala:187-188`). En modo delta el motor lee solo el sintetizado delta (`:207-213`) y copia desde la generación de referencia el foundation y el XPM de los PIN sin cambios (`getAndSaveUnchangedV2`, `:246-271`): **un PIN sin eventos nuevos conserva su XPM anterior**;
@@ -66,12 +86,12 @@ En modo Colombia toda sección habilitada lleva un mecanismo de separación por 
 python3 tools/verificar-artefactos-etapa.py statecalc --modo colombia \
     --calculation <secciones-de-la-ingesta.json> --foundation <campos-de-la-ingesta.json> \
     --source-spec <insumos/source-spec-curation.yaml> \
-    --campos-existentes <foundation-compartido.json | nombres.txt> \
+    --foundation-compartido <foundation-compartido.json> \
     --secciones-existentes <calculation-compartido.json | nombres.txt> \
     [--insumo <insumos/yaml-skill-statecalc.yaml>]
 ```
 
-Hallazgos (salida 1): una sección con `where` o un campo CALCULATED (en todos los modos); una sección sin separación por fuente ni decisión del PO declarada; `recentBy` sin `defaultValue`, con `defaultValue` no entero, con `dataType` no numérico, sobre un campo inyectado o sobre un campo que no es DERIVED de la ingesta; campo o sección con un nombre de las listas existentes; DERIVED cuyo `name` no es clave curada publicada. Avisos: el `[P]`/`[PM]` de `recentBy`, `aliasEnabled` y, sin `--campos-existentes` o `--secciones-existentes`, el choque de nombres que queda en la lista del fork. `--campo-fuente` se acepta por compatibilidad y ya no se usa (sin `where` no hay predicado de fuente).
+Hallazgos (salida 1): una sección con `where` sin `ambiente.soporta_where` en el insumo, o con otra forma que la de §3-bis, o un campo CALCULATED (en todos los modos); una sección sin separación por fuente ni decisión del PO declarada; `recentBy` sin `defaultValue`, con `defaultValue` no entero, con `dataType` no numérico, sobre un campo inyectado o sobre un campo que no es DERIVED de la ingesta; campo o sección con un nombre de las listas existentes; DERIVED cuyo `name` no es clave curada publicada. Avisos: el `[P]`/`[PM]` de `recentBy`, `aliasEnabled` y, sin `--campos-existentes` o `--secciones-existentes`, el choque de nombres que queda en la lista del fork. `--campo-fuente` se acepta por compatibilidad y ya no se usa (sin `where` no hay predicado de fuente).
 
 ## 6. Lo que no cambia
 

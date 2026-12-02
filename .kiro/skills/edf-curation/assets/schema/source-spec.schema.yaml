@@ -125,6 +125,11 @@ properties:
       # valor es nulo: Pinning lee estas claves como atributos de identidad. Si no se declara: todo destino que
       # empieza por standardizedId. Cada entrada debe ser un campos_curados[].destino.
       omitir_si_nulas: {type: array, uniqueItems: true, items: {$ref: "#/$defs/identificador_campo"}}
+      # HF-157 (decisión humana AJ-004). Opcional. Bandera BOOLEAN de la fuente: el processor la publica con valor true
+      # en CADA evento curado (también en el registro vacío de último recurso), el fragmento del domain dictionary la
+      # incluye y State Calculation filtra por ella con `where` (HF-155) cuando el ambiente lo ejecuta. No puede ser un
+      # campos_curados[].destino ni el campo de advertencias. Ej.: isSISBEN.
+      bandera_fuente: {$ref: "#/$defs/identificador_campo"}
   campos_entrada:
     type: array
     minItems: 1
@@ -279,7 +284,8 @@ x-placeholders:
   regla_documento_defecto_scala: {origen: "derivado: reglas_documento.por_defecto"}
   reglas_documento_scala: {origen: "derivado: reglas_documento.por_tipo"}
   mapeos_scala: {origen: "derivado: campos_curados (Capa B)"}
-  claves_publicadas_scala: {origen: "derivado: campos_curados.destino + parametros.campo_advertencias"}
+  claves_publicadas_scala: {origen: "derivado: campos_curados.destino + parametros.bandera_fuente + parametros.campo_advertencias"}
+  bandera_fuente_put_scala: {origen: "derivado: parametros.bandera_fuente (vacío si no se declara, HF-157)"}
   campos_record_scala: {origen: "derivado: campos_curados (tipo Scala por tipo_salida)"}
   campos_to_map_scala: {origen: "derivado: campos_curados + parametros.omitir_si_nulas"}
   omitir_si_nulas_scala: {origen: "derivado: parametros.omitir_si_nulas (o destinos standardizedId*)"}
@@ -289,7 +295,7 @@ x-placeholders:
   campos_abiertos_comentario: {origen: "derivado: campos_abiertos"}
   supuestos_comentario: {origen: "derivado: campos_curados.estado + estados de secciones"}
   lookups_hocon_entradas: {origen: "derivado: catalogos con registrar_en_curation = true"}
-  domain_dictionary_entradas: {origen: "derivado: campos_curados + parametros.campo_advertencias"}
+  domain_dictionary_entradas: {origen: "derivado: campos_curados + parametros.bandera_fuente + parametros.campo_advertencias"}
   eventos_jsonl: {origen: "derivado: fixture.entrada (eventos TaggedValidatedEvent sintéticos)"}
   casos_spec_scala: {origen: "derivado: fixture.entrada + salida de la implementación de referencia"}
   evento_base_json_scala: {origen: "derivado: fixture.entrada (base_registro)"}

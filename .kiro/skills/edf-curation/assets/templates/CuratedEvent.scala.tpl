@@ -4,6 +4,7 @@
 // Campos con severidad de no almacenamiento (RF-CUR-10) se omiten del JSON; los nulos se
 // escriben como null (ASSUMPTION C-CUR-05), salvo las claves de identidad de
 // parametros.omitir_si_nulas (por defecto standardizedId*), que se omiten si son nulas (AUD-C4).
+// Con parametros.bandera_fuente (HF-157), la bandera de la fuente va con true en cada evento.
 package {{paquete_fuente}}
 
 import com.experian.edf.oxygen.domain.internal.CuratedEvent
@@ -20,7 +21,7 @@ final case class {{Fuente}}CuratedRecord(
   def toJavaMap: java.util.LinkedHashMap[String, Object] = {
     val m = new java.util.LinkedHashMap[String, Object]()
 {{campos_to_map_scala}}
-    m.put("{{campo_advertencias}}", java.util.Arrays.asList({{campo_advertencias}}: _*))
+{{bandera_fuente_put_scala}}    m.put("{{campo_advertencias}}", java.util.Arrays.asList({{campo_advertencias}}: _*))
     m
   }
 }

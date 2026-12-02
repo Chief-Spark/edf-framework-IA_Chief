@@ -79,7 +79,7 @@ def test_hf88_golden_con_aliases_y_ps1_declarado_pendiente():
 
 def test_hf88_evals_json_valido_con_los_casos_nuevos():
     ev = json.loads(leer(SC / "evals" / "evals.json"))
-    assert ev["version"] == "1.3.0" and "HF-88" in ev["nota"]
+    assert ev["version"] == "1.4.0" and "HF-88" in ev["nota"] and "HF-155" in ev["nota"]   # 1.4.0: EVAL-SC-15 (1.9.27)
     casos = {c["id"]: c for c in ev["casos"]}
     assert "exactamente 2 entradas DERIVED" in casos["EVAL-SC-04"]["expected_behavior"][0]
     assert "aliases" in casos["EVAL-SC-07"]["expected_behavior"][2]

@@ -143,14 +143,15 @@ def test_hf146_hf149_generadores_usan_las_plantillas_y_declaran_procedencia():
     for ruta in (SYN / "scripts/render_synthesis_colombia.py", SC / "scripts/render_statecalc_colombia.py"):
         texto = _sin_assert_comentarios(ruta)
         assert "generador_sha256" in texto and ".template" in texto
-    assert gsc.claves_de_bloque(leer(SC / "assets/foundation-fields.json.template"), '"fields": [', None)[:4] == \
-        ["name", "dataType", "defaultValue", "aliases"]
+    # HF-156 (1.9.27): forma del foundation compartido (name, description, dataType, aliases) y where (HF-155)
+    assert gsc.claves_de_bloque(leer(SC / "assets/foundation-fields.json.template"), '"fields": [', None)[:5] == \
+        ["name", "description", "dataType", "aliases", "defaultValue"]
     orden = gsc.claves_de_bloque(leer(SC / "assets/calculation-section.json.template"), "Opción A", "Opción B")
-    assert orden == ["name", "description", "type", "select", "groupBy", "plugin", "enabled", "transient"]
+    assert orden == ["name", "description", "type", "select", "groupBy", "where", "plugin", "enabled", "transient"]
     claves, entrada, version = gsyn.esqueleto_gdd(leer(SYN / "assets/domaindictionary.json.template"))
     assert claves == ["domain", "version", "fields"] and entrada == ["name", "fieldType", "handler"] and version == 1   # HF-154
     for skill, nombres in ((SYN, ("domaindictionary.json", "consistency-application-block.<ingesta>.conf")),
-                           (SC, ("statecalc-foundation-local.json", "statecalc-calculation-local.json"))):
+                           (SC, ("statecalc-foundation-<fuente>.json", "statecalc-aggregate-<fuente>.json"))):
         t = leer(skill / "SKILL.md")
         assert "**nombres fijos**" in t and all(n in t for n in nombres)
 
@@ -171,9 +172,20 @@ def test_hf146_synthesis_con_los_insumos_de_la_corrida():
 
 @corrida
 def test_hf149_statecalc_con_los_insumos_de_la_corrida():
+    """HF-156 (1.9.27): los nombres (statecalc-<foundation|aggregate>-<fuente>.json) y la forma cambian (aggregate sin
+    domain, dataType siempre escrito, enabled/transient por defecto omitidos); el contenido es el mismo que ART-071 y
+    ART-072 de la corrida SISBEN v2 (generados con 1.9.24), salvo esas normalizaciones."""
     salidas = gsc.generar(EXP / "insumos/yaml-skill-statecalc.yaml")
-    for nombre in ("statecalc-foundation-local.json", "statecalc-calculation-local.json"):
-        assert salidas[nombre] == leer(EXP / "propuestas/statecalc" / nombre), nombre     # byte a byte
+    f_nuevo = json.loads(salidas["statecalc-foundation-sisben.json"])
+    f_viejo = json.loads(leer(EXP / "propuestas/statecalc/statecalc-foundation-local.json"))
+    norm = lambda c: {**c, "dataType": c.get("dataType", "STRING")}  # noqa: E731
+    assert f_nuevo["fields"] == [norm(c) for c in f_viejo["fields"]]
+    a_nuevo = json.loads(salidas["statecalc-aggregate-sisben.json"])
+    c_viejo = json.loads(leer(EXP / "propuestas/statecalc/statecalc-calculation-local.json"))
+    assert list(a_nuevo) == ["calculations"]
+    sin_defectos = lambda s: {k: v for k, v in s.items()  # noqa: E731
+                              if not (k == "enabled" and v is True) and not (k == "transient" and v is False)}
+    assert a_nuevo["calculations"] == [sin_defectos(s) for s in c_viejo["calculations"]]
     assert json.loads(salidas["generacion.json"])["plantillas"] == ["foundation-fields.json.template",
                                                                      "calculation-section.json.template"]
 

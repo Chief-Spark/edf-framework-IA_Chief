@@ -4,6 +4,7 @@
 // Campos con severidad de no almacenamiento (RF-CUR-10) se omiten del JSON; los nulos se
 // escriben como null (ASSUMPTION C-CUR-05), salvo las claves de identidad de
 // parametros.omitir_si_nulas (por defecto standardizedId*), que se omiten si son nulas (AUD-C4).
+// Con parametros.bandera_fuente (HF-157), la bandera de la fuente va con true en cada evento.
 package com.experian.edf.oxygen.curation.source.sisben
 
 import com.experian.edf.oxygen.domain.internal.CuratedEvent

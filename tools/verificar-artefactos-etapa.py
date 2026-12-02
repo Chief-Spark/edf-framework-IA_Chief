@@ -35,6 +35,18 @@ encontró la auditoría y que el motor no reporta como error claro:
                 JavaScript (Nashorn), que no existe en JDK 17: el motor pide getEngineByName("nashorn")
                 (StateCalculator.scala:11-12) y solo lo usa si hay un `where` (CalculationStateCalculator.scala:50-52)
                 o un CALCULATED (FoundationStateCalculator.scala:30). Los renombres van con DERIVED + aliases[].
+              - HF-155 (decisión humana AJ-004): si --insumo declara `ambiente.soporta_where: true` con `evidencia`
+                (cita de la decisión), el ambiente ejecuta `where` y se admite uno solo, con la forma exacta
+                `return (field.containsKey('<bandera>') && field.<bandera>)`, donde <bandera> es BOOLEAN y existe en
+                el foundation de la ingesta o en el compartido (--foundation-compartido) e iguala
+                modo_colombia.separacion_por_fuente.bandera_fuente si el insumo la declara. Otra forma, una bandera
+                inexistente o no BOOLEAN, o un name de sección que no sirve de sufijo JavaScript, es hallazgo. Con ese
+                where, en modo Colombia no se exige recentBy + defaultValue ni la excepción HF-130; un groupBy plano
+                vale si sus campos también están en select; plugin.recentBy (opcional) ordena por un campo LONG o
+                INTEGER sin defaultValue. CALCULATED sigue siendo hallazgo también con soporta_where.
+              - HF-156: con --foundation-compartido (JSON del foundation compartido) sus nombres y alias cuentan como
+                existentes (un name o alias de la ingesta que ya está ahí es hallazgo) y como campos del registro para
+                select, groupBy y la bandera; las entradas con `datatype` en minúscula salen como aviso.
               - Con --foundation (HF-73): cada campo de select/groupBy/aggregates[].field es un campo del registro
                 Foundation: el nombre final de un campo (un `name` con punto `a.b` queda como `b`,
                 FoundationFunctions.scala:68-71) o un campo que inyecta el motor. Un `aliases[]` vale con aviso:
@@ -68,7 +80,7 @@ Uso:
     python tools/verificar-artefactos-etapa.py statecalc --modo colombia --calculation calc.json
         --foundation foundation.json [--source-spec source-spec-curation.yaml]
         [--campos-existentes foundation-colombia.json] [--secciones-existentes calculation-colombia.json]
-        [--campo-fuente isSisben ...] [--insumo yaml-skill-statecalc.yaml]
+        [--foundation-compartido foundation-compartido.json] [--insumo yaml-skill-statecalc.yaml]
     python tools/verificar-artefactos-etapa.py synthesis --hocon bloque.conf [--tipo-carga delta|completa]
         [--insumo yaml-skill-synthesis.yaml]
 Salida: 0 sin hallazgos (los avisos `!` no cambian la salida), 1 con hallazgos, 2 error de uso o archivo ilegible.
@@ -120,8 +132,81 @@ CLAVES_VERIFICAR_COLOMBIA = (
 BASE_STATECALC = {"dataSource", "subscriber", "subscriberRelation", "asOfPeriod", "pin", "parentEventIds"}
 # HF-77: el nombre de una sección con `where` y el de un CALCULATED son el sufijo de una función JavaScript.
 SUFIJO_JS = re.compile(r"^[A-Za-z0-9_$]+$")
-REF_FIELD = re.compile(r"\bfield\.([A-Za-z_$][A-Za-z0-9_$]*)|\bfield\[\s*[\"']([^\"']+)[\"']\s*\]")
+# HF-155: `field.containsKey(...)` es un método del Map, no un campo: se excluyen las llamadas.
+REF_FIELD = re.compile(r"\bfield\.([A-Za-z_$][A-Za-z0-9_$]*)(?![A-Za-z0-9_$]|\s*\()|\bfield\[\s*[\"']([^\"']+)[\"']\s*\]")
 CAMPOS_FUENTE = ("dataSource", "subscriber")   # campos base que identifican la fuente (FoundationStateCalculator.scala:47-48)
+# HF-155 (decisión humana AJ-004): si el insumo declara `ambiente.soporta_where: true` con su evidencia, el ambiente
+# ejecuta `where` (Nashorn disponible). El único `where` admitido es el filtro por la bandera BOOLEAN de la fuente que
+# emite Curation (HF-157), con esta forma exacta. El motor la envuelve en `function aggregated_where_<name>(field){...}`
+# (QueryFunctions.scala:75-82) y `field` es el registro Foundation (un java.util.Map, QueryFunctions.scala:55).
+WHERE_BANDERA = re.compile(r"return \(field\.containsKey\('([A-Za-z_$][A-Za-z0-9_$]*)'\) && field\.([A-Za-z_$][A-Za-z0-9_$]*)\)")
+TIPOS_BANDERA = {"BOOLEAN"}
+
+
+def forma_where(bandera: str) -> str:
+    """HF-155: el único `where` admitido, sobre la bandera BOOLEAN de la fuente."""
+    return f"return (field.containsKey('{bandera}') && field.{bandera})"
+
+
+def bandera_de_where(where) -> str | None:
+    """Bandera del `where` si tiene la forma exacta de HF-155; None si no."""
+    m = WHERE_BANDERA.fullmatch(str(where or ""))
+    return m.group(1) if m and m.group(1) == m.group(2) else None
+
+
+def ambiente_where(insumo: dict | None) -> str | None:
+    """HF-155: evidencia de `ambiente.soporta_where: true` en el insumo de State Calculation, o None.
+
+    Hace falta `soporta_where` literal true y `evidencia` no vacía (la cita de la decisión humana). Una evidencia que
+    empieza por un marcador que no es [C] (p. ej. [P], [PM], [A:...]) no vale."""
+    amb = (insumo or {}).get("ambiente") if isinstance(insumo, dict) else None
+    if not isinstance(amb, dict) or amb.get("soporta_where") is not True:
+        return None
+    ev = str(amb.get("evidencia") or "").strip()
+    if not ev or (ev.startswith("[") and not ev.startswith("[C]")):
+        return None
+    return ev
+
+
+def bandera_insumo(insumo: dict | None) -> str | None:
+    """HF-155/HF-157: modo_colombia.separacion_por_fuente.bandera_fuente del insumo, o None."""
+    mc = (insumo or {}).get("modo_colombia") if isinstance(insumo, dict) else None
+    sep = (mc or {}).get("separacion_por_fuente") if isinstance(mc, dict) else None
+    b = (sep or {}).get("bandera_fuente") if isinstance(sep, dict) else None
+    return b.strip() if isinstance(b, str) and b.strip() else None
+
+
+def modelo_compartido(datos) -> dict:
+    """HF-156: foundation compartido (JSON con `domain` y `fields`): nombres del registro, alias, dataType efectivo y
+    las entradas con la clave `datatype` en minúscula.
+
+    `dataType` por defecto es STRING (FoundationField.java:35). Jackson distingue mayúsculas: una entrada con `datatype`
+    queda STRING en el motor [PM: configuración del ObjectMapper de ScalaJacksonUtil, fuera del repo]."""
+    campos = [f for f in ((datos or {}).get("fields") or []) if isinstance(f, dict) and f.get("name")] \
+        if isinstance(datos, dict) else []
+    tipos: dict[str, str] = {}
+    alias: dict[str, str] = {}
+    minuscula = []
+    for f in campos:
+        final = nombre_registro(f["name"]) if es_derived(f) else f["name"]
+        tipos[final] = str(f.get("dataType") or "STRING").upper()
+        if "datatype" in f and "dataType" not in f:
+            minuscula.append(f["name"])
+        for a in f.get("aliases") or []:
+            alias[str(a)] = f["name"]
+    return {"domain": (datos or {}).get("domain") if isinstance(datos, dict) else None, "tipos": tipos,
+            "alias": alias, "nombres": set(tipos) | set(alias), "datatype_minuscula": minuscula}
+
+
+def aviso_datatype_minuscula(comp: dict) -> list[str]:
+    """HF-156: entradas del foundation compartido con `datatype` (en minúscula): el motor las lee como STRING."""
+    nombres = comp.get("datatype_minuscula") or []
+    if not nombres:
+        return []
+    muestra = ", ".join(nombres[:10]) + (f" y {len(nombres) - 10} más" if len(nombres) > 10 else "")
+    return [f"foundation compartido: {len(nombres)} entrada(s) con la clave `datatype` en minúscula ({muestra}): Jackson "
+            "distingue mayúsculas, así que el motor las lee con el dataType por defecto STRING (FoundationField.java:35) "
+            "[PM]. No es un hallazgo de la ingesta: avisar al dueño del foundation compartido (HF-156)"]
 
 
 def version() -> str:
@@ -303,9 +388,10 @@ def es_derived(campo: dict) -> bool:
 def claves_publicadas(spec: dict) -> set[str]:
     """Claves de curatedRecordJson que publica Curation: campos_curados[].destino y parametros.campo_advertencias."""
     out = {c.get("destino") for c in (spec.get("campos_curados") or []) if isinstance(c, dict) and c.get("destino")}
-    adv = (spec.get("parametros") or {}).get("campo_advertencias")
-    if isinstance(adv, str) and adv.strip():
-        out.add(adv.strip())
+    for clave in ("campo_advertencias", "bandera_fuente"):   # HF-157: la bandera de fuente también se publica
+        v = (spec.get("parametros") or {}).get(clave)
+        if isinstance(v, str) and v.strip():
+            out.add(v.strip())
     return out
 
 
@@ -524,6 +610,113 @@ def separacion_por_fuente(s: dict, foundation: dict | None, decisiones: dict[str
     return out, avisos
 
 
+def _tipo_campo(nombre: str, foundation: dict | None, comp: dict | None, *, con_alias: bool = True):
+    """(dataType efectivo, entrada de la ingesta | None, dónde) de un campo del registro: primero el foundation de la
+    ingesta (DERIVED por nombre final o alias), luego el compartido. (None, None, None) si no está."""
+    if foundation is not None:
+        for f in foundation.get("fields") or []:
+            if not isinstance(f, dict) or not f.get("name") or not es_derived(f):
+                continue
+            if nombre == nombre_registro(f["name"]) or (con_alias and nombre in (f.get("aliases") or [])):
+                return str(f.get("dataType") or "STRING").upper(), f, "foundation de la ingesta"
+    if comp is not None:
+        if nombre in comp["tipos"]:
+            return comp["tipos"][nombre], None, "foundation compartido"
+        if con_alias and nombre in comp["alias"]:
+            return comp["tipos"].get(nombre_registro(comp["alias"][nombre]), "STRING"), None, "foundation compartido"
+    return None, None, None
+
+
+def verificar_where(s: dict, foundation: dict | None, comp: dict | None, bandera_fuente: str | None,
+                    evidencia: str) -> tuple[list[str], list[str]]:
+    """HF-155: `where` en un ambiente que lo ejecuta (insumo con ambiente.soporta_where: true y evidencia).
+
+    Solo la forma `return (field.containsKey('<bandera>') && field.<bandera>)`, con <bandera> BOOLEAN declarada en el
+    foundation de la ingesta o en el compartido (--foundation-compartido), igual a la bandera_fuente del insumo si la
+    declara, y con un `name` de sección que sirva de sufijo de la función aggregated_where_<name>
+    (QueryFunctions.scala:54, :76)."""
+    out, avisos = [], []
+    sn = s.get("name") or "?"
+    where = s.get("where")
+    b = bandera_de_where(where)
+    if b is None:
+        out.append(f"sección `{sn}`: where {where!r} fuera de la forma admitida: con ambiente.soporta_where solo se "
+                   "genera el filtro por la bandera de la fuente, exactamente "
+                   f"{forma_where('<bandera>')!r} (HF-155)")
+        return out, avisos
+    if not SUFIJO_JS.match(str(sn)):
+        out.append(f"sección `{sn}`: con where, el name es el sufijo de la función JavaScript aggregated_where_<name> "
+                   "(QueryFunctions.scala:54, :76): solo letras, dígitos, _ y $ (HF-77, HF-155)")
+    if bandera_fuente and b != bandera_fuente:
+        out.append(f"sección `{sn}`: el where filtra por `{b}`, pero el insumo declara bandera_fuente `{bandera_fuente}` "
+                   "(modo_colombia.separacion_por_fuente.bandera_fuente) (HF-155)")
+    tipo, _, donde = _tipo_campo(b, foundation, comp, con_alias=False)
+    if tipo is None:
+        if foundation is None and comp is None:
+            avisos.append(f"sección `{sn}`: la bandera `{b}` del where no se comprobó (sin --foundation ni "
+                          "--foundation-compartido) (HF-155)")
+        else:
+            donde_no = "en el foundation de la ingesta" + (" ni en el compartido" if comp is not None else
+                                                           " (si está en el compartido, pásalo con --foundation-compartido)")
+            out.append(f"sección `{sn}`: el where lee la bandera `{b}`, que no existe {donde_no}: `field` es el registro "
+                       "Foundation (FoundationStateCalculator.scala:52-63) y sin el campo `containsKey` da false para "
+                       "todos los registros: la sección sale null siempre (QueryFunctions.scala:61) (HF-155)")
+    elif tipo not in TIPOS_BANDERA:
+        extra = (" (la entrada del compartido trae `datatype` en minúscula, que el motor no lee)"
+                 if comp is not None and b in comp["tipos"] and any(nombre_registro(n) == b for n in
+                                                                    comp.get("datatype_minuscula") or []) else "")
+        out.append(f"sección `{sn}`: la bandera `{b}` del where tiene dataType {tipo} en el {donde}{extra}: debe ser "
+                   "BOOLEAN; con texto, «false» también es verdadero en JavaScript (HF-155)")
+    if not out:
+        avisos.append(f"sección `{sn}`: where por la bandera `{b}` admitido por ambiente.soporta_where ({evidencia}) "
+                      "(HF-155). [PM] que Curation emita `" + b + "` = true en cada evento de la fuente (HF-157), que "
+                      "ninguna otra fuente la emita y que el GDD de Synthesis la incluya")
+    return out, avisos
+
+
+def separacion_con_where(s: dict, foundation: dict | None, comp: dict | None) -> tuple[list[str], list[str]]:
+    """HF-155: separación por fuente con el `where` de la bandera. No exige recentBy con defaultValue (HF-88) ni la
+    excepción HF-130: el where ya deja solo los registros de la fuente (QueryFunctions.scala:49-63). Un groupBy plano
+    es admitido si sus campos también están en select (decisión AJ-004); plugin.recentBy, si va, ordena por un campo
+    LONG o INTEGER de la fuente, sin defaultValue."""
+    out, avisos = [], []
+    sn = s.get("name") or "?"
+    select, group_by = list(s.get("select") or []), list(s.get("groupBy") or [])
+    fuera = [g for g in group_by if g not in select]
+    if fuera:
+        out.append(f"sección `{sn}`: groupBy {fuera} no está en select: con where los campos de agrupación del insumo "
+                   "también van en select (HF-155)")
+    if group_by:
+        avisos.append(f"sección `{sn}`: groupBy {group_by}: la sección es una LISTA con un elemento por grupo "
+                      "(CalculationStateCalculator.scala:123-143) (HF-155)")
+    if str(s.get("type") or "").upper() != "MOST_RECENT_VALUE":
+        return out, avisos
+    recent = ((s.get("plugin") or {}) if isinstance(s.get("plugin"), dict) else {}).get("recentBy")
+    if not recent:
+        avisos.append(f"sección `{sn}`: sin plugin.recentBy, MOST_RECENT_VALUE ordena por asOfPeriod "
+                      "(MostRecentValue.scala:20-24) (HF-155)")
+        return out, avisos
+    if recent in BASE_STATECALC:
+        return out, avisos
+    tipo, entrada, donde = _tipo_campo(recent, foundation, comp)
+    if tipo is None:
+        if foundation is not None or comp is not None:
+            out.append(f"sección `{sn}`: plugin.recentBy = `{recent}` no es un campo del foundation de la ingesta"
+                       + (" ni del compartido" if comp is not None else "") + " (HF-155)")
+        return out, avisos
+    if tipo not in TIPOS_ORDEN:
+        out.append(f"sección `{sn}`: plugin.recentBy = `{recent}` con dataType {tipo} en el {donde}: el motor ordena "
+                   "con toString.toLong (MostRecentValue.scala:22); declara LONG o INTEGER (HF-155)")
+    if entrada is not None and entrada.get("defaultValue") not in (None, ""):
+        avisos.append(f"sección `{sn}`: plugin.recentBy = `{recent}` con defaultValue: con where no hace falta (el where "
+                      "ya deja solo los registros de la fuente) y en el foundation compartido el defecto se escribe en "
+                      "los registros de todas las fuentes (FoundationStateCalculator.scala:54) (HF-155)")
+    avisos.append(f"sección `{sn}`: orden por plugin.recentBy = `{recent}` [P] (MostRecentValue.scala:17-24, :29). [PM] "
+                  "que todo evento de la fuente trae el campo: sin defaultValue, un evento sin él lanza "
+                  "NullPointerException (MostRecentValue.scala:22)")
+    return out, avisos
+
+
 def decisiones_separacion(insumo: dict) -> dict[str, str]:
     """HF-88: secciones cuya separación por fuente el insumo declara como decisión del PO ([C] y cita)."""
     mc = (insumo or {}).get("modo_colombia") or {}
@@ -542,14 +735,27 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
                         modo: str = "propio", campos_existentes: set[str] | None = None,
                         secciones_existentes: set[str] | None = None,
                         campos_fuente: tuple[str, ...] = (),
-                        decisiones: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
+                        decisiones: dict[str, str] | None = None,
+                        soporta_where: str | None = None,
+                        compartido: dict | None = None,
+                        bandera_fuente: str | None = None) -> tuple[list[str], list[str]]:
+    """Hallazgos y avisos de State Calculation. HF-155: `soporta_where` es la evidencia de ambiente.soporta_where del
+    insumo (ambiente_where); sin ella todo `where` es hallazgo (HF-88). HF-156: `compartido` es el foundation compartido
+    (JSON): sus nombres y alias cuentan como existentes y como campos del registro."""
     out, avisos = [], []
     secciones = calc.get("calculations") if isinstance(calc, dict) else None
     if not isinstance(secciones, list):
         return ["Calculation sin lista `calculations`"], []
+    comp = modelo_compartido(compartido) if compartido is not None else None
+    if comp is not None:
+        campos_existentes = set(campos_existentes or set()) | comp["nombres"]
+        avisos += aviso_datatype_minuscula(comp)
     registro = alias = None
     if foundation is not None:
         _, registro, alias = modelo_foundation(foundation)
+        if comp is not None:
+            registro = registro | set(comp["tipos"])
+            alias = {**comp["alias"], **alias}
         selects = {x for s in secciones if isinstance(s, dict) for x in (s.get("select") or [])}
         h, a = verificar_foundation(foundation, publicadas, selects=selects, campos_existentes=campos_existentes,
                                     modo=modo)
@@ -581,10 +787,17 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
                 if fn not in FUNCIONES:
                     out.append(f"sección `{sn}`: function {fn!r}; debe ser una de {sorted(FUNCIONES)} en MAYÚSCULAS")
         where = s.get("where")
-        if where is not None:
+        where_ok = False
+        if where is not None and not soporta_where:
             out.append(f"sección `{sn}`: trae `where`, que es JavaScript (Nashorn): no existe en JDK 17 y la etapa no "
                        "puede compilarlo (QueryFunctions.scala:49-82; CalculationStateCalculator.scala:30, :50-52). "
-                       "Nunca se genera un `where` (HF-88)")
+                       "Nunca se genera un `where` (HF-88) salvo que el insumo declare ambiente.soporta_where: true con "
+                       "su evidencia (--insumo; HF-155)")
+        elif where is not None:
+            h, a = verificar_where(s, foundation, comp, bandera_fuente, soporta_where)
+            out += h
+            avisos += a
+            where_ok = not h
         if registro is not None:
             refs = select + group_by + [a.get("field") for a in aggs if a.get("field")]
             for r in refs:
@@ -594,13 +807,21 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
                     avisos.append(f"sección `{sn}`: `{r}` es alias de `{alias[r]}`: solo existe en el registro con "
                                   "aliasEnabled = true en el conf (FoundationStateCalculator.scala:103-105) [PM]")
                 else:
-                    out.append(f"sección `{sn}`: `{r}` no existe en fields[] de Foundation")
+                    out.append(f"sección `{sn}`: `{r}` no existe en fields[] de Foundation"
+                               + (" ni en el foundation compartido" if comp is not None else
+                                  " (si es un campo del foundation compartido, pásalo con --foundation-compartido, "
+                                  "HF-156)" if modo == "colombia" else ""))
             for x in refs_field(where):
                 if x not in registro and x not in alias:
                     avisos.append(f"sección `{sn}`: el where lee field.{x}, que no está en Foundation: solo vale si lo "
                                   "agrega el enricher del fork (FoundationStateCalculator.scala:75)")
         if modo == "colombia" and s.get("enabled", True) is not False:
-            h, a = separacion_por_fuente(s, foundation, decisiones or {})
+            if where_ok:
+                h, a = separacion_con_where(s, foundation, comp)            # HF-155
+            elif where is not None and soporta_where:
+                h, a = [], []                                               # el where mal formado ya es hallazgo
+            else:
+                h, a = separacion_por_fuente(s, foundation, decisiones or {})
             out += h
             avisos += a
             if secciones_existentes is not None and sn in secciones_existentes:
@@ -663,7 +884,11 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--campo-fuente", action="append", default=[],
                     help="obsoleto desde 1.9.16 (HF-88: sin where no hay predicado de fuente); se acepta y no se usa")
     sc.add_argument("--insumo", type=Path,
-                    help="modo colombia: yaml-skill-statecalc.yaml (modo_colombia.separacion_por_fuente.decisiones_po)")
+                    help="yaml-skill-statecalc.yaml: modo_colombia.separacion_por_fuente.decisiones_po y bandera_fuente; "
+                         "ambiente.soporta_where + evidencia (HF-155: solo entonces se admite el where de la bandera)")
+    sc.add_argument("--foundation-compartido", type=Path,
+                    help="HF-156: foundation compartido (JSON con domain y fields[]): sus nombres y alias cuentan como "
+                         "existentes (no se re-declaran) y como campos del registro; avisa `datatype` en minúscula")
     args = ap.parse_args(argv)
     hallazgos: list[str] = []
     avisos: list[str] = []
@@ -694,10 +919,14 @@ def main(argv: list[str] | None = None) -> int:
                 publicadas = claves_publicadas(leer_yaml(args.source_spec))
             existentes = nombres_de(args.campos_existentes, "fields") if args.campos_existentes else None
             secc = nombres_de(args.secciones_existentes, "calculations") if args.secciones_existentes else None
+            insumo = leer_yaml(args.insumo) if args.insumo else None
+            compartido = leer_json(args.foundation_compartido) if args.foundation_compartido else None
             h, a = verificar_statecalc(leer_json(args.calculation), foundation, publicadas=publicadas, modo=args.modo,
                                        campos_existentes=existentes, secciones_existentes=secc,
                                        campos_fuente=tuple(args.campo_fuente),
-                                       decisiones=decisiones_separacion(leer_yaml(args.insumo)) if args.insumo else None)
+                                       decisiones=decisiones_separacion(insumo) if insumo is not None else None,
+                                       soporta_where=ambiente_where(insumo), compartido=compartido,
+                                       bandera_fuente=bandera_insumo(insumo))
             hallazgos += h
             avisos += a
     except ErrorArchivo as e:

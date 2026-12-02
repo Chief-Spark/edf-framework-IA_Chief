@@ -95,7 +95,8 @@ Archivo `colombia-domain-dictionary-inner.json`; lo consume Synthesis. El skill 
 versión 2, `DomainDictionaryV2`. `dataType` y `handler` los fija Synthesis; `dataType` queda por
 verificar en el fork (enum fuera del repo). Desde 1.9.26 (HF-154) el GDD de Synthesis va con versión 1 y
 entradas `{name, fieldType, handler}`; `{name, description}` también es válido en la versión 1. Se fusionan solo las entradas de `fields[]`. Entradas
-aditivas; nunca eliminar ni renombrar.
+aditivas; nunca eliminar ni renombrar. Con `parametros.bandera_fuente` (HF-157) el fragmento incluye también la
+bandera de la fuente (antes del campo de advertencias).
 
 ## Constructor y contexto
 

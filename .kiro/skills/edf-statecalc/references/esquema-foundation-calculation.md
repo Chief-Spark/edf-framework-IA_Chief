@@ -47,10 +47,10 @@ Cada elemento de `calculations[]` (DTO `CalculationSection`):
 | `type` | string | sí | — | `AGGREGATES` \| `MOST_RECENT_VALUE` \| `MOST_FREQUENT_VALUE` \| `DISTINCT` \| `ALL` \| `CUSTOM_ON_SECTION` \| pluggable. Se resuelve case-insensitive contra un mapa de `CalculationType` registrados; si no existe, `UnsupportedOperationException` listando los tipos soportados |
 | `select` | lista de strings | no | — | campos a proyectar en el resultado |
 | `groupBy` | lista de strings | no | — | **el único campo real del DTO Java** — ver regla dura de §2.1 |
-| `where` | string (script JS) | no | — | predicado booleano Nashorn de filtro, ver §3. **No se genera (HF-88, JDK 17)** |
+| `where` | string (script JS) | no | — | predicado booleano Nashorn de filtro, ver §3. **No se genera (HF-88, JDK 17)**, salvo con `ambiente.soporta_where: true` y evidencia en el insumo (HF-155): solo `return (field.containsKey('<bandera>') && field.<bandera>)` (`references/modo-colombia.md` §3-bis) |
 | `contains` | lista de `{name, section}` | no | — | anida otra sección ya calculada; la sección referenciada debe declararse **antes** en el array `calculations[]` (procesamiento secuencial, el cache de secciones previas es lo único disponible) |
-| `transient` (clave JSON) | boolean | no | `false` | si `true`, se calcula y queda disponible para `contains`, pero no aparece en la salida final |
-| `enabled` | boolean | no | `true` | si `false`, la sección se omite por completo |
+| `transient` (clave JSON) | boolean | no | `false` (`CalculationSection.java:33`) | si `true`, se calcula y queda disponible para `contains`, pero no aparece en la salida final. El generador de modo Colombia no lo escribe si vale `false` (HF-156) |
+| `enabled` | boolean | no | `true` (`CalculationSection.java:35`) | si `false`, la sección se omite por completo. El generador de modo Colombia no lo escribe si vale `true` (HF-156) |
 | `numberOfPeriods` | integer | no | — | limita cuántos periodos recientes se consideran antes de agregar |
 | `return` (clave JSON) | enum | no | `KEY_VALUE` | `KEY_VALUE` \| `VALUE` |
 | `aggregates` | lista de `{function, field, name}` | solo si `type=AGGREGATES` | — | `name` es opcional, si es `null` el resultado usa `field` como nombre de salida |
@@ -87,7 +87,7 @@ Ejemplo real verificado que usa la forma correcta (plana):
 }
 ```
 
-### 2.2 Convención de nombre de función Nashorn para `where` (referencia del motor; no se genera, HF-88)
+### 2.2 Convención de nombre de función Nashorn para `where` (referencia del motor; no se genera, HF-88, salvo HF-155)
 
 Sin `where` entran a la sección todos los registros del PIN; en modo Colombia eso exige una separación por fuente sin JavaScript (`references/modo-colombia.md` §2-§3).
 

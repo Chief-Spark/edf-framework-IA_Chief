@@ -18,7 +18,12 @@
 // MODO COLOMBIA (HF-77, references/modo-colombia.md): estos fields[] se integran
 // en el foundation compartido de Colombia. NINGÚN "name" ni alias repite uno
 // existente: un nombre duplicado se procesa dos veces y el último gana para todas
-// las fuentes (ContextUtils.scala:15-19). El "domain" de este archivo se ignora.
+// las fuentes (ContextUtils.scala:15-19). El "domain" de este archivo se ignora
+// en el merge (:17), pero la convención del equipo (HF-156, AJ-004) es escribir el
+// "domain" del foundation compartido (modo_colombia.foundation_compartido.domain
+// del insumo) y llamar al archivo statecalc-foundation-<fuente>.json. Forma de cada
+// entrada (la del foundation compartido): name, description, dataType (siempre
+// escrito, también STRING) y aliases si los hay; defaultValue solo sin where.
 //
 // REGLA DE TIPO (HF-88, JDK 17): este skill solo genera type=DERIVED (omitir la
 // clave "type" por completo, es el default). NUNCA genera CALCULATED: su "value"
@@ -38,9 +43,11 @@
     // lleva "value" (no se usa). Usar cuando el campo debe tomar el valor tal cual.
     {
       "name": "{{NOMBRE_CAMPO_FOUNDATION_1}}"
-      // "dataType": "STRING",      // omitir si STRING (default); usar INTEGER/LONG/DOUBLE/BOOLEAN si corresponde
-      // "defaultValue": "...",     // solo si el usuario confirma un valor por defecto para cuando falte en el evento
+      // "description": "...",      // HF-156: forma del foundation compartido; obligatoria con modo_colombia.foundation_compartido
+      // "dataType": "STRING",      // fuera del modo Colombia, omitir si STRING (default); en modo Colombia (HF-156) siempre
+      //                            // escrito. INTEGER/LONG/DOUBLE/BOOLEAN si corresponde (la bandera de fuente: BOOLEAN)
       // "aliases": ["..."],        // solo si el usuario confirma nombres alternativos
+      // "defaultValue": "...",     // solo si el usuario confirma un valor por defecto; nunca con where (HF-155)
       // "nullable": false          // omitir si true (default)
     }
 
@@ -52,7 +59,10 @@
     // { "name": "standardizedIdType", "dataType": "INTEGER", "aliases": ["personIdType"] }
     // MODO COLOMBIA, separación por fuente con plugin.recentBy (references/modo-colombia.md):
     // el campo de orden lleva "dataType": "LONG" y "defaultValue": "0" (sin él, NPE,
-    // MostRecentValue.scala:22).
+    // MostRecentValue.scala:22). Con where (HF-155: ambiente.soporta_where del insumo) la
+    // separación la hace el where por la bandera de fuente y el campo de orden va SIN
+    // defaultValue. La bandera (BOOLEAN) no se re-declara si ya existe en el foundation
+    // compartido (HF-156).
 
     // -- un objeto más por cada campo con cadena de mapeo confirmada --
     // -- NO agregues campos de nivel B (solo nombre XPM, sin origen confirmado) "por completitud" --

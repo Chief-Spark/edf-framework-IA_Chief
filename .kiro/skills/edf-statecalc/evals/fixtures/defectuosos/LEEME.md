@@ -11,7 +11,7 @@ del arnés PowerShell (pendiente de actualizar a HF-88: varios traen CALCULATED,
 | Carpeta | Defecto | Motivo esperado |
 |---|---|---|
 | `16-calculated-nashorn` | Un renombre hecho con CALCULATED (`return field.fechaDigitacion`) | `es CALCULATED` (Nashorn no existe en JDK 17) |
-| `17-where-cualquiera` | Un `where` que filtra por fuente (`field.dataSource`); generaliza el 21 de la rama paralela: cualquier `where` es hallazgo | `trae` + `where` |
+| `17-where-cualquiera` | Un `where` que filtra por fuente (`field.dataSource`); generaliza el 21 de la rama paralela: cualquier `where` es hallazgo sin `ambiente.soporta_where` en el insumo (HF-155); con él, este `where` tampoco tiene la forma admitida | `trae` + `where` |
 | `18-calculated-lee-campo-sin-origen` | CALCULATED que lee una clave curada sin DERIVED de origen | `es CALCULATED` y `no es un campo del registro Foundation` |
 | `19-select-alias-no-declarado` | La sección cita un nombre de salida que no es campo ni alias | `no existe en fields[] de Foundation` |
 

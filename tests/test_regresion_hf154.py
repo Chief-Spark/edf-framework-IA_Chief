@@ -8,6 +8,7 @@ corrida no está en el repositorio."""
 import copy
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -84,7 +85,8 @@ def test_vocabulario_igual_al_del_motor():
             assert f'Type = "{t}"' in texto, t
         for h in HANDLERS:
             assert f'FieldHandler = "{h}"' in texto, h
-    assert vc.FIELD_TYPE_POR_TIPO_SALIDA == {"texto": "String", "entero": "Int", "largo": "Long"}
+    # HF-157 (1.9.27): booleano -> Boolean, para la bandera de fuente
+    assert vc.FIELD_TYPE_POR_TIPO_SALIDA == {"texto": "String", "entero": "Int", "largo": "Long", "booleano": "Boolean"}
 
 
 def test_plantilla_del_gdd_tiene_la_forma_nueva():
@@ -260,10 +262,12 @@ def test_corrida_insumo_y_gdd():
 @corrida
 def test_corrida_art062_solo_cambia_la_cabecera():
     nuevo = gsyn.generar(EXP / "insumos/yaml-skill-synthesis.yaml")["consistency-application-block.sisben.conf"]
-    assert nuevo == leer(EXP / "propuestas/synthesis/consistency-application-block.sisben.conf")
+    # 1.9.27: la cabecera lleva la versión del framework que generó; la corrida se generó con una versión anterior.
+    sin_version = lambda t: re.sub(r"EDF \d+\.\d+\.\d+", "EDF <version>", t)  # noqa: E731
+    assert sin_version(nuevo) == sin_version(leer(EXP / "propuestas/synthesis/consistency-application-block.sisben.conf"))
     assert all(not l.strip() or l.startswith("#") for l in nuevo.splitlines())
     proc = json.loads(leer(EXP / "propuestas/synthesis/generacion.json"))
-    assert proc["framework"] == leer(RAIZ / "VERSION").strip()
+    assert re.fullmatch(r"\d+\.\d+\.\d+", proc["framework"]) and tuple(map(int, proc["framework"].split("."))) <= tuple(map(int, leer(RAIZ / "VERSION").strip().split(".")))
 
 
 def test_controles_negativos_no_dependen_del_fixture():

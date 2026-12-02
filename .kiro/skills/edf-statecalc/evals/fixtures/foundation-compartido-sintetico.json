@@ -1,0 +1,10 @@
+{
+  "domain": "dominiosintetico",
+  "fields": [
+    {"name": "personIdType", "description": "Tipo de documento (sintético)", "dataType": "INTEGER"},
+    {"name": "personIdNumber", "description": "Número de documento (sintético)", "dataType": "STRING"},
+    {"name": "isFUENTEX", "description": "Bandera de la fuente sintética FUENTEX", "dataType": "BOOLEAN"},
+    {"name": "isFUENTEY", "description": "Bandera de la fuente sintética FUENTEY", "datatype": "BOOLEAN"},
+    {"name": "puntajeFuentey", "description": "Puntaje sintético de FUENTEY", "dataType": "DOUBLE", "aliases": ["puntajeY"]}
+  ]
+}

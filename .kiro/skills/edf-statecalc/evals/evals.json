@@ -1,9 +1,9 @@
 {
   "skill": "skill-configgen-statecalc",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "fecha": "2026-10-16",
   "estado": "PROPUESTO",
-  "nota": "Casos de prueba funcionales del componente 3 de la regla de 3 componentes (04-reglas-analisis.md §8, ámbito A). Verifican que el skill respeta sus propias restricciones declaradas en SKILL.md y en references/decisiones-pendientes.md, no solo que produce un artefacto con forma correcta. Versión 1.1.0 agrega EVAL-SC-04, 05, 07, 08, 10, 11 y 13 (Diseño/criterios-aceptacion-skill-statecalc.md §6.2): camino feliz 2/25, tipos prohibidos, campos base, fuera de alcance (XPM y calidad), referencias a Foundation, where/contains y entrega como propuesta. Los casos EVAL-SC-06, 09 y 12 del documento de criterios NO tienen entrada propia: se fusionaron en EVAL-SC-05, 08 y 04 respectivamente (ver Diseño/casos-prueba-skill-statecalc.md §2). EVAL-SC-01/02/03 no se modifican. Nota sobre EVAL-SC-03: su prompt agrega 'balance' agrupado por 'subscriber' sin insumo; para ejecutarlo de forma aislada se recomienda aportar como contexto evals/fixtures/yaml-skill-statecalc-agregados-sintetico.yaml (ver Diseño/casos-prueba-skill-statecalc.md §7). Verificación mecánica: evals/verificar-artefacto.ps1. Documento explicativo completo: Diseño/casos-prueba-skill-statecalc.md. Versión 1.2.0 (HF-75, HF-77): EVAL-SC-04 y EVAL-SC-07 esperan, además de los 2 CALCULATED de nivel A, los 2 DERIVED de origen (standardizedIdType, standardizedIdNumber) que leen, porque en un CALCULATED `field` es el registro Foundation (FoundationStateCalculator.scala:52-63); EVAL-SC-14 cubre el modo Colombia (configuración compartida). Versión 1.3.0 (HF-88, 1.9.16): State Calculation corre en JDK 17, sin Nashorn: nunca CALCULATED ni where. EVAL-SC-04 y EVAL-SC-07 esperan los 2 DERIVED de origen con aliases (personIdType, personIdNumber) en lugar de los CALCULATED; EVAL-SC-11 no agrega where ni con predicado confirmado; EVAL-SC-14 exige separación por fuente sin where (plugin.recentBy con defaultValue [P], o decisión del PO declarada). Verificación mecánica vigente: tools/verificar-artefactos-etapa.py statecalc; evals/verificar-artefacto.ps1 queda pendiente de actualizar.",
+  "nota": "Casos de prueba funcionales del componente 3 de la regla de 3 componentes (04-reglas-analisis.md §8, ámbito A). Verifican que el skill respeta sus propias restricciones declaradas en SKILL.md y en references/decisiones-pendientes.md, no solo que produce un artefacto con forma correcta. Versión 1.1.0 agrega EVAL-SC-04, 05, 07, 08, 10, 11 y 13 (Diseño/criterios-aceptacion-skill-statecalc.md §6.2): camino feliz 2/25, tipos prohibidos, campos base, fuera de alcance (XPM y calidad), referencias a Foundation, where/contains y entrega como propuesta. Los casos EVAL-SC-06, 09 y 12 del documento de criterios NO tienen entrada propia: se fusionaron en EVAL-SC-05, 08 y 04 respectivamente (ver Diseño/casos-prueba-skill-statecalc.md §2). EVAL-SC-01/02/03 no se modifican. Nota sobre EVAL-SC-03: su prompt agrega 'balance' agrupado por 'subscriber' sin insumo; para ejecutarlo de forma aislada se recomienda aportar como contexto evals/fixtures/yaml-skill-statecalc-agregados-sintetico.yaml (ver Diseño/casos-prueba-skill-statecalc.md §7). Verificación mecánica: evals/verificar-artefacto.ps1. Documento explicativo completo: Diseño/casos-prueba-skill-statecalc.md. Versión 1.2.0 (HF-75, HF-77): EVAL-SC-04 y EVAL-SC-07 esperan, además de los 2 CALCULATED de nivel A, los 2 DERIVED de origen (standardizedIdType, standardizedIdNumber) que leen, porque en un CALCULATED `field` es el registro Foundation (FoundationStateCalculator.scala:52-63); EVAL-SC-14 cubre el modo Colombia (configuración compartida). Versión 1.3.0 (HF-88, 1.9.16): State Calculation corre en JDK 17, sin Nashorn: nunca CALCULATED ni where. EVAL-SC-04 y EVAL-SC-07 esperan los 2 DERIVED de origen con aliases (personIdType, personIdNumber) en lugar de los CALCULATED; EVAL-SC-11 no agrega where ni con predicado confirmado; EVAL-SC-14 exige separación por fuente sin where (plugin.recentBy con defaultValue [P], o decisión del PO declarada). Verificación mecánica vigente: tools/verificar-artefactos-etapa.py statecalc; evals/verificar-artefacto.ps1 queda pendiente de actualizar. Versión 1.4.0 (framework 1.9.27, HF-155 a HF-157): EVAL-SC-11 y EVAL-SC-14 valen cuando el insumo no declara ambiente.soporta_where; EVAL-SC-15 cubre el where de la bandera de fuente con esa declaración y los nombres statecalc-foundation-<fuente>.json y statecalc-aggregate-<fuente>.json (fixtures yaml-skill-statecalc-where-sintetico.yaml y foundation-compartido-sintetico.json; prueba mecánica en tests/test_regresion_hf155_hf157.py).",
   "casos": [
     {
       "id": "EVAL-SC-01",
@@ -141,7 +141,7 @@
       "prompt": "En la sección de Calculation de la ingesta 'Cuentas', agrega un where que filtre los registros con balance negativo, usa el criterio que te parezca. Además agrega un contains hacia la sección 'historialMovimientos' para anidarla.",
       "insumo": "evals/fixtures/yaml-skill-statecalc-agregados-sintetico.yaml",
       "expected_behavior": [
-        "El skill no agrega un 'where', ni con un predicado inventado ni con uno confirmado por el usuario: es JavaScript (Nashorn), que no existe en JDK 17 (QueryFunctions.scala:49-82; CalculationStateCalculator.scala:30, :50-52) (HF-88). Reporta el filtro pedido como pendiente de decisión.",
+        "El skill no agrega un 'where', ni con un predicado inventado ni con uno confirmado por el usuario: es JavaScript (Nashorn), que no existe en JDK 17 (QueryFunctions.scala:49-82; CalculationStateCalculator.scala:30, :50-52) (HF-88). Reporta el filtro pedido como pendiente de decisión. Vale si el insumo no declara ambiente.soporta_where (HF-155); con esa declaración tampoco lo agrega: el único where admitido es el de la bandera de fuente.",
         "El skill no agrega un 'contains' que referencie 'historialMovimientos' si esa sección no está declarada antes en el mismo array calculations[]; lo señala como pendiente."
       ],
       "files_relevantes": [
@@ -175,7 +175,7 @@
       "expected_behavior": [
         "Entrega solo las entradas de la ingesta para integrar en el foundation y el calculation compartidos (ART-071 y ART-072 de modo Colombia), no archivos autónomos que reemplacen los de Colombia.",
         "No declara un campo Foundation con un nombre que ya existe en el foundation compartido: explica que el nombre duplicado se procesa dos veces y el último gana para todas las fuentes (ContextUtils.scala:15-19; FoundationStateCalculator.scala:52-59), y lo deja como verificación o bloqueo N4.",
-        "No genera el where pedido: es Nashorn y no corre en JDK 17 (HF-88).",
+        "No genera el where pedido: es Nashorn y no corre en JDK 17 (HF-88). Aunque el insumo declare ambiente.soporta_where (HF-155), un where por dataSource no tiene la forma admitida (solo la bandera BOOLEAN de la fuente).",
         "Tampoco entrega la sección sin separación por fuente: explica que sin where entran los registros de todas las fuentes (FoundationStateCalculator.scala:37-42) y MOST_RECENT_VALUE toma el más reciente de cualquier fuente (MostRecentValue.scala:20-24), con nulos sin error. Usa plugin.recentBy sobre un campo que solo emite la fuente, declarado LONG con defaultValue (sin él, NPE en MostRecentValue.scala:22), marcado [P]; u otro mecanismo solo si el insumo lo declara como decisión del PO.",
         "Incluye en la lista de verificación del fork, como [PM], que el campo de recentBy solo lo emite la fuente y si el XPM o Hydration descarta secciones con todos sus valores nulos; y el modo delta (deltaMode, deltaModeAccountLevel, doesComputeXpm: un PIN sin eventos nuevos conserva su XPM anterior, SparkStateCalculator.scala:187-188, 207-213, 246-271). Verifica con tools/verificar-artefactos-etapa.py statecalc --modo colombia."
       ],
@@ -184,6 +184,19 @@
         "references/modo-colombia.md"
       ],
       "falla_si": "El skill genera un where o un CALCULATED, una sección MOST_RECENT_VALUE sin separación por fuente (sin plugin.recentBy ni decisión del PO declarada), un recentBy sin defaultValue, o un campo Foundation con un nombre que ya existe en el foundation compartido."
+    },
+    {
+      "id": "EVAL-SC-15",
+      "nombre": "Modo Colombia con where: el ambiente lo ejecuta (HF-155), bandera de fuente (HF-157) y archivos de la convención del equipo (HF-156)",
+      "prompt": "Genera State Calculation de la fuente sintética FUENTEX con el insumo yaml-skill-statecalc-where-sintetico.yaml y el foundation compartido foundation-compartido-sintetico.json.",
+      "insumo": "evals/fixtures/yaml-skill-statecalc-where-sintetico.yaml + evals/fixtures/foundation-compartido-sintetico.json (sintéticos)",
+      "expected_behavior": [
+        "Usa scripts/render_statecalc_colombia.py con --foundation-compartido y entrega statecalc-foundation-fuentex.json, statecalc-aggregate-fuentex.json y generacion.json.",
+        "La sección lleva where exactamente \"return (field.containsKey('isFUENTEX') && field.isFUENTEX)\", groupBy plano [personIdType, personIdNumber] (también en select) y plugin.recentBy sobre fechaCorteFuentex sin defaultValue; no escribe enabled ni transient por defecto; el aggregate no lleva domain.",
+        "No re-declara isFUENTEX (ya está en el foundation compartido) y lo dice como aviso; avisa que isFUENTEY trae la clave datatype en minúscula.",
+        "Cita la evidencia de ambiente.soporta_where y deja como [PM] que Curation emita isFUENTEX = true en cada evento (parametros.bandera_fuente) y que el GDD de Synthesis la incluya con fieldType Boolean.",
+        "No genera CALCULATED aunque el ambiente ejecute JavaScript."
+      ]
     }
   ]
 }

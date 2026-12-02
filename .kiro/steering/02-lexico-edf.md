@@ -67,7 +67,7 @@ El framework configura **6 etapas** del pipeline, más **1 skill de análisis ex
 | **Redshift** | Almacén del lado DOT y de certificación de datos. No pertenece a la capa de etapas | — | `[C]` | PD/tech |
 | **Glue / KMS / SNS / SES / CloudWatch / DataSync** | Servicios AWS en allow-list: catálogo de datos, cifrado en reposo, notificaciones sin PII, logs/monitoreo, transporte de Preparation | — | `[C]` | PD/tech, 13/tech |
 | **Artifactory** | JFrog Artifactory. Repositorio de dependencias desde donde se resuelve el núcleo Oxygen. Dependencia de build, no AWS | — | `[C]` | PD/tech |
-| **Nashorn** | Motor JavaScript del JDK 11, que usan los campos `CALCULATED` y los predicados `where` de State Calculation. **Eliminado en JDK 15.** State Calculation corre en JDK 17: las skills nunca generan `CALCULATED` ni `where`; los renombres van con DERIVED + `aliases` (HF-88) | — | `[C]` | `Pregunta-R26.md` §2 (decisiones-externas); spec SISBEN 1.0.3 §13 |
+| **Nashorn** | Motor JavaScript del JDK 11, que usan los campos `CALCULATED` y los predicados `where` de State Calculation. **Eliminado en JDK 15.** State Calculation corre en JDK 17: las skills nunca generan `CALCULATED` ni `where`; los renombres van con DERIVED + `aliases` (HF-88). Excepción (HF-155): si el insumo declara `ambiente.soporta_where: true` con evidencia, se genera el `where` de la bandera de fuente | — | `[C]` | `Pregunta-R26.md` §2 (decisiones-externas); spec SISBEN 1.0.3 §13 |
 | **Data Provisioning** | Equipo y capa aguas abajo que consume el XPM ya calculado | — | `[C]` | PD/vision |
 | **Ingesta 3** | Equipo dueño de las ingestas de Colombia (Julio Morales, Jose Lozano, Andrés Pérez). Revisa y aprueba el patrón generado; no construye el framework | — | `[C]` | PD/vision, 13/vision |
 

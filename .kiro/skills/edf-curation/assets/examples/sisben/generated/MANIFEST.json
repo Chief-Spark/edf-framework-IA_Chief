@@ -32,7 +32,7 @@
       "plantilla": "CUR-TPL-04",
       "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/SISBENCuratedEvent.scala",
       "fusionar": false,
-      "sha256": "52dc1eb9a9ad6aa94cf33182c58da33c6a3d31e6fc01d8c010a0271fd8c97715"
+      "sha256": "e80f460f84db9467a5a64d022a5fcc7dc6171ab26f1adc87d7a61929f7556374"
     },
     {
       "plantilla": "CUR-TPL-05",

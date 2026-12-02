@@ -501,7 +501,7 @@
         {
           "id": "ART-071",
           "tipo": "configuracion",
-          "nombre": "entradas fields[] de la ingesta en modo Colombia: campos Foundation para integrar en el statecalc-foundation compartido de Colombia, sin repetir un name ni alias existente (un nombre duplicado gana para todas las fuentes), solo DERIVED con name = clave curada publicada y aliases para los renombres, nunca CALCULATED (JDK 17) (HF-77, HF-88, HF-93)",
+          "nombre": "entradas fields[] de la ingesta en modo Colombia: campos Foundation para integrar en el statecalc-foundation compartido de Colombia, sin repetir un name ni alias existente (un nombre duplicado gana para todas las fuentes), solo DERIVED con name = clave curada publicada y aliases para los renombres, nunca CALCULATED (JDK 17); archivo statecalc-foundation-<fuente>.json con el domain del foundation compartido y entradas name, description, dataType, aliases (HF-77, HF-88, HF-93, HF-156)",
           "ruta": "propuestas/statecalc/",
           "obligatorio": true,
           "estado_artefacto": "ausente"
@@ -509,7 +509,7 @@
         {
           "id": "ART-072",
           "tipo": "configuracion",
-          "nombre": "secciones de la ingesta en modo Colombia: CalculationSection para integrar en el statecalc-calculation compartido de Colombia, sin where ni CALCULATED (JDK 17), cada una con separacion por fuente sin where (plugin.recentBy con defaultValue [P], u otro mecanismo declarado como decision del PO) y sin repetir una seccion existente; groupBy plano (HF-77, HF-88)",
+          "nombre": "secciones de la ingesta en modo Colombia: CalculationSection para integrar en el statecalc-calculation compartido de Colombia, sin where ni CALCULATED (JDK 17), cada una con separacion por fuente sin where (plugin.recentBy con defaultValue [P], u otro mecanismo declarado como decision del PO) y sin repetir una seccion existente; groupBy plano; excepcion HF-155: con ambiente.soporta_where y evidencia en el insumo, where solo por la bandera BOOLEAN de la fuente (HF-157); archivo statecalc-aggregate-<fuente>.json sin domain (HF-77, HF-88, HF-155, HF-156)",
           "ruta": "propuestas/statecalc/",
           "obligatorio": true,
           "estado_artefacto": "ausente",
