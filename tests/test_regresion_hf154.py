@@ -241,16 +241,19 @@ def test_plantilla_del_insumo_pide_fieldtype_y_handler_explicito():
     assert "null = LFP" not in tpl and "fuente_fieldType" in tpl
 
 
-# ── Corrida SISBEN v2 (ART-060 v1.3.0, ART-061, ART-062) ──
+# ── Corrida SISBEN v2 (ART-060 v1.4.0, ART-061, ART-062) ──
 
 @corrida
 def test_corrida_insumo_y_gdd():
+    """ART-060 v1.4.0 (AJ-003 y AJ-004): 35 entradas, la bandera isSISBEN como Boolean LFP (HF-157)."""
     insumo = yaml.safe_load(leer(EXP / "insumos/yaml-skill-synthesis.yaml"))
-    assert insumo["documento"]["version"] == "1.3.0"
+    assert insumo["documento"]["version"] == "1.4.0"
     spec = yaml.safe_load(leer(EXP / "insumos/source-spec-curation.yaml"))
     tipos = {c["destino"]: c["tipo_salida"] for c in spec["campos_curados"]}
     campos = insumo["instruccion_generacion_gdd"]["contenido_a_escribir"]["campos_a_generar"]
-    assert len(campos) == 34 and all(c["handler"] == "LFP" for c in campos)
+    assert len(campos) == 35 and all(c["handler"] == "LFP" for c in campos)
+    bandera = spec["parametros"]["bandera_fuente"]
+    assert [c["fieldType"] for c in campos if c["name"] == bandera] == ["Boolean"]
     assert vc.forma_gdd_synthesis(insumo, tipos, spec["parametros"]["campo_advertencias"]) == ([], [])
     salidas = gsyn.generar(EXP / "insumos/yaml-skill-synthesis.yaml")
     gdd = comprobar_forma(salidas["domaindictionary.json"])

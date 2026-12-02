@@ -1,0 +1,13 @@
+{
+  "domain": "creaditbureau",
+  "fields": [
+    {"name": "tipoDocumento", "description": "SISBEN - tipo de documento homologado (spec 10.1)", "dataType": "INTEGER"},
+    {"name": "numeroDocumento", "description": "SISBEN - numero de documento normalizado (spec 10.1)", "dataType": "STRING"},
+    {"name": "grupoSisben", "description": "SISBEN - grupo Sisben IV (spec 13)", "dataType": "STRING"},
+    {"name": "nivelSisben", "description": "SISBEN - nivel Sisben IV (spec 13)", "dataType": "INTEGER"},
+    {"name": "fechaDigitacion", "description": "SISBEN - fecha de la encuesta, epoch ms (spec 13)", "dataType": "LONG", "aliases": ["fechaEncuesta"]},
+    {"name": "fechaActualizacionCns", "description": "SISBEN - fecha de actualizacion en el DNP, epoch ms (spec 13); ordena la seccion sisben", "dataType": "LONG", "aliases": ["fechaModificacion"]},
+    {"name": "codDepartamentoSisben", "description": "SISBEN - codigo DANE del departamento (spec 13)", "dataType": "STRING"},
+    {"name": "codMunicipioSisben", "description": "SISBEN - codigo DANE del municipio (spec 13)", "dataType": "STRING"}
+  ]
+}

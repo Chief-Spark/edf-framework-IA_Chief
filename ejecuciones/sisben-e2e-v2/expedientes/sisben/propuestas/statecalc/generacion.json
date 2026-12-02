@@ -1,0 +1,31 @@
+{
+  "generador": "edf-statecalc/scripts/render_statecalc_colombia.py",
+  "generador_sha256": "3610f65a24e3f4331cfea09c0e6f4a5ec921c82abb62d3800b436dcb44e66192",
+  "framework": "1.9.27",
+  "insumo": "yaml-skill-statecalc.yaml",
+  "insumo_sha256": "d434e557178ba94ee829815f1eed3071c8ca30aa0ff874ae901943ff4a511394",
+  "plantillas": [
+    "foundation-fields.json.template",
+    "calculation-section.json.template"
+  ],
+  "foundation_compartido": "statecalcAlpha-js-foundation-stage.json",
+  "foundation_compartido_sha256": "f0a436bf34a98e769d0be47188e549cc4ac848fd0ca046b6947a2062e53ea14a",
+  "where": {
+    "admitido": true,
+    "evidencia": "[C] decisión humana del usuario, AJ-004, 2026-12-02: el ambiente de State Calculation de Experian ejecuta where (el aggregate MURIC del equipo corre con where sobre su bandera de fuente; el foundation compartido tiene 199 campos CALCULATED en JavaScript). PA-019; corrige la premisa de PA-003 y de spec §13:347",
+    "bandera_fuente": "isSISBEN"
+  },
+  "avisos": [
+    "foundation compartido: 3 entrada(s) con la clave `datatype` en minúscula (los nombres se muestran en la consola): Jackson distingue mayúsculas, así que el motor las lee con el dataType por defecto STRING (FoundationField.java:35) [PM]. No es un hallazgo de la ingesta: avisar al dueño del foundation compartido (HF-156)"
+  ],
+  "archivos": [
+    {
+      "archivo": "statecalc-foundation-sisben.json",
+      "sha256": "9c373fe365be01110c53f204de9a8cbcbd2a33b9bdb4cb426875a315ef786a40"
+    },
+    {
+      "archivo": "statecalc-aggregate-sisben.json",
+      "sha256": "df0a8c4d8eeccd41c3e08fac1eea2635b96259e3bc90c69b16e825659d06acf0"
+    }
+  ]
+}

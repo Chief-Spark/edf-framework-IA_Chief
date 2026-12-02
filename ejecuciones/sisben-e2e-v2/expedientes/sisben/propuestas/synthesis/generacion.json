@@ -1,17 +1,17 @@
 {
   "generador": "edf-synthesis/scripts/render_synthesis_colombia.py",
   "generador_sha256": "6341200e1a69944020683ad9c3699f3363e7c3293c818eda36e7569af823c56a",
-  "framework": "1.9.26",
+  "framework": "1.9.27",
   "insumo": "yaml-skill-synthesis.yaml",
-  "insumo_sha256": "8d90c225a4b610d2074be3a0ae4705b8323f70b336a9634577a46723244f7a89",
+  "insumo_sha256": "0b58d7e494cb02f0392429d59c52bd786712d5a4ef863395d932604efb6b9752",
   "archivos": [
     {
       "archivo": "domaindictionary.json",
-      "sha256": "4a6ef891f5d402561fccada753f41bf282aee8d31c5314f9e22d8f99b1a20024"
+      "sha256": "27fd67773ef639508b2ce7ef1481d6955e5304f4d41bd126a052dbc87908361f"
     },
     {
       "archivo": "consistency-application-block.sisben.conf",
-      "sha256": "bfcf61c55df8fa5fc942718a88a93b90347cf990ac98e7326d409622327797b9"
+      "sha256": "236f4559a5ab8efb2f2506fdc0dd875ff358055e958f96da6fd900de3c5bd6a5"
     }
   ]
 }

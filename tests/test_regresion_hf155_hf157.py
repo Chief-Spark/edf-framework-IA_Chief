@@ -191,13 +191,16 @@ def test_hf156_nombres_y_forma_de_los_artefactos():
     assert proc["foundation_compartido"] == COMPARTIDO.name
 
 
-def test_hf156_no_redeclara_un_nombre_del_compartido():
+def test_hf156_no_redeclara_un_nombre_del_compartido(capsys):
     salidas = gsc.generar(INSUMO_WHERE, COMPARTIDO)
     nombres = [e["name"] for e in json.loads(salidas["statecalc-foundation-fuentex.json"])["fields"]]
     assert "isFUENTEX" not in nombres
     avisos = json.loads(salidas["generacion.json"])["avisos"]
     assert any("isFUENTEX" in a and "no se re-declara" in a for a in avisos)
-    assert any("datatype" in a and "isFUENTEY" in a for a in avisos)
+    # HF-158: generacion.json (va al repositorio) solo da el número; los nombres internos van a la consola
+    assert any("datatype" in a and "1 entrada" in a for a in avisos)
+    assert not any("isFUENTEY" in a for a in avisos)
+    assert "isFUENTEY" in capsys.readouterr().err
     # sin el compartido no se puede comprobar el select sobre sus campos (personIdType): el generador no escribe
     with pytest.raises(ValueError, match="--foundation-compartido"):
         gsc.generar(INSUMO_WHERE)

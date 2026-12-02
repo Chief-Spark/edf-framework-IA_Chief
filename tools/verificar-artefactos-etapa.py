@@ -198,13 +198,17 @@ def modelo_compartido(datos) -> dict:
             "alias": alias, "nombres": set(tipos) | set(alias), "datatype_minuscula": minuscula}
 
 
-def aviso_datatype_minuscula(comp: dict) -> list[str]:
-    """HF-156: entradas del foundation compartido con `datatype` (en minúscula): el motor las lee como STRING."""
+def aviso_datatype_minuscula(comp: dict, con_nombres: bool = True) -> list[str]:
+    """HF-156: entradas del foundation compartido con `datatype` (en minúscula): el motor las lee como STRING.
+
+    Con con_nombres=False (lo que se escribe en generacion.json, que va al repositorio) solo da el número: los nombres
+    son configuración interna del ambiente y se ven en la consola (HF-158)."""
     nombres = comp.get("datatype_minuscula") or []
     if not nombres:
         return []
     muestra = ", ".join(nombres[:10]) + (f" y {len(nombres) - 10} más" if len(nombres) > 10 else "")
-    return [f"foundation compartido: {len(nombres)} entrada(s) con la clave `datatype` en minúscula ({muestra}): Jackson "
+    detalle = f" ({muestra})" if con_nombres else " (los nombres se muestran en la consola)"
+    return [f"foundation compartido: {len(nombres)} entrada(s) con la clave `datatype` en minúscula{detalle}: Jackson "
             "distingue mayúsculas, así que el motor las lee con el dataType por defecto STRING (FoundationField.java:35) "
             "[PM]. No es un hallazgo de la ingesta: avisar al dueño del foundation compartido (HF-156)"]
 

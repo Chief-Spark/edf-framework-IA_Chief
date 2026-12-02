@@ -1,11 +1,12 @@
 {
-  "domain": "sisben",
   "calculations": [
     {
       "name": "sisben",
-      "description": "Sección #sisben del XPM: clasificación Sisbén IV más reciente del PIN (spec §13)",
+      "description": "Sección #sisben del XPM: clasificación Sisbén IV más reciente por documento (spec §13).",
       "type": "MOST_RECENT_VALUE",
       "select": [
+        "tipoDocumento",
+        "numeroDocumento",
         "grupoSisben",
         "nivelSisben",
         "fechaEncuesta",
@@ -13,11 +14,14 @@
         "codDepartamentoSisben",
         "codMunicipioSisben"
       ],
+      "groupBy": [
+        "tipoDocumento",
+        "numeroDocumento"
+      ],
+      "where": "return (field.containsKey('isSISBEN') && field.isSISBEN)",
       "plugin": {
         "recentBy": "fechaActualizacionCns"
-      },
-      "enabled": true,
-      "transient": false
+      }
     }
   ]
 }

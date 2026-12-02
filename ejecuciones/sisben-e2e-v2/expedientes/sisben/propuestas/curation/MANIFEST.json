@@ -26,13 +26,13 @@
       "plantilla": "CUR-TPL-03",
       "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/config/SISBENCurationSpec.scala",
       "fusionar": false,
-      "sha256": "3e3f8e6c97519b9820ae40d5072b88053ffc5bee0bfec9411a841e98f00cf597"
+      "sha256": "9197fea5dc249ab15e5e48e24d36a832116050dd3d96b3117ec4ba999aedf41a"
     },
     {
       "plantilla": "CUR-TPL-04",
       "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/SISBENCuratedEvent.scala",
       "fusionar": false,
-      "sha256": "240af7e270513b14130cdfa3cd136ae30290ea75a45f1cf8559d475668e9991d"
+      "sha256": "bc1490d57e2b602636c3f13a4813309c9c72efb8985aecdeb476effbf34b4487"
     },
     {
       "plantilla": "CUR-TPL-05",
@@ -44,7 +44,7 @@
       "plantilla": "CUR-TPL-08",
       "archivo": "fragmentos/colombia-domain-dictionary-inner.sisben.json",
       "fusionar": true,
-      "sha256": "d1ee06e3281bef44a8edf12f361677a2e7c36f4faf5f2f04a22cd68132f5628c"
+      "sha256": "cd424d1b32ea39a2f387bcae1d874ac26c5a995b483a1f8206b7354e1f692245"
     },
     {
       "plantilla": "CUR-TPL-12",
@@ -62,7 +62,7 @@
       "plantilla": "CUR-TPL-11",
       "archivo": "src/test/scala/com/experian/edf/oxygen/curation/source/sisben/SISBENCurationProcessorSpec.scala",
       "fusionar": false,
-      "sha256": "e5a87875ddeed634cc475704b74587aa4eb853d6fe796bdca52c656919ac89d6"
+      "sha256": "37c95aa5ab61563a31553e9b39da44128a309138541527b854e148441d92955a"
     },
     {
       "plantilla": "CUR-TPL-07",
@@ -90,7 +90,7 @@
     },
     {
       "ruta": "expected/curated-events.json",
-      "sha256": "43fc91237b39a44c1e19f9ea29f3834791ba3cc117d5360387ba499e0b5e71f8"
+      "sha256": "931e1d4a34909541ef1f39ea7a8e23b884ce49716c2fbcbe6e45b14cfef5208c"
     },
     {
       "ruta": "expected/resumen.json",
@@ -101,7 +101,9 @@
     "valor": "America/Bogota",
     "origen": "requisito"
   },
-  "advertencias": [],
+  "advertencias": [
+    "ADVERTENCIA HF-119: standardizedIdType, standardizedIdNumber, standardizedIdName, currentPartyType, currentPartyIdNumber, subscriberBlockStatus, subscriberBlockReason son nombres comunes del domain dictionary de Colombia (prefijos standardizedId, currentParty, subscriberBlock; lista conocida, no exhaustiva: pase --dictionary-compartido para cruzar el real). Synthesis indexa por name (DomainDictionaryInternal.scala:47): una entrada repetida pisa sin error la de otra fuente. Antes de fusionar el fragmento, busque cada nombre en el dictionary del fork y, si ya existe, conserve la entrada existente (no agregue la del fragmento)"
+  ],
   "supuestos_resueltos": [
     {
       "id": "C-CUR-03",

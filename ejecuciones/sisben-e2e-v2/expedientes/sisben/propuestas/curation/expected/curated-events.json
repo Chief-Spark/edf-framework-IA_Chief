@@ -51,6 +51,7 @@
       "currentPartyIdNumber": "1000000101",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   },
@@ -106,6 +107,7 @@
       "currentPartyIdNumber": "1000000102",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   },
@@ -161,6 +163,7 @@
       "currentPartyIdNumber": "1000000103",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   },
@@ -216,6 +219,7 @@
       "currentPartyIdNumber": "1000000104",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": [
         "primerApellido:NO_NORMALIZABLE"
       ]
@@ -273,6 +277,7 @@
       "currentPartyIdNumber": "1000000105",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": [
         "idMarca:FORMATO_INVALIDO"
       ]
@@ -329,6 +334,7 @@
       "currentPartyIdNumber": "1000000106",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": [
         "primerApellido:NO_NORMALIZABLE",
         "segundoApellido:NO_NORMALIZABLE",
@@ -388,6 +394,7 @@
       "currentPartyIdNumber": "1000000107",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": [
         "tipoDocumento:HOMOLOGACION_PENDIENTE",
         "subscriberRelation:COMPONENTE_FALTANTE"
@@ -446,6 +453,7 @@
       "currentPartyIdNumber": "1000000108",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   },
@@ -501,6 +509,7 @@
       "currentPartyIdNumber": "PA1000109",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   },
@@ -556,6 +565,7 @@
       "currentPartyIdNumber": "1000000110",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   },
@@ -611,6 +621,7 @@
       "currentPartyIdNumber": "1000000111",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": [
         "fechaActualizacionPersona:FORMATO_INVALIDO"
       ]
@@ -668,6 +679,7 @@
       "currentPartyIdNumber": "1000000112",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   },
@@ -723,6 +735,7 @@
       "currentPartyIdNumber": "1000000113",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   },
@@ -778,6 +791,7 @@
       "currentPartyIdNumber": "1000000114",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   },
@@ -833,6 +847,7 @@
       "currentPartyIdNumber": "1000000115",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   },
@@ -888,6 +903,7 @@
       "currentPartyIdNumber": "1000000116",
       "subscriberBlockStatus": "NO_BLOQUEADO",
       "subscriberBlockReason": null,
+      "isSISBEN": true,
       "advertenciasCuracion": []
     }
   }

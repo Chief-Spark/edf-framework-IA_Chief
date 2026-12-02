@@ -206,7 +206,9 @@ def generar(insumo_ruta: Path, foundation_compartido: Path | None = None) -> dic
         crudo_comp = foundation_compartido.read_bytes()
         compartido = json.loads(crudo_comp.decode("utf-8"))
         comp = va.modelo_compartido(compartido)
-        avisos += va.aviso_datatype_minuscula(comp)
+        for aviso in va.aviso_datatype_minuscula(comp):  # nombres solo en la consola (HF-158)
+            print(f"AVISO {aviso}", file=sys.stderr)
+        avisos += va.aviso_datatype_minuscula(comp, con_nombres=False)
     dominio = str(fc_decl.get("domain") or "").strip()
     if comp is not None and comp.get("domain") and dominio and comp["domain"] != dominio:
         raise ValueError(f"modo_colombia.foundation_compartido.domain {dominio!r} distinto del domain del foundation "

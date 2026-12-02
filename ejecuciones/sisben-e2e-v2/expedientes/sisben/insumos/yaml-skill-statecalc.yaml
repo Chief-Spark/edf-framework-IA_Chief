@@ -7,27 +7,57 @@
 #   mano) · [S] superado.
 # Fuentes: fuentes/spec-sisben.md 1.0.3 §3 pos. 22, §10.1, §12, §13; fuentes/hu-sisben.md 1.0.3 R-11, R-25, R-26, §5.6;
 #   decisiones-externas/Pregunta-R26.md §2 (JDK 17), §7; estado-ingesta.json PA-004, PA-005, PA-006, PA-007
-#   (SUP-APR-06), PA-018 (SUP-APR-08 [P]; SUP-APR-07 [S]), RG-008, RG-018, RG-019; insumos/source-spec-curation.yaml
-#   v1.1.0; insumos/yaml-skill-synthesis.yaml v1.1.0 (GDD, HF-132); analisis/mapeo-campos.md §1;
-#   .kiro/skills/edf-statecalc/references/modo-colombia.md. Citas al motor verificadas en Motor-Oxigen/ el 2026-11-29.
-# Desviaciones respecto de la spec:
-#   D-S01 (SUP-APR-06 [P], PA-007) un PIN sin eventos SISBEN recibe la sección `sisben` (con nulos): spec §13 dice «se
-#         genera para todo PIN con eventos SISBEN» y HU §5.6 «Given un PIN con al menos un evento SISBEN». Sin `where`
-#         (JDK 17) no hay forma de configuración de evitarlo (modo-colombia.md §2; CalculationStateCalculator.scala:146-163).
-#         Con SUP-APR-08 la sección de ese PIN sale con sus seis atributos nulos (ver modo_colombia.separacion_por_fuente).
+#   (SUP-APR-06), PA-018, RG-008, RG-018; insumos/source-spec-curation.yaml v1.2.0 (parametros.bandera_fuente
+#   isSISBEN); insumos/yaml-skill-synthesis.yaml v1.4.0 (GDD con isSISBEN Boolean, HF-132); analisis/mapeo-campos.md §1;
+#   .kiro/skills/edf-statecalc/references/modo-colombia.md §3-bis y §4 (framework 1.9.27, HF-155, HF-156).
+#   Decisión humana del usuario, AJ-004, 2026-12-02 (traza-ajustes-experian.md AJ-004): modelo
+#   statecalc-aggregate-muric.json y foundation compartido statecalcAlpha-js-foundation-stage.json del ambiente,
+#   consultados como referencia y no copiados al repositorio. Citas al motor verificadas en
+#   oxygen-statecalculation-chief (iguales a Motor-Oxigen/) el 2026-12-02.
+#
+# PA-019 (nueva decisión humana; la registra el Orquestador): decisión humana del usuario, AJ-004, 2026-12-02: el
+#   ambiente de State Calculation de Experian SÍ ejecuta `where` (MURIC corre con where sobre su bandera; el foundation
+#   compartido tiene 199 campos CALCULATED en JavaScript). Corrige la premisa de PA-003 y de spec §13 línea 347 («State
+#   Calculation corre en JDK 17: no se usan campos CALCULATED ni filtros where (dependen de Nashorn)»). El framework
+#   sigue sin generar CALCULATED (HF-155): un renombre es un DERIVED con aliases.
+#
+# Desviaciones respecto de la spec (van a la spec 1.0.4):
+#   D-S02 (PA-019, AJ-004) where sobre la bandera de fuente: la sección `sisben` lleva
+#         `return (field.containsKey('isSISBEN') && field.isSISBEN)`. Spec §13:347 dice «no se usan ... filtros where».
+#   D-S03 (AJ-004) groupBy [tipoDocumento, numeroDocumento] y esos dos campos en select, antes de los seis atributos de
+#         spec §13. Spec §13 publica seis atributos y «toma el valor más reciente de cada campo» (un valor por PIN). Con
+#         groupBy la sección es una lista con un elemento por documento del PIN (CalculationStateCalculator.scala:123-143;
+#         QueryFunctions.scala:36-40), cada uno con su tipoDocumento y numeroDocumento [P] lectura del motor, sin ejecutar.
+#   (Curation, ART-030 v1.2.0) la clave isSISBEN no es un campo de spec §10.1: se declara allí.
+#   D-S01 [S] sin objeto (PA-019): «un PIN sin eventos SISBEN recibe la sección con nulos» era consecuencia de no tener
+#         where. Con where y groupBy, ver modo_colombia.separacion_por_fuente.secciones_nulas_en_xpm.
+#
 # Cambios respecto a la versión 1.0.0 (auditorias/statecalc.md): AUD-SC-01 / SUP-APR-08 (PA-018 resuelta, alternativa A;
 #   HF-130): dos entradas DERIVED fechaActualizacionCns LONG, una con defaultValue "0" y sin alias solo para
 #   plugin.recentBy y otra sin defaultValue con aliases [fechaModificacion], que es la que selecciona la sección; se
 #   quita PA-018 como precondición; aliasEnabled = true pasa a precondición crítica (condición 4 de SUP-APR-08);
 #   AUD-SC-03 (deserialización de plugin.recentBy, HF-131); AUD-SC-04 (orden real de los empates); AUD-SC-05 (nombre
 #   de la sección [P]); AUD-SC-06 queda para el Orquestador (nombre de ART-073 en el expediente).
+# Cambios respecto a la versión 1.1.0 (AJ-004, decisión humana del usuario; framework 1.9.27, HF-155 a HF-157):
+#   - ambiente.soporta_where: true con su evidencia (PA-019); separacion_por_fuente.mecanismo: where sobre
+#     bandera_fuente isSISBEN (la emite Curation v1.2.0 y ya existe como BOOLEAN en el foundation compartido: no se
+#     re-declara). El where se construye con la forma exacta de HF-155.
+#   - Sin objeto: SUP-APR-08 (dos DERIVED fechaActualizacionCns, una con defaultValue "0": HF-128/HF-130 solo aplican
+#     sin where), D-S01 (sección con nulos para un PIN sin SISBEN) y RG-019 (separación sin where). Queda UNA entrada
+#     fechaActualizacionCns LONG con aliases [fechaModificacion] y sin defaultValue; plugin.recentBy la sigue usando.
+#   - Nuevos campos del foundation de la ingesta: tipoDocumento INTEGER y numeroDocumento STRING (claves curadas de spec
+#     §10.1), para groupBy y select. Cada entrada lleva description (forma del foundation compartido, HF-156).
+#   - Archivos (HF-156): statecalc-foundation-sisben.json (domain creaditbureau, el del compartido) y
+#     statecalc-aggregate-sisben.json (raíz solo calculations, sin domain). Desaparecen statecalc-foundation-local.json
+#     y statecalc-calculation-local.json.
+#   - lista_verificacion_fork reescrita para el diseño con where.
 
 documento:
   tipo: "intermediario-skill"
   etapa_pipeline: "State Calculation"
   ingesta: "sisben"
-  version: "1.1.0"
-  fecha: "2026-11-29"
+  version: "1.2.0"
+  fecha: "2026-12-02"
   # Sin estado ni aprobador (HF-32).
 
 procedencia:
@@ -36,8 +66,9 @@ procedencia:
     version_fuente: "1.0.0"
   fuentes_ingesta:
     mapeo_campos: "expedientes/sisben/analisis/mapeo-campos.md"
-    source_spec_curation: "expedientes/sisben/insumos/source-spec-curation.yaml"
+    source_spec_curation: "expedientes/sisben/insumos/source-spec-curation.yaml (v1.2.0, bandera isSISBEN)"
     contrato_curation_pinning: "expedientes/sisben/insumos/contrato-curation-pinning.md"
+    decision_humana: "decisión humana del usuario, AJ-004, 2026-12-02 (traza-ajustes-experian.md)"
   repositorio_base:
     nombre: "oxygen-statecalculation"
     naturaleza: "Z2 — solo lectura"
@@ -45,13 +76,14 @@ procedencia:
 
 alcance:
   genera:
-    - "ART-071: siete entradas fields[] DERIVED de la ingesta para el statecalc-foundation compartido de Colombia: los seis atributos (dos con aliases) más la entrada de orden, que repite el name fechaActualizacionCns con defaultValue \"0\" y sin alias (excepción HF-130, SUP-APR-08); sin repetir un name ni alias existente del foundation compartido"
-    - "ART-072: una CalculationSection `sisben` MOST_RECENT_VALUE sin where, groupBy plano, con plugin.recentBy = fechaActualizacionCns como separación por fuente"
+    - "ART-071: statecalc-foundation-sisben.json, ocho entradas fields[] DERIVED (name, description, dataType, aliases) para integrar en el foundation compartido de Colombia (domain creaditbureau): tipoDocumento, numeroDocumento, los seis atributos de spec §13 (dos con aliases) y ninguna con defaultValue; sin repetir un name ni alias existente del compartido. La bandera isSISBEN no se declara: ya existe en el compartido como BOOLEAN (HF-156)"
+    - "ART-072: statecalc-aggregate-sisben.json, raíz solo calculations, con una CalculationSection `sisben` MOST_RECENT_VALUE: select con tipoDocumento, numeroDocumento y los seis atributos; groupBy plano [tipoDocumento, numeroDocumento]; where sobre isSISBEN (HF-155); plugin.recentBy = fechaActualizacionCns"
     - "Lista de verificación del fork (precondición de ART-073)"
   no_genera:
-    - "Campos CALCULATED ni secciones con where: State Calculation corre en JDK 17, sin Nashorn (spec §13; Pregunta-R26.md §2; HF-88) [C]"
+    - "Campos CALCULATED: el ambiente los ejecuta (PA-019), pero el framework no genera JavaScript de transformación (HF-155); un renombre es un DERIVED con aliases [C]"
+    - "Otro where que no sea el de la bandera de fuente (HF-155) [C]"
     - "idEstado ni idMarca en la sección: spec §13 publica seis atributos (PA-004 y PA-005 resueltas con las fuentes) [P] confirmación del PO real"
-    - "Filtro de vigencia o retiro de la sección: el corte agrega o modifica, no quita (HU R-26; Pregunta-R26.md §7 Num1; PA-003) [C]"
+    - "Filtro de vigencia o retiro de la sección: el corte agrega o modifica, no quita (HU R-26; Pregunta-R26.md §7 Num1; PA-003) [C]. PA-019 corrige solo la premisa técnica de PA-003 (JDK 17 sin where), no su decisión"
     - "Scoring (spec §13 «Sin scoring») [C]"
     - "Configuración de NAMES, BEST NAME, IDENTIFICATIONS y BEST IDENTIFICATIONS: configuración estándar de Colombia, sin cambios (spec §13) [C]; ver fuera_de_alcance_frontera_xpm"
   precondiciones_bloqueantes:
@@ -59,11 +91,11 @@ alcance:
       descripcion: "Requiere synthesis aprobada con transicion_habilitada hacia state_calculation en estado-ingesta.json"
       efecto: "edf-statecalc no genera sin la habilitación"
     - id: "aliasEnabled"
-      descripcion: "Requiere oxygen.stage.stateCalculation.aliasEnabled = true en el conf de Colombia (computeAliasInFoundation, SparkStateCalculator.scala:166-171): condición 4 de SUP-APR-08"
+      descripcion: "Requiere oxygen.stage.stateCalculation.aliasEnabled = true en el conf de Colombia (computeAliasInFoundation, SparkStateCalculator.scala:166-171)"
       efecto: "Precondición crítica de ART-073: sin ella fechaEncuesta y fechaModificacion no existen en el registro y la sección los publica null para todos los PIN, sin error (FoundationStateCalculator.scala:103-105)"
-    - id: "RG-019"
-      descripcion: "Dos entradas DERIVED con el mismo name (SUP-APR-08): comportamiento [P] leído en el motor, no ejecutado; requiere la prueba de ART-073 en el fork"
-      efecto: "No bloquea la generación; bloquea la certificación hasta que ART-073 pruebe seis nulos sin 0 para un PIN sin eventos SISBEN, el evento SISBEN más reciente para un PIN mixto y que el resultado no dependa del orden de las dos entradas"
+    - id: "bandera-curation"
+      descripcion: "Curation (ART-031 regenerado con source-spec-curation.yaml v1.2.0) publica isSISBEN = true en cada evento curado de SISBEN (HF-157), y el GDD (ART-061, yaml-skill-synthesis.yaml v1.4.0) la lleva como Boolean LFP"
+      efecto: "Sin la bandera en el sintetizado, el where descarta todos los registros de SISBEN y ningún PIN tiene elementos en la sección (QueryFunctions.scala:49-63)"
     - id: "aprobacion-N4"
       descripcion: "Requiere la aprobación del PO o del Aprobador designado (riesgo N4)"
       efecto: "Sin ella no se integra nada al fork"
@@ -73,28 +105,57 @@ marcado_heredado:
 
 trazabilidad:
   citas_formato: "archivo §sección | ruta/archivo::símbolo"
-  ultima_verificacion_referencias: "2026-11-29"
+  ultima_verificacion_referencias: "2026-12-02"
+
+ambiente:                                           # HF-155: qué ejecuta el ambiente de State Calculation
+  soporta_where: true                               # PA-019
+  evidencia: "[C] decisión humana del usuario, AJ-004, 2026-12-02: el ambiente de State Calculation de Experian ejecuta where (el aggregate MURIC del equipo corre con where sobre su bandera de fuente; el foundation compartido tiene 199 campos CALCULATED en JavaScript). PA-019; corrige la premisa de PA-003 y de spec §13:347"
+  soporta_calculated: true                          # informativo (el compartido tiene CALCULATED); el framework no los genera (HF-155)
 
 modo_colombia:
   aplica: true
-  regla: "ART-071 son entradas fields[] DERIVED sin nombres existentes; ART-072 la sección `sisben` sin where (HF-88, JDK 17) con separación por fuente plugin.recentBy (modo-colombia.md §3)"
+  fuente: "sisben"                                  # HF-156: statecalc-foundation-sisben.json / statecalc-aggregate-sisben.json
+  foundation_compartido:                            # HF-156
+    domain: "creaditbureau"                         # [C] domain del foundation compartido (decisión humana del usuario, AJ-004)
+    referencia: "statecalcAlpha-js-foundation-stage.json del ambiente de Experian (foundation compartido de State Calculation de Colombia, domain creaditbureau, entradas name/description/dataType/aliases); se pasa al generador con --foundation-compartido y no se copia al repositorio (público)"
+  regla: "ART-071 son entradas fields[] DERIVED sin nombres existentes del foundation compartido; ART-072 la sección `sisben` con el where de la bandera isSISBEN (HF-155, PA-019), groupBy plano por documento y plugin.recentBy (modo-colombia.md §3-bis)"
   separacion_por_fuente:
-    campo_recent_by: "fechaActualizacionCns"        # [P] PA-006 y SUP-APR-08: entrada DERIVED propia, LONG, defaultValue "0", sin alias y fuera de select (HF-128, HF-130); es la As-Of-Date (spec §3 pos. 22), obligatoria con sev. 1 (SISBEN_ERR_022) · [PM] ninguna otra fuente de Colombia emite fechaActualizacionCns · [P] empates con la misma fecha: el foundation se ordena ascendente por asOfPeriod (FoundationStateCalculator.scala:42) y sortBy(...)(reverse) conserva ese orden entre iguales (MostRecentValue.scala:22-24), así que gana el PRIMERO de la lista; en SISBEN asOfPeriod coincide con fechaActualizacionCns y el empate lo resuelve el orden de synthesizedEvents; se mide en la demo
-    separacion_campo_orden_publicado: "[P] SUP-APR-08 (PA-018, alternativa A; HF-130; RG-019): dos entradas DERIVED que leen fechaActualizacionCns con el mismo dataType LONG; la primera con defaultValue \"0\" y sin alias (solo plugin.recentBy), la segunda sin defaultValue con aliases [fechaModificacion] (la que va en select). Con un evento de otra fuente la primera escribe 0 en fechaActualizacionCns y la segunda no escribe nada ni su alias (FoundationStateCalculator.scala:52-58, :103-105): la sección sale con seis nulos y ningún 0; el orden sigue por la As-Of-Date. Se selecciona fechaModificacion, nunca fechaActualizacionCns"
+    mecanismo: "where"                              # [C] decisión humana del usuario, AJ-004, 2026-12-02 (HF-155)
+    bandera_fuente: "isSISBEN"                      # [C] AJ-004; BOOLEAN en el foundation compartido; la emite Curation (ART-030 v1.2.0, HF-157)
+    campo_recent_by: "fechaActualizacionCns"        # [C] orden por fechaActualizacionCns (decisión humana del usuario, AJ-004), LONG, sin defaultValue (el where ya deja solo los registros de SISBEN, HF-155). Es la As-Of-Date (spec §3 pos. 22), obligatoria con sev. 1 (SISBEN_ERR_022) · [P] un registro de SISBEN con fechaActualizacionCns nula haría fallar la sección con NPE (MostRecentValue.scala:22: toString sobre null); SISBEN_ERR_022 lo impide en Validation · [P] empates con la misma fecha: el foundation se ordena ascendente por asOfPeriod (FoundationStateCalculator.scala:42) y sortBy(...)(reverse) conserva ese orden entre iguales (MostRecentValue.scala:22-24), así que gana el PRIMERO de la lista
+    separacion_campo_orden_publicado: "[S] sin objeto (PA-019): SUP-APR-08 (dos DERIVED fechaActualizacionCns, una con defaultValue \"0\") y HF-128/HF-130 solo aplican sin where. Queda una sola entrada fechaActualizacionCns LONG con aliases [fechaModificacion]: el registro guarda el name y el alias con el mismo valor (FoundationStateCalculator.scala:56-57, :103-105); plugin.recentBy lee el name y select publica el alias"
     decisiones_po: []
-    secciones_nulas_en_xpm: "[PM] si el XPM o Hydration descartan las secciones con todos sus valores nulos y cómo las presenta Data Provisioning (SUP-APR-06 [P], PA-007); con SUP-APR-08 la sección de un PIN sin eventos SISBEN es toda nula"
-  nombres_existentes_verificados: "[PM] no verificados: el foundation y el calculation compartidos del fork no están en el workspace (RG-008). Lista de verificación: grupoSisben, nivelSisben, fechaDigitacion, fechaActualizacionCns, codDepartamentoSisben, codMunicipioSisben; aliases fechaEncuesta y fechaModificacion; sección sisben"
+    secciones_nulas_en_xpm: "[P] lectura del motor, sin ejecutar: con groupBy, el where se aplica a cada grupo y un grupo sin registros queda null (QueryFunctions.scala:61); withGrouping deja fuera de la sección los grupos null (CalculationStateCalculator.scala:130-132, :139) y el valor de la sección es la lista de los grupos que quedan (:142). Un PIN sin eventos SISBEN recibe la clave `sisben` con una lista vacía ([]): sin elementos y sin nulos; no es una sección con seis nulos (D-S01 sin objeto). La sección no es transient, así que la clave queda en el estado calculado (:60, :99) · [PM] cómo escriben el XPM y Hydration una sección con lista vacía y cómo la presenta Data Provisioning (spec §13: «se genera para todo PIN con eventos SISBEN»)"
+  nombres_existentes_verificados: "[C] foundation compartido (referencia) cruzado con --foundation-compartido el 2026-12-02: ninguno de los ocho name (tipoDocumento, numeroDocumento, grupoSisben, nivelSisben, fechaDigitacion, fechaActualizacionCns, codDepartamentoSisben, codMunicipioSisben) ni de los dos aliases (fechaEncuesta, fechaModificacion) existe; isSISBEN existe como BOOLEAN y se reutiliza · [PM] calculation compartido del fork (que no exista una sección `sisben`) y versión vigente del compartido en el fork (RG-008)"
   modo_delta: "[PM] oxygen.stage.stateCalculation.deltaMode / deltaModeAccountLevel / doesComputeXpm del conf de Colombia (SparkStateCalculator.scala:187-188): en modo delta un PIN sin eventos nuevos conserva su XPM anterior (getAndSaveUnchangedV2, :246-271), lo que cumple HU R-26; sin modo delta, MOST_RECENT_VALUE sobre todo el sintetizado da el mismo resultado [P]"
-  estado: "[C] modo Colombia (spec §13 viñeta 3; steering 07 §5.7) · [P] separación por fuente (PA-006) · [PM] verificaciones del fork"
+  estado: "[C] modo Colombia (spec §13 viñeta 3; steering 07 §5.7) · [C] separación por fuente con where (AJ-004, PA-019) · [PM] verificaciones del fork"
 
 decision_formato:
-  descripcion: "Passthrough MOST_RECENT_VALUE: la sección toma el valor más reciente de cada campo (spec §13 «toma el valor más reciente de cada campo (§12)»), sin cálculos ni sumatorias (steering 07 §5.7). Orden: plugin.recentBy = fechaActualizacionCns (PA-006), no asOfPeriod: así gana el registro de SISBEN más reciente aunque el PIN tenga eventos de otras fuentes"
-  estado: "[C] passthrough (spec §13) · [P] campo de orden (PA-006)"
-  fuente: "logica-statecalc.md §5.2-5.3; modo-colombia.md §2-§3; spec §12, §13"
+  descripcion: "Passthrough MOST_RECENT_VALUE: la sección toma, por documento (tipoDocumento, numeroDocumento), el valor del registro de SISBEN más reciente por fechaActualizacionCns (spec §13 «toma el valor más reciente de cada campo (§12)»; AJ-004), sin cálculos ni sumatorias (steering 07 §5.7). El where deja solo los registros de SISBEN (isSISBEN) y el groupBy da un elemento por documento del PIN (D-S03)"
+  estado: "[C] passthrough (spec §13) · [C] where, groupBy y orden (decisión humana del usuario, AJ-004) · [P] forma de lista de la sección (lectura del motor, D-S03)"
+  fuente: "logica-statecalc.md §5.2-5.3; modo-colombia.md §3-bis, §4; spec §12, §13; AJ-004"
 
 mapeo_campos:
-  nota_general: "Seis atributos de spec §13, todos DERIVED con name = clave curada publicada (source-spec-curation.yaml campos_curados[].destino); dos renombres con aliases (aliasEnabled = true [PM]). Sin idEstado ni idMarca (PA-004, PA-005)"
+  nota_general: "tipoDocumento y numeroDocumento (groupBy y select, AJ-004) y los seis atributos de spec §13, todos DERIVED con name = clave curada publicada (source-spec-curation.yaml v1.2.0 campos_curados[].destino); dos renombres con aliases (aliasEnabled = true [PM]). Sin idEstado ni idMarca (PA-004, PA-005). isSISBEN es la bandera del where: existe en el foundation compartido y no se re-declara"
   campos:
+    - campo_xpm_destino: "tipoDocumento"
+      campo_curado_sisben_origen: "tipoDocumento"
+      nombre_en_foundation: "tipoDocumento"
+      tipo_foundation: "DERIVED"
+      aliases: []
+      dataType: "INTEGER"
+      nivel_confianza: "A"
+      estado: "[C] decisión humana del usuario, AJ-004 (groupBy y select; INTEGER)"
+      fuente: "AJ-004; spec §10.1 (tipoDocumento, entero homologado); source-spec-curation.yaml v1.2.0 (tipo_salida entero)"
+    - campo_xpm_destino: "numeroDocumento"
+      campo_curado_sisben_origen: "numeroDocumento"
+      nombre_en_foundation: "numeroDocumento"
+      tipo_foundation: "DERIVED"
+      aliases: []
+      dataType: "STRING"
+      nivel_confianza: "A"
+      estado: "[C] decisión humana del usuario, AJ-004 (groupBy y select; STRING)"
+      fuente: "AJ-004; spec §10.1 (numeroDocumento normalizado, texto); source-spec-curation.yaml v1.2.0 (tipo_salida texto)"
     - campo_xpm_destino: "grupoSisben"
       campo_curado_sisben_origen: "grupoSisben"
       nombre_en_foundation: "grupoSisben"
@@ -129,8 +190,8 @@ mapeo_campos:
       aliases: ["fechaModificacion"]
       dataType: "LONG"
       nivel_confianza: "A"
-      estado: "[C] mapeo (spec §13) · [P] entrada sin defaultValue, separada de la de orden (SUP-APR-08, HF-130, RG-019) · [PM] aliasEnabled = true (precondición crítica)"
-      fuente: "spec §13 (epoch ms), §10.1, §3 pos. 22; SUP-APR-08; FoundationStateCalculator.scala:52-58, :103-105"
+      estado: "[C] mapeo (spec §13) · [C] una sola entrada, sin defaultValue; también ordena la sección (AJ-004) · [PM] aliasEnabled = true (precondición crítica)"
+      fuente: "spec §13 (epoch ms), §10.1, §3 pos. 22; AJ-004; FoundationStateCalculator.scala:56-57, :103-105"
     - campo_xpm_destino: "codDepartamentoSisben"
       campo_curado_sisben_origen: "codDepartamentoSisben"
       nombre_en_foundation: "codDepartamentoSisben"
@@ -149,60 +210,74 @@ mapeo_campos:
       nivel_confianza: "A"
       estado: "[C]"
       fuente: "spec §13 (texto (5)), §10.1"
+    - campo_xpm_destino: "(ninguno: solo where)"
+      campo_curado_sisben_origen: "isSISBEN"
+      nombre_en_foundation: "isSISBEN"
+      tipo_foundation: "DERIVED"
+      aliases: []
+      dataType: "BOOLEAN"
+      nivel_confianza: "A"
+      estado: "[C] decisión humana del usuario, AJ-004 · existe en el foundation compartido: no se declara en ART-071 (HF-156) · [PM] que la entrada del compartido sea la misma clave"
+      fuente: "AJ-004; source-spec-curation.yaml v1.2.0 parametros.bandera_fuente (HF-157); foundation compartido (referencia)"
   pendientes_del_mapeo:
-    - {id: "RG-019", descripcion: "Dos entradas DERIVED con el mismo name fechaActualizacionCns (SUP-APR-08): una de orden con defaultValue \"0\" y otra publicada con alias; depende de la excepción HF-130 y de aliasEnabled = true", efecto: "Si el motor del fork no se comporta como la copia, la sección podría mostrar 0 o perder el orden; la prueba de ART-073 lo cubre", estado: "[P] SUP-APR-08 (RG-019)"}
-    - {id: "RG-018", descripcion: "Un registro con marca = 1 (EXCLUIDO DE PUBLICACION) llega a la sección como cualquier otro: la marca no filtra (HU R-11; PA-005)", efecto: "Visible en el XPM; decisión del PO real y de Cumplimiento antes de producción", estado: "[P] PA-005 (RG-018)"}
+    - {id: "RG-019", descripcion: "[S] sin objeto (PA-019): la separación por fuente sin where (dos entradas fechaActualizacionCns, SUP-APR-08) se reemplaza por el where de isSISBEN", efecto: "Ninguno", estado: "[S] PA-019"}
+    - {id: "RG-018", descripcion: "Un registro con marca = 1 (EXCLUIDO DE PUBLICACION) llega a la sección como cualquier otro: la marca no filtra (HU R-11; PA-005)", efecto: "Visible en el XPM; decisión del PO real y de Cumplimiento antes de producción. Con PA-019 un where técnico podría filtrarla, pero sería un cambio de spec y de alcance ([A:CQ-006]); no se genera", estado: "[P] PA-005 (RG-018)"}
     - {id: "PA-004", descripcion: "Una salida (Estado 10, 40 a 91) solo se ve como actualización de los seis atributos: la persona sigue mostrando grupo y nivel", efecto: "El PO real confirma; si pide idEstado, es cambio de spec §13 y de este insumo", estado: "[P] PA-004"}
+    - {id: "seccion-por-documento", descripcion: "Con groupBy [tipoDocumento, numeroDocumento] un PIN con eventos de SISBEN bajo dos documentos (p. ej. tarjeta de identidad y luego cédula) recibe dos elementos en la sección, cada uno con su valor más reciente (D-S03). El motor arma la llave del grupo concatenando los valores sin separador (QueryFunctions.scala:39): en un mismo PIN, tipo 1 + número 110000 y tipo 11 + número 10000 caerían en el mismo grupo", efecto: "Lo confirma el PO real con la spec 1.0.4; la colisión de llaves es improbable (mismo PIN, dos documentos) [P]", estado: "[P] lectura del motor, sin ejecutar"}
 
 instruccion_generacion_foundation:
-  archivo: "statecalc-foundation-local.json (entradas a integrar en el foundation compartido de Colombia)"
+  archivo: "statecalc-foundation-sisben.json (entradas a integrar en el foundation compartido de Colombia, domain creaditbureau)"
   seccion: "fields[]"
   contenido_a_escribir:
-    regla: "solo campos nivel_confianza A; solo DERIVED, name = clave curada, sin value; renombre con aliases; nunca CALCULATED (HF-88)"
+    regla: "solo campos nivel_confianza A; solo DERIVED, name = clave curada, sin value; renombre con aliases; nunca CALCULATED; con where sin defaultValue (HF-155); con description (HF-156)"
     campos_a_generar:
-      - {name: "grupoSisben", dataType: "STRING"}
-      - {name: "nivelSisben", dataType: "INTEGER"}
-      - {name: "fechaDigitacion", dataType: "LONG", aliases: ["fechaEncuesta"]}
-      - {name: "fechaActualizacionCns", dataType: "LONG", defaultValue: "0"}                    # entrada de orden: solo plugin.recentBy, nunca en select (SUP-APR-08, HF-128, HF-130)
-      - {name: "fechaActualizacionCns", dataType: "LONG", aliases: ["fechaModificacion"]}       # entrada publicada: su alias va en select (SUP-APR-08)
-      - {name: "codDepartamentoSisben", dataType: "STRING"}
-      - {name: "codMunicipioSisben", dataType: "STRING"}
+      - {name: "tipoDocumento", description: "SISBEN - tipo de documento homologado (spec 10.1)", dataType: "INTEGER"}
+      - {name: "numeroDocumento", description: "SISBEN - numero de documento normalizado (spec 10.1)", dataType: "STRING"}
+      - {name: "grupoSisben", description: "SISBEN - grupo Sisben IV (spec 13)", dataType: "STRING"}
+      - {name: "nivelSisben", description: "SISBEN - nivel Sisben IV (spec 13)", dataType: "INTEGER"}
+      - {name: "fechaDigitacion", description: "SISBEN - fecha de la encuesta, epoch ms (spec 13)", dataType: "LONG", aliases: ["fechaEncuesta"]}
+      - {name: "fechaActualizacionCns", description: "SISBEN - fecha de actualizacion en el DNP, epoch ms (spec 13); ordena la seccion sisben", dataType: "LONG", aliases: ["fechaModificacion"]}
+      - {name: "codDepartamentoSisben", description: "SISBEN - codigo DANE del departamento (spec 13)", dataType: "STRING"}
+      - {name: "codMunicipioSisben", description: "SISBEN - codigo DANE del municipio (spec 13)", dataType: "STRING"}
     campos_excluidos_hasta_resolver: []
-    advertencia: "Sin aliasEnabled = true en el conf (FoundationStateCalculator.scala:103-105), fechaEncuesta y fechaModificacion no existen en el registro y la sección los publica null sin error [PM]. Un name o alias que ya exista en el foundation compartido gana para todas las fuentes (ContextUtils.scala:15-19): verificar antes de integrar (RG-008)"
-    estado: "[C] campos (spec §13, §10.1) · [P] entrada de orden duplicada y su defaultValue (PA-006, SUP-APR-08, HF-130, RG-019) · [PM] aliasEnabled (precondición crítica) y nombres existentes"
+    advertencia: "isSISBEN no se declara: existe en el foundation compartido como BOOLEAN (HF-156). Sin aliasEnabled = true en el conf (FoundationStateCalculator.scala:103-105), fechaEncuesta y fechaModificacion no existen en el registro y la sección los publica null sin error [PM]. Un name o alias que ya exista en el foundation compartido gana para todas las fuentes (ContextUtils.scala:15-19): cruzado con la referencia, verificar con la versión del fork (RG-008)"
+    estado: "[C] campos (spec §13, §10.1; AJ-004) · [C] sin defaultValue y una sola entrada fechaActualizacionCns (AJ-004, HF-155) · [PM] aliasEnabled (precondición crítica) y nombres existentes en el fork"
 
 instruccion_generacion_calculation:
-  archivo: "statecalc-calculation-local.json (sección a integrar en el calculation compartido de Colombia)"
+  archivo: "statecalc-aggregate-sisben.json (sección a integrar en el calculation compartido de Colombia; raíz solo calculations)"
   seccion: "calculations[]"
   contenido_a_escribir:
-    regla: "una CalculationSection con groupBy PLANO (nunca grouping.groupBy anidado); sin where (HF-88)"
+    regla: "una CalculationSection con groupBy PLANO (nunca grouping.groupBy anidado); un solo where, el de la bandera de fuente (HF-155); los campos de groupBy también en select"
     valor_resultante:
       name: "sisben"
-      description: "Sección #sisben del XPM: clasificación Sisbén IV más reciente del PIN (spec §13)"
+      description: "Sección #sisben del XPM: clasificación Sisbén IV más reciente por documento (spec §13)."
       type: "MOST_RECENT_VALUE"
-      select: ["grupoSisben", "nivelSisben", "fechaEncuesta", "fechaModificacion", "codDepartamentoSisben", "codMunicipioSisben"]
-      groupBy: []
+      select: ["tipoDocumento", "numeroDocumento", "grupoSisben", "nivelSisben", "fechaEncuesta", "fechaModificacion", "codDepartamentoSisben", "codMunicipioSisben"]
+      groupBy: ["tipoDocumento", "numeroDocumento"]
+      where: "return (field.containsKey('isSISBEN') && field.isSISBEN)"
       plugin: {recentBy: "fechaActualizacionCns"}
       enabled: true
       transient: false
     campos_select_pendientes_de_agregar: []
-    estado: "[C] select (spec §13; HU §5.6) · [P] forma del nombre `sisben` para la sección que spec §13 y HU §5.6 llaman `#sisben` (el nombre visible es una decisión de forma, modo-colombia.md §4) · [P] plugin.recentBy (PA-006, SUP-APR-08) · [PM] que no exista ya una sección `sisben` en el calculation compartido (RG-008)"
+    estado: "[C] seis atributos (spec §13; HU §5.6) · [C] tipoDocumento y numeroDocumento en select y groupBy, where sobre isSISBEN y plugin.recentBy fechaActualizacionCns (decisión humana del usuario, AJ-004; D-S02, D-S03) · [P] forma del nombre `sisben` para la sección que spec §13 y HU §5.6 llaman `#sisben` (modo-colombia.md §4) · [PM] que no exista ya una sección `sisben` en el calculation compartido (RG-008)"
 
 lista_verificacion_fork:
-  - "[PM] PRECONDICIÓN CRÍTICA (condición 4 de SUP-APR-08): aliasEnabled = true (computeAliasInFoundation; SparkStateCalculator.scala:166-171) para fechaEncuesta y fechaModificacion; sin ella las dos salen null para todos los PIN"
-  - "[PM] deserialización de plugin.recentBy a MostRecentValueConfig (clase interna, MostRecentValue.scala:29; ScalaJacksonUtil.fromJsonNode, CalculationStateCalculator.scala:66-72; HF-131): probar en el fork una sección MOST_RECENT_VALUE con plugin.recentBy antes de ART-073; ningún fixture ni prueba del motor usa plugin"
-  - "[PM] nombres existentes del foundation compartido (los seis name, incluido fechaActualizacionCns, que la excepción HF-130 exige que no exista, y los dos aliases) y del calculation compartido (sección sisben) (RG-008, RG-019)"
+  - "[PM] where en el runtime del fork: que State Calculation del ambiente ejecute el where (motor de script del JDK del runtime; CalculationStateCalculator.scala:30 pide el motor nashorn y :50-52 registra el where); la evidencia es MURIC (PA-019). Probar la sección sisben con un PIN sintético antes de ART-073"
+  - "[PM] Curation emite isSISBEN = true en cada evento curado de SISBEN (ART-031 de source-spec-curation.yaml v1.2.0) y Synthesis la conserva (ART-061 con isSISBEN Boolean LFP)"
+  - "[PM] isSISBEN del foundation compartido es el mismo campo (misma clave y mayúsculas, DERIVED BOOLEAN sin defaultValue true) que emite Curation; ninguna otra fuente publica isSISBEN = true"
+  - "[PM] PRECONDICIÓN CRÍTICA: aliasEnabled = true (computeAliasInFoundation; SparkStateCalculator.scala:166-171) para fechaEncuesta y fechaModificacion; sin ella las dos salen null para todos los PIN"
+  - "[PM] comportamiento de un PIN sin eventos SISBEN: la clave sisben con lista vacía [P] (CalculationStateCalculator.scala:130-142); cómo la escriben el XPM y Hydration"
+  - "[PM] nombres que no existan en el calculation compartido (sección sisben) ni, en la versión del fork, en el foundation compartido (los ocho name y los dos aliases) (RG-008)"
+  - "[PM] domain al fusionar: el aggregate de SISBEN no trae domain; el merge toma el domain del primer archivo de la lista (ContextUtils.scala:26) y CalculationConfiguration lo declara requerido (CalculationConfiguration.java:15-16): comprobar que el aggregate compartido carga primero o que el ambiente acepta el archivo sin domain (MURIC ya corre así)"
+  - "[PM] deserialización de plugin.recentBy a MostRecentValueConfig (MostRecentValue.scala:29; CalculationStateCalculator.scala:66-72; HF-131): MURIC no usa plugin. Si no se instancia, el orden cae a asOfPeriod (MostRecentValue.scala:17); en SISBEN asOfPeriod coincide con fechaActualizacionCns, así que el efecto es bajo [P]"
   - "[PM] modo delta: deltaMode, deltaModeAccountLevel, doesComputeXpm (SparkStateCalculator.scala:187-188)"
-  - "[PM] que ninguna otra fuente de Colombia emita fechaActualizacionCns (PA-006)"
-  - "[PM] si el XPM o Hydration descartan las secciones todo nulas (PA-007, SUP-APR-06)"
   - "[PM] el enricher del fork (StateCalcApp.scala:15) no cambia la sección"
-  - "[C] JDK 17 del runtime (spec §13; Pregunta-R26.md §2) · [PM] confirmar en el fork"
   - "[PM] que la corrida lea el sintetizado de Colombia que incluye a SISBEN y escriba el XPM compartido (s3://colombia-data/sisben/statecalc/calculated/, spec §14)"
-  - "[PM] ART-073 (RG-019): PIN de otra fuente: la sección con seis nulos y ningún 0; PIN mixto: el evento SISBEN más reciente; y que el resultado no dependa del orden de las dos entradas fechaActualizacionCns"
+  - "[PM] ART-073: PIN solo SISBEN (un elemento con los ocho campos); PIN mixto con un evento de otra fuente más reciente (solo los valores de SISBEN); PIN con dos documentos SISBEN (dos elementos); PIN sin SISBEN (lista vacía)"
   - "[PM] certificación de cuatro dimensiones antes de producción (steering 07 §5.7), incluida la unicidad 0 % (RG-003)"
 
 fuera_de_alcance_frontera_xpm:
   temas_excluidos:
     - "NAMES, BEST NAME, IDENTIFICATIONS y BEST IDENTIFICATIONS: SISBEN los alimenta con la configuración estándar de Colombia, sin cambios (spec §13); que esa configuración lea las claves que SISBEN publica es [PM] (RG-008). Esta skill no genera prioridad de fuentes del XPM (edf-statecalc SKILL.md, «Qué no hace»)"
-    - "Ocultar o retirar la sección por marca o estado: excluido por PA-003 y JDK 17; si el PO real lo exige, es alcance ([A:CQ-006])"
+    - "Ocultar o retirar la sección por marca o estado: excluido por PA-003 (decisión de alcance, no solo técnica); con PA-019 sería posible con where, pero si el PO real lo exige es alcance ([A:CQ-006])"
     - "Bloqueos de QP: otra ingesta (RG-010)"

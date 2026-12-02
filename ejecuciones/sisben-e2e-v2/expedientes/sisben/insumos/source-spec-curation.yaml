@@ -1,10 +1,12 @@
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Insumo de la etapa Curation (Flow y Stock) · ingesta `sisben` · lo consume `edf-curation`
-# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.1.0 · fecha 2026-11-29
+# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.2.0 · fecha 2026-12-02 (v1.1.0: 2026-11-29)
 # Fuentes: fuentes/spec-sisben.md 1.0.3 §1, §2, §9.4, §10.1 a §10.4, §11; fuentes/hu-sisben.md 1.0.3 R-05, R-09,
 #          R-18, R-23, §5.3; insumos/source-spec-validation.yaml v1.2.0 (códigos por campo, nombres EDF);
 #          insumos/source-spec-acceptance.yaml v1.1.0 (regla de registro: solo llegan registros sin sev. 1 ni
 #          OxygenDuplicate); analisis/mapeo-campos.md §1 y §2 (nombres curados literales de spec §10.1).
+#          Decisión humana del usuario, AJ-004, 2026-12-02 (bandera de fuente `isSISBEN` para el `where` de State
+#          Calculation; traza-ajustes-experian.md AJ-004).
 # Esquema: .kiro/skills/edf-curation/assets/schema/source-spec.schema.yaml. El ejemplo SISBEN de la skill es solo
 #   forma (otra versión de SISBEN): ningún valor se copió de él.
 #
@@ -45,6 +47,19 @@
 #   filePattern), AUD-C-05 (fixture evt-0014..0016: tipos 4, 5 y 8), AUD-C-06 (descripciones de la tabla 202, las de
 #   spec §9.4 y del insumo de Validation v1.2.0; solo cambian el CSV sintético de pruebas). Ningún valor desplegable
 #   cambia.
+# Cambios respecto a la versión 1.1.0 (AJ-004, HF-157, framework 1.9.27):
+#   - parametros.bandera_fuente = isSISBEN [C] (decisión humana del usuario, AJ-004, 2026-12-02). El processor publica
+#     isSISBEN = true (BOOLEAN) en cada evento curado, también en el registro vacío de último recurso, justo antes de
+#     advertenciasCuracion; entra en ClavesPublicadas, en expected/ y en el fragmento del domain dictionary. La usa
+#     State Calculation (ART-070 v1.2.0) en el `where` `return (field.containsKey('isSISBEN') && field.isSISBEN)` y
+#     Synthesis (ART-060 v1.4.0) la lleva en el GDD como {name: isSISBEN, fieldType: Boolean, handler: LFP}.
+#   - El nombre es exactamente el de la entrada BOOLEAN `isSISBEN` del foundation compartido de State
+#     Calculation del ambiente (statecalcAlpha-js-foundation-stage.json, consultado como referencia, no copiado). La
+#     traza AJ-004 lo escribe «isSisben»: prevalece el nombre del foundation compartido (el `where` lee esa clave).
+#     [PM] confirmar en el fork que la bandera del compartido es la misma clave (mismo nombre y mayúsculas).
+#   - No es un campo de spec §10.1 (lista completa): es una clave adicional de enrutamiento por fuente. Desviación a
+#     declarar en la spec 1.0.4 junto con las de §13 (ART-070 v1.2.0, PA-019).
+#   - Ningún otro valor cambia; campos_curados, catálogo y fixture de entrada iguales.
 # DATOS SINTÉTICOS: fixture-curation/ (eventos y marca de los lookups) es sintético; base_registro es el registro_base
 #   del fixture de spec Anexo A.
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -108,6 +123,8 @@ parametros:
   niveles_anular: []                           # [C] spec §10.4
   campo_advertencias: advertenciasCuracion     # [C] spec §10.1
   omitir_si_nulas: [standardizedIdType, standardizedIdNumber, standardizedIdName]   # D-C01 · SUP-APR-04 [P]
+  bandera_fuente: isSISBEN                     # [C] decisión humana del usuario, AJ-004, 2026-12-02; HF-157. BOOLEAN
+                                               #   true en cada evento; mismo nombre que la bandera del foundation compartido
 
 campos_entrada: [ID_FICHA_ORIGEN, ID_HOGAR, COD_DPTO, NOM_DPTO, COD_MPIO, NOM_MPIO, ID_CLASE, ID_PERSONA_ORDEN,
                  ID_NACIONAL, PRI_APELLIDO, SEG_APELLIDO, PRI_NOMBRE, SEG_NOMBRE, TIP_DOCUMENTO, NUM_DOCUMENTO,

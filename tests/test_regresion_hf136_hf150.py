@@ -171,23 +171,26 @@ def test_hf146_synthesis_con_los_insumos_de_la_corrida():
 
 
 @corrida
-def test_hf149_statecalc_con_los_insumos_de_la_corrida():
-    """HF-156 (1.9.27): los nombres (statecalc-<foundation|aggregate>-<fuente>.json) y la forma cambian (aggregate sin
-    domain, dataType siempre escrito, enabled/transient por defecto omitidos); el contenido es el mismo que ART-071 y
-    ART-072 de la corrida SISBEN v2 (generados con 1.9.24), salvo esas normalizaciones."""
-    salidas = gsc.generar(EXP / "insumos/yaml-skill-statecalc.yaml")
-    f_nuevo = json.loads(salidas["statecalc-foundation-sisben.json"])
-    f_viejo = json.loads(leer(EXP / "propuestas/statecalc/statecalc-foundation-local.json"))
-    norm = lambda c: {**c, "dataType": c.get("dataType", "STRING")}  # noqa: E731
-    assert f_nuevo["fields"] == [norm(c) for c in f_viejo["fields"]]
-    a_nuevo = json.loads(salidas["statecalc-aggregate-sisben.json"])
-    c_viejo = json.loads(leer(EXP / "propuestas/statecalc/statecalc-calculation-local.json"))
-    assert list(a_nuevo) == ["calculations"]
-    sin_defectos = lambda s: {k: v for k, v in s.items()  # noqa: E731
-                              if not (k == "enabled" and v is True) and not (k == "transient" and v is False)}
-    assert a_nuevo["calculations"] == [sin_defectos(s) for s in c_viejo["calculations"]]
-    assert json.loads(salidas["generacion.json"])["plantillas"] == ["foundation-fields.json.template",
-                                                                     "calculation-section.json.template"]
+def test_hf149_statecalc_con_los_insumos_de_la_corrida(tmp_path):
+    """HF-155 a HF-157 (1.9.27; AJ-004): ART-070 v1.2.0 de la corrida declara el where sobre isSISBEN. La bandera vive
+    en el foundation compartido del ambiente, que no está en el repositorio: la prueba usa un compartido mínimo
+    sintético con solo esa entrada. La salida es igual, byte a byte, a ART-071 y ART-072 de la corrida."""
+    comp = tmp_path / "foundation-compartido-minimo.json"
+    comp.write_text(json.dumps({"domain": "creaditbureau", "fields": [
+        {"name": "isSISBEN", "description": "bandera sintética", "dataType": "BOOLEAN"}]}), encoding="utf-8")
+    salidas = gsc.generar(EXP / "insumos/yaml-skill-statecalc.yaml", comp)
+    for nombre in ("statecalc-foundation-sisben.json", "statecalc-aggregate-sisben.json"):
+        assert salidas[nombre] == leer(EXP / "propuestas/statecalc" / nombre), nombre   # byte a byte
+    assert not (EXP / "propuestas/statecalc/statecalc-foundation-local.json").exists()
+    assert not (EXP / "propuestas/statecalc/statecalc-calculation-local.json").exists()
+    a = json.loads(salidas["statecalc-aggregate-sisben.json"])
+    s = a["calculations"][0]
+    assert list(a) == ["calculations"] and s["where"] == "return (field.containsKey('isSISBEN') && field.isSISBEN)"
+    assert s["groupBy"] == ["tipoDocumento", "numeroDocumento"] and s["select"][:2] == s["groupBy"]
+    assert all("defaultValue" not in c for c in json.loads(salidas["statecalc-foundation-sisben.json"])["fields"])
+    proc = json.loads(salidas["generacion.json"])
+    assert proc["plantillas"] == ["foundation-fields.json.template", "calculation-section.json.template"]
+    assert proc["where"]["admitido"] is True and proc["where"]["bandera_fuente"] == "isSISBEN"
 
 
 def test_hf149_statecalc_rechaza_calculated_y_where(tmp_path):

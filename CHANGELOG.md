@@ -33,6 +33,10 @@ Decisiones humanas reales del usuario (AJ-004). Su ambiente de State Calculation
 - Nuevo `tests/test_regresion_hf155_hf157.py`: `where` admitido solo con `soporta_where`, forma exacta, bandera inexistente o no BOOLEAN, nombres de archivo, aggregate sin `domain`, foundation con `description` y `dataType`, no re-declarar un nombre del compartido, Curation emite la bandera, GDD con `Boolean` y el cruce de `verificar-claves.py`. Todo con datos sintéticos.
 - Se ajustaron `test_regresion_hf136_hf150.py` (orden de las plantillas, nombres y comparación normalizada con la corrida), `test_regresion_hf154.py` (mapeo con `booleano`) y `test_regresion_e2e_statecalc.py` (evals 1.4.0). Las pruebas que exigen «sin `where`» siguen cubriendo el caso sin declaración.
 
+### HF-158 · sin datos internos del ambiente en lo que va al repositorio
+- `generacion.json` de State Calculation ya no copia los nombres de las entradas del foundation compartido que traen `datatype` en minúscula. Solo da el número.
+- Los nombres se muestran en la consola. El foundation compartido es configuración interna del ambiente y el repositorio puede ser público.
+
 ## [1.9.26] — HF-154: el GDD de Synthesis con el formato del diccionario del motor del equipo
 
 Decisión humana real del usuario (AJ-003 de la corrida SISBEN v2). Cada entrada de `fields[]` del GDD (`domaindictionary.json`, ART-061) es exactamente `{ "name": "...", "fieldType": "Int", "handler": "LFP" }`, en ese orden y sin `description`. Cambia la regla «LFP = ausencia de la clave `handler`»: el handler va siempre escrito, también LFP. `"handler": null` sigue prohibido (HF-78).

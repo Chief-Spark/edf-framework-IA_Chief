@@ -1,5 +1,5 @@
 {
-  "_generado_por": "skill edf-curation v0.1.0 (CUR-TPL-08). Destino: colombia-domain-dictionary-inner.json. Entradas ADITIVAS: no eliminar ni renombrar entradas existentes. Fusionar SOLO las entradas de fields[] en el diccionario real ({domain, version, fields}); source y eventType son metadatos de este fragmento. Formato verificado en la copia del motor (C-CUR-06, AUD-C1): cada campo lleva name y description; dataType (enum de oxygen-global, fuera del repo, por defecto STRING) y handler (por defecto LFP) los fija Synthesis.",
+  "_generado_por": "skill edf-curation v0.1.0 (CUR-TPL-08). Destino: colombia-domain-dictionary-inner.json. Entradas ADITIVAS: no eliminar ni renombrar entradas existentes. NO DUPLICAR (HF-119, HF-123): el dictionary es compartido y Synthesis lo indexa por name; si un name ya existe, se conserva la entrada existente y no se agrega esta. Fusionar SOLO las entradas de fields[] en el diccionario real ({domain, version, fields}); source y eventType son metadatos de este fragmento. Formato verificado en la copia del motor (C-CUR-06, AUD-C1): cada campo lleva name y description; dataType (enum de oxygen-global, fuera del repo, por defecto STRING) y handler (por defecto LFP) los fija Synthesis.",
   "source": "SISBEN",
   "eventType": 30,
   "fields": [
@@ -36,6 +36,7 @@
     {"name": "currentPartyIdNumber", "description": "Curation: tipo de salida texto; dataType y handler los fija Synthesis"},
     {"name": "subscriberBlockStatus", "description": "Curation: tipo de salida texto; dataType y handler los fija Synthesis"},
     {"name": "subscriberBlockReason", "description": "Curation: tipo de salida texto; dataType y handler los fija Synthesis"},
+    {"name": "isSISBEN", "description": "Curation: bandera de la fuente SISBEN, booleano true en cada evento curado (HF-157)"},
     {"name": "advertenciasCuracion", "description": "Curation: lista de advertencias campo:MOTIVO, sin valores de dato (D13)"}
   ]
 }

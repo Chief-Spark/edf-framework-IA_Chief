@@ -35,6 +35,7 @@
     {"name": "currentPartyIdNumber", "fieldType": "String", "handler": "LFP"},
     {"name": "subscriberBlockStatus", "fieldType": "String", "handler": "LFP"},
     {"name": "subscriberBlockReason", "fieldType": "String", "handler": "LFP"},
+    {"name": "isSISBEN", "fieldType": "Boolean", "handler": "LFP"},
     {"name": "advertenciasCuracion", "fieldType": "String", "handler": "LFP"}
   ]
 }
