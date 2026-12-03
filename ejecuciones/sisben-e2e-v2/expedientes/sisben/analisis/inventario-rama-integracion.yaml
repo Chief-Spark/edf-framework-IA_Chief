@@ -41,11 +41,11 @@ inventario_rama_integracion:
        cabecera_real: [name, code/text, description], evidencia_cabecera: "[C] usuario 2026-12-03, CSV de la copia de pruebas del repositorio de Colombia (traza AJ-005)", codigos_comparados: igual}
     - {tabla: 202_SISBEN_PROCESS_ID_TYPE_HO, etapa: validation, archivo_registro: configs/validation-lookup.conf, indices: [file type+code/text, code/text], evidencia: "validation-lookup.conf:1381-1386",
        cabecera_real: [name, code/text, abbreviation, type id homologated, file type, description], evidencia_cabecera: "[C] usuario 2026-12-03, CSV de la copia de pruebas del repositorio de Colombia (traza AJ-005)",
-       codigos_comparados: difiere, pregunta: PA-020,
+       codigos_comparados: difiere, pregunta: PA-020, decision: tabla_propia, otras_fuentes_llave_parcial: true,
        nota: "codificación del SISBEN anterior (1 cédula, 3 CE, 4 RC; sin 5, 6, 7, PPT): NO se reutiliza. Tabla propia de SISBEN IV con esta misma cabecera (PA-020). El SISBEN anterior la consulta solo por code/text (IdType.scala:22, SISBENValidator.scala:98): no se le agregan filas"}
     - {tabla: 203_SISBEN_RECORD_STATUS_AND_MARK_NH, etapa: validation, archivo_registro: configs/validation-lookup.conf, indices: [code/text, code mark], evidencia: "validation-lookup.conf:1386-1392",
        cabecera_real: [name, code/text, code mark, description], evidencia_cabecera: "[C] usuario 2026-12-03, CSV de la copia de pruebas del repositorio de Colombia (traza AJ-005)",
-       codigos_comparados: difiere, pregunta: PA-021,
+       codigos_comparados: difiere, pregunta: PA-021, decision: solo_dominio, otras_fuentes_llave_parcial: true,
        nota: "faltan estados 40, 41, 69, 70 y marca 20; 42, 60 y 61 con otro significado: NO se usa. ID_ESTADO e ID_MARCA solo con el dominio de spec §3 (PA-021)"}
     - {tabla: 234_SISBEN_GROUP_SUBGROUP_NH, etapa: validation, archivo_registro: configs/validation-lookup.conf, indices: [account_type, subtype+account_type], evidencia: "validation-lookup.conf:1129-1135",
        cabecera_real: [code/text, name, full_name, account_type, subtype, description], evidencia_cabecera: "[C] usuario 2026-12-03, CSV de la copia de pruebas del repositorio de Colombia (traza AJ-005)",

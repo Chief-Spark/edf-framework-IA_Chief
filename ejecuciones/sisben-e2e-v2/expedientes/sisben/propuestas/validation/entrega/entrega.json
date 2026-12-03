@@ -1,0 +1,123 @@
+{
+  "formato": "edf-entrega/1",
+  "etapa": "validation",
+  "perfil": "colombia-java17",
+  "repo": "oxygen-validation",
+  "fuente": "sisben",
+  "copiar": [
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/SisbenIvValidatedEvent.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/SisbenIvValidatedEvent.scala"
+    },
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/common/FieldSpec.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/common/FieldSpec.scala"
+    },
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/common/FieldValidators.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/common/FieldValidators.scala"
+    },
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/config/SisbenIvSpec.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/config/SisbenIvSpec.scala"
+    },
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/processor/SisbenIvValidationProcessor.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/processor/SisbenIvValidationProcessor.scala"
+    },
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/validator/SisbenIvFileMetadata.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/validator/SisbenIvFileMetadata.scala"
+    },
+    {
+      "origen": "src/test/resources/sisbeniv/SISBEN_EXPERIAN_202601.20260205093000-0500.txt",
+      "destino": "src/test/resources/sisbeniv/SISBEN_EXPERIAN_202601.20260205093000-0500.txt"
+    },
+    {
+      "origen": "src/test/resources/sisbeniv/lookup/102_DANE_DIVIPOLA_STATES_CODES_NH.csv",
+      "destino": "src/test/resources/sisbeniv/lookup/102_DANE_DIVIPOLA_STATES_CODES_NH.csv"
+    },
+    {
+      "origen": "src/test/resources/sisbeniv/lookup/201_SISBEN_ZONES_NH.csv",
+      "destino": "src/test/resources/sisbeniv/lookup/201_SISBEN_ZONES_NH.csv"
+    },
+    {
+      "origen": "src/test/resources/sisbeniv/lookup/234_SISBEN_GROUP_SUBGROUP_NH.csv",
+      "destino": "src/test/resources/sisbeniv/lookup/234_SISBEN_GROUP_SUBGROUP_NH.csv"
+    },
+    {
+      "origen": "src/test/resources/sisbeniv/lookup/2_DANE_DIVIPOLA_CITIES_CODES_NH.csv",
+      "destino": "src/test/resources/sisbeniv/lookup/2_DANE_DIVIPOLA_CITIES_CODES_NH.csv"
+    },
+    {
+      "origen": "src/test/resources/sisbeniv/lookup/SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "destino": "src/test/resources/sisbeniv/lookup/SISBEN_IV_PROCESS_ID_TYPE_HO.csv"
+    },
+    {
+      "origen": "src/test/scala/com/experian/edf/oxygen/validation/source/sisbeniv/SisbenIvValidationProcessorSpec.scala",
+      "destino": "src/test/scala/com/experian/edf/oxygen/validation/source/sisbeniv/SisbenIvValidationProcessorSpec.scala"
+    },
+    {
+      "origen": "src/test/scala/com/experian/edf/oxygen/validation/source/sisbeniv/common/FieldValidatorsSpec.scala",
+      "destino": "src/test/scala/com/experian/edf/oxygen/validation/source/sisbeniv/common/FieldValidatorsSpec.scala"
+    }
+  ],
+  "config": [
+    {
+      "operacion": "hocon_insertar_elemento",
+      "archivo": "configs/validation-application.conf",
+      "lista": "configs",
+      "clave": "filePattern",
+      "despues_de": "muric",
+      "bloque": "entrega/validation-application.sisbeniv.elemento.conf"
+    },
+    {
+      "operacion": "hocon_insertar_elemento",
+      "archivo": "configs/validation-lookup.conf",
+      "lista": "lookups",
+      "clave": "tableName",
+      "bloque": "entrega/validation-lookup.SISBEN_IV_PROCESS_ID_TYPE_HO.elemento.conf"
+    }
+  ],
+  "catalogos_reutilizados": [
+    "102_DANE_DIVIPOLA_STATES_CODES_NH",
+    "2_DANE_DIVIPOLA_CITIES_CODES_NH",
+    "201_SISBEN_ZONES_NH",
+    "234_SISBEN_GROUP_SUBGROUP_NH"
+  ],
+  "catalogos_nombre_pm": [
+    {
+      "tabla": "SISBEN_IV_PROCESS_ID_TYPE_HO",
+      "archivo": "SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "cabecera_de": "202_SISBEN_PROCESS_ID_TYPE_HO",
+      "estado": "[PM] nombre provisional"
+    }
+  ],
+  "claves_validated_record_json": [
+    "ID_FICHA_ORIGEN",
+    "ID_HOGAR",
+    "COD_DPTO",
+    "NOM_DPTO",
+    "COD_MPIO",
+    "NOM_MPIO",
+    "ID_CLASE",
+    "ID_PERSONA_ORDEN",
+    "ID_NACIONAL",
+    "PRI_APELLIDO",
+    "SEG_APELLIDO",
+    "PRI_NOMBRE",
+    "SEG_NOMBRE",
+    "TIP_DOCUMENTO",
+    "NUM_DOCUMENTO",
+    "ID_GRUPO",
+    "ID_NIVEL",
+    "FECHA_DIGITACION",
+    "FECHA_ACTUALIZACION_PERSONA",
+    "ID_MARCA",
+    "ID_ESTADO",
+    "FECHA_ACTUALIZACION_CNS"
+  ],
+  "verificar": [
+    "lookups del perfil del Docker: las tablas reutilizadas deben estar en el perfil de lookups (parity o uno propio); el perfil certification-vital no las trae"
+  ]
+}

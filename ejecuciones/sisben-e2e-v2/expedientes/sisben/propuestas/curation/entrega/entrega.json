@@ -1,0 +1,82 @@
+{
+  "formato": "edf-entrega/1",
+  "etapa": "curation",
+  "perfil": "colombia-java17",
+  "repo": "oxygen-curation",
+  "fuente": "sisben",
+  "copiar": [
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/SisbenIvAcceptedRecord.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/SisbenIvAcceptedRecord.scala"
+    },
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/SisbenIvCuratedEvent.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/SisbenIvCuratedEvent.scala"
+    },
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/FieldMapping.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/FieldMapping.scala"
+    },
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/Transformaciones.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/Transformaciones.scala"
+    },
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/config/SisbenIvCurationSpec.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/config/SisbenIvCurationSpec.scala"
+    },
+    {
+      "origen": "src/main/scala/com/experian/edf/oxygen/curation/extension/processor/sisbeniv/SisbenIvCurationProcessor.scala",
+      "destino": "src/main/scala/com/experian/edf/oxygen/curation/extension/processor/sisbeniv/SisbenIvCurationProcessor.scala"
+    },
+    {
+      "origen": "src/test/resources/sisbeniv/accepted-events.json",
+      "destino": "src/test/resources/sisbeniv/accepted-events.json"
+    },
+    {
+      "origen": "src/test/resources/sisbeniv/lookups/LEEME.md",
+      "destino": "src/test/resources/sisbeniv/lookups/LEEME.md"
+    },
+    {
+      "origen": "src/test/resources/sisbeniv/lookups/SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "destino": "src/test/resources/sisbeniv/lookups/SISBEN_IV_PROCESS_ID_TYPE_HO.csv"
+    },
+    {
+      "origen": "src/test/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/SisbenIvCurationProcessorSpec.scala",
+      "destino": "src/test/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/SisbenIvCurationProcessorSpec.scala"
+    },
+    {
+      "origen": "src/test/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/TransformacionesSpec.scala",
+      "destino": "src/test/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/TransformacionesSpec.scala"
+    }
+  ],
+  "config": [
+    {
+      "operacion": "hocon_insertar_elemento",
+      "archivo": "configs-colombia/curation-common-application-inner.conf",
+      "lista": "configs",
+      "clave": "filePattern",
+      "despues_de": "MuricCurationProcessor",
+      "bloque": "entrega/curation-configs.sisbeniv.elemento.conf"
+    },
+    {
+      "operacion": "hocon_insertar_elemento",
+      "archivo": "configs-colombia/curation-common-application-inner.conf",
+      "lista": "lookups",
+      "clave": "tableName",
+      "bloque": "entrega/curation-lookups.SISBEN_IV_PROCESS_ID_TYPE_HO.elemento.conf"
+    }
+  ],
+  "catalogos_reutilizados": [],
+  "catalogos_nombre_pm": [
+    {
+      "tabla": "SISBEN_IV_PROCESS_ID_TYPE_HO",
+      "archivo": "SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "cabecera_de": "202_SISBEN_PROCESS_ID_TYPE_HO",
+      "estado": "[PM] nombre provisional"
+    }
+  ],
+  "verificar": [
+    "Curation del Docker está en `main` genérico: compilar desde la rama de integración (colombia-java17); el inner nombra processors de Colombia que el `main` no trae"
+  ]
+}

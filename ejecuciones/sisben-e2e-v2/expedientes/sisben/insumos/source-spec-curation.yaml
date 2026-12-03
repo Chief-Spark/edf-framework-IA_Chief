@@ -1,6 +1,6 @@
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Insumo de la etapa Curation (Flow y Stock) · ingesta `sisben` · lo consume `edf-curation`
-# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.2.0 · fecha 2026-12-02 (v1.1.0: 2026-11-29)
+# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.3.0 · fecha 2026-12-03 (v1.2.0: 2026-12-02)
 # Fuentes: fuentes/spec-sisben.md 1.0.3 §1, §2, §9.4, §10.1 a §10.4, §11; fuentes/hu-sisben.md 1.0.3 R-05, R-09,
 #          R-18, R-23, §5.3; insumos/source-spec-validation.yaml v1.2.0 (códigos por campo, nombres EDF);
 #          insumos/source-spec-acceptance.yaml v1.1.0 (regla de registro: solo llegan registros sin sev. 1 ni
@@ -27,6 +27,11 @@
 #         detenga el job compartido de Pinning de Colombia (edf-pinning/references/comportamiento-colombia-matcher.md
 #         §5). Las demás claves de §10.1 siguen saliendo con null (spec §10.4; niveles_anular: []).
 #
+#   D-C02 (PA-020, decisión humana del usuario 2026-12-03; AJ-005) homologación de TIP_DOCUMENTO contra la tabla
+#         PROPIA SISBEN_IV_PROCESS_ID_TYPE_HO (nombre provisional [PM]) con la cabecera de la 202 real: llave code/text,
+#         valor type id homologated. Spec §9.4 la llama 202 con columnas cod_sisben;cod_experian: la 202 real tiene la
+#         codificación del SISBEN anterior. Mismo contenido (spec §9.4) y mismos valores homologados.
+#
 # Advertencia HF-86 [P]: un evento con HOMOLOGACION_PENDIENTE sale sin standardizedIdType; ColombiaIdentityMatcher
 #   lo descarta por la regla 0 y recibe un PIN NUEVO duplicado (comportamiento-colombia-matcher.md §2, §4 punto 3).
 #   Con el catálogo completo de spec §9.4 solo el tipo 7 está pendiente y Validation lo rechaza (SISBEN_ERR_023, HU
@@ -47,6 +52,12 @@
 #   filePattern), AUD-C-05 (fixture evt-0014..0016: tipos 4, 5 y 8), AUD-C-06 (descripciones de la tabla 202, las de
 #   spec §9.4 y del insumo de Validation v1.2.0; solo cambian el CSV sintético de pruebas). Ningún valor desplegable
 #   cambia.
+# Cambios respecto a la versión 1.2.0 (aprobada en APR-046). Revisión sustantiva (§3c), AJ-005:
+#   - motor (HF-160 a HF-166, framework 1.10.0): perfil colombia-java17; paquete propio sisbeniv (eventos en
+#     curation.common.event.sisbeniv, processor SisbenIvCurationProcessor en curation.extension.processor.sisbeniv);
+#     utilidades compartidas de Colombia NO reutilizadas (motivos en motor.utilidades_compartidas); contrato_entrada
+#     derivado del insumo de Validation (HF-162); nombres_comunes con las 3 desviaciones de spec §10.1 (HF-164).
+#   - D-C02 (arriba): tabla propia y columnas reales (HF-167). El fixture y los valores curados no cambian.
 # Cambios respecto a la versión 1.1.0 (AJ-004, HF-157, framework 1.9.27):
 #   - parametros.bandera_fuente = isSISBEN [C] (decisión humana del usuario, AJ-004, 2026-12-02). El processor publica
 #     isSISBEN = true (BOOLEAN) en cada evento curado, también en el registro vacío de último recurso, justo antes de
@@ -91,13 +102,14 @@ fuente:                               # [C] spec §1
   output_event_type: 30
   output_event_type_estado: cerrado
 
-paquetes:                             # [P] convención de la skill (CUR-PT01)
-  fuente: com.experian.edf.oxygen.curation.source.sisben
-  compartido: com.experian.edf.oxygen.curation.source.common
-  compartido_estado: supuesto
+paquetes:                             # [C] perfil colombia-java17 (HF-160): paquete propio sisbeniv, fuera de los de la rama
+  fuente: com.experian.edf.oxygen.curation.common.event.sisbeniv
+  compartido: com.experian.edf.oxygen.curation.common.event.sisbeniv.common
+  compartido_estado: cerrado
+  processor: com.experian.edf.oxygen.curation.extension.processor.sisbeniv
 
 processor:
-  nombre_clase: SISBENCurationProcessor
+  nombre_clase: SisbenIvCurationProcessor
 
 archivo:
   convencion: "SISBEN_EXPERIAN_AAAAMM.yyyyMMddHHmmss±ZZZZ.txt (txt o TXT)"   # [C] spec §2
@@ -162,9 +174,9 @@ homologacion_tipo_documento:                   # [C] spec §9.4 (contenido compl
   campo_origen: TIP_DOCUMENTO
   estado: cerrado
   catalogo:
-    tabla: 202_SISBEN_PROCESS_ID_TYPE_HO
-    columna_clave: cod_sisben
-    columna_valor: cod_experian
+    tabla: SISBEN_IV_PROCESS_ID_TYPE_HO   # PA-020 (D-C02)
+    columna_clave: code/text
+    columna_valor: type id homologated
   tabla:
     "1": "10"
     "2": "7"
@@ -193,12 +205,17 @@ reglas_documento:                              # [C] spec §10.1 numeroDocumento
   por_defecto: {quitar_ceros_izquierda: true, solo_digitos: false, conservar_original: false, padding: null}
   por_tipo: {}
 
-catalogos:                                     # [C] spec §9.4 (columnas, llave, delimitador ;)
-  - tabla: 202_SISBEN_PROCESS_ID_TYPE_HO
-    archivo: 202_SISBEN_PROCESS_ID_TYPE_HO.csv
+catalogos:                                     # [C] spec §9.4 (contenido) + PA-020 (tabla propia, cabecera de la 202 real)
+  - tabla: SISBEN_IV_PROCESS_ID_TYPE_HO   # nombre provisional [PM] (dueño de catálogos / Collibra)
+    archivo: SISBEN_IV_PROCESS_ID_TYPE_HO.csv
     delimitador: ";"
-    columnas: [cod_sisben, cod_experian, descripcion]
-    claves: [cod_sisben]
+    columnas: [name, code/text, abbreviation, type id homologated, file type, description]
+    claves: [code/text]
+    nombre_pm: true
+    cabecera_de:
+      tabla: 202_SISBEN_PROCESS_ID_TYPE_HO
+      cabecera_real: [name, code/text, abbreviation, type id homologated, file type, description]
+      evidencia: "PA-020 (decisión humana del usuario, 2026-12-03); cabecera de la 202 real (inventario-rama-integracion.yaml, traza AJ-005)"
     uso_curation: homologar
     registrar_en_curation: true
 
@@ -217,7 +234,7 @@ campos_curados:
   - {destino: segundoApellido, origen: SEG_APELLIDO, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
   - {destino: primerNombre, origen: PRI_NOMBRE, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
   - {destino: segundoNombre, origen: SEG_NOMBRE, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
-  - {destino: tipoDocumento, origen: TIP_DOCUMENTO, transformacion: {tipo: homologacion}, tipo_salida: entero, catalogo: {tabla: 202_SISBEN_PROCESS_ID_TYPE_HO, columna: cod_experian}, estado: cerrado}
+  - {destino: tipoDocumento, origen: TIP_DOCUMENTO, transformacion: {tipo: homologacion}, tipo_salida: entero, catalogo: {tabla: SISBEN_IV_PROCESS_ID_TYPE_HO, columna: type id homologated}, estado: cerrado}
   - {destino: tipoDocumentoSisben, origen: TIP_DOCUMENTO, transformacion: {tipo: original}, tipo_salida: texto, estado: cerrado}
   - {destino: numeroDocumento, origen: NUM_DOCUMENTO, transformacion: {tipo: documento}, tipo_salida: texto, estado: cerrado}
   - {destino: numeroDocumentoOriginal, origen: NUM_DOCUMENTO, transformacion: {tipo: original}, tipo_salida: texto, estado: cerrado}
@@ -247,16 +264,37 @@ extension_subscriber_relation:                 # [C] spec §10.1: <standardizedI
   separador: "_"
 
 rutas_destino:                                 # [P] convención de la skill (steering 07 §6; aditivo en el inner)
-  raiz_fuente: "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/"
-  raiz_tests: "src/test/scala/com/experian/edf/oxygen/curation/source/sisben/"
-  raiz_compartido: "src/main/scala/com/experian/edf/oxygen/curation/source/common/"
-  raiz_tests_compartido: "src/test/scala/com/experian/edf/oxygen/curation/source/common/"
+  raiz_fuente: "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/"
+  raiz_processor: "src/main/scala/com/experian/edf/oxygen/curation/extension/processor/sisbeniv/"
+  raiz_tests: "src/test/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/"
+  raiz_compartido: "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/"
+  raiz_tests_compartido: "src/test/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/"
   hocon: "env/application-conf/innersource/curation-common-application-inner.conf"
   lookups_conf: "env/application-conf/innersource/oxygen-lookup-inner.conf"
   domain_dictionary: "colombia-domain-dictionary-inner.json"
-  test_resources: "src/test/resources/sisben/"
+  test_resources: "src/test/resources/sisbeniv/"
 
 fixture:
   entrada: fixture-curation/accepted-events.input.yaml
   lookups_dir: lookups
   sintetico: true
+
+motor:   # HF-160 a HF-166 (framework 1.10.0); inventario analisis/inventario-rama-integracion.yaml
+  perfil: colombia-java17
+  evidencia: "decisión humana del usuario 2026-12-03 (rama base feature/colombia_java17, Alpha; paquete propio sisbeniv); inventario de la rama (HF-165)"
+  paquete: sisbeniv
+  prefijo_clases: SisbenIv
+  event_type_constante: SISBEN
+  utilidades_compartidas:
+    - {transformacion: nombre, decision: no_reutilizar, motivo: "spec-sisben.md 1.0.3 §10.2 define su propia normalización de nombres (ColombiaCurator.getStandardizedName es otra)"}
+    - {transformacion: documento, decision: no_reutilizar, motivo: "spec-sisben.md 1.0.3 §10.1 y HU R-18: numeroDocumento sin truncar por tipo"}
+
+contrato_entrada:   # HF-162: claves del evento validado derivadas del insumo de Validation
+  generador: edf-validation
+  source_spec: source-spec-validation.yaml
+
+nombres_comunes:   # HF-164: nombres de spec §10.1 que no son los compartidos de Colombia (escalados al PO)
+  desviaciones:
+    - {nombre: currentPartyType, cita: "spec-sisben.md 1.0.3 §10.1 (en Colombia el compartido es counterpartyIdType)"}
+    - {nombre: currentPartyIdNumber, cita: "spec-sisben.md 1.0.3 §10.1 (compartido: counterpartyIdNumber)"}
+    - {nombre: subscriberBlockReason, cita: "spec-sisben.md 1.0.3 §10.1 (compartido: blockReason)"}

@@ -6,7 +6,7 @@
 # Fuentes: fuentes/spec-sisben.md 1.0.3 §10.1, §10.3, §12; fuentes/hu-sisben.md 1.0.3 R-25, R-26, §5.5, §6;
 #   analisis/contexto-ingesta.md §1 (tipo_carga delta); insumos/source-spec-curation.yaml v1.2.0 (nombres curados,
 #   tipo_salida y parametros.bandera_fuente isSISBEN); estado-ingesta.json RG-009, RG-010, PA-018 (SUP-APR-08 [P]; SUP-APR-07 [S]); propuestas/curation/
-#   fragmentos/colombia-domain-dictionary-inner.sisben.json (ART-032, aprobado); decisión humana del usuario AJ-003
+#   fragmentos/colombia-domain-dictionary-inner.sisbeniv.json (ART-032, aprobado); decisión humana del usuario AJ-003
 #   (formato {name, fieldType, handler} del diccionario del motor del equipo y "version": 1; traza-ajustes-experian.md);
 #   decisión humana del usuario AJ-004, 2026-12-02 (bandera de fuente isSISBEN que emite Curation y usa State
 #   Calculation en el where; HF-155, HF-157).
@@ -50,6 +50,12 @@
 #     orquestador). Queda [PM] verificarlo en el fork (pendientes_de_configuracion: version-gdd-compartido).
 #   - pendientes_de_configuracion gana version-gdd-compartido y reglas-consistencia-tipos (AUD-HF154-04): salen en el pie
 #     de ART-062. Ningún name existente, handler ni clave HOCON cambia.
+# Cambios respecto a la versión 1.4.0 (aprobada en APR-057). AJ-005 (traza-ajustes-experian.md; framework 1.10.0, HF-163):
+#   - motor: perfil colombia-java17 y gdd_destino = configs-colombia/colombia-domain-dictionary-inner.json con domain
+#     creditBureau (el GDD que lee el Docker de la rama feature/colombia_java17; inventario-rama-integracion.yaml).
+#     Antes domain «sisben» [P] (AUD-S-10): queda [S]. Las 35 entradas, sus name y handler no cambian.
+#   - advertenciasCuracion: fieldType Complex (antes String [P]): listas como Complex (HF-163). Comportamiento LFP igual;
+#     fieldType solo lo usa el DSL de consistencia (ASTUtil.scala:561) y SISBEN no tiene reglas.
 # Cambios dentro de la versión 1.4.0 (no aprobada; sigue 1.4.0), 2026-12-03, auditoría §3c de Synthesis (AUD-SYN3C-*;
 #   framework 1.9.28, HF-159). Ninguna entrada del GDD, name, fieldType, handler ni clave HOCON cambia:
 #   - AUD-SYN3C-01: instruccion_generacion_gdd.fuente_fieldType cita source-spec-curation.yaml v1.2.0 (decía v1.1.0
@@ -69,7 +75,7 @@ documento:
   tipo: "intermediario-skill"
   etapa_pipeline: "Synthesis/Consistency"
   ingesta: "sisben"
-  version: "1.4.0"
+  version: "1.5.0"
   fecha: "2026-12-03"
   # Sin estado ni aprobador (HF-32).
 
@@ -81,7 +87,7 @@ procedencia:
     mapeo_campos: "expedientes/sisben/analisis/mapeo-campos.md"
     source_spec_curation: "expedientes/sisben/insumos/source-spec-curation.yaml"
     contrato_curation_pinning: "expedientes/sisben/insumos/contrato-curation-pinning.md"
-    fragmento_domain_dictionary_curation: "expedientes/sisben/propuestas/curation/fragmentos/colombia-domain-dictionary-inner.sisben.json (ART-032, regenerado con source-spec-curation.yaml v1.2.0, pendiente de re-aprobación por §3c: mismos 35 name, incluido isSISBEN, otra description)"
+    fragmento_domain_dictionary_curation: "expedientes/sisben/propuestas/curation/fragmentos/colombia-domain-dictionary-inner.sisbeniv.json (ART-032, regenerado con source-spec-curation.yaml v1.2.0, pendiente de re-aprobación por §3c: mismos 35 name, incluido isSISBEN, otra description)"
   repositorio_base:
     nombre: "oxygen-synthesis"
     naturaleza: "Z2 — solo lectura"
@@ -218,8 +224,8 @@ instruccion_generacion_gdd:
       - {name: "subscriberBlockStatus", fieldType: "String", handler: "LFP"}
       - {name: "subscriberBlockReason", fieldType: "String", handler: "LFP"}
       - {name: "isSISBEN", fieldType: "Boolean", handler: "LFP", fuente: "decisión humana del usuario, AJ-004, 2026-12-02 (bandera de fuente; forma {name, fieldType: Boolean, handler: LFP}); source-spec-curation.yaml v1.2.0 parametros.bandera_fuente (booleano, HF-157)"}
-      - {name: "advertenciasCuracion", fieldType: "String", handler: "LFP"}
-    fuente_fieldType: "[C] tipo_salida de insumos/source-spec-curation.yaml v1.2.0 campos_curados[] (spec §10.1; el tipo_salida de los 33 campos no cambió desde v1.1.0): texto -> String, entero -> Int, largo -> Long (DomainDictionaryInternal.scala:56-63; HF-154) · [C] isSISBEN: parametros.bandera_fuente de source-spec-curation.yaml v1.2.0, booleano -> Boolean (HF-157; decisión humana del usuario, AJ-004) · [P] advertenciasCuracion: lista de texto (spec §10.1; parametros.campo_advertencias, sin tipo_salida) -> String, el valor por defecto del motor (DomainDictionaryInternal.scala:33): el motor no tiene tipo lista · formato {name, fieldType, handler}: decisión humana del usuario AJ-003"
+      - {name: "advertenciasCuracion", fieldType: "Complex", handler: "LFP"}
+    fuente_fieldType: "[C] tipo_salida de insumos/source-spec-curation.yaml v1.2.0 campos_curados[] (spec §10.1; el tipo_salida de los 33 campos no cambió desde v1.1.0): texto -> String, entero -> Int, largo -> Long (DomainDictionaryInternal.scala:56-63; HF-154) · [C] isSISBEN: parametros.bandera_fuente de source-spec-curation.yaml v1.2.0, booleano -> Boolean (HF-157; decisión humana del usuario, AJ-004) · [P] advertenciasCuracion: lista de texto (spec §10.1; parametros.campo_advertencias, sin tipo_salida) -> Complex, como las listas del GDD de Colombia (HF-163, framework 1.10.0; el motor acepta Complex, DomainDictionaryInternal.scala:56-63; antes String, el valor por defecto) · formato {name, fieldType, handler}: decisión humana del usuario AJ-003"
     razon_de_lista_vacia: ""
     estado: "[C] (spec §12; HU R-25) · [C] fieldType de los 33 campos de §10.1 y de isSISBEN (AJ-004), [P] el de advertenciasCuracion (fuente_fieldType) · [PM] nombres existentes en el GDD compartido (gdd-nombres-existentes)"
 
@@ -246,3 +252,8 @@ claves_configuracion_synthesis:
 resumen_de_cierre:
   claves_si_generables: "Ninguna clave HOCON (modo Colombia); 35 entradas del GDD con fieldType y handler LFP explícito (AJ-003)"
   bloqueo_principal: "Ninguno para generar. Para integrar: nombres existentes en el GDD compartido (gdd-nombres-existentes) [PM], versión del GDD compartido = 1 (version-gdd-compartido) [PM], reglas de consistencia compartidas que usen un name de SISBEN con otro tipo (reglas-consistencia-tipos) [PM] y RG-010 (QP frente a NO_BLOQUEADO)"
+
+motor:   # HF-163 (framework 1.10.0); inventario analisis/inventario-rama-integracion.yaml
+  perfil: colombia-java17
+  evidencia: "inventario de la rama feature/colombia_java17 (HF-165): Synthesis lee configs-colombia/colombia-domain-dictionary-inner.json"
+  gdd_destino: {archivo: configs-colombia/colombia-domain-dictionary-inner.json, domain: creditBureau}

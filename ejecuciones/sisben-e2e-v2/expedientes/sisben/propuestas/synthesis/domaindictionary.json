@@ -1,5 +1,5 @@
 {
-  "domain": "sisben",
+  "domain": "creditBureau",
   "version": 1,
   "fields": [
     {"name": "idFichaOrigen", "fieldType": "String", "handler": "LFP"},
@@ -28,14 +28,9 @@
     {"name": "fechaActualizacionCns", "fieldType": "Long", "handler": "LFP"},
     {"name": "fechaCorte", "fieldType": "Long", "handler": "LFP"},
     {"name": "tipoArchivo", "fieldType": "String", "handler": "LFP"},
-    {"name": "standardizedIdType", "fieldType": "Int", "handler": "LFP"},
-    {"name": "standardizedIdNumber", "fieldType": "String", "handler": "LFP"},
-    {"name": "standardizedIdName", "fieldType": "String", "handler": "LFP"},
     {"name": "currentPartyType", "fieldType": "Int", "handler": "LFP"},
     {"name": "currentPartyIdNumber", "fieldType": "String", "handler": "LFP"},
-    {"name": "subscriberBlockStatus", "fieldType": "String", "handler": "LFP"},
     {"name": "subscriberBlockReason", "fieldType": "String", "handler": "LFP"},
-    {"name": "isSISBEN", "fieldType": "Boolean", "handler": "LFP"},
-    {"name": "advertenciasCuracion", "fieldType": "String", "handler": "LFP"}
+    {"name": "advertenciasCuracion", "fieldType": "Complex", "handler": "LFP"}
   ]
 }

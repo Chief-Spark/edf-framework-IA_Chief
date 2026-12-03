@@ -1,15 +1,15 @@
 {
   "generador": "edf-statecalc/scripts/render_statecalc_colombia.py",
-  "generador_sha256": "c73aeda67d5a11e5b857e217655ba5e9943b246ffc43caa68e710067c72ede96",
-  "framework": "1.9.28",
+  "generador_sha256": "b262e4818f7b82043f27d9c43c5a82c1ebce6cbe5284af2393d6e259bb8fc99d",
+  "framework": "1.10.1",
   "insumo": "yaml-skill-statecalc.yaml",
-  "insumo_sha256": "2342bc79cf6834673adb04c15ff2d3397505efe568c81485d71f43ae239b5ed7",
+  "insumo_sha256": "93aad54d7a2ef1cea5848df3e4b902962160f45bd4f1e3b9c408e1e59932920d",
   "plantillas": [
     "foundation-fields.json.template",
     "calculation-section.json.template"
   ],
   "foundation_compartido": "statecalcAlpha-js-foundation-stage.json",
-  "foundation_compartido_sha256": "f0a436bf34a98e769d0be47188e549cc4ac848fd0ca046b6947a2062e53ea14a",
+  "foundation_compartido_sha256": "6c8bfb510d1afbe873323b4fef28e11f77acc94ad73d3873e78520abf9b71d80",
   "where": {
     "admitido": true,
     "evidencia": "[C] decisión humana del usuario, AJ-004, 2026-12-02: el ambiente de State Calculation de Experian ejecuta where (el aggregate MURIC del equipo corre con where sobre su bandera de fuente; el foundation compartido tiene campos CALCULATED en JavaScript). PA-019; corrige la premisa de PA-003 y de spec §13:347",
@@ -27,6 +27,10 @@
     {
       "archivo": "statecalc-aggregate-sisben.json",
       "sha256": "7cdc6e7f929643346c5b7e5641483b7421b906ddda7bbe3ccd1223afc2c6de29"
+    },
+    {
+      "archivo": "entrega.json",
+      "sha256": "ff3ba569cb42fe06019f01704222aad10eb79f5df102b9f2bce728ae5a1b43bd"
     }
   ]
 }

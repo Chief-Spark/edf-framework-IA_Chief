@@ -1,0 +1,35 @@
+{
+  "formato": "edf-entrega/1",
+  "etapa": "statecalc",
+  "perfil": "colombia-java17",
+  "repo": "oxygen-statecalculation",
+  "fuente": "sisben",
+  "copiar": [
+    {
+      "origen": "statecalc-aggregate-sisben.json",
+      "destino": "configs-colombia/statecalc-aggregate-sisben.json"
+    }
+  ],
+  "config": [
+    {
+      "operacion": "json_insertar_campos",
+      "archivo": "configs-colombia/statecalcAlpha-js-foundation-stage.json",
+      "arreglo": "fields",
+      "clave": "name",
+      "comparar": [
+        "dataType"
+      ],
+      "origen": "statecalc-foundation-sisben.json"
+    },
+    {
+      "operacion": "hocon_insertar_cadena",
+      "archivo": "configs-colombia/statecalculation-common-application-inner.conf",
+      "lista": "calculationConfigurations",
+      "valor": "statecalc-aggregate-sisben.json",
+      "despues_de": "statecalc-aggregate-muric.json"
+    }
+  ],
+  "verificar": [
+    "aliasEnabled = true en el conf (los alias del foundation solo existen con él)"
+  ]
+}

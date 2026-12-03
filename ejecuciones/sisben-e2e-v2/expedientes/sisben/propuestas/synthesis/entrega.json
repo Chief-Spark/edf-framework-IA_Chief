@@ -1,0 +1,27 @@
+{
+  "formato": "edf-entrega/1",
+  "etapa": "synthesis",
+  "perfil": "colombia-java17",
+  "repo": "oxygen-synthesis",
+  "fuente": "sisben",
+  "copiar": [],
+  "config": [
+    {
+      "operacion": "json_insertar_campos",
+      "archivo": "configs-colombia/colombia-domain-dictionary-inner.json",
+      "arreglo": "fields",
+      "clave": "name",
+      "comparar": [
+        "fieldType",
+        "handler"
+      ],
+      "por_defecto": {
+        "handler": "LFP"
+      },
+      "origen": "domaindictionary.json"
+    }
+  ],
+  "verificar": [
+    "consistencycheck-common-application-inner.conf: eventTypeList incluye la fuente y shouldFilterDeletedEvents (solo lectura; la ingesta no escribe claves de consistencyCheck)"
+  ]
+}

@@ -6,87 +6,87 @@
   "archivos": [
     {
       "plantilla": "CUR-TPL-01",
-      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/common/FieldMapping.scala",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/FieldMapping.scala",
       "fusionar": false,
-      "sha256": "c8427e958ae5c288b9ebb2d631c08388f74b029ded90a0d115fe09b09e40d5a3"
+      "sha256": "f0bbbd96d076404de21c4c8cef67eefa07e3806acf4692b44e6d5155db7d5252"
     },
     {
       "plantilla": "CUR-TPL-02",
-      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/common/Transformaciones.scala",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/Transformaciones.scala",
       "fusionar": false,
-      "sha256": "103cd1dddb827c3d8094454a00092d204d41b062455a9522dd2498d9dcd04b37"
+      "sha256": "b6d1d44ec554f679cfd6d4a25e2133a51d00bf075e34d5bba04cacc5a1a68326"
     },
     {
       "plantilla": "CUR-TPL-10",
-      "archivo": "src/test/scala/com/experian/edf/oxygen/curation/source/common/TransformacionesSpec.scala",
+      "archivo": "src/test/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/common/TransformacionesSpec.scala",
       "fusionar": false,
-      "sha256": "809dd1549c33284b18ebe07ad45aef0dc822ea2cd0482fcc3a301e6d330c6838"
+      "sha256": "0c35a50c9dff38f40e350e685e2c0947dcd904416f8deaa82605ea550389a2f1"
     },
     {
       "plantilla": "CUR-TPL-03",
-      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/config/SISBENCurationSpec.scala",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/config/SisbenIvCurationSpec.scala",
       "fusionar": false,
-      "sha256": "9197fea5dc249ab15e5e48e24d36a832116050dd3d96b3117ec4ba999aedf41a"
+      "sha256": "cc8f11d7ef22dc88f5baf6a31fadeef3ccb1f632db27156ce181d44d0541e902"
     },
     {
       "plantilla": "CUR-TPL-04",
-      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/SISBENCuratedEvent.scala",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/SisbenIvCuratedEvent.scala",
       "fusionar": false,
-      "sha256": "bc1490d57e2b602636c3f13a4813309c9c72efb8985aecdeb476effbf34b4487"
+      "sha256": "8b7c354a50ea1ad0b811f6153c5e257c43026fc486633406ba2f18e344c16c77"
     },
     {
       "plantilla": "CUR-TPL-05",
-      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/SISBENAcceptedRecord.scala",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/SisbenIvAcceptedRecord.scala",
       "fusionar": false,
-      "sha256": "e74e72d90e1e12e88dc075332a901d928375f0092aa68315bcd3d086ff514e6f"
+      "sha256": "882f196c0aa17855f347e5460b52d6e43010b59c421f59851ad4d4a60f4120b2"
     },
     {
       "plantilla": "CUR-TPL-08",
-      "archivo": "fragmentos/colombia-domain-dictionary-inner.sisben.json",
+      "archivo": "fragmentos/colombia-domain-dictionary-inner.sisbeniv.json",
       "fusionar": true,
-      "sha256": "cd424d1b32ea39a2f387bcae1d874ac26c5a995b483a1f8206b7354e1f692245"
+      "sha256": "80c13ef963518f7208e3291525e747de36dc8b34051c108c63dd54624d49d2e3"
     },
     {
       "plantilla": "CUR-TPL-12",
-      "archivo": "src/test/resources/sisben/accepted-events.json",
+      "archivo": "src/test/resources/sisbeniv/accepted-events.json",
       "fusionar": false,
       "sha256": "295bca809196b91cbfe36d3046660c4a816f21cc4605e0f9057ef37fd1b5a3d5"
     },
     {
       "plantilla": "CUR-TPL-06",
-      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/processor/SISBENCurationProcessor.scala",
+      "archivo": "src/main/scala/com/experian/edf/oxygen/curation/extension/processor/sisbeniv/SisbenIvCurationProcessor.scala",
       "fusionar": false,
-      "sha256": "86f03d5c480334a797a905ab8d74d55889228c092605e47d7d6f5852a9d9f50e"
+      "sha256": "41dd0da0cf7e877ec4da627eda5ad8795ce9ca7d3a6ea4545dc8f4362d719776"
     },
     {
       "plantilla": "CUR-TPL-11",
-      "archivo": "src/test/scala/com/experian/edf/oxygen/curation/source/sisben/SISBENCurationProcessorSpec.scala",
+      "archivo": "src/test/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/SisbenIvCurationProcessorSpec.scala",
       "fusionar": false,
-      "sha256": "3f2d7396c0b639a5fa31c784b4c96e5f8fc77929b2f6d4e57d87bfe82be1c99b"
+      "sha256": "8ab809af6abeab73ba1d934edbea36f84a7562564d93fc5e91be91a5770f5c09"
     },
     {
       "plantilla": "CUR-TPL-07",
-      "archivo": "fragmentos/curation-common-application-inner.sisben.conf",
+      "archivo": "fragmentos/curation-common-application-inner.sisbeniv.conf",
       "fusionar": true,
-      "sha256": "6167bd10c2dd97019e1a72b7315638fd1af7fa3d42e092fe014249cff62130a7"
+      "sha256": "7162fc936e0a224ce5cd9cb6da945a97d31b01c293071cc31feeee3f595a5bff"
     },
     {
       "plantilla": "CUR-TPL-09",
-      "archivo": "fragmentos/oxygen-lookup-inner.sisben.conf",
+      "archivo": "fragmentos/oxygen-lookup-inner.sisbeniv.conf",
       "fusionar": true,
-      "sha256": "b999cfe55cd2551e052b195b4241b126d446896d60f8b4464f1b03edd004a60c"
+      "sha256": "7cd9eb2493fdc4298ee23511ba5bb3006e253a3d48f6709af6a9f4fbe3ecada3"
     }
   ],
   "marcas_sintetico": [
     {
-      "ruta": "src/test/resources/sisben/lookups/LEEME.md",
+      "ruta": "src/test/resources/sisbeniv/lookups/LEEME.md",
       "sha256": "1c6e1a94c279892509b40245957cc8fc748e112e51e365ce60bc5d40d08c3bc2"
     }
   ],
   "otros_archivos": [
     {
-      "ruta": "src/test/resources/sisben/lookups/202_SISBEN_PROCESS_ID_TYPE_HO.csv",
-      "sha256": "b365484f903dd63983b920fae3cb22a75f3b7c11bec2d2e71051bd713991ec61"
+      "ruta": "src/test/resources/sisbeniv/lookups/SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "sha256": "5b6f7212ae640cb7498a28b4a886f88dacee4a8ee91fb4665e65358a776dbad3"
     },
     {
       "ruta": "expected/curated-events.json",
@@ -102,7 +102,76 @@
     "origen": "requisito"
   },
   "advertencias": [
-    "ADVERTENCIA HF-119: standardizedIdType, standardizedIdNumber, standardizedIdName, currentPartyType, currentPartyIdNumber, subscriberBlockStatus, subscriberBlockReason, isSISBEN son nombres comunes del domain dictionary de Colombia (prefijos standardizedId, currentParty, subscriberBlock; isSISBEN es la bandera de fuente (HF-157), nombre común del ambiente compartido (HF-159); lista conocida, no exhaustiva: pase --dictionary-compartido para cruzar el real). Synthesis indexa por name (DomainDictionaryInternal.scala:47): una entrada repetida pisa sin error la de otra fuente. Antes de fusionar el fragmento, busque cada nombre en el dictionary del fork y, si ya existe, conserve la entrada existente (no agregue la del fragmento)"
+    "ADVERTENCIA HF-119: standardizedIdType, standardizedIdNumber, standardizedIdName, subscriberBlockStatus, subscriberBlockReason, isSISBEN son nombres comunes del domain dictionary de Colombia (prefijos standardizedId, counterparty, subscriberBlock; isSISBEN es la bandera de fuente (HF-157), nombre común del ambiente compartido (HF-159); lista conocida, no exhaustiva: pase --dictionary-compartido para cruzar el real). Synthesis indexa por name (DomainDictionaryInternal.scala:47): una entrada repetida pisa sin error la de otra fuente. Antes de fusionar el fragmento, busque cada nombre en el dictionary del fork y, si ya existe, conserve la entrada existente (no agregue la del fragmento)",
+    "NOTA HF-164: currentPartyType no existe en los diccionarios de Colombia (compartido: counterpartyIdType; en Colombia es el tipo de documento del suscriptor (contraparte), no de la persona); desviación declarada: spec-sisben.md 1.0.3 §10.1 (en Colombia el compartido es counterpartyIdType). Escalar al PO",
+    "NOTA HF-164: currentPartyIdNumber no existe en los diccionarios de Colombia (compartido: counterpartyIdNumber; en Colombia es el NIT del suscriptor (contraparte), no el documento de la persona); desviación declarada: spec-sisben.md 1.0.3 §10.1 (compartido: counterpartyIdNumber). Escalar al PO",
+    "NOTA HF-164: subscriberBlockReason no existe en los diccionarios de Colombia (compartido: blockReason; nombre compartido del motivo de bloqueo); desviación declarada: spec-sisben.md 1.0.3 §10.1 (compartido: blockReason). Escalar al PO"
+  ],
+  "motor": {
+    "perfil": "colombia-java17",
+    "evidencia": "decisión humana del usuario 2026-12-03 (rama base feature/colombia_java17, Alpha; paquete propio sisbeniv); inventario de la rama (HF-165)",
+    "processor_fqcn": "com.experian.edf.oxygen.curation.extension.processor.sisbeniv.SisbenIvCurationProcessor",
+    "utilidades_compartidas": [
+      {
+        "transformacion": "nombre",
+        "decision": "no_reutilizar",
+        "motivo": "spec-sisben.md 1.0.3 §10.2 define su propia normalización de nombres (ColombiaCurator.getStandardizedName es otra)"
+      },
+      {
+        "transformacion": "documento",
+        "decision": "no_reutilizar",
+        "motivo": "spec-sisben.md 1.0.3 §10.1 y HU R-18: numeroDocumento sin truncar por tipo"
+      }
+    ]
+  },
+  "contrato_entrada": {
+    "fuente": "contrato derivado de edf-validation, source-spec-validation.yaml, 22 claves, HF-162",
+    "claves": [
+      "ID_FICHA_ORIGEN",
+      "ID_HOGAR",
+      "COD_DPTO",
+      "NOM_DPTO",
+      "COD_MPIO",
+      "NOM_MPIO",
+      "ID_CLASE",
+      "ID_PERSONA_ORDEN",
+      "ID_NACIONAL",
+      "PRI_APELLIDO",
+      "SEG_APELLIDO",
+      "PRI_NOMBRE",
+      "SEG_NOMBRE",
+      "TIP_DOCUMENTO",
+      "NUM_DOCUMENTO",
+      "ID_GRUPO",
+      "ID_NIVEL",
+      "FECHA_DIGITACION",
+      "FECHA_ACTUALIZACION_PERSONA",
+      "ID_MARCA",
+      "ID_ESTADO",
+      "FECHA_ACTUALIZACION_CNS"
+    ]
+  },
+  "catalogos_nombre_pm": [
+    {
+      "tabla": "SISBEN_IV_PROCESS_ID_TYPE_HO",
+      "archivo": "SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "cabecera_de": "202_SISBEN_PROCESS_ID_TYPE_HO",
+      "estado": "[PM] nombre provisional"
+    }
+  ],
+  "entrega": [
+    {
+      "ruta": "entrega/curation-configs.sisbeniv.elemento.conf",
+      "sha256": "1ad1e615b3a5b4aba279883072ba53b568e7041e39956b47af4a262b79bf1b76"
+    },
+    {
+      "ruta": "entrega/curation-lookups.SISBEN_IV_PROCESS_ID_TYPE_HO.elemento.conf",
+      "sha256": "ee71ec299bfa23945b375e1208099b06d30623931f7d7c8f8dc65ad71bd81812"
+    },
+    {
+      "ruta": "entrega/entrega.json",
+      "sha256": "a8d5975d62a7172eb0e6696f1f0d4dd1d5fac5b1cc888759d9fa791724e693b9"
+    }
   ],
   "supuestos_resueltos": [
     {
@@ -112,6 +181,10 @@
     {
       "id": "C-CUR-04",
       "fuente": "hu-sisben.md R-23 y spec-sisben.md §10.1 (epoch UTC ms del inicio del día en America/Bogota)"
+    },
+    {
+      "id": "C-CUR-07",
+      "fuente": "contrato derivado de edf-validation, source-spec-validation.yaml, 22 claves, HF-162"
     },
     {
       "id": "C-CUR-08",
