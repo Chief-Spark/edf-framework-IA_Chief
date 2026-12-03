@@ -253,7 +253,8 @@ def cmd_riesgo(a) -> None:
 def cmd_pregunta(a) -> None:
     e = cargar()
     q = next((x for x in e["preguntas_abiertas"] if x["id"] == a.id), None) if a.id else None
-    if q is None:
+    creada = q is None
+    if creada:
         qid = a.id or f"PA-{len(e['preguntas_abiertas']) + 1:03d}"
         q = {"id": qid, "pregunta": a.pregunta, "origen": a.origen, "etapa_afectada": a.etapa,
              "bloqueante": a.bloqueante == "true", "estado": "abierta", "abierta_en": ahora(),
@@ -263,14 +264,21 @@ def cmd_pregunta(a) -> None:
             etapa(e, eid).setdefault("preguntas_abiertas", []).append(qid)
         q["ref_bitacora"] = nuevo_evento(e, "pregunta_abierta", f"{qid}: {a.pregunta}", a.quien, a.origen or "—",
                                          "aplicado", a.etapa or "—", traza="R3.1 · condición 4")
-    else:
+        if a.estado and a.estado != "abierta" and not a.respuesta:  # HC-11
+            raise SystemExit(f"{qid}: --estado {a.estado} exige --respuesta")
+    if not creada or (a.estado and a.estado != "abierta"):
+        # HC-11 (AUD-C5-01): al crear con --estado resuelta y --respuesta, se cierra en la misma llamada (antes se
+        # ignoraban y un segundo llamado sin --respuesta dejaba "None"). Cerrar sin --respuesta es error.
+        if not a.respuesta:
+            raise SystemExit(f"{q['id']}: cerrar una pregunta exige --respuesta")
         q.update(estado=a.estado or "resuelta", respuesta=a.respuesta, resuelta_en=ahora())
         if q["estado"] != "abierta":  # HC-08 (AUD-A-11): una pregunta cerrada sale de las listas de las etapas
             for x in e["etapas"]:
                 if q["id"] in x.get("preguntas_abiertas", []):
                     x["preguntas_abiertas"].remove(q["id"])
         q["ref_bitacora"] = nuevo_evento(e, "cierre_pregunta", f"{q['id']} {q['estado']}: {a.respuesta}", a.quien,
-                                         a.origen or "Respuesta del aprobador simulado con cita a las fuentes.",
+                                         a.origen or (f"Respuesta de {a.quien}." if a.quien else
+                                                      "Respuesta del aprobador simulado con cita a las fuentes."),
                                          "aplicado", q.get("etapa_afectada") or "—", traza="R3.1 · condición 4")
     guardar(e)
     print(q["id"], q["estado"], q["ref_bitacora"])

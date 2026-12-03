@@ -2,7 +2,7 @@
 # Insumo de la etapa Curation (Flow y Stock) · ingesta `sisben` · lo consume `edf-curation`
 # Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.3.0 · fecha 2026-12-03 (v1.2.0: 2026-12-02)
 # Fuentes: fuentes/spec-sisben.md 1.0.3 §1, §2, §9.4, §10.1 a §10.4, §11; fuentes/hu-sisben.md 1.0.3 R-05, R-09,
-#          R-18, R-23, §5.3; insumos/source-spec-validation.yaml v1.2.0 (códigos por campo, nombres EDF);
+#          R-18, R-23, §5.3; insumos/source-spec-validation.yaml v1.3.0 (códigos por campo, nombres EDF; AUD-C5-07);
 #          insumos/source-spec-acceptance.yaml v1.1.0 (regla de registro: solo llegan registros sin sev. 1 ni
 #          OxygenDuplicate); analisis/mapeo-campos.md §1 y §2 (nombres curados literales de spec §10.1).
 #          Decisión humana del usuario, AJ-004, 2026-12-02 (bandera de fuente `isSISBEN` para el `where` de State
@@ -40,9 +40,9 @@
 # Notas:
 #   - Carga delta (contexto-ingesta.md §1; spec §10.3): Curation no infiere ni cura borrados; Stock recura todos los
 #     deltas aceptados (RG-009).
-#   - Catálogos: Curation solo registra la tabla 202 (homologación). [PM] HF-54: Validation registra la misma tabla en
-#     lookups-sisben.conf con `fileFormat = "csv"`; si el oxygen-lookup-inner.conf del fork es común, dejar una sola
-#     entrada equivalente.
+#   - Catálogos: Curation solo registra la tabla propia SISBEN_IV_PROCESS_ID_TYPE_HO (homologación; PA-020), en
+#     oxygen.lookups del inner de Curation (configs-colombia/curation-common-application-inner.conf). Validation la
+#     registra en su propio configs/validation-lookup.conf: son dos registros, uno por etapa, del mismo CSV.
 #   - filePattern: el de spec §2. Curation elige el processor con lineage.fileName (SparkCurator.scala:275) y, para el
 #     dataset, con la ruta del aceptado (`<fileName>.<datasetId>`) sin su última extensión, es decir, con `.txt`
 #     (:188). A Curation solo llegan archivos aceptados, que tienen marca de tiempo: no necesita la ampliación D-05
@@ -58,6 +58,8 @@
 #     utilidades compartidas de Colombia NO reutilizadas (motivos en motor.utilidades_compartidas); contrato_entrada
 #     derivado del insumo de Validation (HF-162); nombres_comunes con las 3 desviaciones de spec §10.1 (HF-164).
 #   - D-C02 (arriba): tabla propia y columnas reales (HF-167). El fixture y los valores curados no cambian.
+#   - Auditoría AUD-C5 (auditorias/curation-aj005.md): referencias al insumo de Validation v1.3.0, F-12 y la nota de
+#     catálogos (AUD-C5-07).
 # Cambios respecto a la versión 1.1.0 (AJ-004, HF-157, framework 1.9.27):
 #   - parametros.bandera_fuente = isSISBEN [C] (decisión humana del usuario, AJ-004, 2026-12-02). El processor publica
 #     isSISBEN = true (BOOLEAN) en cada evento curado, también en el registro vacío de último recurso, justo antes de
@@ -84,7 +86,7 @@ supuestos_resueltos:
   - {id: C-CUR-08, fuente: "spec-sisben.md §10.1 y hu-sisben.md R-18 (misma regla de documento para todos los tipos)"}
   - {id: CUR-PT05, fuente: "spec-sisben.md §10.1 (advertenciasCuracion)"}
   - {id: F-07, fuente: "spec-sisben.md §2 (solo REGULAR; RT y EP fuera de alcance)"}
-  - {id: F-12, fuente: "spec-sisben.md §9.4 (cod_sisben;cod_experian;descripcion, llave cod_sisben, delimitador ;)"}
+  - {id: F-12, fuente: "spec-sisben.md §9.4 (contenido) y PA-020: tabla propia SISBEN_IV_PROCESS_ID_TYPE_HO con la cabecera de la 202 real, llave code/text, valor type id homologated, delimitador ; (AUD-C5-07)"}
   - {id: D8, fuente: "spec-sisben.md §2 (nombre con marca de tiempo, sin prefijos)"}
 
 meta:
@@ -141,9 +143,9 @@ parametros:
 campos_entrada: [ID_FICHA_ORIGEN, ID_HOGAR, COD_DPTO, NOM_DPTO, COD_MPIO, NOM_MPIO, ID_CLASE, ID_PERSONA_ORDEN,
                  ID_NACIONAL, PRI_APELLIDO, SEG_APELLIDO, PRI_NOMBRE, SEG_NOMBRE, TIP_DOCUMENTO, NUM_DOCUMENTO,
                  ID_GRUPO, ID_NIVEL, FECHA_DIGITACION, FECHA_ACTUALIZACION_PERSONA, ID_MARCA, ID_ESTADO,
-                 FECHA_ACTUALIZACION_CNS]      # [C] spec §3 (nombres EDF), insumo de Validation v1.2.0
+                 FECHA_ACTUALIZACION_CNS]      # [C] spec §3 (nombres EDF), insumo de Validation v1.3.0
 
-codigos_error:                                 # [C] spec §3, §4, §8; insumo de Validation v1.2.0
+codigos_error:                                 # [C] spec §3, §4, §8; insumo de Validation v1.3.0
   SISBEN_INC_001: ID_FICHA_ORIGEN
   SISBEN_INC_002: ID_HOGAR
   SISBEN_ERR_003: COD_DPTO

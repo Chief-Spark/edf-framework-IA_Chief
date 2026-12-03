@@ -8,8 +8,10 @@
 #
 # Leyenda de marcadores (steering 05 §3): [C] confirmado · [P] propuesto (por un agente, sin aprobación) ·
 #   [A:<ID>] abierto · [PM] pendiente-manual (el equipo lo completa a mano) · [S] superado.
-#   Todo el contenido es [C]: el Anexo A de la spec 1.0.3 más las desviaciones de abajo, cada una con la regla
-#   de la spec o de la HU que la exige. Ningún valor depende de una pregunta abierta con etapa_afectada
+#   El contenido es [C]: el Anexo A de la spec 1.0.3 más las desviaciones de abajo, cada una con la regla
+#   de la spec, de la HU o de la decisión humana que la exige. Excepciones [PM] (AUD-V5-07): el nombre de la tabla
+#   SISBEN_IV_PROCESS_ID_TYPE_HO (dueño de catálogos), su columna abbreviation donde la spec no la da y el valor
+#   «SISBEN_IV» de su columna file type (no lo consulta ninguna regla). Ningún valor depende de una pregunta abierta con etapa_afectada
 #   `validation` (analisis/contexto-ingesta.md §6).
 #
 # Desviaciones respecto al Anexo A (auditoría de la etapa 0, auditorias/analisis.md §8):
@@ -37,8 +39,10 @@
 #        description (102, 2_, 201) y code/text;name;full_name;account_type;subtype;description (234). Mismos valores
 #        de llave; ID_GRUPO se consulta por account_type. Evidencia: analisis/inventario-rama-integracion.yaml.
 #   D-07 (AJ-005, HF-168) RV-SIS-03 (SISBEN_ERR_028): la tabla 2_ real no tiene columna de departamento; la regla
-#        compara los 2 primeros dígitos de COD_MPIO (rellenado a 5) con COD_DPTO (rellenado a 2), como el SISBEN
-#        existente de la rama (MunicipalityCode.scala:20-25). Mismo código, campo y severidad.
+#        compara los 2 primeros dígitos de COD_MPIO (rellenado a 5) con COD_DPTO (rellenado a 2). Evidencia
+#        (AUD-V5-05): en la rama el código de municipio es el de departamento + 3 dígitos (el SISBEN existente lo arma
+#        así, MunicipalityCode.scala:20-25, y lo consulta en la 2_ por code/text, :33). Mismo código, campo y
+#        severidad. [PM] para el PO: el SISBEN anterior aceptaba municipios de 3 dígitos; spec §3 pos. 5 pide 5.
 #   D-08 (PA-021, decisión humana del usuario 2026-12-03) ID_MARCA e ID_ESTADO: solo el dominio de spec §3, sin la
 #        tabla 203 (la real no tiene 40, 41, 69, 70 ni la marca 20, y 42, 60 y 61 significan otra cosa). La 203 sale
 #        de catalogos. Mismos códigos SISBEN_INC_020 y SISBEN_ERR_021.
@@ -46,7 +50,7 @@
 #        (nombre provisional [PM], dueño de catálogos) con la cabecera de la 202 real y las 9 filas de spec §9.4. La
 #        202 real trae la codificación del SISBEN anterior y ese SISBEN la consulta solo por code/text: no se le
 #        agregan filas. La tabla nueva se registra en configs/validation-lookup.conf.
-#   El dueño de la spec debe llevar D-01 a D-05 al Anexo A (propuesta en la entrega al Orquestador).
+#   El dueño de la spec debe llevar D-01 a D-09 al Anexo A y a §9 (D-06 a D-09: columnas reales y tablas, AUD-V5-07) (propuesta en la entrega al Orquestador).
 # Cambios respecto a la versión 1.1.0 (aprobada en APR-003). Revisión sustantiva (§3c): D-05 cambia un valor
 #   desplegable (filePattern del HOCON):
 #   - AUD-V-01 (auditorias/validation.md): TRUNCADA_23 usa `columnas_extra: ["X"]` en lugar de `columnas: 23`.
@@ -57,7 +61,10 @@
 #     (el SISBEN existente de la rama convive), constante EVENT_TYPE.SISBEN; paquetes.comun dentro de sisbeniv.
 #   - D-06 a D-09 (arriba): columnas reales, tabla_existente con indices y cabecera_real (HF-161, HF-167), regla
 #     prefijo_de_codigo (HF-168), dominio sin la 203 (PA-021), tabla propia de tipo de documento (PA-020).
-#   - catalogos[].filas_sinteticas en el orden de las columnas reales (siguen SINTÉTICAS). El fixture no cambia.
+#   - catalogos[].filas_sinteticas en el orden de las columnas reales (siguen SINTÉTICAS, salvo la tabla nueva, cuyo
+#     contenido es el de spec §9.4).
+#   - Auditoría AUD-V5 (auditorias/validation-aj005.md): fixture con los tipos 5 y 8 (AUD-V5-08); cita de D-07
+#     (AUD-V5-05) y marcas [PM] de la cabecera (AUD-V5-07).
 # Notas de lectura (no son desviaciones):
 #   - `spec_version: "sisben-iv-1.0.0"` es el valor literal del Anexo A; la versión del documento fuente es
 #     1.0.3. La 1.0.3 no cambió Validation (spec-sisben.md, cabecera «Cambios en 1.0.3»).
@@ -258,6 +265,8 @@ fixture:
     - {id: CE_ADULTO, descripcion: "cédula de extranjería es válida", cambios: {TIP_DOCUMENTO: "4", NUM_DOCUMENTO: "1000000105"}, esperado: {codigos: []}}
     - {id: PASAPORTE_ALFA, descripcion: "pasaporte alfanumérico válido", cambios: {TIP_DOCUMENTO: "6", NUM_DOCUMENTO: "PA1000106"}, esperado: {codigos: []}}
     - {id: PPT, descripcion: "PPT válido", cambios: {TIP_DOCUMENTO: "PPT", NUM_DOCUMENTO: "1000000107"}, esperado: {codigos: []}}
+    - {id: DNI_TIPO_5, descripcion: "tipo 5 (DNI país de origen) es válido", cambios: {TIP_DOCUMENTO: "5", NUM_DOCUMENTO: "1000000123"}, esperado: {codigos: []}}   # AUD-V5-08
+    - {id: PEP_TIPO_8, descripcion: "tipo 8 (PEP) es válido", cambios: {TIP_DOCUMENTO: "8", NUM_DOCUMENTO: "1000000124"}, esperado: {codigos: []}}   # AUD-V5-08
     - {id: SALVOCONDUCTO, descripcion: "tipo 7 sin homologación", cambios: {TIP_DOCUMENTO: "7", NUM_DOCUMENTO: "1000000108"}, esperado: {codigos: [SISBEN_ERR_023]}}
     - {id: TIPO_INEXISTENTE, descripcion: "tipo 9", cambios: {TIP_DOCUMENTO: "9", NUM_DOCUMENTO: "1000000109"}, esperado: {codigos: [SISBEN_ERR_014]}}
     - {id: DOC_CERO, descripcion: "número de documento en ceros", cambios: {NUM_DOCUMENTO: "0000"}, esperado: {codigos: [SISBEN_ERR_029]}}

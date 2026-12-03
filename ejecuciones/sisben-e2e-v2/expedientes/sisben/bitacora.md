@@ -5888,7 +5888,7 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 
 | Campo | Valor |
 |-------|-------|
-| **Qué** | PA-020: Tipo de documento: la tabla 202_SISBEN_PROCESS_ID_TYPE_HO del ambiente trae la codificación del SISBEN anterior (0 NO TIENE, 1 cédula, 2 TI, 3 CE, 4 RC, 8 PEP, 9 no especifican; file type SISBEN). La spec 1.0.3 §9.4 (SISBEN IV) usa 1 RC, 2 TI, 3 CC, 4 CE, 5 DNI, 6 pasaporte, 7 salvoconducto, 8 PEP, PPT. Reutilizarla tal cual homologaría un registro civil como cédula. ¿Cómo se resuelve? |
+| **Qué** | PA-020: Tipo de documento: la tabla 202_SISBEN_PROCESS_ID_TYPE_HO del ambiente trae la codificación del SISBEN anterior [contenido real retirado del repositorio público, AUD-C5-09], distinta de la de spec §9.4. Reutilizarla tal cual homologaría un registro civil como cédula. ¿Cómo se resuelve? |
 | **Quién** | Usuario (humano) |
 | **Cuándo** | 2026-12-02T23:30:42-05:00 |
 | **Por qué** | Cruce de etapa 0 contra el CSV real (usuario, 2026-12-03; copia de pruebas del innersource); traza AJ-005; HF-167 |
@@ -5943,6 +5943,40 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Quién** | Usuario (humano) |
 | **Cuándo** | 2026-12-02T23:30:47-05:00 |
 | **Por qué** | Respuesta del aprobador simulado con cita a las fuentes. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0350 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-020 resuelta: Decisión humana del usuario (PO de la corrida), 2026-12-03: tabla PROPIA de SISBEN IV con la misma cabecera de la 202 (name;code/text;abbreviation;type id homologated;file type;description; llave code/text) y las 9 filas de spec §9.4. Primero se eligió agregar filas SISBEN_IV a la 202; el orquestador corrigió su recomendación al verificar que el SISBEN anterior consulta la 202 solo por code/text y toma la primera coincidencia (IdType.scala:22, SISBENValidator.scala:98; LookupUtil.getLookup devuelve todas las filas): cambiaría según el orden del archivo y aceptaría códigos que hoy rechaza. El usuario eligió entonces la tabla propia. Nombre provisional SISBEN_IV_PROCESS_ID_TYPE_HO [PM] (lo asigna el dueño de catálogos/Collibra); se registra en validation-lookup.conf y en el inner de curation. El SISBEN anterior no cambia. |
+| **Quién** | Usuario (humano) |
+| **Cuándo** | 2026-12-02T23:52:18-05:00 |
+| **Por qué** | Corrección (AUD-C5-01, HC-11): BIT-0348/BIT-0349 quedaron con respuesta None por un defecto de la herramienta de la corrida, y su «Por qué» decía aprobador simulado. La respuesta es la decisión humana del usuario (AskUserQuestion, 2026-12-03), no del aprobador simulado. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0351 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-021 resuelta: Decisión humana del usuario (PO de la corrida), 2026-12-03: ID_ESTADO e ID_MARCA se validan solo con el dominio de spec §3 (ya en el insumo), sin consultar la 203. Desviación declarada de spec §9.6 (D-08); la 203 no se toca. |
+| **Quién** | Usuario (humano) |
+| **Cuándo** | 2026-12-02T23:52:18-05:00 |
+| **Por qué** | Corrección (AUD-C5-01, HC-11): BIT-0348/BIT-0349 quedaron con respuesta None por un defecto de la herramienta de la corrida, y su «Por qué» decía aprobador simulado. La respuesta es la decisión humana del usuario (AskUserQuestion, 2026-12-03), no del aprobador simulado. |
 | **Resultado** | `aplicado` |
 | **Etapa** | `validation` |
 | **Riesgo** | — |
