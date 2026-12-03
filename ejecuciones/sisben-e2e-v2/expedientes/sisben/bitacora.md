@@ -5883,3 +5883,71 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0346 · `pregunta_abierta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-020: Tipo de documento: la tabla 202_SISBEN_PROCESS_ID_TYPE_HO del ambiente trae la codificación del SISBEN anterior (0 NO TIENE, 1 cédula, 2 TI, 3 CE, 4 RC, 8 PEP, 9 no especifican; file type SISBEN). La spec 1.0.3 §9.4 (SISBEN IV) usa 1 RC, 2 TI, 3 CC, 4 CE, 5 DNI, 6 pasaporte, 7 salvoconducto, 8 PEP, PPT. Reutilizarla tal cual homologaría un registro civil como cédula. ¿Cómo se resuelve? |
+| **Quién** | Usuario (humano) |
+| **Cuándo** | 2026-12-02T23:30:42-05:00 |
+| **Por qué** | Cruce de etapa 0 contra el CSV real (usuario, 2026-12-03; copia de pruebas del innersource); traza AJ-005; HF-167 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0347 · `pregunta_abierta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-021: Estado y marca: la tabla 203_SISBEN_RECORD_STATUS_AND_MARK_NH del ambiente no tiene los estados 40, 41, 69 y 70 ni la marca 20 de spec §3, y 42, 60 y 61 significan otra cosa. Validar contra ella rechazaría registros válidos según la spec. ¿Cómo se validan ID_ESTADO e ID_MARCA? |
+| **Quién** | Usuario (humano) |
+| **Cuándo** | 2026-12-02T23:30:42-05:00 |
+| **Por qué** | Cruce de etapa 0 contra el CSV real (usuario, 2026-12-03); traza AJ-005; HF-167 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0348 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-020 resuelta: None |
+| **Quién** | Usuario (humano) |
+| **Cuándo** | 2026-12-02T23:30:47-05:00 |
+| **Por qué** | Respuesta del aprobador simulado con cita a las fuentes. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0349 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-021 resuelta: None |
+| **Quién** | Usuario (humano) |
+| **Cuándo** | 2026-12-02T23:30:47-05:00 |
+| **Por qué** | Respuesta del aprobador simulado con cita a las fuentes. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `validation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---

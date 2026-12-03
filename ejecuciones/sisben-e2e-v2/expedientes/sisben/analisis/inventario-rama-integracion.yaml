@@ -1,0 +1,75 @@
+# analisis/inventario-rama-integracion.yaml — inventario de la rama de integración de la ingesta sisben (etapa 0).
+# HF-165 (framework 1.10.0) y HF-167 (1.10.1). Lo verifica tools/verificar-inventario-integracion.py.
+# CONFIDENCIALIDAD: solo identificadores (FQCN, archivos, tablas, columnas, índices) con su cita. Ningún código, fila de
+# catálogo ni ruta interna de la empresa.
+# Fuentes (2026-12-03): copia completa de la rama feature/colombia_java17 en el Docker local del usuario (pipeline.yaml,
+# PoryectoDocker/oxygen-<etapa>/oxygen-<etapa>; validation lee configs/, el resto configs-colombia/), zip de la rama que
+# subió el usuario (SISBEN existente) y cabeceras/contenido de los 6 catálogos que el usuario leyó de la copia de pruebas
+# del repositorio de Colombia (traza AJ-005). Marcadores: [C] confirmado en archivo · [P] propuesto · [PM] pendiente-manual.
+inventario_rama_integracion:
+  rama_integracion: feature/colombia_java17
+  rama_trabajo: feature/sisben_agentico_java17
+  fuente_evidencia: "[C] Docker local (pipeline.yaml; PoryectoDocker/oxygen-<etapa>/oxygen-<etapa>; validation en configs/, resto en configs-colombia/) y zip de la rama (curation: el Docker está en main genérico), 2026-12-03"
+  implementacion_existente:
+    existe: true
+    archivos:
+      - "validation: source/sisben/{config,field,metrics,processor,validator}, event/SISBENValidatedEvent.scala, event/metadata/SISBENMetaData.scala"
+      - "curation: extension/processor/SisbenCurationProcessor.scala, common/event/{SISBENValidatedEvent, metadata/SISBENMetaData, structure/accepted/SisbenEvent, structure/curated/SisbenCuratedEvent}.scala"
+    fqcn_en_conflicto:
+      - com.experian.edf.oxygen.validation.source.sisben.processor.SISBENValidationProcessor
+      - com.experian.edf.oxygen.curation.extension.processor.SisbenCurationProcessor (Windows: SISBENCurationProcessor)
+    cableada_en: []          # [C] ningún .conf del Docker registra SISBEN (validation-application.conf ni el inner de Curation)
+    decision: convivir       # [C] decisión humana del usuario 2026-12-03
+    paquete_propio: sisbeniv
+    prefijo_clases: SisbenIv
+  clases_base:
+    validation: {processor: com.experian.edf.oxygen.validation.ValidationProcessor, contexto: com.experian.edf.oxygen.validation.ValidationContext,
+                 evento: com.experian.edf.oxygen.validation.ValidatedEvent, validator: com.experian.edf.oxygen.validator.internal,
+                 object_error: "posicional (ErrorSeverityUtil.scala:17)", evidencia: "ValidationProcessor.scala:3-10 (Docker)"}
+    curation: {processor: com.experian.edf.oxygen.curation.engines.CurationProcessor, contexto: com.experian.edf.oxygen.domain.processors.CurationProcessorContext,
+               curated_event: com.experian.edf.oxygen.curation.domain.CuratedEvent, event_type: "Constants.EVENT_TYPE.SISBEN (curation.common.util.constants)",
+               utilidades_compartidas: ["ColombiaCurator.getStandardizedName", "ColombiaCurator.getTruncatedStandardizedIdNumber"],
+               evidencia: "zip extension/processor/SisbenCurationProcessor.scala:1-15"}
+  catalogos_registrados:          # HF-161 + HF-167: índices del registro real, cabecera real y cruce de códigos con la spec
+    - {tabla: 102_DANE_DIVIPOLA_STATES_CODES_NH, etapa: validation, archivo_registro: configs/validation-lookup.conf, indices: [name, code/text, code/text+name], evidencia: "validation-lookup.conf:1122-1128 (registro repetido igual en :1157-1163)",
+       cabecera_real: [name, code/text, description], evidencia_cabecera: "[C] usuario 2026-12-03, CSV de la copia de pruebas del repositorio de Colombia (traza AJ-005)",
+       codigos_comparados: igual, nota: "spec §9.1 declara cod_dpto;nom_dpto: el insumo usa code/text y name (desviación D-06)"}
+    - {tabla: 2_DANE_DIVIPOLA_CITIES_CODES_NH, etapa: validation, archivo_registro: configs/validation-lookup.conf, indices: [name, code/text, code/text+name], evidencia: "validation-lookup.conf:1115-1121 (registro repetido igual en :1150-1156)",
+       cabecera_real: [name, code/text, description], evidencia_cabecera: "[C] el registro y el SISBEN existente consultan code/text (MunicipalityCode.scala:33, :50); la copia -qa vieja trae «code»",
+       codigos_comparados: igual, nota: "SIN columna de departamento (spec §9.2 declara cod_dpto): RV-SIS-03 compara el prefijo de 2 dígitos del código de 5 (MunicipalityCode.scala:20-25, SISBEN existente; HF-168)"}
+    - {tabla: 201_SISBEN_ZONES_NH, etapa: validation, archivo_registro: configs/validation-lookup.conf, indices: [code/text], evidencia: "validation-lookup.conf:1373-1379",
+       cabecera_real: [name, code/text, description], evidencia_cabecera: "[C] usuario 2026-12-03, CSV de la copia de pruebas del repositorio de Colombia (traza AJ-005)", codigos_comparados: igual}
+    - {tabla: 202_SISBEN_PROCESS_ID_TYPE_HO, etapa: validation, archivo_registro: configs/validation-lookup.conf, indices: [file type+code/text, code/text], evidencia: "validation-lookup.conf:1381-1386",
+       cabecera_real: [name, code/text, abbreviation, type id homologated, file type, description], evidencia_cabecera: "[C] usuario 2026-12-03, CSV de la copia de pruebas del repositorio de Colombia (traza AJ-005)",
+       codigos_comparados: difiere, pregunta: PA-020,
+       nota: "codificación del SISBEN anterior (1 cédula, 3 CE, 4 RC; sin 5, 6, 7, PPT): NO se reutiliza. Tabla propia de SISBEN IV con esta misma cabecera (PA-020). El SISBEN anterior la consulta solo por code/text (IdType.scala:22, SISBENValidator.scala:98): no se le agregan filas"}
+    - {tabla: 203_SISBEN_RECORD_STATUS_AND_MARK_NH, etapa: validation, archivo_registro: configs/validation-lookup.conf, indices: [code/text, code mark], evidencia: "validation-lookup.conf:1386-1392",
+       cabecera_real: [name, code/text, code mark, description], evidencia_cabecera: "[C] usuario 2026-12-03, CSV de la copia de pruebas del repositorio de Colombia (traza AJ-005)",
+       codigos_comparados: difiere, pregunta: PA-021,
+       nota: "faltan estados 40, 41, 69, 70 y marca 20; 42, 60 y 61 con otro significado: NO se usa. ID_ESTADO e ID_MARCA solo con el dominio de spec §3 (PA-021)"}
+    - {tabla: 234_SISBEN_GROUP_SUBGROUP_NH, etapa: validation, archivo_registro: configs/validation-lookup.conf, indices: [account_type, subtype+account_type], evidencia: "validation-lookup.conf:1129-1135",
+       cabecera_real: [code/text, name, full_name, account_type, subtype, description], evidencia_cabecera: "[C] usuario 2026-12-03, CSV de la copia de pruebas del repositorio de Colombia (traza AJ-005)",
+       codigos_comparados: igual, nota: "grupos A-D con subtipos 1-5, 1-7, 1-18, 1-21 = nivel_max de spec §9.5; ID_GRUPO se consulta por account_type"}
+  catalogos_nuevos:               # tablas que la ingesta necesita y el ambiente no tiene
+    - {tabla: SISBEN_IV_PROCESS_ID_TYPE_HO, nombre_pm: true, cabecera_de: 202_SISBEN_PROCESS_ID_TYPE_HO, etapas: [validation, curation],
+       registrar_en: [configs/validation-lookup.conf, configs-colombia/curation-common-application-inner.conf], decision: PA-020,
+       nota: "contenido = spec §9.4 (9 filas); nombre provisional: lo asigna el dueño de catálogos (Collibra)"}
+  archivos_configuracion:
+    validation: [configs/validation-application.conf, configs/validation-lookup.conf]
+    curation: [configs-colombia/curation-common-application-inner.conf]
+    synthesis: [configs-colombia/colombia-domain-dictionary-inner.json, configs-colombia/consistencycheck-common-application-inner.conf]
+    statecalc: [configs-colombia/statecalcAlpha-js-foundation-stage.json, configs-colombia/statecalculation-common-application-inner.conf]
+  runtime_por_etapa:
+    validation: {java: 17, spark: "3.5.3", scala: "2.12"}
+    acceptance: {java: 11, spark: "3.3.1", scala: "2.12"}
+    curation: {java: 11, spark: "3.3.1", scala: "2.12"}
+    pinning: {java: 17, spark: "3.5.3", scala: "2.12"}
+    synthesis: {java: 17, spark: "3.5.3", scala: "2.12"}
+    statecalc: {java: 17, spark: "3.5.3", scala: "2.12"}
+  nombres_compartidos:
+    fuente: .kiro/skills/edf-analisis/assets/nombres-comunes-colombia.yaml
+    revisados: true
+    desviaciones:
+      - {nombre: currentPartyType, cita: "spec-sisben.md 1.0.3 §10.1 (escalar al PO: en Colombia es counterpartyIdType, del suscriptor)"}
+      - {nombre: currentPartyIdNumber, cita: "spec-sisben.md 1.0.3 §10.1"}
+      - {nombre: subscriberBlockReason, cita: "spec-sisben.md 1.0.3 §10.1"}

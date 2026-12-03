@@ -3,7 +3,7 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-12-02T19:32:56-05:00",
+    "actualizado_en": "2026-12-02T23:30:47-05:00",
     "vista_md_regenerada_en": "2026-12-02T19:32:56-05:00"
   },
   "ingesta": {
@@ -2788,6 +2788,30 @@
       "resuelta_en": "2026-12-02T19:27:56-05:00",
       "respuesta": "Decisión humana del usuario, AJ-004, 2026-12-02: SÍ. El ambiente de State Calculation de Experian ejecuta where (el aggregate MURIC del equipo corre con where sobre su bandera de fuente). Corrige la premisa técnica de PA-003 y de spec §13:347; la decisión de alcance de PA-003 sigue (el corte agrega o modifica, no quita). Diseño que fija el usuario: where sobre la bandera isSISBEN (ya existe en el foundation compartido; la emite Curation), aggregate sin domain, groupBy [tipoDocumento, numeroDocumento] con los dos en select, foundation con la forma del compartido y archivos statecalc-foundation-sisben.json y statecalc-aggregate-sisben.json. Decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03: sin plugin.recentBy; orden por asOfPeriod, el defecto del motor, como MURIC. El framework sigue sin generar CALCULATED (HF-155). Las desviaciones D-S02 y D-S03 van a la spec 1.0.4 y al PO real (RG-024).",
       "ref_bitacora": "BIT-0292"
+    },
+    {
+      "id": "PA-020",
+      "pregunta": "Tipo de documento: la tabla 202_SISBEN_PROCESS_ID_TYPE_HO del ambiente trae la codificación del SISBEN anterior (0 NO TIENE, 1 cédula, 2 TI, 3 CE, 4 RC, 8 PEP, 9 no especifican; file type SISBEN). La spec 1.0.3 §9.4 (SISBEN IV) usa 1 RC, 2 TI, 3 CC, 4 CE, 5 DNI, 6 pasaporte, 7 salvoconducto, 8 PEP, PPT. Reutilizarla tal cual homologaría un registro civil como cédula. ¿Cómo se resuelve?",
+      "origen": "Cruce de etapa 0 contra el CSV real (usuario, 2026-12-03; copia de pruebas del innersource); traza AJ-005; HF-167",
+      "etapa_afectada": "validation",
+      "bloqueante": true,
+      "estado": "resuelta",
+      "abierta_en": "2026-12-02T23:30:42-05:00",
+      "resuelta_en": "2026-12-02T23:30:47-05:00",
+      "respuesta": "None",
+      "ref_bitacora": "BIT-0348"
+    },
+    {
+      "id": "PA-021",
+      "pregunta": "Estado y marca: la tabla 203_SISBEN_RECORD_STATUS_AND_MARK_NH del ambiente no tiene los estados 40, 41, 69 y 70 ni la marca 20 de spec §3, y 42, 60 y 61 significan otra cosa. Validar contra ella rechazaría registros válidos según la spec. ¿Cómo se validan ID_ESTADO e ID_MARCA?",
+      "origen": "Cruce de etapa 0 contra el CSV real (usuario, 2026-12-03); traza AJ-005; HF-167",
+      "etapa_afectada": "validation",
+      "bloqueante": true,
+      "estado": "resuelta",
+      "abierta_en": "2026-12-02T23:30:42-05:00",
+      "resuelta_en": "2026-12-02T23:30:47-05:00",
+      "respuesta": "None",
+      "ref_bitacora": "BIT-0349"
     }
   ],
   "riesgos": [
@@ -2988,8 +3012,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0345",
-    "eventos_totales": 345,
+    "ultimo_evento": "BIT-0349",
+    "eventos_totales": 349,
     "append_only": true,
     "retencion_meses": 24
   }
