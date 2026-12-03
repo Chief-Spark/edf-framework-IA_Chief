@@ -245,9 +245,11 @@ def test_plantilla_del_insumo_pide_fieldtype_y_handler_explicito():
 
 @corrida
 def test_corrida_insumo_y_gdd():
-    """ART-060 v1.4.0 (AJ-003 y AJ-004): 35 entradas, la bandera isSISBEN como Boolean LFP (HF-157)."""
+    """ART-060 v1.5.0 (AJ-003, AJ-004 y AJ-005): 35 entradas, la bandera isSISBEN como Boolean LFP (HF-157). Con AJ-005
+    (HF-163) ART-061 se generó con --gdd-destino (GDD real del ambiente, que no está en el repositorio): las entradas que
+    ya existen iguales allí se omiten y generacion.json las lista en omitidos_por_existir."""
     insumo = yaml.safe_load(leer(EXP / "insumos/yaml-skill-synthesis.yaml"))
-    assert insumo["documento"]["version"] == "1.4.0"
+    assert insumo["documento"]["version"] == "1.5.0"
     spec = yaml.safe_load(leer(EXP / "insumos/source-spec-curation.yaml"))
     tipos = {c["destino"]: c["tipo_salida"] for c in spec["campos_curados"]}
     campos = insumo["instruccion_generacion_gdd"]["contenido_a_escribir"]["campos_a_generar"]
@@ -256,9 +258,13 @@ def test_corrida_insumo_y_gdd():
     assert [c["fieldType"] for c in campos if c["name"] == bandera] == ["Boolean"]
     assert vc.forma_gdd_synthesis(insumo, tipos, spec["parametros"]["campo_advertencias"]) == ([], [])
     salidas = gsyn.generar(EXP / "insumos/yaml-skill-synthesis.yaml")
-    gdd = comprobar_forma(salidas["domaindictionary.json"])
-    assert salidas["domaindictionary.json"] == leer(EXP / "propuestas/synthesis/domaindictionary.json")   # byte a byte
-    assert [f["name"] for f in gdd["fields"]] == [c["name"] for c in campos]
+    comprobar_forma(salidas["domaindictionary.json"])
+    omitidos = json.loads(leer(EXP / "propuestas/synthesis/generacion.json")).get("omitidos_por_existir") or []
+    gdd = comprobar_forma(leer(EXP / "propuestas/synthesis/domaindictionary.json"))
+    esperado = json.loads(salidas["domaindictionary.json"])
+    assert gdd["fields"] == [f for f in esperado["fields"] if f["name"] not in omitidos]
+    assert {k: v for k, v in gdd.items() if k != "fields"} == {k: v for k, v in esperado.items() if k != "fields"}
+    assert [f["name"] for f in gdd["fields"]] == [c["name"] for c in campos if c["name"] not in omitidos]
     assert all(f["handler"] == "LFP" for f in gdd["fields"])
 
 
@@ -268,7 +274,9 @@ def test_corrida_art062_solo_cambia_la_cabecera():
     # 1.9.27: la cabecera lleva la versión del framework que generó; la corrida se generó con una versión anterior.
     # 1.10.0 (HF-163): el generador cambió, así que el sha256 del script de la cabecera también; se normaliza.
     sin_version = lambda t: re.sub(r"(sha256 del script:\n#   )[0-9a-f]{64}", r"\1<sha>",  # noqa: E731
-                                   re.sub(r"EDF \d+\.\d+\.\d+", "EDF <version>", t))
+                                   re.sub(r"EDF \d+\.\d+\.\d+", "EDF <version>",
+                                          re.sub(r"son sus \d+ entradas", "son sus <n> entradas", t)))
+    # AJ-005: el número de entradas depende de --gdd-destino (omitidos_por_existir), que la prueba no tiene.
     assert sin_version(nuevo) == sin_version(leer(EXP / "propuestas/synthesis/consistency-application-block.sisben.conf"))
     assert all(not l.strip() or l.startswith("#") for l in nuevo.splitlines())
     proc = json.loads(leer(EXP / "propuestas/synthesis/generacion.json"))

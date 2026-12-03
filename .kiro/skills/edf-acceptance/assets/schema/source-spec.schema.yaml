@@ -239,6 +239,29 @@ properties:
         decision_ref: {type: string, minLength: 1}
         inferDelete: {properties: {enabled: {type: boolean}, lookBackPeriod: {type: integer}, deletePredicates: {type: array}}}
         explicitDelete: {properties: {enabled: {type: boolean}, lookBackPeriod: {type: integer}, deletePredicates: {type: array}}}
+  motor:
+    description: >-
+      Opcional (HF-169, 1.10.2). Perfil del motor de la rama de integración. Con `perfil: colombia-java17` el generador
+      escribe además `entrega/` (el elemento de `configs` y cada elemento de `fileConditions`, sin el envoltorio
+      oxygen{stage{acceptance{...}}}) y `entrega/entrega.json` (formato edf-entrega/1, repo oxygen-acceptance) para
+      tools/entrega_docker_colombia.py: copia las pruebas a su ruta del repo, inserta el elemento en la lista `configs`
+      (clave filePattern) y cada condición en `fileConditions` (clave name; la lista se crea dentro de
+      oxygen.stage.acceptance si el archivo no la tiene). `destino.archivo` por defecto
+      configs-colombia/acceptance-application.conf (el que lee el Docker de feature/colombia_java17, pipeline.yaml);
+      `destino.despues_de`: texto del elemento de `configs` tras el cual va el de la ingesta (por defecto, al final).
+      Sin `motor` la salida no cambia.
+    type: object
+    additionalProperties: false
+    required: [perfil, evidencia]
+    properties:
+      perfil: {const: colombia-java17}
+      evidencia: {type: string, minLength: 1}
+      destino:
+        type: object
+        additionalProperties: false
+        properties:
+          archivo: {type: string, minLength: 1}
+          despues_de: {type: string, minLength: 1}
   expresiones_propuestas: {$ref: "#/$defs/expresiones_propuestas"}
   expresiones_propuestas_sisben:
     $ref: "#/$defs/expresiones_propuestas"

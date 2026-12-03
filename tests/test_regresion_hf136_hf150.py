@@ -159,7 +159,11 @@ def test_hf146_hf149_generadores_usan_las_plantillas_y_declaran_procedencia():
 @corrida
 def test_hf146_synthesis_con_los_insumos_de_la_corrida():
     salidas = gsyn.generar(EXP / "insumos/yaml-skill-synthesis.yaml")
-    assert salidas["domaindictionary.json"] == leer(EXP / "propuestas/synthesis/domaindictionary.json")   # byte a byte
+    # AJ-005 (HF-163): ART-061 se generó con --gdd-destino; las entradas que ya existen en el GDD real se omiten.
+    omitidos = json.loads(leer(EXP / "propuestas/synthesis/generacion.json")).get("omitidos_por_existir") or []
+    esperado = json.loads(salidas["domaindictionary.json"])
+    assert json.loads(leer(EXP / "propuestas/synthesis/domaindictionary.json"))["fields"] == [
+        f for f in esperado["fields"] if f["name"] not in omitidos]
     nuevo = salidas["consistency-application-block.sisben.conf"]
     viejo = leer(EXP / "propuestas/synthesis/consistency-application-block.sisben.conf")
     verif = lambda t: [re.search(r"VERIFICAR (\S+)", l).group(1) for l in t.splitlines() if "VERIFICAR oxygen" in l]  # noqa: E731

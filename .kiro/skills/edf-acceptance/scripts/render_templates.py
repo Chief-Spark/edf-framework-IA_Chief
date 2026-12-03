@@ -24,6 +24,10 @@ el elemento actual del bucle y después en los ámbitos exteriores, hasta la ra�
 Sale con código 1 si la spec no valida, si una verificación del inventario falla o si queda algún
 hueco sin resolver; con código 2 ante un error de uso. Requiere PyYAML y jsonschema.
 
+HF-169 (1.10.2): con `motor.perfil: colombia-java17` escribe además entrega/ (el elemento de `configs` y uno por cada
+`fileConditions`, sin envoltorio) y entrega/entrega.json para tools/entrega_docker_colombia.py (destino por defecto
+configs-colombia/acceptance-application.conf; la lista fileConditions se crea si falta). Sin `motor` no cambia nada.
+
 Si la spec declara el bloque opcional `supuestos` (AC-27, ADR-G2), imprime una línea
 `supuesto  S-ACC-xx  impacto=…  donde=…  texto=…` por supuesto: con --audit, después de los huecos;
 sin --audit, después de generado/omitido.
@@ -675,6 +679,116 @@ def generate(spec: dict, out_dir: Path, templates_dir: Path = DEFAULT_TEMPLATES)
     return report
 
 
+# --------------------------------------------------------------------------- entrega (HF-169)
+
+DESTINO_COLOMBIA = "configs-colombia/acceptance-application.conf"
+CREAR_FILE_CONDITIONS_EN = "oxygen.stage.acceptance"
+
+
+def _elementos_de_lista(texto: str, lista: str) -> list[str]:
+    """Elementos `{ ... }` de primer nivel de `<lista> = [ ... ]` en un HOCON GENERADO por este skill (llaves solas en
+    su línea, como en las plantillas), sin el envoltorio y sin la sangría de la lista. Las llaves dentro de cadenas no
+    cuentan."""
+    lineas = texto.split("\n")
+    ini = next((i for i, l in enumerate(lineas) if re.match(r"\s*" + re.escape(lista) + r"\s*=\s*\[\s*$", l)), None)
+    if ini is None:
+        raise TemplateError(f"entrega: la salida generada no tiene la lista {lista}")
+    out, actual, nivel = [], [], 0
+    for l in lineas[ini + 1:]:
+        sin_cadenas = re.sub(r'"(?:[^"\\]|\\.)*"', '""', l).split("#", 1)[0].split("//", 1)[0]
+        if nivel == 0 and l.strip() == "]":
+            break
+        if nivel == 0 and not l.strip():
+            continue
+        actual.append(l)
+        nivel += sin_cadenas.count("{") - sin_cadenas.count("}")
+        if nivel == 0 and actual:
+            base = min(len(x) - len(x.lstrip(" ")) for x in actual if x.strip())
+            out.append("\n".join(x[base:] if x.strip() else "" for x in actual))
+            actual = []
+    if nivel != 0 or actual:
+        raise TemplateError(f"entrega: la lista {lista} generada tiene llaves desbalanceadas")
+    return out
+
+
+def generate_entrega(spec: dict, out_dir: Path, report: dict) -> dict | None:
+    """HF-169: con `motor.perfil: colombia-java17` escribe entrega/ (bloques sueltos) y entrega/entrega.json. Devuelve
+    el contenido de entrega.json, o None sin `motor`."""
+    motor = spec.get("motor")
+    if not motor:
+        return None
+    destino = motor.get("destino") or {}
+    archivo = destino.get("archivo", DESTINO_COLOMBIA)
+    fuente, Fuente = spec["fuente"], spec["Fuente"]
+    generados = {g["archivo"]: g["id"] for g in report["generados"]}
+    cabecera = (f"# EDF {Fuente} ({fuente}): generado por edf-acceptance {spec['version_skill']}; HF-169. "
+                f"Destino: {archivo}")
+    hocon_01 = next(a for a, i in generados.items() if i == "ACC-TPL-01")
+    hocon_02 = next(a for a, i in generados.items() if i == "ACC-TPL-02")
+    config: list[dict] = []
+    bloque_cfg = _elementos_de_lista((out_dir / hocon_01).read_text(encoding="utf-8"), "configs")
+    if len(bloque_cfg) != 1:
+        raise TemplateError(f"entrega: ACC-TPL-01 debe tener un solo elemento en configs (tiene {len(bloque_cfg)})")
+    rel = f"entrega/acceptance-configs.{fuente}.elemento.conf"
+    escritos = {rel: f"{cabecera}\n{bloque_cfg[0]}\n"}
+    op = {"operacion": "hocon_insertar_elemento", "archivo": archivo, "lista": "configs", "clave": "filePattern",
+          "bloque": rel}
+    if destino.get("despues_de"):
+        op["despues_de"] = destino["despues_de"]
+    config.append(op)
+    condiciones = _elementos_de_lista((out_dir / hocon_02).read_text(encoding="utf-8"), "fileConditions")
+    nombres = [c["nombre"] for c in spec["condiciones"]]
+    if len(condiciones) != len(nombres):
+        raise TemplateError("entrega: ACC-TPL-02 no tiene un elemento por condición")
+    for nombre, bloque in zip(nombres, condiciones):
+        rel = f"entrega/acceptance-fileConditions.{nombre}.elemento.conf"
+        escritos[rel] = f"{cabecera}\n{bloque}\n"
+        config.append({"operacion": "hocon_insertar_elemento", "archivo": archivo, "lista": "fileConditions",
+                       "clave": "name", "unico": ["reasonCode"], "crear_si_falta": CREAR_FILE_CONDITIONS_EN,
+                       "bloque": rel})
+    copiar = [{"origen": a, "destino": a} for a in generados if a.startswith("src/test/")]
+    codigos = [c["reasonCode"] for c in spec["condiciones"]]
+    entrega = {
+        "formato": "edf-entrega/1", "etapa": "acceptance", "perfil": motor["perfil"], "repo": "oxygen-acceptance",
+        "fuente": fuente, "copiar": copiar, "config": config,
+        "verificar": [
+            "name y reasonCode de las condiciones únicos entre TODAS las ingestas del archivo (las condiciones son "
+            f"globales): name {', '.join(nombres)}; reasonCode {', '.join(codigos)}. La herramienta reemplaza una "
+            "condición con el mismo name y se detiene si otra condición ya usa el mismo reasonCode",
+            f"filePattern de {Fuente} sin solaparse con el de otra ingesta en `configs` (el motor toma el primero que "
+            "coincide)",
+        ],
+    }
+    for rel, contenido in escritos.items():
+        target = _safe_output(out_dir, rel)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(contenido, encoding="utf-8", newline="\n")
+        report["generados"].append({"id": "HF-169", "archivo": rel})
+    target = _safe_output(out_dir, "entrega/entrega.json")
+    target.write_text(json.dumps(entrega, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    report["generados"].append({"id": "HF-169", "archivo": "entrega/entrega.json"})
+    return entrega
+
+
+def verificar_motor(spec: dict) -> list[str]:
+    """HF-169: lo que la entrega a la rama de Colombia no cubre."""
+    motor = spec.get("motor") if isinstance(spec, dict) else None
+    if not motor:
+        return []
+    errores = []
+    if (spec.get("severidades") or {}).get("habilitado"):
+        errores.append("motor (HF-169): la entrega a la rama no registra el lookup de severidades (ACC-TPL-03); con "
+                       "severidades.habilitado = true se registra a mano y no se declara motor")
+    nombres = [c.get("nombre") for c in spec.get("condiciones") or []]
+    codigos = [c.get("reasonCode") for c in spec.get("condiciones") or []]
+    for etiqueta, valores in (("nombre", nombres), ("reasonCode", codigos)):
+        repetidos = sorted({v for v in valores if valores.count(v) > 1})
+        if repetidos:
+            errores.append(f"motor (HF-169): condiciones con {etiqueta} repetido {repetidos}: el motor las indexa por "
+                           "name y el reasonCode identifica el rechazo")
+    return errores
+
+
 def load_yaml(path: Path) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8-sig"))
 
@@ -700,6 +814,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         problems += verify_spec(spec)
+        problems += verificar_motor(spec)
     except Exception as exc:  # noqa: BLE001 - una spec que no cumple el schema puede no tener la forma esperada
         if not problems:
             problems.append(f"la spec no tiene la forma esperada: {exc!r}")
@@ -721,6 +836,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     try:
         report = generate(spec, args.out, args.templates)
+        generate_entrega(spec, args.out, report)
     except TemplateError as exc:
         print(f"ERROR: {exc}")
         return 1

@@ -220,6 +220,30 @@ la skill, con `references/runbook-ejecucion.md` §1 a §4 (local, Docker, EMR). 
 skill le explica esos pasos e interpreta los resultados que le reporte (`references/interpretar-salida.md`,
 contrastando con la simulación del Paso 3), pero no los ejecuta.
 
+### Perfil `colombia-java17` · entrega a la rama de integración (HF-169, 1.10.2)
+
+En el Docker de la rama Alpha de Colombia (`feature/colombia_java17`) Acceptance NO lee el inner de innersource: lee
+`configs-colombia/acceptance-application.conf` (`pipeline.yaml`), que tiene `oxygen.stage.acceptance.configs` y no
+tiene `fileConditions` (el motor de la rama sí la soporta). Si el insumo declara
+
+```yaml
+motor:
+  perfil: colombia-java17          # único valor admitido
+  evidencia: "<inventario de la rama, decisión humana...>"
+  destino:                         # opcional
+    archivo: configs-colombia/acceptance-application.conf   # por defecto
+    despues_de: "<texto de un elemento de configs>"         # por defecto: al final
+```
+
+el generador escribe además `entrega/acceptance-configs.<fuente>.elemento.conf` (el elemento de ACC-TPL-01, sin el
+envoltorio `oxygen { stage { acceptance { configs = [ ... ] } } }`), un `entrega/acceptance-fileConditions.<name>.elemento.conf`
+por condición de ACC-TPL-02 y `entrega/entrega.json` (edf-entrega/1, repo `oxygen-acceptance`): copia las pruebas
+(`src/test/...`) a su ruta del repo, inserta el elemento en `configs` (clave `filePattern`) y cada condición en
+`fileConditions` (clave `name`, `reasonCode` único; si la lista no existe se crea al final de
+`oxygen.stage.acceptance`). Lo aplica `tools/entrega_docker_colombia.py` de forma TEXTUAL: el resto del archivo queda
+byte a byte igual. Sin `motor` la salida no cambia. Con `motor`, `severidades.habilitado: true` es error (la entrega no
+registra el lookup de ACC-TPL-03) y `name`/`reasonCode` repetidos también.
+
 ## Contratos de hand-off
 
 ### Desde Validation (entrada)

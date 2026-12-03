@@ -9,10 +9,13 @@ LF y BOM incluidos).
 
 Operaciones:
   - lookups_registrados(texto)                    tableName -> índices (keys[].index) de un archivo de lookups HOCON
-  - insertar_elemento_hocon(texto, lista, bloque, clave, despues_de)
+  - insertar_elemento_hocon(texto, lista, bloque, clave, despues_de, crear_si_falta, unico)
                                                   inserta un objeto `{...}` en la lista `<lista> = [ ... ]`; si ya hay
                                                   un elemento con el mismo valor de `clave` (filePattern, tableName)
-                                                  lo REEMPLAZA (el motor indexa por esa clave: dos iguales se pisan)
+                                                  lo REEMPLAZA (el motor indexa por esa clave: dos iguales se pisan).
+                                                  HF-169: si la lista no existe y se da `crear_si_falta` (`a.b.c`), la
+                                                  crea al final de ese objeto; `unico` exige claves no repetidas
+                                                  (reasonCode) en los demás elementos
   - insertar_cadena_lista(texto, lista, valor, despues_de)
                                                   agrega una cadena a una lista HOCON de cadenas (calculationConfigurations)
   - insertar_campos_json(texto, campos, arreglo, clave, comparar)
@@ -188,26 +191,104 @@ def lookups_registrados(texto: str, lista: str = "lookups") -> dict[str, list[li
 
 
 # ------------------------------------------------------------------------------------------- inserción HOCON
+def _objeto_hocon(texto: str, tokens: list[_Token], ruta: str) -> int:
+    """Índice del token `{` del objeto `ruta` (`a.b.c`): `a { b { c {` anidados o claves con punto (`a.b { c {`), siempre
+    como hijo directo del nivel anterior. ErrorEdicion si no existe."""
+    partes = ruta.split(".")
+    k_ini, k_fin = -1, len(tokens)
+    while partes:
+        encontrado = None
+        nivel = 0
+        for k in range(k_ini + 1, k_fin):
+            t = tokens[k].tipo
+            if t in "{[":
+                if nivel == 0 and t == "{":
+                    linea = texto[texto.rfind("\n", 0, tokens[k].ini) + 1:tokens[k].ini]
+                    linea = _sin_comentarios(linea) if ("#" in linea or "//" in linea) else linea
+                    for n in range(len(partes), 0, -1):
+                        nombre = ".".join(partes[:n])
+                        if re.search(r"(?:^|[\s{,])" + re.escape(nombre) + r"\s*[=:]?\s*$", linea):
+                            encontrado = (k, n)
+                            break
+                    if encontrado:
+                        break
+                nivel += 1
+            elif t in "}]":
+                nivel -= 1
+        if encontrado is None:
+            raise ErrorEdicion(f"no se encontró el objeto `{ruta}` para crear la lista")
+        k_ini, n = encontrado
+        k_fin = _cierre(tokens, k_ini)
+        partes = partes[n:]
+    return k_ini
+
+
+def _crear_lista(cuerpo: str, lista: str, ruta: str, bloque: str, fin: str) -> str:
+    """Crea `<lista> = [ <bloque> ]` al final del objeto `ruta`, con la sangría de sus hijos. Solo si la llave que
+    cierra el objeto está sola en su línea (si no, el archivo no se toca: ErrorEdicion)."""
+    tokens = _tokens(cuerpo)
+    k = _objeto_hocon(cuerpo, tokens, ruta)
+    cierre = tokens[_cierre(tokens, k)]
+    ini_linea = cuerpo.rfind("\n", 0, cierre.ini) + 1
+    if cuerpo[ini_linea:cierre.ini].strip():
+        raise ErrorEdicion(f"la llave que cierra `{ruta}` no está sola en su línea: no se crea `{lista}`")
+    sangria_cierre = cuerpo[ini_linea:cierre.ini]
+    interior = cuerpo[tokens[k].fin:ini_linea]
+    hijos = [l for l in interior.replace("\r\n", "\n").split("\n") if l.strip()]
+    sangria = (re.match(r"[ \t]*", hijos[0]).group(0) if hijos else sangria_cierre + "  ")
+    paso = sangria[len(sangria_cierre):] or "  "
+    nuevo = (sangria + lista + " = [" + fin + _reindentar(bloque, sangria + paso, fin) + fin + sangria + "]" + fin)
+    return cuerpo[:ini_linea] + nuevo + cuerpo[ini_linea:]
+
+
 def insertar_elemento_hocon(texto: str, lista: str, bloque: str, clave: str,
-                            despues_de: str | None = None) -> tuple[str, str]:
+                            despues_de: str | None = None, crear_si_falta: str | None = None,
+                            unico: list[str] | tuple[str, ...] = ()) -> tuple[str, str]:
     """Inserta el objeto `bloque` (texto `{...}`, con comentarios opcionales antes) en `<lista> = [ ... ]`.
 
     Si un elemento de la lista tiene el mismo valor de `clave` que el bloque, lo reemplaza ("reemplazado"). Si no, lo
     inserta después del elemento cuyo texto contiene `despues_de` (sin distinguir mayúsculas) o, si no hay, después
-    del último ("insertado"). Devuelve (texto nuevo, acción)."""
+    del último ("insertado"). HF-169: con `crear_si_falta` (ruta de objetos `a.b.c`), si la lista no existe se crea al
+    final de ese objeto ("lista creada"); `unico`: claves cuyo valor no puede repetirse en OTRO elemento de la lista
+    (p. ej. reasonCode de fileConditions): si se repite, ErrorEdicion. Devuelve (texto nuevo, acción)."""
     bom, cuerpo = separar_bom(texto)
     fin = eol(cuerpo)
-    valor = _valor_clave(_sin_comentarios(bloque), clave)
+    sin_com = _sin_comentarios(bloque)
+    valor = _valor_clave(sin_com, clave)
     if valor is None:
         raise ErrorEdicion(f"el bloque a insertar no trae `{clave}`")
-    tokens, a, b = _lista_hocon(cuerpo, lista)
+    try:
+        tokens, a, b = _lista_hocon(cuerpo, lista)
+    except ErrorEdicion:
+        if not crear_si_falta:
+            raise
+        return bom + _crear_lista(cuerpo, lista, crear_si_falta, bloque, fin), f"lista {lista} creada en {crear_si_falta}"
     elems = _elementos(tokens, a, b)
+    for u in unico:
+        propio = _valor_clave(sin_com, u)
+        for k1, k2 in elems:
+            otro = _sin_comentarios(cuerpo[tokens[k1].ini:tokens[k2].fin])
+            if propio is not None and _valor_clave(otro, clave) != valor and _valor_clave(otro, u) == propio:
+                raise ErrorEdicion(f"`{u}` = {propio!r} ya lo usa otro elemento de `{lista}` "
+                                   f"({clave} = {_valor_clave(otro, clave)!r}): debe ser único")
     for k1, k2 in elems:
         actual = _valor_clave(_sin_comentarios(cuerpo[tokens[k1].ini:tokens[k2].fin]), clave)
         if actual == valor:
             ini, fin_e = tokens[k1].ini, tokens[k2].fin
             sangria = _sangria_linea(cuerpo, ini)
             nuevo = _reindentar(bloque, sangria, fin).lstrip(" \t")
+            # HF-169: una re-entrega no duplica los comentarios de cabecera del bloque. Si las líneas justo antes del
+            # elemento son esos mismos comentarios (entrega anterior), se reemplazan junto con el elemento.
+            previos = [l.strip() for l in bloque.replace("\r\n", "\n").split("\n")]
+            previos = previos[:next((i for i, l in enumerate(previos) if l.startswith("{")), 0)]
+            previos = [l for l in previos if l]
+            if previos:
+                ini_linea = cuerpo.rfind("\n", 0, ini) + 1
+                if not cuerpo[ini_linea:ini].strip():
+                    lineas_antes = cuerpo[:ini_linea].split("\n")[:-1]
+                    if [l.strip() for l in lineas_antes[-len(previos):]] == previos:
+                        ini = ini_linea - sum(len(l) + 1 for l in lineas_antes[-len(previos):])
+                        nuevo = _reindentar(bloque, sangria, fin)
             return bom + cuerpo[:ini] + nuevo + cuerpo[fin_e:], "reemplazado"
     if not elems:
         sangria_lista = _sangria_linea(cuerpo, tokens[a].ini)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Prepara la entrega de una ingesta a los repos de la rama de integración de Colombia (HF-166, framework 1.10.0).
 
-Lee los `entrega.json` que escriben los generadores con el perfil `colombia-java17` (HF-163) en las propuestas del
-expediente, y la raíz de los repos del usuario: la de PoryectoDocker (`<raíz>/oxygen-<etapa>/oxygen-<etapa>`) o una
+Lee los `entrega.json` que escriben los generadores con el perfil `colombia-java17` (HF-163; Acceptance desde 1.10.2,
+HF-169) en las propuestas del expediente (propuestas/<etapa>, etapas validation, acceptance, curation, synthesis y
+statecalc), y la raíz de los repos del usuario: la de PoryectoDocker (`<raíz>/oxygen-<etapa>/oxygen-<etapa>`) o una
 carpeta con los repos de Bitbucket (`<raíz>/oxygen-<etapa>`). NO modifica esos repos: solo los lee. Produce en --salida:
 
   archivos/<repo>/<ruta>   el contenido FINAL de cada archivo que cambia: el código generado (se copia tal cual) y cada
@@ -44,7 +45,7 @@ import hocon_textual as ht  # noqa: E402
 
 RAMA = "feature/sisben_agentico_java17"
 RAMA_BASE = "origin/feature/colombia_java17"
-ETAPAS = ("validation", "curation", "synthesis", "statecalc")
+ETAPAS = ("validation", "acceptance", "curation", "synthesis", "statecalc")   # acceptance: HF-169
 FORMATO = "edf-entrega/1"
 MARCA_SALIDA = "plan.json"
 
@@ -123,7 +124,9 @@ def aplicar_config(texto: str, op: dict, base: Path) -> tuple[str, str]:
     tipo = op["operacion"]
     if tipo == "hocon_insertar_elemento":
         bloque = (base / op["bloque"]).read_text(encoding="utf-8")
-        nuevo, accion = ht.insertar_elemento_hocon(texto, op["lista"], bloque, op["clave"], op.get("despues_de"))
+        nuevo, accion = ht.insertar_elemento_hocon(texto, op["lista"], bloque, op["clave"], op.get("despues_de"),
+                                                   crear_si_falta=op.get("crear_si_falta"),
+                                                   unico=tuple(op.get("unico") or ()))
         return nuevo, f"{accion} en {op['lista']} ({op['clave']} de {op['bloque']})"
     if tipo == "hocon_insertar_cadena":
         nuevo, accion = ht.insertar_cadena_lista(texto, op["lista"], op["valor"], op.get("despues_de"))
@@ -147,6 +150,7 @@ def preparar(expediente: Path, destino: Path) -> dict:
         r = repos.setdefault(nombre, {"repo": nombre, "dir": repo_de(destino, nombre), "etapas": [], "archivos": {},
                                       "fuente": entrega.get("fuente")})
         r["etapas"].append(entrega["etapa"])
+        r.setdefault("verificar", []).extend(f"[{entrega['etapa']}] {v}" for v in entrega.get("verificar") or [])
         for item in entrega.get("copiar") or []:
             rel = ruta_segura(item["destino"])
             choque = choque_mayusculas(r["dir"], rel)
@@ -202,8 +206,10 @@ def guion_powershell(repos: dict, destino: Path, rama: str, rama_base: str, fuen
             + "; ShaAntes = " + ps_cadena(a["sha_antes"]) + "; ShaDespues = " + ps_cadena(a["sha_despues"]) + " }"
             for a in archivos)
         rel = str(r["dir"].relative_to(destino)).replace("/", "\\")
+        verificar = ", ".join(ps_cadena(v) for v in r.get("verificar") or [])
         bloques.append("  @{ Nombre = " + ps_cadena(r["repo"]) + "; Ruta = " + ps_cadena(rel)
-                       + "; Etapas = " + ps_cadena(", ".join(r["etapas"])) + "; Archivos = @(\r\n" + filas + "\r\n    ) }")
+                       + "; Etapas = " + ps_cadena(", ".join(r["etapas"])) + "; Verificar = @(" + verificar + ")"
+                       + "; Archivos = @(\r\n" + filas + "\r\n    ) }")
     datos = ",\r\n".join(bloques)
     plantilla = PLANTILLA_PS1
     for k, v in {"__VERSION__": version, "__FUENTE__": fuente, "__RAIZ__": ps_cadena(str(destino)),
@@ -280,6 +286,7 @@ Write-Host "Plan de entrega ($Rama, base $RamaBase):" -ForegroundColor Cyan
 foreach ($r in $Repos) {
   Write-Host "  $($r.Nombre) [$($r.Etapas)] -> $($r.Dir)"
   foreach ($a in $r.Archivos) { Write-Host ("    {0,-11} {1}" -f $a.Accion, $a.Destino) }
+  foreach ($v in $r.Verificar) { Write-Host "    VERIFICAR: $v" -ForegroundColor Yellow }
 }
 if ($Simular) { Write-Host 'SIMULACIÓN: todas las comprobaciones pasaron; no se cambió nada.' -ForegroundColor Green; exit 0 }
 if (-not $SinConfirmar) {
@@ -338,6 +345,8 @@ def plan_md(repos: dict, rama: str, rama_base: str, fuente: str) -> str:
         lineas += ["| Acción | Archivo | Detalle |", "|---|---|---|"]
         lineas += [f"| {a['accion']} | `{a['ruta']}` | {a['detalle']} |" for a in r["archivos"].values()]
         lineas.append("")
+        if r.get("verificar"):
+            lineas += ["Verificar antes de aplicar:", ""] + [f"- {v}" for v in r["verificar"]] + [""]
     return "\n".join(lineas)
 
 
@@ -351,7 +360,8 @@ def escribir(repos: dict, salida: Path, destino: Path, rama: str, rama_base: str
             "fuente": fuente, "generado": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "repos": []}
     for r in repos.values():
         entrada = {"repo": r["repo"], "carpeta": str(r["dir"].relative_to(destino)).replace("\\", "/"),
-                   "etapas": r["etapas"], "rama_actual": r.get("rama_actual"), "archivos": []}
+                   "etapas": r["etapas"], "rama_actual": r.get("rama_actual"),
+                   "verificar": r.get("verificar") or [], "archivos": []}
         for a in r["archivos"].values():
             entrada["archivos"].append({k: a[k] for k in ("ruta", "accion", "etapa", "sha_antes", "sha_despues",
                                                           "detalle")})
