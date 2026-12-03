@@ -34,9 +34,16 @@ modo_colombia:                                      # edf-statecalc SKILL «Modo
                                                     # true en cada evento (source-spec-curation parametros.bandera_fuente) y que
                                                     # existe en el foundation compartido o se declara en campos_a_generar
     campo_recent_by: ""                             # sin where: [P] campo DERIVED que solo emite la fuente, LONG y con defaultValue "0",
-                                                    # para plugin.recentBy (sin defaultValue: NPE, MostRecentValue.scala:22). Con where:
-                                                    # campo LONG de la fuente para ordenar, SIN defaultValue. Su elección sale de la
-                                                    # spec o del PO; [PM] en el fork que solo la fuente lo emite
+                                                    # para plugin.recentBy (sin defaultValue: NPE, MostRecentValue.scala:22).
+                                                    # Con where: OPCIONAL (HF-159). Vacío o ausente = sin plugin: el orden es
+                                                    # asOfPeriod, el defecto del motor (MostRecentValue.scala:17, :29), que está en
+                                                    # todo registro; es la forma recomendada (la del aggregate MURIC del ambiente).
+                                                    # Con un campo LONG de la fuente, SIN defaultValue, el generador escribe
+                                                    # plugin.recentBy; todo registro que pase el where debe traerlo (si no, NPE y la
+                                                    # etapa compartida falla) y la deserialización de plugin es [PM] (HF-131).
+                                                    # Su elección sale de la spec o del PO
+    orden: ""                                       # opcional, documental: el criterio de orden y su cita (p. ej. "asOfPeriod,
+                                                    # defecto del motor, sin plugin (<decisión>)")
     decisiones_po: []                               # otro mecanismo (p. ej. groupBy [dataSource]) solo como decisión del PO:
                                                     # - {seccion, mecanismo, estado: "[C] …", fuente}; el verificador lo acepta solo así
     secciones_nulas_en_xpm: "[PM]"                  # ¿el XPM o Hydration descarta secciones con todos sus valores nulos?
@@ -90,7 +97,9 @@ instruccion_generacion_calculation:
       select: []                                    # con where: también los campos de groupBy (HF-155)
       groupBy: []                                   # plano; en modo Colombia solo con where o con decisión del PO (HF-150)
       where: null                                   # HF-155: omitir; con mecanismo where el generador lo construye de bandera_fuente
-      plugin: {recentBy: ""}                        # campo de orden (ver separacion_por_fuente.campo_recent_by)
+      plugin: {recentBy: ""}                        # campo de orden (ver separacion_por_fuente.campo_recent_by); vacío o
+                                                    # ausente = sin plugin, orden por asOfPeriod (HF-159). Con where, si
+                                                    # campo_recent_by trae un campo, el generador escribe el plugin con él
       enabled: true                                 # el generador no escribe enabled/transient si valen el defecto (HF-156)
       transient: false
     campos_select_pendientes_de_agregar: []

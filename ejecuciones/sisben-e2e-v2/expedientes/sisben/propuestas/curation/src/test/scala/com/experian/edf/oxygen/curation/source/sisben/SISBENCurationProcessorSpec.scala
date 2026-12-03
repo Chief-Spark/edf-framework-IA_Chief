@@ -176,6 +176,7 @@ class SISBENCurationProcessorSpec extends AnyFunSuite {
   test("evento con todos los campos inválidos: no lanza y trae advertencias") {
     val record = SISBENCurationProcessor.curar("{no es json", "SISBEN_EXPERIAN_202601.20260205093000-0500.txt", Nil, SISBENCurationSpec.Homologacion)
     assert(record.advertenciasCuracion.contains("registro:REGISTRO_ILEGIBLE"))
+    assert(record.toJavaMap.get("isSISBEN") == java.lang.Boolean.TRUE)  // HF-157/HF-159: la bandera también en el registro ilegible
   }
 
   test("null y basura no lanzan; errores nulo = sin errores (AUD-C5)") {

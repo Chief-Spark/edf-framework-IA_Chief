@@ -14,6 +14,8 @@
 #   statecalc-aggregate-muric.json y foundation compartido statecalcAlpha-js-foundation-stage.json del ambiente,
 #   consultados como referencia y no copiados al repositorio. Citas al motor verificadas en
 #   oxygen-statecalculation-chief (iguales a Motor-Oxigen/) el 2026-12-02.
+#   Decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03: sin plugin.recentBy en la sección `sisben`; el orden
+#   es el del motor por defecto (asOfPeriod, MostRecentValue.scala:17, :29), como el aggregate MURIC del ambiente.
 #
 # PA-019 (nueva decisión humana; la registra el Orquestador): decisión humana del usuario, AJ-004, 2026-12-02: el
 #   ambiente de State Calculation de Experian SÍ ejecuta `where` (MURIC corre con where sobre su bandera; el foundation
@@ -28,6 +30,8 @@
 #         spec §13. Spec §13 publica seis atributos y «toma el valor más reciente de cada campo» (un valor por PIN). Con
 #         groupBy la sección es una lista con un elemento por documento del PIN (CalculationStateCalculator.scala:123-143;
 #         QueryFunctions.scala:36-40), cada uno con su tipoDocumento y numeroDocumento [P] lectura del motor, sin ejecutar.
+#         «El más reciente» de spec §13 se cumple con el orden por defecto del motor (asOfPeriod; asOfDate =
+#         FECHA_ACTUALIZACION_CNS, spec §3 guard-rails) sin plugin (AJ-004, AUD-SC3C-01): no es otra desviación.
 #   (Curation, ART-030 v1.2.0) la clave isSISBEN no es un campo de spec §10.1: se declara allí.
 #   D-S01 [S] sin objeto (PA-019): «un PIN sin eventos SISBEN recibe la sección con nulos» era consecuencia de no tener
 #         where. Con where y groupBy, ver modo_colombia.separacion_por_fuente.secciones_nulas_en_xpm.
@@ -51,13 +55,38 @@
 #     statecalc-aggregate-sisben.json (raíz solo calculations, sin domain). Desaparecen statecalc-foundation-local.json
 #     y statecalc-calculation-local.json.
 #   - lista_verificacion_fork reescrita para el diseño con where.
+# Cambios dentro de la versión 1.2.0 (no aprobada; sigue 1.2.0), 2026-12-03, auditoría §3c de State Calculation
+#   (AUD-SC3C-*; framework 1.9.28, HF-159):
+#   - AUD-SC3C-01 (P1), decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03: sale plugin.recentBy de la
+#     sección `sisben` (valor_resultante.plugin) y modo_colombia.separacion_por_fuente.campo_recent_by. El orden queda
+#     el del motor por defecto, asOfPeriod (MostRecentValue.scala:17, :29), exactamente como el aggregate MURIC del
+#     ambiente. Motivo: con recentBy sin defaultValue, un registro con isSISBEN y sin fechaActualizacionCns (p. ej. el
+#     registro vacío de último recurso de Curation) o de otra fuente con la bandera tumba la etapa compartida con NPE
+#     (MostRecentValue.scala:22), y la deserialización de MostRecentValueConfig nunca se probó. asOfPeriod lo inyecta
+#     el motor en todo registro (FoundationStateCalculator.scala:50): no hay NPE posible. fechaActualizacionCns sigue
+#     en el foundation (se publica como fechaModificacion) y su description deja de decir que ordena la sección.
+#   - AUD-SC3C-08 (para que el Orquestador registre `correccion`): PA-006 queda superada en el MECANISMO (plugin
+#     .recentBy fechaActualizacionCns), no en la intención (el registro más reciente; ahora por asOfPeriod, derivado de
+#     asOfDate = FECHA_ACTUALIZACION_CNS). PA-007 / SUP-APR-06 y PA-018 / SUP-APR-08 quedan sin objeto por PA-019
+#     (con where no hay campo de orden con defaultValue ni secciones con nulos).
+#   - AUD-SC3C-04: RG-019 queda sin objeto completo, también su parte HF-131 (deserialización de plugin.recentBy):
+#     ya no hay plugin.
+#   - AUD-SC3C-06: la colisión de la llave del groupBy NO junta los dos grupos: la segunda entrada pisa a la primera y
+#     se pierde en silencio el elemento de un documento (QueryFunctions.scala:39) (pendientes_del_mapeo).
+#   - AUD-SC3C-07: sale el punto de la deserialización de plugin.recentBy (decía que, si no se instancia, el orden cae a
+#     asOfPeriod; con plugin presente CalculationStateCalculator.scala:70 lanza excepción; sin plugin no aplica). El
+#     merge del domain se cita en ContextUtils.scala:27 (no :26) y se aclara que ningún código del motor lee el domain
+#     del aggregate.
+#   - AUD-SC3C-10 (lista_verificacion_fork): caso de empate (dos registros del mismo documento con el mismo
+#     asOfPeriod) y nota de standardizedIdType/standardizedIdNumber del compartido (AJ-004 mantiene tipoDocumento /
+#     numeroDocumento).
 
 documento:
   tipo: "intermediario-skill"
   etapa_pipeline: "State Calculation"
   ingesta: "sisben"
   version: "1.2.0"
-  fecha: "2026-12-02"
+  fecha: "2026-12-03"
   # Sin estado ni aprobador (HF-32).
 
 procedencia:
@@ -68,7 +97,7 @@ procedencia:
     mapeo_campos: "expedientes/sisben/analisis/mapeo-campos.md"
     source_spec_curation: "expedientes/sisben/insumos/source-spec-curation.yaml (v1.2.0, bandera isSISBEN)"
     contrato_curation_pinning: "expedientes/sisben/insumos/contrato-curation-pinning.md"
-    decision_humana: "decisión humana del usuario, AJ-004, 2026-12-02 (traza-ajustes-experian.md)"
+    decision_humana: "decisión humana del usuario, AJ-004, 2026-12-02 (traza-ajustes-experian.md); decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03 (sin plugin.recentBy)"
   repositorio_base:
     nombre: "oxygen-statecalculation"
     naturaleza: "Z2 — solo lectura"
@@ -77,7 +106,7 @@ procedencia:
 alcance:
   genera:
     - "ART-071: statecalc-foundation-sisben.json, ocho entradas fields[] DERIVED (name, description, dataType, aliases) para integrar en el foundation compartido de Colombia (domain creaditbureau): tipoDocumento, numeroDocumento, los seis atributos de spec §13 (dos con aliases) y ninguna con defaultValue; sin repetir un name ni alias existente del compartido. La bandera isSISBEN no se declara: ya existe en el compartido como BOOLEAN (HF-156)"
-    - "ART-072: statecalc-aggregate-sisben.json, raíz solo calculations, con una CalculationSection `sisben` MOST_RECENT_VALUE: select con tipoDocumento, numeroDocumento y los seis atributos; groupBy plano [tipoDocumento, numeroDocumento]; where sobre isSISBEN (HF-155); plugin.recentBy = fechaActualizacionCns"
+    - "ART-072: statecalc-aggregate-sisben.json, raíz solo calculations, con una CalculationSection `sisben` MOST_RECENT_VALUE: select con tipoDocumento, numeroDocumento y los seis atributos; groupBy plano [tipoDocumento, numeroDocumento]; where sobre isSISBEN (HF-155); sin plugin: orden por asOfPeriod, el defecto del motor (MostRecentValue.scala:17, :29), como el aggregate MURIC (decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03)"
     - "Lista de verificación del fork (precondición de ART-073)"
   no_genera:
     - "Campos CALCULATED: el ambiente los ejecuta (PA-019), pero el framework no genera JavaScript de transformación (HF-155); un renombre es un DERIVED con aliases [C]"
@@ -105,7 +134,7 @@ marcado_heredado:
 
 trazabilidad:
   citas_formato: "archivo §sección | ruta/archivo::símbolo"
-  ultima_verificacion_referencias: "2026-12-02"
+  ultima_verificacion_referencias: "2026-12-03"
 
 ambiente:                                           # HF-155: qué ejecuta el ambiente de State Calculation
   soporta_where: true                               # PA-019
@@ -118,12 +147,12 @@ modo_colombia:
   foundation_compartido:                            # HF-156
     domain: "creaditbureau"                         # [C] domain del foundation compartido (decisión humana del usuario, AJ-004)
     referencia: "statecalcAlpha-js-foundation-stage.json del ambiente de Experian (foundation compartido de State Calculation de Colombia, domain creaditbureau, entradas name/description/dataType/aliases); se pasa al generador con --foundation-compartido y no se copia al repositorio (público)"
-  regla: "ART-071 son entradas fields[] DERIVED sin nombres existentes del foundation compartido; ART-072 la sección `sisben` con el where de la bandera isSISBEN (HF-155, PA-019), groupBy plano por documento y plugin.recentBy (modo-colombia.md §3-bis)"
+  regla: "ART-071 son entradas fields[] DERIVED sin nombres existentes del foundation compartido; ART-072 la sección `sisben` con el where de la bandera isSISBEN (HF-155, PA-019), groupBy plano por documento y sin plugin: orden por asOfPeriod (modo-colombia.md §3-bis; AJ-004, AUD-SC3C-01)"
   separacion_por_fuente:
     mecanismo: "where"                              # [C] decisión humana del usuario, AJ-004, 2026-12-02 (HF-155)
     bandera_fuente: "isSISBEN"                      # [C] AJ-004; BOOLEAN en el foundation compartido; la emite Curation (ART-030 v1.2.0, HF-157)
-    campo_recent_by: "fechaActualizacionCns"        # [C] orden por fechaActualizacionCns (decisión humana del usuario, AJ-004), LONG, sin defaultValue (el where ya deja solo los registros de SISBEN, HF-155). Es la As-Of-Date (spec §3 pos. 22), obligatoria con sev. 1 (SISBEN_ERR_022) · [P] un registro de SISBEN con fechaActualizacionCns nula haría fallar la sección con NPE (MostRecentValue.scala:22: toString sobre null); SISBEN_ERR_022 lo impide en Validation · [P] empates con la misma fecha: el foundation se ordena ascendente por asOfPeriod (FoundationStateCalculator.scala:42) y sortBy(...)(reverse) conserva ese orden entre iguales (MostRecentValue.scala:22-24), así que gana el PRIMERO de la lista
-    separacion_campo_orden_publicado: "[S] sin objeto (PA-019): SUP-APR-08 (dos DERIVED fechaActualizacionCns, una con defaultValue \"0\") y HF-128/HF-130 solo aplican sin where. Queda una sola entrada fechaActualizacionCns LONG con aliases [fechaModificacion]: el registro guarda el name y el alias con el mismo valor (FoundationStateCalculator.scala:56-57, :103-105); plugin.recentBy lee el name y select publica el alias"
+    orden: "[C] decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03: sin plugin.recentBy (y sin campo_recent_by); MOST_RECENT_VALUE ordena por asOfPeriod, el defecto del motor (MostRecentValue.scala:17: sin plugin, MostRecentValueConfig() con recentBy = \"asOfPeriod\", :29), como el aggregate MURIC del ambiente. asOfPeriod lo inyecta el motor en todo registro (FoundationStateCalculator.scala:50), así que no hay NPE (MostRecentValue.scala:22) ni deserialización de plugin que probar · [C] intención de PA-006 (el registro más reciente): asOfPeriod sale del asOfDate = FECHA_ACTUALIZACION_CNS (spec §3 guard-rails; spec §13 «toma el valor más reciente») · [P] lectura del motor, sin ejecutar: el foundation se ordena ascendente por asOfPeriod (FoundationStateCalculator.scala:42) y sortBy(...)(reverse) conserva ese orden entre iguales (MostRecentValue.scala:22-23), así que en un empate gana el PRIMERO de la lista · [PM] granularidad de asOfPeriod (el periodo del conf de Colombia) y caso de empate en ART-073 (lista_verificacion_fork)"
+    separacion_campo_orden_publicado: "[S] sin objeto (PA-019): SUP-APR-08 (dos DERIVED fechaActualizacionCns, una con defaultValue \"0\") y HF-128/HF-130 solo aplican sin where. Queda una sola entrada fechaActualizacionCns LONG con aliases [fechaModificacion]: el registro guarda el name y el alias con el mismo valor (FoundationStateCalculator.scala:56-57, :103-105) y select publica el alias. Sin plugin (AJ-004, AUD-SC3C-01) el name ya no ordena la sección"
     decisiones_po: []
     secciones_nulas_en_xpm: "[P] lectura del motor, sin ejecutar: con groupBy, el where se aplica a cada grupo y un grupo sin registros queda null (QueryFunctions.scala:61); withGrouping deja fuera de la sección los grupos null (CalculationStateCalculator.scala:130-132, :139) y el valor de la sección es la lista de los grupos que quedan (:142). Un PIN sin eventos SISBEN recibe la clave `sisben` con una lista vacía ([]): sin elementos y sin nulos; no es una sección con seis nulos (D-S01 sin objeto). La sección no es transient, así que la clave queda en el estado calculado (:60, :99) · [PM] cómo escriben el XPM y Hydration una sección con lista vacía y cómo la presenta Data Provisioning (spec §13: «se genera para todo PIN con eventos SISBEN»)"
   nombres_existentes_verificados: "[C] foundation compartido (referencia) cruzado con --foundation-compartido el 2026-12-02: ninguno de los ocho name (tipoDocumento, numeroDocumento, grupoSisben, nivelSisben, fechaDigitacion, fechaActualizacionCns, codDepartamentoSisben, codMunicipioSisben) ni de los dos aliases (fechaEncuesta, fechaModificacion) existe; isSISBEN existe como BOOLEAN y se reutiliza · [PM] calculation compartido del fork (que no exista una sección `sisben`) y versión vigente del compartido en el fork (RG-008)"
@@ -131,8 +160,8 @@ modo_colombia:
   estado: "[C] modo Colombia (spec §13 viñeta 3; steering 07 §5.7) · [C] separación por fuente con where (AJ-004, PA-019) · [PM] verificaciones del fork"
 
 decision_formato:
-  descripcion: "Passthrough MOST_RECENT_VALUE: la sección toma, por documento (tipoDocumento, numeroDocumento), el valor del registro de SISBEN más reciente por fechaActualizacionCns (spec §13 «toma el valor más reciente de cada campo (§12)»; AJ-004), sin cálculos ni sumatorias (steering 07 §5.7). El where deja solo los registros de SISBEN (isSISBEN) y el groupBy da un elemento por documento del PIN (D-S03)"
-  estado: "[C] passthrough (spec §13) · [C] where, groupBy y orden (decisión humana del usuario, AJ-004) · [P] forma de lista de la sección (lectura del motor, D-S03)"
+  descripcion: "Passthrough MOST_RECENT_VALUE: la sección toma, por documento (tipoDocumento, numeroDocumento), el valor del registro de SISBEN más reciente por asOfPeriod, el orden por defecto del motor (asOfDate = FECHA_ACTUALIZACION_CNS; spec §13 «toma el valor más reciente de cada campo (§12)»; AJ-004), sin cálculos ni sumatorias (steering 07 §5.7). El where deja solo los registros de SISBEN (isSISBEN) y el groupBy da un elemento por documento del PIN (D-S03)"
+  estado: "[C] passthrough (spec §13) · [C] where y groupBy (decisión humana del usuario, AJ-004) · [C] orden por asOfPeriod, sin plugin (decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03) · [P] forma de lista de la sección (lectura del motor, D-S03)"
   fuente: "logica-statecalc.md §5.2-5.3; modo-colombia.md §3-bis, §4; spec §12, §13; AJ-004"
 
 mapeo_campos:
@@ -190,7 +219,7 @@ mapeo_campos:
       aliases: ["fechaModificacion"]
       dataType: "LONG"
       nivel_confianza: "A"
-      estado: "[C] mapeo (spec §13) · [C] una sola entrada, sin defaultValue; también ordena la sección (AJ-004) · [PM] aliasEnabled = true (precondición crítica)"
+      estado: "[C] mapeo (spec §13) · [C] una sola entrada, sin defaultValue (AJ-004); no ordena la sección: el orden es asOfPeriod (AJ-004, AUD-SC3C-01) · [PM] aliasEnabled = true (precondición crítica)"
       fuente: "spec §13 (epoch ms), §10.1, §3 pos. 22; AJ-004; FoundationStateCalculator.scala:56-57, :103-105"
     - campo_xpm_destino: "codDepartamentoSisben"
       campo_curado_sisben_origen: "codDepartamentoSisben"
@@ -220,10 +249,10 @@ mapeo_campos:
       estado: "[C] decisión humana del usuario, AJ-004 · existe en el foundation compartido: no se declara en ART-071 (HF-156) · [PM] que la entrada del compartido sea la misma clave"
       fuente: "AJ-004; source-spec-curation.yaml v1.2.0 parametros.bandera_fuente (HF-157); foundation compartido (referencia)"
   pendientes_del_mapeo:
-    - {id: "RG-019", descripcion: "[S] sin objeto (PA-019): la separación por fuente sin where (dos entradas fechaActualizacionCns, SUP-APR-08) se reemplaza por el where de isSISBEN", efecto: "Ninguno", estado: "[S] PA-019"}
+    - {id: "RG-019", descripcion: "[S] sin objeto completo: la separación por fuente sin where (dos entradas fechaActualizacionCns, SUP-APR-08) se reemplaza por el where de isSISBEN (PA-019), y su parte HF-131 (deserialización de plugin.recentBy a MostRecentValueConfig) tampoco aplica: la sección ya no lleva plugin (decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03; AUD-SC3C-04)", efecto: "Ninguno", estado: "[S] PA-019; AJ-004 (AUD-SC3C-01)"}
     - {id: "RG-018", descripcion: "Un registro con marca = 1 (EXCLUIDO DE PUBLICACION) llega a la sección como cualquier otro: la marca no filtra (HU R-11; PA-005)", efecto: "Visible en el XPM; decisión del PO real y de Cumplimiento antes de producción. Con PA-019 un where técnico podría filtrarla, pero sería un cambio de spec y de alcance ([A:CQ-006]); no se genera", estado: "[P] PA-005 (RG-018)"}
     - {id: "PA-004", descripcion: "Una salida (Estado 10, 40 a 91) solo se ve como actualización de los seis atributos: la persona sigue mostrando grupo y nivel", efecto: "El PO real confirma; si pide idEstado, es cambio de spec §13 y de este insumo", estado: "[P] PA-004"}
-    - {id: "seccion-por-documento", descripcion: "Con groupBy [tipoDocumento, numeroDocumento] un PIN con eventos de SISBEN bajo dos documentos (p. ej. tarjeta de identidad y luego cédula) recibe dos elementos en la sección, cada uno con su valor más reciente (D-S03). El motor arma la llave del grupo concatenando los valores sin separador (QueryFunctions.scala:39): en un mismo PIN, tipo 1 + número 110000 y tipo 11 + número 10000 caerían en el mismo grupo", efecto: "Lo confirma el PO real con la spec 1.0.4; la colisión de llaves es improbable (mismo PIN, dos documentos) [P]", estado: "[P] lectura del motor, sin ejecutar"}
+    - {id: "seccion-por-documento", descripcion: "Con groupBy [tipoDocumento, numeroDocumento] un PIN con eventos de SISBEN bajo dos documentos (p. ej. tarjeta de identidad y luego cédula) recibe dos elementos en la sección, cada uno con su valor más reciente (D-S03). El motor agrupa por la lista de valores (QueryFunctions.scala:37-38) y después convierte la llave en texto concatenando sin separador (:39): en un mismo PIN, tipo 1 + número 110000 y tipo 11 + número 10000 dan la misma llave «1110000». Los dos grupos NO se juntan: al construir el mapa la segunda entrada pisa a la primera y se pierde en silencio el elemento de uno de los dos documentos (cuál, depende del orden de recorrido del mapa, sin orden definido) (AUD-SC3C-06)", efecto: "Lo confirma el PO real con la spec 1.0.4; la colisión es improbable (mismo PIN, dos documentos cuyas concatenaciones coinciden), pero si ocurre falta un documento en la sección sin error [P]", estado: "[P] lectura del motor, sin ejecutar"}
 
 instruccion_generacion_foundation:
   archivo: "statecalc-foundation-sisben.json (entradas a integrar en el foundation compartido de Colombia, domain creaditbureau)"
@@ -236,7 +265,7 @@ instruccion_generacion_foundation:
       - {name: "grupoSisben", description: "SISBEN - grupo Sisben IV (spec 13)", dataType: "STRING"}
       - {name: "nivelSisben", description: "SISBEN - nivel Sisben IV (spec 13)", dataType: "INTEGER"}
       - {name: "fechaDigitacion", description: "SISBEN - fecha de la encuesta, epoch ms (spec 13)", dataType: "LONG", aliases: ["fechaEncuesta"]}
-      - {name: "fechaActualizacionCns", description: "SISBEN - fecha de actualizacion en el DNP, epoch ms (spec 13); ordena la seccion sisben", dataType: "LONG", aliases: ["fechaModificacion"]}
+      - {name: "fechaActualizacionCns", description: "SISBEN - fecha de actualizacion en el DNP, epoch ms (spec 13)", dataType: "LONG", aliases: ["fechaModificacion"]}
       - {name: "codDepartamentoSisben", description: "SISBEN - codigo DANE del departamento (spec 13)", dataType: "STRING"}
       - {name: "codMunicipioSisben", description: "SISBEN - codigo DANE del municipio (spec 13)", dataType: "STRING"}
     campos_excluidos_hasta_resolver: []
@@ -255,25 +284,28 @@ instruccion_generacion_calculation:
       select: ["tipoDocumento", "numeroDocumento", "grupoSisben", "nivelSisben", "fechaEncuesta", "fechaModificacion", "codDepartamentoSisben", "codMunicipioSisben"]
       groupBy: ["tipoDocumento", "numeroDocumento"]
       where: "return (field.containsKey('isSISBEN') && field.isSISBEN)"
-      plugin: {recentBy: "fechaActualizacionCns"}
+      # sin plugin: orden por asOfPeriod, el defecto del motor (MostRecentValue.scala:17, :29), como MURIC
+      # (decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03)
       enabled: true
       transient: false
     campos_select_pendientes_de_agregar: []
-    estado: "[C] seis atributos (spec §13; HU §5.6) · [C] tipoDocumento y numeroDocumento en select y groupBy, where sobre isSISBEN y plugin.recentBy fechaActualizacionCns (decisión humana del usuario, AJ-004; D-S02, D-S03) · [P] forma del nombre `sisben` para la sección que spec §13 y HU §5.6 llaman `#sisben` (modo-colombia.md §4) · [PM] que no exista ya una sección `sisben` en el calculation compartido (RG-008)"
+    estado: "[C] seis atributos (spec §13; HU §5.6) · [C] tipoDocumento y numeroDocumento en select y groupBy, where sobre isSISBEN (decisión humana del usuario, AJ-004; D-S02, D-S03) · [C] sin plugin, orden por asOfPeriod (decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03) · [P] forma del nombre `sisben` para la sección que spec §13 y HU §5.6 llaman `#sisben` (modo-colombia.md §4) · [PM] que no exista ya una sección `sisben` en el calculation compartido (RG-008)"
 
 lista_verificacion_fork:
   - "[PM] where en el runtime del fork: que State Calculation del ambiente ejecute el where (motor de script del JDK del runtime; CalculationStateCalculator.scala:30 pide el motor nashorn y :50-52 registra el where); la evidencia es MURIC (PA-019). Probar la sección sisben con un PIN sintético antes de ART-073"
   - "[PM] Curation emite isSISBEN = true en cada evento curado de SISBEN (ART-031 de source-spec-curation.yaml v1.2.0) y Synthesis la conserva (ART-061 con isSISBEN Boolean LFP)"
   - "[PM] isSISBEN del foundation compartido es el mismo campo (misma clave y mayúsculas, DERIVED BOOLEAN sin defaultValue true) que emite Curation; ninguna otra fuente publica isSISBEN = true"
+  - "[PM] campos SISBEN anteriores del foundation compartido: el compartido trae entradas anteriores relacionadas con SISBEN, con otros nombres y sin choque con los de esta ingesta; confirmar con el equipo que ninguna sección vigente del calculation compartido publica ya datos de SISBEN con ellas (dos secciones de SISBEN en el XPM)"
   - "[PM] PRECONDICIÓN CRÍTICA: aliasEnabled = true (computeAliasInFoundation; SparkStateCalculator.scala:166-171) para fechaEncuesta y fechaModificacion; sin ella las dos salen null para todos los PIN"
-  - "[PM] comportamiento de un PIN sin eventos SISBEN: la clave sisben con lista vacía [P] (CalculationStateCalculator.scala:130-142); cómo la escriben el XPM y Hydration"
-  - "[PM] nombres que no existan en el calculation compartido (sección sisben) ni, en la versión del fork, en el foundation compartido (los ocho name y los dos aliases) (RG-008)"
-  - "[PM] domain al fusionar: el aggregate de SISBEN no trae domain; el merge toma el domain del primer archivo de la lista (ContextUtils.scala:26) y CalculationConfiguration lo declara requerido (CalculationConfiguration.java:15-16): comprobar que el aggregate compartido carga primero o que el ambiente acepta el archivo sin domain (MURIC ya corre así)"
-  - "[PM] deserialización de plugin.recentBy a MostRecentValueConfig (MostRecentValue.scala:29; CalculationStateCalculator.scala:66-72; HF-131): MURIC no usa plugin. Si no se instancia, el orden cae a asOfPeriod (MostRecentValue.scala:17); en SISBEN asOfPeriod coincide con fechaActualizacionCns, así que el efecto es bajo [P]"
+  - "[PM] forma de la sección (AUD-SC3C-02): con groupBy la sección `sisben` pasa de un objeto a una LISTA con un elemento por documento (CalculationStateCalculator.scala:123-143; D-S03) y un PIN sin eventos SISBEN recibe la lista vacía [P] (:130-142). Verificar con Hydration y con Data Provisioning que aceptan la forma de lista y la lista vacía (spec §13 describe un objeto con seis atributos)"
+  - "[PM] colisión de la llave del groupBy (AUD-SC3C-06): la llave concatena tipoDocumento y numeroDocumento sin separador (QueryFunctions.scala:39); dos documentos del mismo PIN con la misma concatenación no se juntan: uno pisa al otro y se pierde en silencio un elemento [P]. Improbable; confirmarlo con el PO real (spec 1.0.4)"
+  - "[PM] nombres que no existan en el calculation compartido (sección sisben) ni, en la versión del fork, en el foundation compartido (los ocho name y los dos aliases) (RG-008). El compartido ya tiene campos de documento estandarizados (standardizedIdType / standardizedIdNumber); la decisión humana AJ-004 mantiene tipoDocumento / numeroDocumento para groupBy y select (AUD-SC3C-10)"
+  - "[PM] domain al fusionar: el aggregate de SISBEN no trae domain; el merge copia el domain del primer archivo de la lista (ContextUtils.scala:27) y ningún otro código del motor lee el domain del aggregate [P]. CalculationConfiguration lo declara requerido (CalculationConfiguration.java:15-16): comprobar que el ambiente acepta el archivo sin domain al deserializarlo (MURIC ya corre así) y que el aggregate compartido carga primero (AUD-SC3C-07)"
+  - "[PM] caso de empate (AUD-SC3C-10): dos registros de SISBEN del mismo documento con el mismo asOfPeriod (p. ej. dos sintéticos del mismo periodo con distinta relación o suscriptor): sin plugin el orden es asOfPeriod y gana el primero de la lista del foundation (FoundationStateCalculator.scala:42; MostRecentValue.scala:22-23, sortBy estable) [P], que no es una regla de negocio; verificarlo en ART-073 y confirmar la granularidad de asOfPeriod del conf de Colombia"
   - "[PM] modo delta: deltaMode, deltaModeAccountLevel, doesComputeXpm (SparkStateCalculator.scala:187-188)"
   - "[PM] el enricher del fork (StateCalcApp.scala:15) no cambia la sección"
   - "[PM] que la corrida lea el sintetizado de Colombia que incluye a SISBEN y escriba el XPM compartido (s3://colombia-data/sisben/statecalc/calculated/, spec §14)"
-  - "[PM] ART-073: PIN solo SISBEN (un elemento con los ocho campos); PIN mixto con un evento de otra fuente más reciente (solo los valores de SISBEN); PIN con dos documentos SISBEN (dos elementos); PIN sin SISBEN (lista vacía)"
+  - "[PM] ART-073: PIN solo SISBEN (un elemento con los ocho campos, del registro con el asOfPeriod mayor); PIN mixto con un evento de otra fuente más reciente (solo los valores de SISBEN); PIN con dos documentos SISBEN (dos elementos); PIN sin SISBEN (lista vacía); empate de asOfPeriod en un documento (qué gana)"
   - "[PM] certificación de cuatro dimensiones antes de producción (steering 07 §5.7), incluida la unicidad 0 % (RG-003)"
 
 fuera_de_alcance_frontera_xpm:

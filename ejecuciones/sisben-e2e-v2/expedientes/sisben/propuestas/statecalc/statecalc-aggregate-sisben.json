@@ -18,10 +18,7 @@
         "tipoDocumento",
         "numeroDocumento"
       ],
-      "where": "return (field.containsKey('isSISBEN') && field.isSISBEN)",
-      "plugin": {
-        "recentBy": "fechaActualizacionCns"
-      }
+      "where": "return (field.containsKey('isSISBEN') && field.isSISBEN)"
     }
   ]
 }

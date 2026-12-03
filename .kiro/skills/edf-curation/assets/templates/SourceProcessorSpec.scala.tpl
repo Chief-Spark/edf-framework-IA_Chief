@@ -38,7 +38,7 @@ class {{processor_clase}}Spec extends AnyFunSuite {
   test("evento con todos los campos inválidos: no lanza y trae advertencias") {
     val record = {{processor_clase}}.curar("{no es json", "{{archivo_base}}", Nil, {{Fuente}}CurationSpec.Homologacion)
     assert(record.{{campo_advertencias}}.contains("registro:REGISTRO_ILEGIBLE"))
-  }
+{{bandera_fuente_assert_ilegible_scala}}  }
 
   test("null y basura no lanzan; errores nulo = sin errores (AUD-C5)") {
     val record = {{processor_clase}}.curar(null, null, null, Map.empty)

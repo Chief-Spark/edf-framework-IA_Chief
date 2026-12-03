@@ -31,7 +31,10 @@ Lee (de expedientes/<ingesta-id>/insumos/ o de --dir):
                                    description es aviso (el generador de edf-synthesis lo rechaza). El GDD
                                    generado (--gdd-generado o propuestas/synthesis/domaindictionary.json) con
                                    fieldType debe declarar "version": 1 (DictionaryFieldV1); si no, «X VERSION
-                                   GDD» (salida 1)
+                                   GDD» (salida 1). HF-159 (AUD-SYN3C-05): el fieldType de cada entrada del GDD
+                                   GENERADO (ART-061) también se cruza con el tipo_salida de Curation (con el
+                                   mismo mapeo); distinto es «X FIELDTYPE GDD» (salida 1). Así un ART-061 editado
+                                   a mano o desfasado del insumo no pasa en verde
   - (HF-157) bandera de fuente: parametros.bandera_fuente de source-spec-curation.yaml es una clave publicada
                                    con tipo_salida booleano (fieldType Boolean en el GDD). La bandera que usa
                                    State Calculation (modo_colombia.separacion_por_fuente.bandera_fuente y el
@@ -76,7 +79,7 @@ errado no da error en el motor: Synthesis pierde el handler del campo y State Ca
 por defecto (AUD-S2, AUD-SC1). Las claves declaradas en campos_abiertos se informan como pendientes, y las
 citas de entradas no confirmadas ([P], nivel B) como avisos, sin cambiar la salida.
 Salida: 0 si todo coincide (o si la carpeta de insumos existe y no hay nada que cruzar), 1 si hay claves
-inexistentes, un X FILEPATTERN (HF-107) o un X FIELDTYPE / X HANDLER (HF-154), 2 si falta PyYAML, si no existe el expediente o la carpeta de insumos (HF-70: antes daba «nada que
+inexistentes, un X FILEPATTERN (HF-107) o un X FIELDTYPE / X FIELDTYPE GDD / X HANDLER (HF-154, HF-159), 2 si falta PyYAML, si no existe el expediente o la carpeta de insumos (HF-70: antes daba «nada que
 cruzar» con 0, un falso verde) o si hay citas aguas abajo sin el source-spec de Curation para cruzarlas.
 """
 import pathlib
@@ -173,6 +176,44 @@ def avisos_synthesis(syn):
     return out
 
 
+def tipo_esperado(nombre, tipos_salida, advertencias):
+    """HF-154/HF-159: (fieldType que corresponde | None, origen, error) del `name` según Curation. (None, None, None) si
+    Curation no publica el name (eso lo reporta X NO EXISTE)."""
+    if nombre == advertencias:
+        return FIELD_TYPE_ADVERTENCIAS, "lista de texto (parametros.campo_advertencias)", None
+    if nombre in tipos_salida:
+        origen = f"tipo_salida {tipos_salida[nombre]!r}"
+        esperado = FIELD_TYPE_POR_TIPO_SALIDA.get(tipos_salida[nombre])
+        if esperado is None:
+            return None, origen, (f"{origen} de Curation sin fieldType decidido: HF-154 solo mapea "
+                                  + ", ".join(f"{k} -> {v}" for k, v in FIELD_TYPE_POR_TIPO_SALIDA.items())
+                                  + " y la lista de advertencias -> String; otro tipo es una decisión humana")
+        return esperado, origen, None
+    return None, None, None
+
+
+def fieldtype_gdd_generado(ruta, tipos_salida, advertencias):
+    """HF-159 (AUD-SYN3C-05): [(nombre, motivo)] de las entradas del GDD GENERADO (ART-061) cuyo fieldType no es el que
+    corresponde al tipo_salida de Curation. El cruce de forma_gdd_synthesis mira el insumo; este mira lo que lee el
+    motor (DomainDictionaryV1.java:49)."""
+    if ruta is None or ruta.suffix.lower() != ".json" or not ruta.is_file():
+        return []
+    import json
+    gdd = json.loads(ruta.read_text(encoding="utf-8"))
+    out = []
+    for f in ((gdd.get("fields") or []) if isinstance(gdd, dict) else []):
+        if not isinstance(f, dict) or not concreto(f.get("name")) or "fieldType" not in f:
+            continue
+        nombre = f["name"].strip()
+        esperado, origen, error = tipo_esperado(nombre, tipos_salida, advertencias)
+        if error:
+            out.append((nombre, error))
+        elif esperado is not None and f["fieldType"] != esperado:
+            out.append((nombre, f"fieldType {f['fieldType']!r} en {ruta.name}, pero Curation lo publica con {origen}: "
+                                f"corresponde {esperado!r} (HF-154, HF-159)"))
+    return out
+
+
 def forma_gdd_synthesis(syn, tipos_salida, advertencias):
     """HF-154 (AJ-003): (errores, avisos) de la forma de campos_a_generar: name, fieldType, handler.
     tipos_salida: {destino: tipo_salida} de campos_curados; advertencias: parametros.campo_advertencias."""
@@ -203,18 +244,11 @@ def forma_gdd_synthesis(syn, tipos_salida, advertencias):
             errores.append(("X FIELDTYPE", nombre, f"fieldType {tipo!r}: el motor solo conoce "
                                                    f"{', '.join(FIELD_TYPES_MOTOR)} (DomainDictionaryInternal.scala:56-63)"))
             continue
-        if nombre == advertencias:
-            esperado, origen = FIELD_TYPE_ADVERTENCIAS, "lista de texto (parametros.campo_advertencias)"
-        elif nombre in tipos_salida:
-            origen = f"tipo_salida {tipos_salida[nombre]!r}"
-            esperado = FIELD_TYPE_POR_TIPO_SALIDA.get(tipos_salida[nombre])
-            if esperado is None:
-                errores.append(("X FIELDTYPE", nombre, f"{origen} de Curation sin fieldType decidido: HF-154 solo mapea "
-                                                       + ", ".join(f"{k} -> {v}" for k, v in FIELD_TYPE_POR_TIPO_SALIDA.items())
-                                                       + " y la lista de advertencias -> String; otro tipo es una "
-                                                       "decisión humana"))
-                continue
-        else:
+        esperado, origen, error = tipo_esperado(nombre, tipos_salida, advertencias)
+        if error:
+            errores.append(("X FIELDTYPE", nombre, error))
+            continue
+        if esperado is None:
             continue   # name que Curation no publica: ya lo reporta X NO EXISTE
         if tipo != esperado:
             errores.append(("X FIELDTYPE", nombre, f"fieldType {tipo!r}, pero Curation lo publica con {origen}: "
@@ -494,7 +528,9 @@ def version_gdd_generado(ruta):
     if any(isinstance(f, dict) and "fieldType" in f for f in campos) and gdd.get("version") != 1:
         return (f"{ruta.name} declara version {gdd.get('version')!r} y sus entradas llevan fieldType: esa forma es de "
                 "DictionaryFieldV1 (DomainDictionaryV1.java:44-51) y el motor elige el lector por version "
-                "(DomainDictionaryInternal.scala:90-96); con version 2 el fieldType se pierde. Usa \"version\": 1")
+                "(DomainDictionaryInternal.scala:90-96); con version 2 el fieldType no se lee (DictionaryFieldV2 no lo "
+                "tiene: los tipos quedarían String, DomainDictionaryV2.java:51, o Jackson fallaría por la propiedad "
+                "desconocida [PM]). Usa \"version\": 1")
     return None
 
 
@@ -623,6 +659,8 @@ def main(argv=None):
     avisos_forma += [("yaml-skill-statecalc.yaml", a) for a in (avisos_statecalc(sc) if sc else [])]
     # HF-154: forma de campos_a_generar (name, fieldType, handler) y fieldType frente al tipo_salida de Curation.
     errores_forma, avisos_154 = forma_gdd_synthesis(syn, tipos_salida, (advertencias or "").strip()) if syn else ([], [])
+    # HF-159 (AUD-SYN3C-05): el fieldType del GDD generado (ART-061), que es lo que lee el motor, contra Curation.
+    errores_gdd_tipo = fieldtype_gdd_generado(gdd_generado, tipos_salida, (advertencias or "").strip())
     avisos_forma += [("yaml-skill-synthesis.yaml", a) for a in avisos_154]
     # HF-74: field.X de un CALCULATED se cruza con los campos Foundation, no con las claves curadas.
     sin_foundation, avisos_foundation, refs = [], [], 0
@@ -701,6 +739,8 @@ def main(argv=None):
               "clave [P] creada por una decisión registrada que otra etapa necesita entra al GDD (HF-135)")
     for marca, nombre, motivo in errores_forma:
         print(f"  {marca}  {nombre!r} en campos_a_generar de yaml-skill-synthesis.yaml: {motivo}")
+    for nombre, motivo in errores_gdd_tipo:
+        print(f"  X FIELDTYPE GDD  {nombre!r} en el GDD generado (ART-061): {motivo}")
     for aviso in avisos_bandera:
         print(f"  ! AVISO      {aviso}")
     for nombre, motivo in errores_bandera:
@@ -713,9 +753,9 @@ def main(argv=None):
     if errores_bandera:
         print("RESULTADO: la bandera de fuente de State Calculation no coincide con la que publica Curation (HF-157).")
         return 1
-    if errores_forma or error_version:
-        print("RESULTADO: entradas del GDD de Synthesis con handler o fieldType fuera del motor o distinto del "
-              "tipo_salida de Curation, o GDD generado con fieldType sin version 1 (HF-154).")
+    if errores_forma or error_version or errores_gdd_tipo:
+        print("RESULTADO: entradas del GDD de Synthesis (insumo o generado) con handler o fieldType fuera del motor o "
+              "distinto del tipo_salida de Curation, o GDD generado con fieldType sin version 1 (HF-154, HF-159).")
         return 1
     if fuera_gdd or sin_decision:
         print("RESULTADO: claves de State Calculation fuera del GDD de Synthesis (HF-132) o [P] sin decisión (HF-135).")

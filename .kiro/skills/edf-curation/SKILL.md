@@ -176,7 +176,9 @@ difiere de la zona de asOfDate de la etapa anterior (<z2>) (C-CUR-04)` y la guar
 mientras C-CUR-04 siga abierta). **Nombres del domain dictionary (HF-119, HF-122):** también escribe en stderr y en
 `MANIFEST.json["advertencias"]` una `ADVERTENCIA HF-119` con los nombres del fragmento que pueden existir en el
 dictionary compartido de Colombia: con `--dictionary-compartido <dictionary del fork (JSON) | nombres.txt>` cruza el
-real; sin él, usa la lista de nombres comunes conocidos (`standardizedId*`, `currentParty*`, `subscriberBlock*`).
+real; sin él, usa la lista de nombres comunes conocidos (`standardizedId*`, `currentParty*`, `subscriberBlock*`)
+y, siempre, la bandera de fuente (`parametros.bandera_fuente`, HF-157), que es un nombre común del ambiente compartido
+(HF-159). El Spec de la fuente comprueba que el registro ilegible también publica la bandera con `true` (HF-159).
 Antes de fusionar, cada nombre se busca en el fork y, si existe, se conserva la entrada existente.
 
 **GDD compartido de Colombia: qué se integra y quién (HF-134).** `edf-curation` (fragmento `colombia-domain-dictionary-inner.<fuente>.json`: `name` + `description` de cada clave curada) y `edf-synthesis` (ART-061: entradas `fields[]` con `name`, `description` y `handler`) aportan entradas al **mismo** domain dictionary compartido. Las integra **una persona, el ingeniero del fork**, en un solo paso y después de aprobadas las dos etapas: una sola entrada por `name`. Si Synthesis trae la entrada, gana la de Synthesis (lleva el `handler`); la de Curation solo se usa para un `name` que Synthesis no trae. Un `name` que ya existe en el dictionary del fork se conserva tal cual y no se agrega ninguna de las dos (HF-119). Ninguna skill escribe en el dictionary del fork. Sin `--out` se escribe en

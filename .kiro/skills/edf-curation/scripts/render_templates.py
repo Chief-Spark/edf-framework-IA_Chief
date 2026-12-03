@@ -80,7 +80,9 @@ PEDIDO_CONFIRMAR_RE = re.compile(r";\s*(?:confirmar|verificar)\b[^\n]*?(?=\.?\s*
 # Huecos que pueden quedar vacíos: representan una lista vacía legítima dentro de un Set(...) de Scala (F-FW-13).
 PUEDEN_QUEDAR_VACIOS = {"pendientes_scala", "niveles_no_almacenar_scala", "niveles_anular_scala", "omitir_si_nulas_scala",
                        # HF-157: sin parametros.bandera_fuente no se emite nada (la salida no cambia).
-                       "bandera_fuente_put_scala"}
+                       "bandera_fuente_put_scala",
+                       # HF-159 (AUD-CUR3C-05): ídem para el assert de la bandera en el registro ilegible.
+                       "bandera_fuente_assert_ilegible_scala"}
 
 
 class RenderError(Exception):
@@ -561,16 +563,22 @@ def leer_nombres_dictionary(ruta: Path) -> set[str]:
 
 def avisos_dictionary(spec: dict[str, Any], existentes: set[str] | None = None) -> list[str]:
     """HF-119: nombres del fragmento que ya pueden existir en el dictionary compartido. Con `existentes` (el dictionary
-    del fork), los que coinciden; sin él, los de NOMBRES_COMUNES_COLOMBIA. En los dos casos: antes de fusionar se busca
-    el nombre y, si ya existe, se conserva la entrada existente y no se agrega la del fragmento."""
+    del fork), los que coinciden; sin él, los de NOMBRES_COMUNES_COLOMBIA y, siempre, la bandera de fuente
+    (parametros.bandera_fuente, HF-157): es un nombre común del ambiente compartido (State Calculation filtra por ella y
+    el foundation compartido puede declararla), así que entra en la advertencia aunque no tenga un prefijo conocido
+    (HF-159, AUD-CUR3C-03). En los dos casos: antes de fusionar se busca el nombre y, si ya existe, se conserva la
+    entrada existente y no se agrega la del fragmento."""
     nombres = nombres_dictionary(spec)
     if existentes is not None:
         chocan = [n for n in nombres if n in existentes]
         origen = "existen en el domain dictionary compartido indicado"
     else:
-        chocan = [n for n in nombres if n.startswith(NOMBRES_COMUNES_COLOMBIA)]
-        origen = (f"son nombres comunes del domain dictionary de Colombia (prefijos {', '.join(NOMBRES_COMUNES_COLOMBIA)}; "
-                  "lista conocida, no exhaustiva: pase --dictionary-compartido para cruzar el real)")
+        bandera = ref.bandera_fuente(spec)
+        chocan = [n for n in nombres if n.startswith(NOMBRES_COMUNES_COLOMBIA) or n == bandera]
+        extra = (f"; {bandera} es la bandera de fuente (HF-157), nombre común del ambiente compartido (HF-159)"
+                 if bandera else "")
+        origen = (f"son nombres comunes del domain dictionary de Colombia (prefijos {', '.join(NOMBRES_COMUNES_COLOMBIA)}"
+                  f"{extra}; lista conocida, no exhaustiva: pase --dictionary-compartido para cruzar el real)")
     if not chocan:
         return []
     return [f"ADVERTENCIA HF-119: {', '.join(chocan)} {origen}. Synthesis indexa por name "
@@ -591,6 +599,17 @@ def campos_to_map(spec: dict[str, Any]) -> str:
         else:
             lineas.append(f"    if (!omitidos({q(d)})) m.put({q(d)}, {d}.map(_.asInstanceOf[AnyRef]).orNull)")
     return "\n".join(lineas)
+
+
+def bandera_assert_ilegible_scala(spec: dict[str, Any]) -> str:
+    """HF-159 (AUD-CUR3C-05): assert del Spec de la fuente: el registro ilegible (el vacío de último recurso) también
+    publica la bandera con true; vacío si no se declara (el hueco va al inicio de la línea que cierra el test, así la
+    salida sin bandera no cambia)."""
+    b = ref.bandera_fuente(spec)
+    if not b:
+        return ""
+    return (f"    assert(record.toJavaMap.get({q(b)}) == java.lang.Boolean.TRUE)  // HF-157/HF-159: la bandera también en "
+            "el registro ilegible\n")
 
 
 def bandera_put_scala(spec: dict[str, Any]) -> str:
@@ -914,6 +933,7 @@ def huecos(spec: dict[str, Any], fixture: dict[str, Any], eventos: list[dict],
                                                        + ([ref.bandera_fuente(spec)] if ref.bandera_fuente(spec) else [])
                                                        + [adv]),
         "bandera_fuente_put_scala": lambda: bandera_put_scala(spec),
+        "bandera_fuente_assert_ilegible_scala": lambda: bandera_assert_ilegible_scala(spec),
         "campos_record_scala": lambda: ",\n".join(f"  {m['destino']}: Option[{SCALA_TIPO[m['tipo_salida']]}]" for m in cc),
         "campos_to_map_scala": lambda: campos_to_map(spec),
         "omitir_si_nulas_scala": lambda: lista_scala(ref.omitir_si_nulas(spec)),

@@ -62,7 +62,7 @@
       "plantilla": "CUR-TPL-11",
       "archivo": "src/test/scala/com/experian/edf/oxygen/curation/source/sisben/SISBENCurationProcessorSpec.scala",
       "fusionar": false,
-      "sha256": "37c95aa5ab61563a31553e9b39da44128a309138541527b854e148441d92955a"
+      "sha256": "3f2d7396c0b639a5fa31c784b4c96e5f8fc77929b2f6d4e57d87bfe82be1c99b"
     },
     {
       "plantilla": "CUR-TPL-07",
@@ -102,7 +102,7 @@
     "origen": "requisito"
   },
   "advertencias": [
-    "ADVERTENCIA HF-119: standardizedIdType, standardizedIdNumber, standardizedIdName, currentPartyType, currentPartyIdNumber, subscriberBlockStatus, subscriberBlockReason son nombres comunes del domain dictionary de Colombia (prefijos standardizedId, currentParty, subscriberBlock; lista conocida, no exhaustiva: pase --dictionary-compartido para cruzar el real). Synthesis indexa por name (DomainDictionaryInternal.scala:47): una entrada repetida pisa sin error la de otra fuente. Antes de fusionar el fragmento, busque cada nombre en el dictionary del fork y, si ya existe, conserve la entrada existente (no agregue la del fragmento)"
+    "ADVERTENCIA HF-119: standardizedIdType, standardizedIdNumber, standardizedIdName, currentPartyType, currentPartyIdNumber, subscriberBlockStatus, subscriberBlockReason, isSISBEN son nombres comunes del domain dictionary de Colombia (prefijos standardizedId, currentParty, subscriberBlock; isSISBEN es la bandera de fuente (HF-157), nombre común del ambiente compartido (HF-159); lista conocida, no exhaustiva: pase --dictionary-compartido para cruzar el real). Synthesis indexa por name (DomainDictionaryInternal.scala:47): una entrada repetida pisa sin error la de otra fuente. Antes de fusionar el fragmento, busque cada nombre en el dictionary del fork y, si ya existe, conserve la entrada existente (no agregue la del fragmento)"
   ],
   "supuestos_resueltos": [
     {

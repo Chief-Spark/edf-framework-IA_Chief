@@ -15,7 +15,9 @@ inclusion: manual
 > decisión humana), se admite un solo `where` por sección: `return (field.containsKey('<bandera>') && field.<bandera>)`,
 > sobre la bandera BOOLEAN de la fuente que publica Curation (`parametros.bandera_fuente`, HF-157) y que ya existe en el
 > foundation compartido o se declara en el de la ingesta (`modo-colombia.md` §3-bis). `CALCULATED` sigue sin generarse.
-> Los archivos de modo Colombia se llaman `statecalc-foundation-<fuente>.json` y `statecalc-aggregate-<fuente>.json`
+> Con ese `where`, `separacion_por_fuente.campo_recent_by` es opcional (HF-159, 1.9.28): sin él la sección va sin
+> `plugin` y ordena por `asOfPeriod`, el defecto del motor (`MostRecentValue.scala:17`, `:29`), que es la forma
+> recomendada. Los archivos de modo Colombia se llaman `statecalc-foundation-<fuente>.json` y `statecalc-aggregate-<fuente>.json`
 > (HF-156).
 
 | Campo | Valor |

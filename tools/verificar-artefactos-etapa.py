@@ -42,11 +42,19 @@ encontró la auditoría y que el motor no reporta como error claro:
                 modo_colombia.separacion_por_fuente.bandera_fuente si el insumo la declara. Otra forma, una bandera
                 inexistente o no BOOLEAN, o un name de sección que no sirve de sufijo JavaScript, es hallazgo. Con ese
                 where, en modo Colombia no se exige recentBy + defaultValue ni la excepción HF-130; un groupBy plano
-                vale si sus campos también están en select; plugin.recentBy (opcional) ordena por un campo LONG o
-                INTEGER sin defaultValue. CALCULATED sigue siendo hallazgo también con soporta_where.
+                vale si sus campos también están en select; plugin.recentBy es OPCIONAL (HF-159): sin él el orden es
+                asOfPeriod, el defecto del motor (MostRecentValue.scala:17, :29), que está en todo registro; con él,
+                ordena por un campo LONG o INTEGER sin defaultValue (aviso: NPE si un registro que pasa el where no
+                trae el campo, MostRecentValue.scala:22). Con --insumo, si separacion_por_fuente.campo_recent_by trae
+                un campo, plugin.recentBy de la sección debe ser ese (HF-159). CALCULATED sigue siendo hallazgo también
+                con soporta_where.
               - HF-156: con --foundation-compartido (JSON del foundation compartido) sus nombres y alias cuentan como
                 existentes (un name o alias de la ingesta que ya está ahí es hallazgo) y como campos del registro para
-                select, groupBy y la bandera; las entradas con `datatype` en minúscula salen como aviso.
+                select, groupBy y la bandera; las entradas con `datatype` en minúscula salen como aviso. HF-159
+                (AUD-SC3C-09): un name o alias de la ingesta que coincide con uno existente SOLO en mayúsculas es aviso
+                N4 (no hallazgo): el motor distingue mayúsculas (CalculationUtils.scala:44; el registro es un mapa por
+                nombre exacto) y no se pisan en State Calculation, pero un consumidor que no las distinga (Spark SQL
+                con caseSensitive = false, Hydration, Data Provisioning) puede confundirlos: se escala.
               - Con --foundation (HF-73): cada campo de select/groupBy/aggregates[].field es un campo del registro
                 Foundation: el nombre final de un campo (un `name` con punto `a.b` queda como `b`,
                 FoundationFunctions.scala:68-71) o un campo que inyecta el motor. Un `aliases[]` vale con aviso:
@@ -631,6 +639,41 @@ def _tipo_campo(nombre: str, foundation: dict | None, comp: dict | None, *, con_
     return None, None, None
 
 
+def _parecido_mayusculas(nombre: str, foundation: dict | None, comp: dict | None) -> str | None:
+    """HF-159 (AUD-SC3C-09): un nombre del foundation de la ingesta o del compartido que coincide con `nombre` solo sin
+    distinguir mayúsculas (el motor sí las distingue), o None."""
+    candidatos: list[str] = []
+    if foundation is not None:
+        for f in foundation.get("fields") or []:
+            if isinstance(f, dict) and f.get("name"):
+                candidatos += [nombre_registro(f["name"]) if es_derived(f) else f["name"]] + list(f.get("aliases") or [])
+    if comp is not None:
+        candidatos += sorted(comp["nombres"])
+    return next((c for c in candidatos if c != nombre and str(c).casefold() == str(nombre).casefold()), None)
+
+
+def choques_mayusculas(nombres: list[str], existentes) -> list[tuple[str, str]]:
+    """HF-159 (AUD-SC3C-09): (nombre de la ingesta, existente) que coinciden solo sin distinguir mayúsculas. Un nombre
+    que ya existe exacto no entra (ese choque es hallazgo aparte)."""
+    por_clave: dict[str, list[str]] = {}
+    for e in sorted(existentes or ()):
+        por_clave.setdefault(str(e).casefold(), []).append(str(e))
+    out = []
+    for n in nombres:
+        if n in (existentes or ()):
+            continue
+        for e in por_clave.get(str(n).casefold(), []):
+            out.append((n, e))
+    return out
+
+
+AVISO_MAYUSCULAS = ("coincide solo en mayúsculas con {existente} (foundation compartido): el motor distingue mayúsculas "
+                    "(CalculationUtils.scala:44; el registro es un mapa por nombre exacto) y en State Calculation no se "
+                    "pisan, pero un consumidor que no las distinga (Spark SQL con caseSensitive = false, Hydration, Data "
+                    "Provisioning) puede confundirlos. Aviso N4: se escala; renombrar o confirmar con el dueño del "
+                    "compartido (HF-159)")
+
+
 def verificar_where(s: dict, foundation: dict | None, comp: dict | None, bandera_fuente: str | None,
                     evidencia: str) -> tuple[list[str], list[str]]:
     """HF-155: `where` en un ambiente que lo ejecuta (insumo con ambiente.soporta_where: true y evidencia).
@@ -662,9 +705,15 @@ def verificar_where(s: dict, foundation: dict | None, comp: dict | None, bandera
         else:
             donde_no = "en el foundation de la ingesta" + (" ni en el compartido" if comp is not None else
                                                            " (si está en el compartido, pásalo con --foundation-compartido)")
-            out.append(f"sección `{sn}`: el where lee la bandera `{b}`, que no existe {donde_no}: `field` es el registro "
-                       "Foundation (FoundationStateCalculator.scala:52-63) y sin el campo `containsKey` da false para "
-                       "todos los registros: la sección sale null siempre (QueryFunctions.scala:61) (HF-155)")
+            parecido = _parecido_mayusculas(b, foundation, comp)
+            pista = (f" (existe `{parecido}`, que solo difiere en mayúsculas: el motor distingue mayúsculas, "
+                     "CalculationUtils.scala:44)" if parecido else "")
+            resultado = ("la sección sale como lista vacía `[]` para todos los PIN (QueryFunctions.scala:61; "
+                         "CalculationStateCalculator.scala:130-142)" if s.get("groupBy") else
+                         "la sección sale null siempre (QueryFunctions.scala:61)")
+            out.append(f"sección `{sn}`: el where lee la bandera `{b}`, que no existe {donde_no}{pista}: `field` es el "
+                       "registro Foundation (FoundationStateCalculator.scala:52-63) y sin el campo `containsKey` da false "
+                       f"para todos los registros: {resultado} (HF-155, HF-159)")
     elif tipo not in TIPOS_BANDERA:
         extra = (" (la entrada del compartido trae `datatype` en minúscula, que el motor no lee)"
                  if comp is not None and b in comp["tipos"] and any(nombre_registro(n) == b for n in
@@ -678,11 +727,26 @@ def verificar_where(s: dict, foundation: dict | None, comp: dict | None, bandera
     return out, avisos
 
 
-def separacion_con_where(s: dict, foundation: dict | None, comp: dict | None) -> tuple[list[str], list[str]]:
+NO_DECLARADO = object()   # HF-159: el insumo no se pasó (no se cruza campo_recent_by)
+
+
+def recent_by_insumo(insumo: dict | None):
+    """HF-159: modo_colombia.separacion_por_fuente.campo_recent_by del insumo: el nombre, None si falta o está vacío
+    (opcional con where: orden por asOfPeriod), o NO_DECLARADO si no hay insumo."""
+    if not isinstance(insumo, dict):
+        return NO_DECLARADO
+    sep = ((insumo.get("modo_colombia") or {}).get("separacion_por_fuente") or {})
+    v = sep.get("campo_recent_by") if isinstance(sep, dict) else None
+    return v.strip() if isinstance(v, str) and v.strip() else None
+
+
+def separacion_con_where(s: dict, foundation: dict | None, comp: dict | None,
+                         campo_recent_by=NO_DECLARADO) -> tuple[list[str], list[str]]:
     """HF-155: separación por fuente con el `where` de la bandera. No exige recentBy con defaultValue (HF-88) ni la
     excepción HF-130: el where ya deja solo los registros de la fuente (QueryFunctions.scala:49-63). Un groupBy plano
-    es admitido si sus campos también están en select (decisión AJ-004); plugin.recentBy, si va, ordena por un campo
-    LONG o INTEGER de la fuente, sin defaultValue."""
+    es admitido si sus campos también están en select (decisión AJ-004). HF-159: plugin.recentBy es opcional; sin él
+    el orden es asOfPeriod (MostRecentValue.scala:17, :29), que el motor pone en todo registro; con él, ordena por un
+    campo LONG o INTEGER de la fuente, sin defaultValue. Con el insumo (campo_recent_by), los dos coinciden."""
     out, avisos = [], []
     sn = s.get("name") or "?"
     select, group_by = list(s.get("select") or []), list(s.get("groupBy") or [])
@@ -696,9 +760,17 @@ def separacion_con_where(s: dict, foundation: dict | None, comp: dict | None) ->
     if str(s.get("type") or "").upper() != "MOST_RECENT_VALUE":
         return out, avisos
     recent = ((s.get("plugin") or {}) if isinstance(s.get("plugin"), dict) else {}).get("recentBy")
+    if campo_recent_by is not NO_DECLARADO and campo_recent_by and recent != campo_recent_by:
+        out.append(f"sección `{sn}`: plugin.recentBy = {recent!r}, pero el insumo declara "
+                   f"modo_colombia.separacion_por_fuente.campo_recent_by = {campo_recent_by!r} (HF-159)")
+    elif campo_recent_by is None and recent:
+        avisos.append(f"sección `{sn}`: plugin.recentBy = `{recent}` y el insumo no declara "
+                      "modo_colombia.separacion_por_fuente.campo_recent_by (HF-159)")
     if not recent:
-        avisos.append(f"sección `{sn}`: sin plugin.recentBy, MOST_RECENT_VALUE ordena por asOfPeriod "
-                      "(MostRecentValue.scala:20-24) (HF-155)")
+        avisos.append(f"sección `{sn}`: sin plugin.recentBy, MOST_RECENT_VALUE ordena por asOfPeriod, el defecto del "
+                      "motor (MostRecentValue.scala:17, :29), que el motor pone en todo registro "
+                      "(FoundationStateCalculator.scala:50): sin riesgo de NPE. En un empate de asOfPeriod gana el primero "
+                      "de la lista (FoundationStateCalculator.scala:42; MostRecentValue.scala:22-23) [P] (HF-155, HF-159)")
         return out, avisos
     if recent in BASE_STATECALC:
         return out, avisos
@@ -716,8 +788,11 @@ def separacion_con_where(s: dict, foundation: dict | None, comp: dict | None) ->
                       "ya deja solo los registros de la fuente) y en el foundation compartido el defecto se escribe en "
                       "los registros de todas las fuentes (FoundationStateCalculator.scala:54) (HF-155)")
     avisos.append(f"sección `{sn}`: orden por plugin.recentBy = `{recent}` [P] (MostRecentValue.scala:17-24, :29). [PM] "
-                  "que todo evento de la fuente trae el campo: sin defaultValue, un evento sin él lanza "
-                  "NullPointerException (MostRecentValue.scala:22)")
+                  "que todo registro que pasa el where trae el campo (también un registro vacío de último recurso de "
+                  "Curation o uno de otra fuente con la bandera): sin defaultValue, uno sin él lanza NullPointerException "
+                  "(MostRecentValue.scala:22) y tumba la etapa compartida; y que plugin se deserializa a "
+                  "MostRecentValueConfig (CalculationStateCalculator.scala:66-72, :70 lanza si no). Sin plugin el orden es "
+                  "asOfPeriod, sin esos riesgos (HF-159)")
     return out, avisos
 
 
@@ -742,7 +817,8 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
                         decisiones: dict[str, str] | None = None,
                         soporta_where: str | None = None,
                         compartido: dict | None = None,
-                        bandera_fuente: str | None = None) -> tuple[list[str], list[str]]:
+                        bandera_fuente: str | None = None,
+                        campo_recent_by=NO_DECLARADO) -> tuple[list[str], list[str]]:
     """Hallazgos y avisos de State Calculation. HF-155: `soporta_where` es la evidencia de ambiente.soporta_where del
     insumo (ambiente_where); sin ella todo `where` es hallazgo (HF-88). HF-156: `compartido` es el foundation compartido
     (JSON): sus nombres y alias cuentan como existentes y como campos del registro."""
@@ -821,7 +897,7 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
                                   "agrega el enricher del fork (FoundationStateCalculator.scala:75)")
         if modo == "colombia" and s.get("enabled", True) is not False:
             if where_ok:
-                h, a = separacion_con_where(s, foundation, comp)            # HF-155
+                h, a = separacion_con_where(s, foundation, comp, campo_recent_by)   # HF-155, HF-159
             elif where is not None and soporta_where:
                 h, a = [], []                                               # el where mal formado ya es hallazgo
             else:
@@ -839,15 +915,20 @@ def verificar_statecalc(calc: dict, foundation: dict | None = None, *, publicada
                           "compartido de Colombia (queda en la lista de verificación del fork)")
         else:
             ya = set()   # HF-137: un hallazgo por name, no uno por entrada repetida
+            propios = []
             for f in modelo_foundation(foundation)[0]:
                 final = nombre_registro(f["name"]) if es_derived(f) else f["name"]
                 for n in [final] + list(f.get("aliases") or []):
+                    if n not in propios:
+                        propios.append(n)
                     if n in campos_existentes and n not in ya:
                         ya.add(n)
                         out.append(f"Foundation: `{n}` ya existe en el foundation compartido de Colombia; un nombre "
                                    "duplicado se procesa dos veces y el último gana para todas las fuentes "
                                    "(ContextUtils.scala:15-19; FoundationStateCalculator.scala:52-59). Reutiliza el "
                                    "existente o escala (N4)")
+            for n, e in choques_mayusculas(propios, campos_existentes):    # HF-159 (AUD-SC3C-09)
+                avisos.append(f"Foundation: `{n}` " + AVISO_MAYUSCULAS.format(existente=f"`{e}`"))
         if secciones_existentes is None:
             avisos.append("modo Colombia sin --secciones-existentes: no se comprobó el choque de nombres de sección")
     return out, avisos
@@ -930,7 +1011,8 @@ def main(argv: list[str] | None = None) -> int:
                                        campos_fuente=tuple(args.campo_fuente),
                                        decisiones=decisiones_separacion(insumo) if insumo is not None else None,
                                        soporta_where=ambiente_where(insumo), compartido=compartido,
-                                       bandera_fuente=bandera_insumo(insumo))
+                                       bandera_fuente=bandera_insumo(insumo),
+                                       campo_recent_by=recent_by_insumo(insumo))
             hallazgos += h
             avisos += a
     except ErrorArchivo as e:

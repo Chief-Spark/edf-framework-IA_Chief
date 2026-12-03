@@ -50,13 +50,27 @@
 #     orquestador). Queda [PM] verificarlo en el fork (pendientes_de_configuracion: version-gdd-compartido).
 #   - pendientes_de_configuracion gana version-gdd-compartido y reglas-consistencia-tipos (AUD-HF154-04): salen en el pie
 #     de ART-062. Ningún name existente, handler ni clave HOCON cambia.
+# Cambios dentro de la versión 1.4.0 (no aprobada; sigue 1.4.0), 2026-12-03, auditoría §3c de Synthesis (AUD-SYN3C-*;
+#   framework 1.9.28, HF-159). Ninguna entrada del GDD, name, fieldType, handler ni clave HOCON cambia:
+#   - AUD-SYN3C-01: instruccion_generacion_gdd.fuente_fieldType cita source-spec-curation.yaml v1.2.0 (decía v1.1.0
+#     para los 33 campos de spec §10.1; el tipo_salida no cambió entre las dos versiones).
+#   - AUD-SYN3C-02: resumen_de_cierre.bloqueo_principal nombra también version-gdd-compartido y
+#     reglas-consistencia-tipos (pendientes_de_configuracion).
+#   - AUD-SYN3C-03: gdd-nombres-existentes cubre también un name que ya existe con otro fieldType (efecto y estado), y
+#     aclara que «isSISBEN BOOLEAN» viene del foundation compartido de State Calculation, no del GDD; nuevo [PM] de
+#     nombres que solo difieren en mayúsculas.
+#   - AUD-SYN3C-04: version-gdd-compartido: con "version": 2 los tipos quedarían String (DictionaryFieldV2 no tiene
+#     fieldType y su dataType vale STRING por defecto, DomainDictionaryV2.java:51) o Jackson fallaría por la propiedad
+#     desconocida fieldType [PM] (decía «con 2 se perdería fieldType»).
+#   - AUD-SYN3C-05 (framework, HF-159): tools/verificar-claves.py cruza también el fieldType del ART-061 generado con
+#     el tipo_salida de Curation.
 
 documento:
   tipo: "intermediario-skill"
   etapa_pipeline: "Synthesis/Consistency"
   ingesta: "sisben"
   version: "1.4.0"
-  fecha: "2026-12-02"
+  fecha: "2026-12-03"
   # Sin estado ni aprobador (HF-32).
 
 procedencia:
@@ -92,7 +106,7 @@ marcado_heredado:
 
 trazabilidad:
   citas_formato: "archivo §sección | ruta/archivo::símbolo"
-  ultima_verificacion_referencias: "2026-11-29"
+  ultima_verificacion_referencias: "2026-12-03"
 
 modo_colombia:
   aplica: true
@@ -160,7 +174,7 @@ mapeo_campos_handler:
     descripcion: "Ninguno: la spec fija el handler para todos los campos de SISBEN (§12)"
     estado: "[C]"
   pendientes_del_mapeo:
-    - {id: "gdd-nombres-existentes", descripcion: "Los 35 name, uno por uno, contra el GDD compartido de Colombia (HF-119): en especial standardizedIdType, standardizedIdNumber, standardizedIdName, currentPartyType, currentPartyIdNumber, subscriberBlockStatus, subscriberBlockReason y los genéricos que otra fuente puede publicar: tipoDocumento, numeroDocumento, primerNombre, segundoNombre, primerApellido, segundoApellido, idEstado, fechaCorte, tipoArchivo, advertenciasCuracion. isSISBEN puede existir ya en el GDD compartido (existe como BOOLEAN en el foundation compartido de State Calculation): si existe con Boolean y LFP, se conserva la existente. No se duplican: la entrada existente gobierna también a SISBEN", efecto: "Si existe con LFP, se conserva la existente; si existe con EUC o LAP, SISBEN no queda con LFP como pide spec §12: bloqueo N3 que se escala (edf-synthesis SKILL «Modo Colombia»)", estado: "[PM] verificar en el GDD del fork (verificar-artefactos-etapa.py synthesis --dictionary-compartido, HF-134)"}
+    - {id: "gdd-nombres-existentes", descripcion: "Los 35 name, uno por uno, contra el GDD compartido de Colombia (HF-119): en especial standardizedIdType, standardizedIdNumber, standardizedIdName, currentPartyType, currentPartyIdNumber, subscriberBlockStatus, subscriberBlockReason y los genéricos que otra fuente puede publicar: tipoDocumento, numeroDocumento, primerNombre, segundoNombre, primerApellido, segundoApellido, idEstado, fechaCorte, tipoArchivo, advertenciasCuracion. isSISBEN puede existir ya en el GDD compartido: lo que se sabe es que existe como BOOLEAN en el foundation compartido de State Calculation (referencia del ambiente, AJ-004), no en el GDD de Synthesis, que no se consultó; si existe en el GDD con Boolean y LFP, se conserva la existente. No se duplican: la entrada existente gobierna también a SISBEN. También se buscan nombres que solo difieren en mayúsculas (p. ej. isSisben frente a isSISBEN): Synthesis indexa por name exacto (DomainDictionaryInternal.scala:47) y serían dos entradas distintas", efecto: "Si existe con LFP y el mismo fieldType, se conserva la existente; si existe con EUC o LAP, SISBEN no queda con LFP como pide spec §12; si existe con otro fieldType, SISBEN queda con el tipo de la entrada existente (el que usa el DSL de consistencia, ASTUtil.scala:561): en los dos casos, bloqueo N3 que se escala (edf-synthesis SKILL «Modo Colombia»)", estado: "[PM] verificar en el GDD del fork (verificar-artefactos-etapa.py synthesis --dictionary-compartido, HF-134): name, handler y fieldType · [PM] nombres que solo difieren en mayúsculas (el verificador compara exacto)"}
     - {id: "RG-010", descripcion: "subscriberBlockStatus = NO_BLOQUEADO es constante en cada evento curado de SISBEN (spec §10.1). En Synthesis el sintético es por suscriptor y relación (ConsistencyCheckOps.scala:177-181, getSRKey) [P]: un evento de QP con otro subscriber u otra subscriberRelation es otro sintético y el NO_BLOQUEADO de SISBEN no lo pisa en esta etapa; solo habría reversión aquí si QP usa subscriber 999722 y la misma relación. El riesgo principal está en State Calculation (MOST_RECENT_VALUE entre fuentes, HF-88) y en Data Provisioning; subscriberBlockStatus no está en la sección #sisben (spec §13)", efecto: "Un bloqueo de QP que deja de verse en el XPM o en Data Provisioning", estado: "[PM] confirmar con el dueño de QP y de Data Provisioning dónde y con qué subscriber se aplica el bloqueo (RG-010; sugerido: etapa_afectada también state_calculation); QP fuera de alcance, no bloquea la etapa"}
     - {id: "reglas-compartidas", descripcion: "Las reglas compartidas de Colombia (CONS-*, custom y el processor de migración) se aplican a todos los eventos del HC: comprobar que no cambian la síntesis de SISBEN (AUD-S-02)", efecto: "Si alguna aplica, bloqueo N3", estado: "[PM] verificar en el fork"}
 
@@ -205,7 +219,7 @@ instruccion_generacion_gdd:
       - {name: "subscriberBlockReason", fieldType: "String", handler: "LFP"}
       - {name: "isSISBEN", fieldType: "Boolean", handler: "LFP", fuente: "decisión humana del usuario, AJ-004, 2026-12-02 (bandera de fuente; forma {name, fieldType: Boolean, handler: LFP}); source-spec-curation.yaml v1.2.0 parametros.bandera_fuente (booleano, HF-157)"}
       - {name: "advertenciasCuracion", fieldType: "String", handler: "LFP"}
-    fuente_fieldType: "[C] tipo_salida de insumos/source-spec-curation.yaml v1.1.0 campos_curados[] (spec §10.1): texto -> String, entero -> Int, largo -> Long (DomainDictionaryInternal.scala:56-63; HF-154) · [C] isSISBEN: parametros.bandera_fuente de source-spec-curation.yaml v1.2.0, booleano -> Boolean (HF-157; decisión humana del usuario, AJ-004) · [P] advertenciasCuracion: lista de texto (spec §10.1; parametros.campo_advertencias, sin tipo_salida) -> String, el valor por defecto del motor (DomainDictionaryInternal.scala:33): el motor no tiene tipo lista · formato {name, fieldType, handler}: decisión humana del usuario AJ-003"
+    fuente_fieldType: "[C] tipo_salida de insumos/source-spec-curation.yaml v1.2.0 campos_curados[] (spec §10.1; el tipo_salida de los 33 campos no cambió desde v1.1.0): texto -> String, entero -> Int, largo -> Long (DomainDictionaryInternal.scala:56-63; HF-154) · [C] isSISBEN: parametros.bandera_fuente de source-spec-curation.yaml v1.2.0, booleano -> Boolean (HF-157; decisión humana del usuario, AJ-004) · [P] advertenciasCuracion: lista de texto (spec §10.1; parametros.campo_advertencias, sin tipo_salida) -> String, el valor por defecto del motor (DomainDictionaryInternal.scala:33): el motor no tiene tipo lista · formato {name, fieldType, handler}: decisión humana del usuario AJ-003"
     razon_de_lista_vacia: ""
     estado: "[C] (spec §12; HU R-25) · [C] fieldType de los 33 campos de §10.1 y de isSISBEN (AJ-004), [P] el de advertenciasCuracion (fuente_fieldType) · [PM] nombres existentes en el GDD compartido (gdd-nombres-existentes)"
 
@@ -223,12 +237,12 @@ claves_configuracion_synthesis:
     - {clave: "oxygen.stage.consistencyCheck.shouldFilterDeletedEvents", estado: "[PM] verificar el valor en el conf compartido (carga delta, HF-91). Con true, el motor solo descarta eventos con inferredAsDeleted y los anteriores de su relación (activación en ConsistencyCheckOps.scala:113-114; descarte del evento borrado y de los anteriores de su relación en filterDeletedEvents, :1096-1126) [P], y SISBEN no los produce (Acceptance sin inferDelete, spec §10.3): confirmar [PM] que ningún evento de SISBEN llega con inferredAsDeleted; si llega, N4"}
     - {clave: "oxygen.stage.consistencyCheck.paths.domainDictionaryFile / paths.dictionaryFile / paths.customRulesFile / checkFileTagEnabled / historicAttributeArgs (si checkFileTagEnabled = true) / relationshipMigrationProcessorClassName / fieldHandlerHashFunction / orchestration / datasetFormat", estado: "[PM] VERIFICAR en el conf compartido (AUD-S-03 de la skill; AUD-S-07); no se escriben"}
     - {clave: "oxygen.stage.consistencyCheck.deltaMode / deltaModeAccountLevel / paths.consistencyReferenceDir", estado: "[PM] VERIFICAR el valor vigente (SparkConsistencyChecker.scala:200-201, :224-233; HF-133); no se escriben. Con deltaMode = true solo se resintetizan los PIN con eventos nuevos y los demás se copian de la generación de referencia (paths.consistencyReferenceDir): un PIN que no viene en el corte conserva su sintético, lo que cumple HU R-26 [P]. Con false se resintetiza todo el HC y, como cada corte agrega o modifica, el resultado para R-26 es el mismo [P]. Valor vigente esperado: el de Colombia, sin preferencia de SISBEN"}
-    - {clave: "gdd-nombres-existentes (los 35 name contra el GDD compartido de Colombia)", estado: "[PM] verificar en el GDD del fork con verificar-artefactos-etapa.py synthesis --dictionary-compartido (HF-134, HF-119): un name que ya exista se conserva y no se agrega; si existe con EUC o LAP, bloqueo N3 (ver mapeo_campos_handler.pendientes_del_mapeo)"}
+    - {clave: "gdd-nombres-existentes (los 35 name contra el GDD compartido de Colombia)", estado: "[PM] verificar en el GDD del fork con verificar-artefactos-etapa.py synthesis --dictionary-compartido (HF-134, HF-119): un name que ya exista se conserva y no se agrega; si existe con EUC o LAP, o con otro fieldType, bloqueo N3; buscar también nombres que solo difieren en mayúsculas (ver mapeo_campos_handler.pendientes_del_mapeo)"}
     - {clave: "RG-010 (subscriberBlockStatus = NO_BLOQUEADO frente a QP)", estado: "[PM] confirmar con el dueño de QP y de Data Provisioning dónde y con qué subscriber se aplica el bloqueo; en Synthesis solo hay riesgo si QP usa subscriber 999722 y la misma relación (getSRKey, ConsistencyCheckOps.scala:177-181) [P]; no se escribe ninguna clave y no bloquea la etapa (ver mapeo_campos_handler.pendientes_del_mapeo)"}
-    - {clave: "version-gdd-compartido (\"version\": 1 del GDD)", estado: "[PM] versión del GDD compartido = 1 confirmada por el usuario (decisión humana del usuario, AJ-003, 2026-12-02); verificar en el fork que el domaindictionary.json compartido de Colombia declara \"version\": 1 (el lector se elige por version, DomainDictionaryInternal.scala:90-96; con 2 se perdería fieldType, DomainDictionaryV2.java:46-56)"}
+    - {clave: "version-gdd-compartido (\"version\": 1 del GDD)", estado: "[PM] versión del GDD compartido = 1 confirmada por el usuario (decisión humana del usuario, AJ-003, 2026-12-02); verificar en el fork que el domaindictionary.json compartido de Colombia declara \"version\": 1 (el lector se elige por version, DomainDictionaryInternal.scala:90-96; con version 2 el fieldType no se lee, porque DictionaryFieldV2 no lo tiene (DomainDictionaryV2.java:46-56): los tipos quedarían String, el dataType por defecto (DomainDictionaryV2.java:51), o Jackson fallaría por la propiedad desconocida fieldType, según la configuración del lector de oxygen-global, fuera de la copia [PM])"}
     - {clave: "reglas-consistencia-tipos (AUD-HF154-04)", estado: "[PM] verificar en el fork que ninguna regla de consistencia compartida de Colombia (CONS-*, customRulesFile) usa alguno de los 35 name de SISBEN con otro tipo: fieldType solo lo usa el DSL de consistencia (ASTUtil.scala:561); si una regla lo usa con otro tipo, bloqueo N3"}
     - {clave: "pinnedDir (*-pin-hc del job compartido de Pinning)", estado: "[PM] que la corrida lea la salida HC del job compartido que incluye a SISBEN (SynthesisIOUtils.scala:146-171)"}
 
 resumen_de_cierre:
   claves_si_generables: "Ninguna clave HOCON (modo Colombia); 35 entradas del GDD con fieldType y handler LFP explícito (AJ-003)"
-  bloqueo_principal: "Ninguno para generar. Para integrar: nombres existentes en el GDD compartido [PM] y RG-010 (QP frente a NO_BLOQUEADO)"
+  bloqueo_principal: "Ninguno para generar. Para integrar: nombres existentes en el GDD compartido (gdd-nombres-existentes) [PM], versión del GDD compartido = 1 (version-gdd-compartido) [PM], reglas de consistencia compartidas que usen un name de SISBEN con otro tipo (reglas-consistencia-tipos) [PM] y RG-010 (QP frente a NO_BLOQUEADO)"

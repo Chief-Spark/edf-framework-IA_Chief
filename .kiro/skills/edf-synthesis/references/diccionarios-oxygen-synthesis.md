@@ -14,7 +14,7 @@ Raíz que genera esta skill desde 1.9.26: `{"domain": "<nombre>", "version": 1, 
 { "name": "...", "fieldType": "Int", "handler": "LFP" }
 ```
 
-Es la forma de `DictionaryFieldV1` (`DomainDictionaryV1.java:44-51`) y la del diccionario del motor del equipo, que también es versión 1 (`domaindictionary-local.json:3`). Por eso el GDD va con `"version": 1`: `DictionaryFieldV2` no tiene `fieldType` (`DomainDictionaryV2.java:46-56`; en la v2 el `fieldType` interno sale de `dataType`, `:35`), así que con `"version": 2` el tipo se perdería. `tools/verificar-artefactos-etapa.py` y `tools/verificar-claves.py` dan hallazgo si un GDD con `fieldType` declara versión 2.
+Es la forma de `DictionaryFieldV1` (`DomainDictionaryV1.java:44-51`) y la del diccionario del motor del equipo, que también es versión 1 (`domaindictionary-local.json:3`). Por eso el GDD va con `"version": 1`: `DictionaryFieldV2` no tiene `fieldType` (`DomainDictionaryV2.java:46-56`; en la v2 el `fieldType` interno sale de `dataType`, `:35`), así que con `"version": 2` los tipos quedarían `String` (el `dataType` por defecto, `:51`) o Jackson fallaría por la propiedad desconocida `fieldType` `[PM]` (HF-159). `tools/verificar-artefactos-etapa.py` y `tools/verificar-claves.py` dan hallazgo si un GDD con `fieldType` declara versión 2.
 
 Claves de cada elemento según `DictionaryFieldV1` (`DomainDictionaryV1.java:44-51`):
 

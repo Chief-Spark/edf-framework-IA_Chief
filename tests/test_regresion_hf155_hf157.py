@@ -383,4 +383,5 @@ def test_hf155_hf157_documentacion():
     assert "bandera_fuente" in cur and "HF-157" in cur
     syn = " ".join(leer(SYN / "SKILL.md").split())
     assert "booleano` → `Boolean`" in syn
-    assert "[1.9.27]" in leer(RAIZ / "CHANGELOG.md") and leer(RAIZ / "VERSION").strip() == "1.9.27"
+    version = tuple(map(int, leer(RAIZ / "VERSION").strip().split(".")))
+    assert "[1.9.27]" in leer(RAIZ / "CHANGELOG.md") and version >= (1, 9, 27)

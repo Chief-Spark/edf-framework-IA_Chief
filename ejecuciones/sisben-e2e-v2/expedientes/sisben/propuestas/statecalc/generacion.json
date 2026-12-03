@@ -1,9 +1,9 @@
 {
   "generador": "edf-statecalc/scripts/render_statecalc_colombia.py",
-  "generador_sha256": "3610f65a24e3f4331cfea09c0e6f4a5ec921c82abb62d3800b436dcb44e66192",
-  "framework": "1.9.27",
+  "generador_sha256": "c73aeda67d5a11e5b857e217655ba5e9943b246ffc43caa68e710067c72ede96",
+  "framework": "1.9.28",
   "insumo": "yaml-skill-statecalc.yaml",
-  "insumo_sha256": "d434e557178ba94ee829815f1eed3071c8ca30aa0ff874ae901943ff4a511394",
+  "insumo_sha256": "da09e85ad8202578e66cd5c2b79220fb47046e72e3bd990e6370c23b1c092e5d",
   "plantillas": [
     "foundation-fields.json.template",
     "calculation-section.json.template"
@@ -16,16 +16,17 @@
     "bandera_fuente": "isSISBEN"
   },
   "avisos": [
-    "foundation compartido: 3 entrada(s) con la clave `datatype` en minúscula (los nombres se muestran en la consola): Jackson distingue mayúsculas, así que el motor las lee con el dataType por defecto STRING (FoundationField.java:35) [PM]. No es un hallazgo de la ingesta: avisar al dueño del foundation compartido (HF-156)"
+    "foundation compartido: 3 entrada(s) con la clave `datatype` en minúscula (los nombres se muestran en la consola): Jackson distingue mayúsculas, así que el motor las lee con el dataType por defecto STRING (FoundationField.java:35) [PM]. No es un hallazgo de la ingesta: avisar al dueño del foundation compartido (HF-156)",
+    "sección `sisben`: sin plugin.recentBy: orden por asOfPeriod, el defecto del motor (MostRecentValue.scala:17, :29) (HF-159)"
   ],
   "archivos": [
     {
       "archivo": "statecalc-foundation-sisben.json",
-      "sha256": "9c373fe365be01110c53f204de9a8cbcbd2a33b9bdb4cb426875a315ef786a40"
+      "sha256": "cb9c0f5da9ef3d9b3e4e64e59f5445dd09aa9bde026d821cea240f6ef6919f87"
     },
     {
       "archivo": "statecalc-aggregate-sisben.json",
-      "sha256": "df0a8c4d8eeccd41c3e08fac1eea2635b96259e3bc90c69b16e825659d06acf0"
+      "sha256": "7cdc6e7f929643346c5b7e5641483b7421b906ddda7bbe3ccd1223afc2c6de29"
     }
   ]
 }

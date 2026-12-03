@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.9.28] — HF-159: observaciones de las auditorías §3c (orden sin `plugin`, mayúsculas, `fieldType` del GDD generado, bandera en HF-119)
+
+HF-159 (P3) agrupa las observaciones de framework de las auditorías §3c de Curation, Synthesis y State Calculation de la corrida SISBEN v2. Acompaña la decisión humana del usuario AJ-004 (AUD-SC3C-01), 2026-12-03: la sección de State Calculation de SISBEN va **sin** `plugin.recentBy` y el orden queda el del motor por defecto (`asOfPeriod`, `MostRecentValue.scala:17`, `:29`), como el aggregate del equipo. Todos los datos de las pruebas son sintéticos.
+
+### State Calculation
+- `campo_recent_by` es **opcional con `where`** en la plantilla del insumo, el generador y el verificador. Sin él y sin `valor_resultante.plugin.recentBy` no se escribe `plugin` y el orden es `asOfPeriod`. El motor pone `asOfPeriod` en todo registro (`FoundationStateCalculator.scala:50`): sin NPE ni deserialización de `plugin` que probar. Es la forma recomendada. Si solo viene `campo_recent_by`, el generador construye el `plugin`; si vienen los dos y difieren, error. Con `--insumo`, el verificador da hallazgo si el `plugin.recentBy` de la sección no es el `campo_recent_by` declarado. Los avisos explican el riesgo de `plugin.recentBy` sin `defaultValue`: un registro que pasa el `where` sin el campo (el registro vacío de último recurso de Curation, otra fuente con la bandera) lanza NPE (`MostRecentValue.scala:22`) y tumba la etapa compartida.
+- AUD-SC3C-09: `render_statecalc_colombia.py` y `verificar-artefactos-etapa.py statecalc` cruzan los `name` y alias de la ingesta con el foundation compartido también **sin distinguir mayúsculas**. Decisión: un choque solo por mayúsculas es **aviso N4**, no hallazgo. El motor distingue mayúsculas (`CalculationUtils.scala:44`; el registro es un mapa por nombre exacto), así que en State Calculation no se pisan. Un consumidor que no las distinga (Spark SQL con `caseSensitive = false`, Hydration, Data Provisioning) sí puede confundirlos, por eso se escala. El foundation compartido del ambiente ya convive con choques de ese tipo, así que bloquear sería más estricto que el propio ambiente. En `generacion.json` el aviso no lleva el nombre del compartido (HF-158); la consola sí.
+- El hallazgo de una bandera inexistente dice qué sale de verdad: `null` sin `groupBy` y la lista vacía `[]` con `groupBy` (`QueryFunctions.scala:61`; `CalculationStateCalculator.scala:130-142`). Si hay un nombre que solo difiere en mayúsculas, lo nombra.
+- SKILL.md y `references/modo-colombia.md` §3-bis: orden por defecto `asOfPeriod`, `plugin.recentBy` opcional y el aviso de mayúsculas. En edf-analisis, la plantilla `yaml-skill-statecalc.yaml.tpl` (`campo_recent_by` opcional con `where`; `orden` documental) y `logica-statecalc.md`.
+
+### Synthesis
+- AUD-SYN3C-05: `verificar-claves.py` cruza el `fieldType` de cada entrada del GDD **generado** (ART-061) con el `tipo_salida` de Curation, no solo el del insumo. Distinto es «X FIELDTYPE GDD» (salida 1). El mensaje de `"version": 2` dice qué pasaría: los tipos quedarían `String` (`DomainDictionaryV2.java:51`) o Jackson fallaría por la propiedad desconocida `[PM]`. Lo mismo en SKILL.md y `diccionarios-oxygen-synthesis.md`.
+
+### Curation
+- AUD-CUR3C-03: sin `--dictionary-compartido`, la advertencia HF-119 del MANIFEST incluye **siempre** la bandera de fuente (`parametros.bandera_fuente`) como nombre común del ambiente compartido. Con `--dictionary-compartido` manda el cruce real. El ejemplo SISBEN de la skill no declara bandera y no cambia.
+- AUD-CUR3C-05: el Spec de la fuente (`SourceProcessorSpec.scala.tpl`) comprueba que el registro ilegible también publica la bandera con `true` (hueco `bandera_fuente_assert_ilegible_scala`, vacío sin bandera: la salida sin bandera no cambia).
+
+### Pruebas
+- Nuevo `tests/test_regresion_hf159.py`. `test_regresion_hf155_hf157.py` ya no fija la versión exacta: exige la entrada 1.9.27 del CHANGELOG y una VERSION igual o posterior.
+
 ## [1.9.27] — HF-155 a HF-157: `where` según el ambiente, archivos de State Calculation del equipo y bandera de fuente
 
 Decisiones humanas reales del usuario (AJ-004). Su ambiente de State Calculation **sí ejecuta `where`**: un aggregate del equipo corre con un `where` sobre una bandera de la fuente. Eso contradice la premisa de HF-88 («JDK 17 sin Nashorn») para ese ambiente. El usuario también fijó la forma y el nombre de los archivos que entrega la ingesta y cómo se separa por fuente. Los archivos reales del ambiente se consultaron solo como referencia y no se copian al repositorio: las pruebas usan un foundation compartido inventado.

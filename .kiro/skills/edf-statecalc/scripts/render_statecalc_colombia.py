@@ -21,7 +21,12 @@ HF-155: el `where` solo se escribe si el insumo declara ambiente.soporta_where: 
 `return (field.containsKey('<bandera>') && field.<bandera>)` (bandera = modo_colombia.separacion_por_fuente
 .bandera_fuente; si valor_resultante no trae where, se construye de la bandera). HF-156: con --foundation-compartido, una
 entrada cuyo name ya existe en el compartido con el mismo dataType se omite con aviso (no se re-declara, p. ej. la
-bandera); con otro dataType, o un alias que ya existe, es error (N4).
+bandera); con otro dataType, o un alias que ya existe, es error (N4). HF-159 (AUD-SC3C-09): un name o alias que coincide
+con uno del compartido SOLO en mayúsculas es aviso N4 (el motor distingue mayúsculas; en generacion.json sin el nombre
+del compartido, que se ve en la consola, HF-158). HF-159: con where, plugin.recentBy es opcional; sin
+modo_colombia.separacion_por_fuente.campo_recent_by ni valor_resultante.plugin.recentBy no se escribe plugin y el orden es
+asOfPeriod (MostRecentValue.scala:17, :29); si solo viene campo_recent_by, el plugin se construye de él; si vienen los
+dos y difieren, error.
 Antes de escribir, verifica la salida con tools/verificar-artefactos-etapa.py statecalc --modo colombia (con las
 decisiones del PO, el ambiente y la bandera del insumo, y el compartido). Determinista. Salida: 0 OK; 1 si el insumo o
 la salida no pasan; 2 si falta un archivo.
@@ -107,7 +112,7 @@ def campo_foundation(c: dict, orden: list[str], *, con_where: bool = False, con_
 
 
 def seccion(v: dict, orden: list[str], *, evidencia: str | None = None, bandera: str | None = None,
-            forma_where=None) -> dict:
+            forma_where=None, campo_recent_by: str | None = None) -> dict:
     """Sección de ART-072 (HF-156). HF-155: `where` solo con ambiente.soporta_where (evidencia) y con la forma de la
     bandera; si el insumo declara la bandera y valor_resultante no trae where, se construye."""
     if str(v.get("type") or "").upper() != "MOST_RECENT_VALUE":
@@ -125,6 +130,12 @@ def seccion(v: dict, orden: list[str], *, evidencia: str | None = None, bandera:
         v["where"] = forma_where(bandera)
     else:
         v.pop("where", None)
+    if evidencia and campo_recent_by:                # HF-159: el orden lo declara el insumo
+        rb = (v.get("plugin") or {}).get("recentBy") if isinstance(v.get("plugin"), dict) else None
+        if rb and rb != campo_recent_by:
+            raise ValueError(f"valor_resultante: plugin.recentBy {rb!r} distinto de modo_colombia.separacion_por_fuente"
+                             f".campo_recent_by {campo_recent_by!r} (HF-159)")
+        v["plugin"] = {"recentBy": campo_recent_by}
     s = {}
     for k in orden:
         if k not in v or v[k] is None:
@@ -231,6 +242,10 @@ def generar(insumo_ruta: Path, foundation_compartido: Path | None = None) -> dic
         f = campo_foundation(c, orden_f, con_where=bool(evidencia), con_description=bool(fc_decl))
         if comp is not None:
             final = va.nombre_registro(f["name"])
+            for n, e in va.choques_mayusculas([final] + list(f.get("aliases") or []), comp["nombres"]):  # HF-159
+                print(f"AVISO `{n}` " + va.AVISO_MAYUSCULAS.format(existente=f"`{e}`"), file=sys.stderr)
+                avisos.append(f"campo `{n}` " + va.AVISO_MAYUSCULAS.format(
+                    existente="un nombre que se muestra en la consola"))
             chocan_alias = [a for a in f.get("aliases") or [] if a in comp["nombres"]]
             if chocan_alias:
                 raise ValueError(f"campo {f['name']!r}: alias {chocan_alias} ya existe(n) en el foundation compartido: "
@@ -249,14 +264,19 @@ def generar(insumo_ruta: Path, foundation_compartido: Path | None = None) -> dic
     fuera = sorted({f["name"] for f in campos} - nivel_a)
     if fuera:
         raise ValueError(f"campos sin cadena de mapeo de nivel A en mapeo_campos: {fuera}")
+    campo_rb = va.recent_by_insumo(y)                    # HF-159: opcional con where
     sec = seccion(y["instruccion_generacion_calculation"]["contenido_a_escribir"]["valor_resultante"], orden_c,
-                  evidencia=evidencia, bandera=bandera, forma_where=va.forma_where)
+                  evidencia=evidencia, bandera=bandera, forma_where=va.forma_where,
+                  campo_recent_by=campo_rb if isinstance(campo_rb, str) else None)
+    if evidencia and "plugin" not in sec and str(sec.get("type")) == "MOST_RECENT_VALUE":
+        avisos.append(f"sección `{sec.get('name')}`: sin plugin.recentBy: orden por asOfPeriod, el defecto del motor "
+                      "(MostRecentValue.scala:17, :29) (HF-159)")
     foundation = volcar_foundation(dominio, campos)
     aggregate = volcar_aggregate([sec])
     decisiones = va.decisiones_separacion(y)
     hallazgos, _ = va.verificar_statecalc(json.loads(aggregate), json.loads(foundation), modo="colombia",
                                           decisiones=decisiones, soporta_where=evidencia, compartido=compartido,
-                                          bandera_fuente=bandera)
+                                          bandera_fuente=bandera, campo_recent_by=campo_rb)
     if hallazgos:
         raise ValueError("la salida no pasa tools/verificar-artefactos-etapa.py statecalc --modo colombia:\n  - "
                          + "\n  - ".join(hallazgos))
