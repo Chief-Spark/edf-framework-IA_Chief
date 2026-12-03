@@ -12,15 +12,11 @@
 //  - subscriberRelation se copia del evento aceptado (D3), salvo que el source-spec declare
 //    extension_subscriber_relation (D14): entonces se arma con los campos curados indicados.
 //    Si falta algún componente se conserva el aceptado y el registro lo advierte (AUD-C3).
-package {{paquete_fuente}}.processor
+package {{paquete_processor}}
 
 import scala.util.Try
 import scala.util.control.NonFatal
-import com.experian.edf.oxygen.curation.engines.CurationProcessor
-import com.experian.edf.oxygen.domain.TaggedValidatedEvent
-import com.experian.edf.oxygen.domain.internal.{CuratedEvent, Payload}
-import com.experian.edf.oxygen.domain.processors.CurationProcessorContext
-import com.experian.edf.oxygen.lookup.OxygenLookup
+{{bloque_imports_framework}}
 import org.slf4j.LoggerFactory.getLogger
 import {{paquete_compartido}}.{FieldMapping, Motivos, Resultado, Transformacion, Transformaciones}
 import {{paquete_fuente}}.{ {{Fuente}}AcceptedRecord, {{Fuente}}CuratedEvent, {{Fuente}}CuratedRecord }
@@ -47,8 +43,7 @@ class {{processor_clase}}(context: CurationProcessorContext) extends CurationPro
     {{Fuente}}CurationSpec.Homologacion ++ desdeLookup
   }
 
-  // outputEventType: @deprecated en CurationProcessor pero el motor lo usa. ASSUMPTION CUR-PA04; confirmar el valor inferido.
-  override val outputEventType: Int = {{output_event_type}}
+{{output_event_type_scala}}
 
   /** El default Payload.empty pierde el payload de etapas anteriores (CUR-AP08). */
   override def enrichEventWithPayload(event: TaggedValidatedEvent): Payload = event.payload

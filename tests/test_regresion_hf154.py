@@ -266,7 +266,9 @@ def test_corrida_insumo_y_gdd():
 def test_corrida_art062_solo_cambia_la_cabecera():
     nuevo = gsyn.generar(EXP / "insumos/yaml-skill-synthesis.yaml")["consistency-application-block.sisben.conf"]
     # 1.9.27: la cabecera lleva la versión del framework que generó; la corrida se generó con una versión anterior.
-    sin_version = lambda t: re.sub(r"EDF \d+\.\d+\.\d+", "EDF <version>", t)  # noqa: E731
+    # 1.10.0 (HF-163): el generador cambió, así que el sha256 del script de la cabecera también; se normaliza.
+    sin_version = lambda t: re.sub(r"(sha256 del script:\n#   )[0-9a-f]{64}", r"\1<sha>",  # noqa: E731
+                                   re.sub(r"EDF \d+\.\d+\.\d+", "EDF <version>", t))
     assert sin_version(nuevo) == sin_version(leer(EXP / "propuestas/synthesis/consistency-application-block.sisben.conf"))
     assert all(not l.strip() or l.startswith("#") for l in nuevo.splitlines())
     proc = json.loads(leer(EXP / "propuestas/synthesis/generacion.json"))

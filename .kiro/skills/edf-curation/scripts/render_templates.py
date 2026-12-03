@@ -22,6 +22,11 @@ Con --solo-verificar hace todo el cálculo de la generación en memoria y no esc
 si pasa, la generación con --out también pasa.
 ATENCIÓN: --out se borra y se vuelve a crear.
 
+1.10.0: perfil de motor `motor.perfil: colombia-java17` (HF-160), catálogos reutilizados con tabla_existente y
+--lookups-destino (HF-161), contrato Validation -> Curation derivado con contrato_entrada (HF-162), carpeta entrega/
+con los bloques para el inner del ambiente (HF-163) y avisos de nombres comunes de Colombia (HF-164). Sin esas claves
+la salida no cambia (salvo el aviso HF-164 en MANIFEST.json cuando un nombre no existe en Colombia).
+
 Requiere Python 3.9+ con PyYAML y jsonschema. Salida: 0 bien; 1 spec inválida o error de generación;
 2 error de uso.
 """
@@ -44,6 +49,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import curation_reference as ref  # noqa: E402
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
+PERFILES_DIR = SKILL_ROOT / "assets" / "perfiles"
+RAIZ_FRAMEWORK = SKILL_ROOT.parent.parent.parent
+# HF-164: lista de nombres comunes de Colombia (una sola fuente para el analista, este generador y verificar-claves).
+NOMBRES_COMUNES_YAML = SKILL_ROOT.parent / "edf-analisis" / "assets" / "nombres-comunes-colombia.yaml"
+# HF-162: generador de Validation, para derivar las claves del evento validado.
+GENERADOR_VALIDATION = SKILL_ROOT.parent / "edf-validation" / "scripts" / "render_templates.py"
+PERFIL_GENERICO = "generico"
 # Marca de sintético de la carpeta de lookups (AC-30): se copia del fixture a los lookups generados.
 MARCA_LOOKUPS = "LEEME.md"
 # Zona de asOfDate de la etapa anterior si la spec no la declara (D3; ADR-G4).
@@ -205,6 +217,12 @@ def validar_coherencia(spec: dict[str, Any]) -> None:
         raise RenderError(f"homologacion_tipo_documento.tabla: códigos sin valor que no están en pendientes: {sin_pendiente}")
     if not ref.tabla_homologacion(spec):
         raise RenderError("homologacion_tipo_documento.tabla: ningún código con valor Experian")
+    # HF-161: una tabla reutilizada se consulta solo por un índice real.
+    for c in spec["catalogos"]:
+        existente = c.get("tabla_existente")
+        if existente and "+".join(c["claves"]) not in existente["indices"]:
+            raise RenderError(f"{c['tabla']}: claves {c['claves']} no son un índice del registro real "
+                              f"{existente['indices']} (HF-161)")
     # HF-36 (AUD-C-06): supuestos_resueltos sin IDs repetidos; C-CUR-02 se cierra con campos_curados[].estado.
     ids = [r["id"] for r in spec.get("supuestos_resueltos") or []]
     repetidos = sorted({i for i in ids if ids.count(i) > 1})
@@ -509,13 +527,15 @@ def pruebas_pendientes_comentario(spec: dict[str, Any]) -> str:
         "  // (enrichEventWithPayload devuelve event.payload); el núcleo ya está cubierto por los casos de arriba."])
 
 
-def lookups_hocon(spec: dict[str, Any]) -> str:
+def lookups_hocon(spec: dict[str, Any], sangria: str = "    ") -> str:
+    """Entradas de oxygen.lookups[] de los catálogos que Curation registra (HF-161: no los reutilizados). Con un perfil
+    de rama llevan el processor de lookups de la rama (HF-160)."""
+    processor = (((cargar_perfil(perfil_motor(spec)) or {}).get("config") or {}).get("lookups") or {}).get("processor")
     bloques = []
-    for c in spec["catalogos"]:
-        if not c.get("registrar_en_curation"):
-            continue
+    for c in catalogos_a_registrar(spec):
         bloques.append("\n".join([
             "    {",
+            *([f"      processor = {q(processor)}"] if processor else []),
             f"      tableName = {q(c['tabla'])}",
             f"      file = ${{oxygen.application.paths.lookupHome}}{q('/' + str(c['archivo']))}",
             f"      delimiter = {q(c['delimitador'])}",
@@ -526,7 +546,8 @@ def lookups_hocon(spec: dict[str, Any]) -> str:
         ]))
     if not bloques:
         raise RenderError("ningún catálogo con registrar_en_curation = true")
-    return ",\n".join(bloques)
+    texto = ",\n".join(bloques)
+    return texto if sangria == "    " else "\n".join(l[4:] for l in texto.split("\n"))
 
 
 def domain_dictionary(spec: dict[str, Any]) -> str:
@@ -540,10 +561,24 @@ def domain_dictionary(spec: dict[str, Any]) -> str:
     return ",\n".join("    " + json.dumps(f, ensure_ascii=False) for f in filas)
 
 
-# HF-119 (AUD-C-14): prefijos de nombres que ya usa el domain dictionary compartido de Colombia (lista conocida, no
-# exhaustiva). Synthesis indexa el dictionary por `name` (DomainDictionaryInternal.scala:47): una entrada con el mismo
-# nombre pisa sin error la de otra fuente.
-NOMBRES_COMUNES_COLOMBIA = ("standardizedId", "currentParty", "subscriberBlock")
+def nombres_comunes() -> dict[str, Any]:
+    """HF-164: edf-analisis/assets/nombres-comunes-colombia.yaml (compartidos, nombres_no_colombia y prefijos)."""
+    if not NOMBRES_COMUNES_YAML.is_file():
+        raise RenderError(f"falta la lista de nombres comunes de Colombia: {NOMBRES_COMUNES_YAML}")
+    return yaml.safe_load(leer_texto(NOMBRES_COMUNES_YAML)) or {}
+
+
+def compartidos_colombia() -> set[str]:
+    return {n for grupo in (nombres_comunes().get("compartidos") or {}).values() for n in grupo}
+
+
+# HF-119 (AUD-C-14) y HF-164: prefijos de nombres que ya usa el domain dictionary compartido de Colombia (lista
+# conocida, no exhaustiva). Synthesis indexa el dictionary por `name` (DomainDictionaryInternal.scala:47): una entrada
+# con el mismo nombre pisa sin error la de otra fuente. HF-164: sale de nombres-comunes-colombia.yaml; `currentParty`
+# ya no está (no existe en Colombia: allí es counterparty*).
+NOMBRES_COMUNES_COLOMBIA = tuple((yaml.safe_load(NOMBRES_COMUNES_YAML.read_text(encoding="utf-8")) or {})
+                                 .get("prefijos_compartidos") or ()) if NOMBRES_COMUNES_YAML.is_file() else (
+    "standardizedId", "counterparty", "subscriberBlock")
 
 
 def nombres_dictionary(spec: dict[str, Any]) -> list[str]:
@@ -574,7 +609,8 @@ def avisos_dictionary(spec: dict[str, Any], existentes: set[str] | None = None) 
         origen = "existen en el domain dictionary compartido indicado"
     else:
         bandera = ref.bandera_fuente(spec)
-        chocan = [n for n in nombres if n.startswith(NOMBRES_COMUNES_COLOMBIA) or n == bandera]
+        exactos = compartidos_colombia() if NOMBRES_COMUNES_YAML.is_file() else set()
+        chocan = [n for n in nombres if n.startswith(NOMBRES_COMUNES_COLOMBIA) or n == bandera or n in exactos]
         extra = (f"; {bandera} es la bandera de fuente (HF-157), nombre común del ambiente compartido (HF-159)"
                  if bandera else "")
         origen = (f"son nombres comunes del domain dictionary de Colombia (prefijos {', '.join(NOMBRES_COMUNES_COLOMBIA)}"
@@ -585,6 +621,200 @@ def avisos_dictionary(spec: dict[str, Any], existentes: set[str] | None = None) 
             "(DomainDictionaryInternal.scala:47): una entrada repetida pisa sin error la de otra fuente. Antes de "
             "fusionar el fragmento, busque cada nombre en el dictionary del fork y, si ya existe, conserve la entrada "
             "existente (no agregue la del fragmento)"]
+
+
+def avisos_nombres_colombia(spec: dict[str, Any]) -> list[str]:
+    """HF-164: un nombre publicado que no existe en los diccionarios de Colombia y tiene un equivalente compartido
+    (currentPartyType -> counterpartyIdType, subscriberBlockReason -> blockReason...). Con
+    nombres_comunes.desviaciones (cita de la spec) queda como NOTA; sin ella, ADVERTENCIA. En los dos casos la
+    diferencia se escala al PO: el generador no cambia el nombre que pide la spec."""
+    if not NOMBRES_COMUNES_YAML.is_file():
+        return []
+    no_colombia = nombres_comunes().get("nombres_no_colombia") or {}
+    desviaciones = {d["nombre"]: d["cita"] for d in (spec.get("nombres_comunes") or {}).get("desviaciones") or []}
+    out = []
+    for n in nombres_dictionary(spec):
+        if n not in no_colombia:
+            continue
+        eq = no_colombia[n]
+        if n in desviaciones:
+            out.append(f"NOTA HF-164: {n} no existe en los diccionarios de Colombia (compartido: {eq['usar']}; "
+                       f"{eq['nota']}); desviación declarada: {desviaciones[n]}. Escalar al PO")
+        else:
+            out.append(f"ADVERTENCIA HF-164: {n} no existe en los diccionarios de Colombia; el nombre compartido es "
+                       f"{eq['usar']} ({eq['nota']}). Si la spec exige {n}, decláralo en nombres_comunes.desviaciones "
+                       "con la cita y escálalo al PO; si no, usa el nombre compartido")
+    return out
+
+
+# ---------------------------------------------------------------- perfil de motor (HF-160)
+def perfil_motor(spec: dict[str, Any]) -> str:
+    return str((spec.get("motor") or {}).get("perfil") or PERFIL_GENERICO)
+
+
+def cargar_perfil(nombre: str) -> dict[str, Any] | None:
+    if nombre == PERFIL_GENERICO:
+        return None
+    ruta = PERFILES_DIR / f"{nombre}.yaml"
+    if not ruta.is_file():
+        raise RenderError(f"motor.perfil {nombre!r}: falta {ruta.name} en assets/perfiles")
+    return yaml.safe_load(leer_texto(ruta))
+
+
+def spec_efectivo(spec: dict[str, Any]) -> dict[str, Any]:
+    """Con motor.prefijo_clases / motor.paquete las clases y los nombres de archivo usan el prefijo propio (p. ej.
+    SisbenIv / sisbeniv) para convivir con la implementación existente de la rama. Sin ellos, la misma spec."""
+    motor = spec.get("motor") or {}
+    if not motor.get("paquete") and not motor.get("prefijo_clases"):
+        return spec
+    fuente = dict(spec["fuente"])
+    fuente["Fuente"] = motor.get("prefijo_clases") or fuente["Fuente"]
+    fuente["fuente"] = motor.get("paquete") or fuente["fuente"]
+    return {**spec, "fuente": fuente}
+
+
+def paquete_processor(spec: dict[str, Any]) -> str:
+    return spec["paquetes"].get("processor") or f"{spec['paquetes']['fuente']}.processor"
+
+
+def raiz_processor(spec: dict[str, Any]) -> str:
+    r = spec["rutas_destino"]
+    return r.get("raiz_processor") or f"{r['raiz_fuente']}processor/"
+
+
+def catalogos_a_registrar(spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """HF-161: catálogos que Curation registra (registrar_en_curation sin tabla_existente)."""
+    return [c for c in spec["catalogos"] if c.get("registrar_en_curation") and not c.get("tabla_existente")]
+
+
+def validar_motor(spec: dict[str, Any]) -> None:
+    """HF-160: con un perfil de rama, paquetes y clases propios en la convención de la rama, rutas coherentes con los
+    paquetes y declaración de las utilidades compartidas de la rama."""
+    motor = spec.get("motor")
+    if not motor:
+        return
+    perfil = perfil_motor(spec)
+    if perfil == PERFIL_GENERICO:
+        if motor.get("event_type_constante") or motor.get("utilidades_compartidas"):
+            raise RenderError("motor: event_type_constante y utilidades_compartidas solo aplican con un perfil de rama")
+        return
+    datos = cargar_perfil(perfil) or {}
+    errores = []
+    for clave in ("paquete", "prefijo_clases"):
+        if not motor.get(clave):
+            errores.append(f"motor.{clave} es obligatorio con el perfil {perfil} (paquete y clases propios, HF-160)")
+    if errores:
+        raise RenderError("; ".join(errores))
+    seg = motor["paquete"]
+    paquetes = {"paquete del processor": paquete_processor(spec), "paquetes.fuente": spec["paquetes"]["fuente"],
+                "paquetes.compartido": spec["paquetes"]["compartido"]}
+    prefijos = {"paquete del processor": datos["paquete_processor_prefijo"],
+                "paquetes.fuente": datos["paquete_eventos_prefijo"]}
+    for nombre, paquete in paquetes.items():
+        if seg not in paquete.split("."):
+            errores.append(f"{nombre} {paquete} no está en el paquete propio {seg} (choque de FQCN con la rama, HF-160)")
+        if paquete in (datos.get("paquetes_de_la_rama_prohibidos") or []):
+            errores.append(f"{nombre} {paquete} ya existe en la rama {perfil} (HF-160)")
+        if nombre in prefijos and not paquete.startswith(prefijos[nombre] + "."):
+            errores.append(f"{nombre} {paquete}: la convención de la rama lo pone bajo {prefijos[nombre]} (HF-160)")
+    rutas = {"raiz_processor": (raiz_processor(spec), paquete_processor(spec)),
+             "raiz_fuente": (spec["rutas_destino"]["raiz_fuente"], spec["paquetes"]["fuente"]),
+             "raiz_compartido": (spec["rutas_destino"]["raiz_compartido"], spec["paquetes"]["compartido"])}
+    for nombre, (ruta, paquete) in rutas.items():
+        esperada = "src/main/scala/" + paquete.replace(".", "/") + "/"
+        if ruta != esperada:
+            errores.append(f"rutas_destino.{nombre} {ruta} no corresponde al paquete {paquete} ({esperada})")
+    if not spec["processor"]["nombre_clase"].startswith(motor["prefijo_clases"]):
+        errores.append(f"processor.nombre_clase {spec['processor']['nombre_clase']} debe empezar por "
+                       f"motor.prefijo_clases {motor['prefijo_clases']} (HF-160)")
+    usadas = {m["transformacion"]["tipo"] for m in spec["campos_curados"]} & set(datos.get("utilidades_compartidas") or {})
+    declaradas = {u["transformacion"]: u for u in motor.get("utilidades_compartidas") or []}
+    for tr in sorted(usadas - set(declaradas)):
+        errores.append(f"motor.utilidades_compartidas: la spec usa la transformación {tr} y la rama ya la resuelve con "
+                       f"{datos['utilidades_compartidas'][tr]}; declara si se reutiliza (decision) y por qué (motivo) "
+                       "(HF-160)")
+    for tr, u in declaradas.items():
+        if u["decision"] == "reutilizar":
+            errores.append(f"motor.utilidades_compartidas {tr}: reutilizar la utilidad de la rama no lo genera 1.10.0; "
+                           "queda como parte manual (no_reutilizar con el motivo, o implementación a mano) (HF-160)")
+    if errores:
+        raise RenderError("; ".join(errores))
+
+
+def _modulo_validation():
+    import importlib.util
+
+    if not GENERADOR_VALIDATION.is_file():
+        raise RenderError(f"contrato_entrada: falta el generador de edf-validation ({GENERADOR_VALIDATION})")
+    spec_mod = importlib.util.spec_from_file_location("edf_validation_render_hf162", GENERADOR_VALIDATION)
+    mod = importlib.util.module_from_spec(spec_mod)
+    spec_mod.loader.exec_module(mod)
+    return mod
+
+
+def contrato_entrada(spec: dict[str, Any], spec_path: Path, fixture: dict[str, Any] | None = None) -> str | None:
+    """HF-162: claves del evento validado DERIVADAS del generador de Validation. Devuelve la fuente con que se resuelve
+    C-CUR-07, o None sin contrato_entrada. Falla si campos_entrada, el fixture o los códigos no coinciden."""
+    c = spec.get("contrato_entrada")
+    if not c:
+        return None
+    ruta = (spec_path.parent / c["source_spec"]).resolve()
+    if not ruta.is_file():
+        raise RenderError(f"contrato_entrada.source_spec: no existe {c['source_spec']} (relativo al source-spec)")
+    rv = _modulo_validation()
+    vspec = rv.load_spec(ruta)
+    errores_v = rv.verify_spec(vspec)
+    if errores_v:
+        raise RenderError("contrato_entrada: el source-spec de Validation no pasa su verificación: "
+                          + "; ".join(errores_v[:5]))
+    claves = rv.claves_evento_validado(vspec)
+    errores = []
+    if list(spec["campos_entrada"]) != claves:
+        faltan = [k for k in claves if k not in spec["campos_entrada"]]
+        sobran = [k for k in spec["campos_entrada"] if k not in claves]
+        errores.append(f"campos_entrada no son las claves que publica el evento validado de edf-validation (faltan "
+                       f"{faltan}, sobran {sobran}{', otro orden' if not faltan and not sobran else ''}) (HF-162)")
+    codigos_v = set(rv.all_codes(vspec))
+    ajenos = sorted(k for k in spec["codigos_error"] if k not in codigos_v)
+    if ajenos:
+        errores.append(f"codigos_error que Validation no emite: {ajenos} (HF-162)")
+    if fixture is not None:
+        base = set((fixture.get("base_registro") or {}).keys())
+        if base != set(claves):
+            errores.append(f"fixture base_registro: claves distintas del evento validado (faltan "
+                           f"{sorted(set(claves) - base)}, sobran {sorted(base - set(claves))}) (HF-162)")
+    if errores:
+        raise RenderError("; ".join(errores))
+    return f"contrato derivado de edf-validation, {nombre_archivo(c['source_spec'])}, {len(claves)} claves, HF-162"
+
+
+def verificar_lookups_destino(spec: dict[str, Any], texto: str) -> list[str]:
+    """HF-161: cruza los catálogos que Curation registra o reutiliza contra el archivo de lookups del ambiente."""
+    sys.path.insert(0, str(RAIZ_FRAMEWORK / "tools"))
+    import hocon_textual as ht  # noqa: E402 - módulo compartido del framework
+
+    try:
+        registrados = ht.lookups_registrados(texto)
+    except ht.ErrorEdicion as exc:
+        return [f"--lookups-destino: {exc}"]
+    errores = []
+    for c in spec["catalogos"]:
+        if not c.get("registrar_en_curation") and not c.get("tabla_existente"):
+            continue
+        definiciones = registrados.get(c["tabla"])
+        existente = c.get("tabla_existente")
+        if existente:
+            if not definiciones:
+                errores.append(f"{c['tabla']}: declarada tabla_existente pero no está en el archivo de lookups (HF-161)")
+                continue
+            indices = {i for d in definiciones for i in d}
+            for i in list(existente["indices"]) + ["+".join(c["claves"])]:
+                if i not in indices:
+                    errores.append(f"{c['tabla']}: el índice {i!r} no está en el registro real {sorted(indices)} (HF-161)")
+        elif definiciones:
+            errores.append(f"{c['tabla']}: ya está registrada en el destino con índices {definiciones[0]}; declárala "
+                           "tabla_existente (HF-54, HF-161)")
+    return errores
 
 
 def campos_to_map(spec: dict[str, Any]) -> str:
@@ -905,7 +1135,9 @@ def huecos(spec: dict[str, Any], fixture: dict[str, Any], eventos: list[dict],
         "paquete_fuente": lambda: paquetes["fuente"],
         "paquete_compartido": lambda: paquetes["compartido"],
         "processor_clase": lambda: processor["nombre_clase"],
-        "processor_fqcn": lambda: f"{paquetes['fuente']}.processor.{processor['nombre_clase']}",
+        "processor_fqcn": lambda: f"{paquete_processor(spec)}.{processor['nombre_clase']}",
+        "paquete_processor": lambda: paquete_processor(spec),
+        **contexto_motor(spec),
         "file_pattern_hocon": lambda: a["file_pattern"].replace("\\", "\\\\").replace('"', '\\"'),
         "regex_derivacion_scala": lambda: a["regex_derivacion"],
         "tipo_por_prefijo_scala": lambda: mapa_scala(a["tipo_por_prefijo"]),
@@ -960,11 +1192,48 @@ def huecos(spec: dict[str, Any], fixture: dict[str, Any], eventos: list[dict],
     }
 
 
+IMPORTS_GENERICOS = (
+    "com.experian.edf.oxygen.curation.engines.CurationProcessor",
+    "com.experian.edf.oxygen.domain.TaggedValidatedEvent",
+    "com.experian.edf.oxygen.domain.internal.{CuratedEvent, Payload}",
+    "com.experian.edf.oxygen.domain.processors.CurationProcessorContext",
+    "com.experian.edf.oxygen.lookup.OxygenLookup",
+)
+
+
+def contexto_motor(spec: dict[str, Any]) -> dict[str, Callable[[], Any]]:
+    """HF-160: huecos que dependen del motor destino. Sin perfil, el texto de siempre."""
+    marca = ("  // outputEventType: @deprecated en CurationProcessor pero el motor lo usa. ASSUMPTION CUR-PA04; confirmar "
+             "el valor inferido.")
+    evento = str(spec["fuente"]["output_event_type"])
+    datos = cargar_perfil(perfil_motor(spec))
+    if datos is None:
+        return {"bloque_imports_framework": lambda: "\n".join(f"import {i}" for i in IMPORTS_GENERICOS),
+                "import_curated_event": lambda: "com.experian.edf.oxygen.domain.internal.CuratedEvent",
+                "output_event_type_scala": lambda: f"{marca}\n  override val outputEventType: Int = {evento}"}
+    motor = spec["motor"]
+    imports = [datos["import_curation_processor"], "com.experian.edf.oxygen.domain.TaggedValidatedEvent",
+               datos["import_curated_event"], datos["import_payload"], datos["import_processor_context"],
+               "com.experian.edf.oxygen.lookup.OxygenLookup"]
+    constante = motor.get("event_type_constante")
+    if constante:
+        imports.append(datos["event_type_objeto"])
+        objeto = datos["event_type_objeto"].rsplit(".", 1)[-1]
+        linea = (f"{marca}\n  // HF-160 (perfil {datos['perfil']}): la constante de la rama {objeto}.EVENT_TYPE.{constante} "
+                 f"(= {evento}, fuente.output_event_type).\n  override val outputEventType: Int = {objeto}.EVENT_TYPE.{constante}")
+    else:
+        linea = f"{marca}\n  override val outputEventType: Int = {evento}"
+    orden = sorted(imports, key=lambda s: s.replace("{", " "))
+    return {"bloque_imports_framework": lambda: "\n".join(f"import {i}" for i in orden),
+            "import_curated_event": lambda: datos["import_curated_event"],
+            "output_event_type_scala": lambda: linea}
+
+
 def plan(spec: dict[str, Any]) -> list[tuple[str, str, str]]:
     """(id, plantilla, ruta de salida relativa a --out). Orden de curation_template.config."""
     r, F, fuente = spec["rutas_destino"], spec["fuente"]["Fuente"], spec["fuente"]["fuente"]
     clase = spec["processor"]["nombre_clase"]
-    return [
+    plan_ = [
         ("CUR-TPL-01", "FieldMapping.scala.tpl", f"{r['raiz_compartido']}FieldMapping.scala"),
         ("CUR-TPL-02", "Transformations.scala.tpl", f"{r['raiz_compartido']}Transformaciones.scala"),
         ("CUR-TPL-10", "TransformationsSpec.scala.tpl", f"{r['raiz_tests_compartido']}TransformacionesSpec.scala"),
@@ -973,11 +1242,13 @@ def plan(spec: dict[str, Any]) -> list[tuple[str, str, str]]:
         ("CUR-TPL-05", "AcceptedEventReader.scala.tpl", f"{r['raiz_fuente']}{F}AcceptedRecord.scala"),
         ("CUR-TPL-08", "domain-dictionary.json.tpl", f"fragmentos/{stem(r['domain_dictionary'])}.{fuente}.json"),
         ("CUR-TPL-12", "accepted-events.json.tpl", f"{r['test_resources']}accepted-events.json"),
-        ("CUR-TPL-06", "CurationProcessor.scala.tpl", f"{r['raiz_fuente']}processor/{clase}.scala"),
+        ("CUR-TPL-06", "CurationProcessor.scala.tpl", f"{raiz_processor(spec)}{clase}.scala"),
         ("CUR-TPL-11", "SourceProcessorSpec.scala.tpl", f"{r['raiz_tests']}{clase}Spec.scala"),
         ("CUR-TPL-07", "curation-block.conf.tpl", f"fragmentos/{stem(r['hocon'])}.{fuente}.conf"),
         ("CUR-TPL-09", "lookups.conf.tpl", f"fragmentos/{stem(r['lookups_conf'])}.{fuente}.conf"),
     ]
+    # HF-161: si todas las tablas se reutilizan del ambiente, no hay fragmento de lookups.
+    return [x for x in plan_ if x[0] != "CUR-TPL-09" or catalogos_a_registrar(spec)]
 
 
 def resolver_supuestos(texto: str, resueltos: dict[str, str]) -> tuple[str, set[str]]:
@@ -1037,9 +1308,19 @@ def csv_homologacion(spec: dict[str, Any]) -> str:
     sep = cat["delimitador"]
     desc = hom.get("descripciones") or {}
     filas = [sep.join(str(c) for c in cat["columnas"])]
-    # HF-38 (AUD-C-09): un código pendiente declarado sin valor sale con cod_experian vacío.
-    filas += [sep.join([str(k), "" if v is None else str(v), str(desc[k]) if k in desc else ""])
-              for k, v in hom["tabla"].items()]
+    clave, valor = hom["catalogo"]["columna_clave"], hom["catalogo"]["columna_valor"]
+    otras = [c for c in cat["columnas"] if c not in (clave, valor)]
+
+    def fila(k: Any, v: Any) -> str:
+        # HF-38 (AUD-C-09): un código pendiente declarado sin valor sale con la columna de valor vacía. HF-161: las
+        # columnas van en el orden del catálogo (las reales de una tabla reutilizada); la descripción, en la primera
+        # columna que no es clave ni valor.
+        celdas = {clave: str(k), valor: "" if v is None else str(v)}
+        if otras:
+            celdas[otras[0]] = str(desc[k]) if k in desc else ""
+        return sep.join(celdas.get(c, "") for c in cat["columnas"])
+
+    filas += [fila(k, v) for k, v in hom["tabla"].items()]
     return "\n".join(filas) + "\n"
 
 
@@ -1053,12 +1334,16 @@ def preparar(spec_path: Path, templates: Path, schema_path: Path) -> dict[str, A
     spec = cargar_yaml(spec_path)
     schema = cargar_yaml(schema_path)
     validar_spec(spec, schema)
+    validar_motor(spec)   # HF-160
     declarados = set(schema.get("x-placeholders") or {})
     fixture_spec = spec["fixture"]
     fixture_path = (spec_path.parent / fixture_spec["entrada"]).resolve()
     if not fixture_path.exists():
         raise RenderError(f"no existe el fixture {fixture_spec['entrada']} (relativo al source-spec)")
     fixture = cargar_yaml(fixture_path)
+    contrato = contrato_entrada(spec, spec_path, fixture)   # HF-162
+    original = spec
+    spec = spec_efectivo(spec)   # HF-160: paquete y clases propios
     eventos = construir_eventos(spec, fixture)
     curados, resumen = salida_esperada(spec, eventos)
     valores = huecos(spec, fixture, eventos, curados)
@@ -1066,6 +1351,10 @@ def preparar(spec_path: Path, templates: Path, schema_path: Path) -> dict[str, A
     if faltan:
         raise RenderError(f"x-placeholders sin cálculo en el renderer: {faltan}")
     resueltos = {r["id"]: r["fuente"] for r in spec.get("supuestos_resueltos") or []}
+    if contrato:
+        if "C-CUR-07" in resueltos:
+            raise RenderError("supuestos_resueltos: C-CUR-07 se resuelve con contrato_entrada (HF-162), no aquí")
+        resueltos["C-CUR-07"] = contrato
     usados: set[str] = set()
     contenidos = []
     for tpl_id, tpl, destino in plan(spec):
@@ -1086,7 +1375,8 @@ def preparar(spec_path: Path, templates: Path, schema_path: Path) -> dict[str, A
     if not (lk_in / MARCA_LOOKUPS).exists():
         raise RenderError(f"falta la marca de sintético de los lookups: {lk_in / MARCA_LOOKUPS}")
     return {"spec": spec, "curados": curados, "resumen": resumen, "contenidos": contenidos,
-            "lk_in": lk_in, "tabla_hom": tabla_hom, "resueltos": resueltos}
+            "lk_in": lk_in, "tabla_hom": tabla_hom, "resueltos": resueltos, "original": original,
+            "contrato": contrato}
 
 
 def verificar(spec_path: Path, schema_path: Path, templates: Path) -> str:
@@ -1146,8 +1436,26 @@ def render(spec_path: Path, out: Path, templates: Path, schema_path: Path,
     # en stderr).
     manifest["zona_horaria_fechas"] = {"valor": spec["parametros"]["zona_horaria_fechas"],
                                        "origen": origen_zona_fechas(spec)}
-    # HF-122: el aviso HF-119 (nombres del domain dictionary compartido) también queda en el manifiesto.
-    manifest["advertencias"] = advertencias_zona(spec) + avisos_dictionary(spec, dictionary_existentes)
+    # HF-122: el aviso HF-119 (nombres del domain dictionary compartido) también queda en el manifiesto. HF-164: y el de
+    # los nombres que no existen en Colombia.
+    manifest["advertencias"] = (advertencias_zona(spec) + avisos_dictionary(spec, dictionary_existentes)
+                                + avisos_nombres_colombia(spec))
+    original = ctx["original"]
+    if original.get("motor"):   # HF-160: solo con la clave (sin ella el manifiesto no cambia)
+        manifest["motor"] = {"perfil": perfil_motor(original), "evidencia": original["motor"]["evidencia"],
+                             "processor_fqcn": f"{paquete_processor(spec)}.{spec['processor']['nombre_clase']}",
+                             "utilidades_compartidas": original["motor"].get("utilidades_compartidas") or []}
+    if ctx["contrato"]:   # HF-162
+        manifest["contrato_entrada"] = {"fuente": ctx["contrato"], "claves": list(spec["campos_entrada"])}
+    reutilizados = [c for c in spec["catalogos"] if c.get("tabla_existente")]
+    if reutilizados:   # HF-161
+        manifest["catalogos_reutilizados"] = [
+            {"tabla": c["tabla"], "archivo_registro": c["tabla_existente"]["archivo_registro"],
+             "consulta": "+".join(c["claves"]), "columnas_pm": list(c["tabla_existente"].get("columnas_pm") or [])}
+            for c in reutilizados]
+    entrega = escribir_entrega(original, spec, out, manifest)   # HF-163
+    if entrega:
+        manifest["entrega"] = entrega
     if ctx["resueltos"]:  # HF-36: solo con la clave en la spec; sin ella el manifest no cambia
         manifest["supuestos_resueltos"] = [{"id": i, "fuente": ctx["resueltos"][i]} for i in sorted(ctx["resueltos"])]
     if write_expected is not None:
@@ -1156,6 +1464,50 @@ def render(spec_path: Path, out: Path, templates: Path, schema_path: Path,
             shutil.copyfile(exp / nombre, write_expected / nombre)
     escribir(out / "MANIFEST.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     return manifest
+
+
+def escribir_entrega(original: dict[str, Any], spec: dict[str, Any], out: Path, manifest: dict[str, Any]) -> list[dict]:
+    """HF-163: con un perfil de rama escribe entrega/ (elementos para el inner del ambiente y entrega.json, que consume
+    tools/entrega_docker_colombia.py). Devuelve la lista {ruta, sha256} de lo escrito (vacía sin perfil)."""
+    datos = cargar_perfil(perfil_motor(original))
+    if datos is None:
+        return []
+    cfg = datos["config"]
+    fuente = spec["fuente"]["fuente"]
+    cabecera = (f"# EDF {spec['fuente']['Fuente']} ({fuente}): generado por {SKILL_NAME} v{spec['meta']['version_skill']}; "
+                "HF-163")
+    patron = spec["archivo"]["file_pattern"].replace("\\", "\\\\").replace('"', '\\"')
+    elemento = "\n".join([cabecera, "{", f'  filePattern = "{patron}"',
+                          f'  processor = "{paquete_processor(spec)}.{spec["processor"]["nombre_clase"]}"', "}"]) + "\n"
+    escritos: dict[str, str] = {f"entrega/curation-configs.{fuente}.elemento.conf": elemento}
+    operaciones = [{"operacion": "hocon_insertar_elemento", "archivo": cfg["aplicacion"]["archivo"],
+                    "lista": cfg["aplicacion"]["lista"], "clave": cfg["aplicacion"]["clave"],
+                    "despues_de": cfg["aplicacion"]["despues_de"],
+                    "bloque": f"entrega/curation-configs.{fuente}.elemento.conf"}]
+    for c in catalogos_a_registrar(spec):
+        rel = f"entrega/curation-lookups.{c['tabla']}.elemento.conf"
+        uno = {**spec, "catalogos": [c]}
+        escritos[rel] = cabecera + "\n" + lookups_hocon(uno, sangria="") + "\n"
+        operaciones.append({"operacion": "hocon_insertar_elemento", "archivo": cfg["lookups"]["archivo"],
+                            "lista": cfg["lookups"]["lista"], "clave": cfg["lookups"]["clave"], "bloque": rel})
+    codigo = sorted({a["archivo"] for a in manifest["archivos"] if a["archivo"].startswith("src/")}
+                    | {a["ruta"] for a in manifest.get("otros_archivos") or [] if a["ruta"].startswith("src/")}
+                    | {a["ruta"] for a in manifest.get("marcas_sintetico") or [] if a["ruta"].startswith("src/")})
+    entrega = {
+        "formato": "edf-entrega/1", "etapa": "curation", "perfil": datos["perfil"], "repo": datos["repo"],
+        "fuente": original["fuente"]["fuente"],
+        "copiar": [{"origen": r, "destino": r} for r in codigo],
+        "config": operaciones,
+        "catalogos_reutilizados": [c["tabla"] for c in spec["catalogos"] if c.get("tabla_existente")],
+        "verificar": [f"Curation del Docker está en `main` genérico: compilar desde la rama de integración "
+                      f"({datos['perfil']}); el inner nombra processors de Colombia que el `main` no trae"],
+    }
+    escritos["entrega/entrega.json"] = json.dumps(entrega, ensure_ascii=False, indent=2) + "\n"
+    salida = []
+    for rel, texto in escritos.items():
+        escribir(out / rel, texto)
+        salida.append({"ruta": rel, "sha256": sha256(out / rel)})
+    return salida
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1169,12 +1521,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dictionary-compartido", type=Path, default=None,
                     help="HF-119: domain dictionary del fork (JSON con fields[] o un nombre por línea) para cruzar "
                          "los nombres del fragmento; sin él se avisa con la lista de nombres comunes conocidos")
+    ap.add_argument("--lookups-destino", type=Path, default=None,
+                    help="HF-161: archivo de lookups que lee Curation en el ambiente (p. ej. configs-colombia/"
+                         "curation-common-application-inner.conf) para cruzar tabla_existente y tablas ya registradas")
     args = ap.parse_args(argv)
     try:
+        if args.lookups_destino is not None:
+            errores = verificar_lookups_destino(cargar_yaml(args.spec), args.lookups_destino.read_text(encoding="utf-8-sig"))
+            if errores:
+                for e in errores:
+                    print(f"ERROR: {e}", file=sys.stderr)
+                return 1
         existentes = leer_nombres_dictionary(args.dictionary_compartido) if args.dictionary_compartido else None
         if args.solo_verificar:
             print(verificar(args.spec, args.schema, args.templates))
-            for a in avisos_dictionary(cargar_yaml(args.spec), existentes):
+            spec_v = cargar_yaml(args.spec)
+            for a in avisos_dictionary(spec_v, existentes) + avisos_nombres_colombia(spec_v):
                 print(a, file=sys.stderr)
             return 0
         manifest = render(args.spec, args.out, args.templates, args.schema, args.write_expected, existentes)

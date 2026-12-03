@@ -201,6 +201,28 @@ niveles, `RQS`, regla de registro `errorlevelNotIn("1") and errorcodeNotIn("Oxyg
 `average("qs.RQS") >= 0.90`, rechazo automático por marcadores). La configuración de Acceptance es de su
 propio skill.
 
+## Perfil de motor `colombia-java17` y entrega a la rama de integración (1.10.0, HF-160 a HF-163)
+
+Sin la clave `motor` el generador produce lo de siempre (motor genérico 2404). Con `motor.perfil: colombia-java17`
+(datos en `assets/perfiles/colombia-java17.yaml`, solo identificadores de la rama `feature/colombia_java17`):
+
+| Clave del source-spec | Efecto |
+|---|---|
+| `motor.perfil: colombia-java17` + `motor.evidencia` | Imports de la rama: `domain.internal.processors.ProcessorContext`, `validation.ValidationContext`, `validation.{ValidatedEvent, ValidatedEventValueObject, ValidationProcessor}`, `validator.internal.{ObjectError, ValidationData, ValidationError, ValidationResult, ValidationSuccess}`; `ObjectError` **posicional** (la rama no usa argumentos con nombre) |
+| `motor.paquete` (p. ej. `sisbeniv`) y `motor.prefijo_clases` (p. ej. `SisbenIv`) | **Obligatorios** con el perfil: el código va a `<base_fuente>.<paquete>` con clases `<Prefijo>*` para convivir con la implementación existente (mismo FQCN `SISBENValidationProcessor` en la rama). Recomendado: `paquetes.comun = <base_fuente>.<paquete>.common` (aviso si no) |
+| `motor.event_type_constante` (p. ej. `SISBEN`) | `outputEventType = Constants.EVENT_TYPE.<NOMBRE>` de `validation.util.constants` (valor = `fuente.event_type`) |
+| `catalogos[].tabla_existente` `{archivo_registro, indices, evidencia, columnas_pm}` | HF-161: la tabla ya está registrada en el ambiente: **no** se emite su lookup; `keys` deben ser índices reales (`code/text`, `account_type`...). Si todas se reutilizan, no se escribe `lookups-<fuente>.conf`. Las columnas de contenido sin CSV real van en `columnas_pm` (aviso [PM]) |
+| `--lookups-destino <configs/validation-lookup.conf>` | HF-161: cruza los catálogos con el archivo real: tabla_existente ausente o índice inexistente es error; una tabla nueva que ya está registrada, también (pisaría la definición, HF-54) |
+
+Con el perfil se escribe además `entrega/` (HF-163): `validation-application.<paquete>.elemento.conf` (elemento para
+`oxygen.stage.validation.configs` de `configs/validation-application.conf`, después del elemento MURIC; reemplaza si ya
+hay uno con el mismo `filePattern`), un elemento por tabla nueva para `configs/validation-lookup.conf` (con
+`processor = ...validation.util.CSVLookupProcessor`) y `entrega.json` (código a copiar, operaciones y
+`claves_validated_record_json`, el contrato que lee Curation, HF-162). Lo aplica
+`tools/entrega_docker_colombia.py` (HF-166). Pendientes de la rama que el generador no puede cerrar: miembros
+abstractos del JAR `oxygen-framework-hydrator-core` y el perfil de lookups del Docker (las tablas reutilizadas deben
+estar en el perfil `parity` o en uno propio).
+
 ## Hechos del motor que el skill no debe olvidar
 
 - `filePattern` se compara contra la ruta completa: empieza con `.*`. Cada elemento de `validate[]` y de

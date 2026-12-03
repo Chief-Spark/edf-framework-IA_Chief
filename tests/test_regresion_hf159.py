@@ -137,7 +137,9 @@ def test_hf159_plantilla_y_documentacion():
     assert "HF-159" in skill and "`asOfPeriod`, **sin** `plugin`" in skill
     ref = " ".join(leer(SC / "references/modo-colombia.md").split())
     assert "Orden por defecto: `asOfPeriod`, **sin** `plugin`" in ref and "solo en mayúsculas" in ref
-    assert "[1.9.28]" in leer(RAIZ / "CHANGELOG.md") and leer(RAIZ / "VERSION").strip() == "1.9.28"
+    # 1.10.0: no se fija la versión exacta; se exige la entrada 1.9.28 y una VERSION igual o posterior.
+    assert "[1.9.28]" in leer(RAIZ / "CHANGELOG.md")
+    assert tuple(map(int, leer(RAIZ / "VERSION").strip().split("."))) >= (1, 9, 28)
 
 
 # ── HF-159 (b): choque solo por mayúsculas (AUD-SC3C-09) y mensaje con groupBy ──

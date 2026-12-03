@@ -346,13 +346,14 @@ def test_manifest_lista_todos_los_archivos(rendered, spec):
 def test_zona_distinta_de_asofdate_advierte(tmp_path, capsys, rendered):
     assert rt.main(["--spec", str(SPEC), "--out", str(tmp_path / "out")]) == 0
     cap = capsys.readouterr()
-    assert [l for l in cap.err.splitlines() if not l.startswith("ADVERTENCIA HF-119")] == [ADVERTENCIA_SISBEN]
+    assert [l for l in cap.err.splitlines() if not l.startswith(("ADVERTENCIA HF-119", "ADVERTENCIA HF-164"))] == [ADVERTENCIA_SISBEN]
     stdout = cap.out.splitlines()
     assert len(stdout) == 1
     assert stdout[0].startswith("OK: 12 artefactos") and stdout[0].endswith("(compilación no_certificada)")
     m = json.loads(leer(tmp_path / "out/MANIFEST.json"))
-    sin119 = lambda xs: [x for x in xs if not x.startswith("ADVERTENCIA HF-119")]  # noqa: E731 (HF-122)
-    assert sin119(m["advertencias"]) == [ADVERTENCIA_SISBEN] and len(m["advertencias"]) == 2
+    sin119 = lambda xs: [x for x in xs if not x.startswith(("ADVERTENCIA HF-119", "ADVERTENCIA HF-164"))]  # noqa: E731 (HF-122)
+    # HF-164 (1.10.0): + 3 avisos de nombres que no existen en Colombia (currentParty*, subscriberBlockReason).
+    assert sin119(m["advertencias"]) == [ADVERTENCIA_SISBEN] and len(m["advertencias"]) == 5
     assert m["zona_horaria_fechas"] == {"valor": "UTC", "origen": "supuesto"}
     assert sin119(rendered[1]["advertencias"]) == [ADVERTENCIA_SISBEN]  # también en render()
 
@@ -361,10 +362,10 @@ def test_zona_igual_no_advierte(tmp_path, capsys, spec):
     copia = spec_con_cambios(tmp_path, spec, lambda s: s["parametros"].update(zona_horaria_fechas="America/Bogota"))
     assert rt.main(["--spec", str(copia), "--out", str(tmp_path / "out")]) == 0
     cap = capsys.readouterr()
-    assert [l for l in cap.err.splitlines() if not l.startswith("ADVERTENCIA HF-119")] == []
+    assert [l for l in cap.err.splitlines() if not l.startswith(("ADVERTENCIA HF-119", "ADVERTENCIA HF-164"))] == []
     assert cap.out.startswith("OK: 12 artefactos")
     m = json.loads(leer(tmp_path / "out/MANIFEST.json"))
-    assert [a for a in m["advertencias"] if not a.startswith("ADVERTENCIA HF-119")] == []
+    assert [a for a in m["advertencias"] if not a.startswith(("ADVERTENCIA HF-119", "ADVERTENCIA HF-164"))] == []
     assert m["zona_horaria_fechas"]["valor"] == "America/Bogota"
     # asOfDate no depende de zona_horaria_fechas: es el mismo con UTC y con Bogotá
     bogota = json.loads(leer(tmp_path / "out/expected/curated-events.json"))

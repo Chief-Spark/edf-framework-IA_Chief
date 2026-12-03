@@ -1,0 +1,28 @@
+# Nombres compartidos del ambiente de Colombia (HF-164, framework 1.10.0). Lista conocida, no exhaustiva.
+# Fuente (lectura, 2026-12-03): diccionarios de dominio de la rama feature/colombia_java17 y del Docker local
+# (Synthesis configs-colombia/colombia-domain-dictionary-inner.json; Pinning colombia-domain-dictionary.json) y el evento
+# curado de una fuente existente de la rama. Solo NOMBRES de campo (identificadores), sin valores ni lógica.
+#
+# Uso:
+#   - edf-analisis: antes de proponer un nombre publicado que ya «suena» a un concepto compartido, usa el de esta lista.
+#   - edf-curation (render_templates.py) y tools/verificar-claves.py avisan si un campo curado usa un nombre de
+#     `nombres_no_colombia` (inventado o traducido) o si coincide con un nombre de `compartidos` (se fusiona, no se
+#     duplica). Un aviso se silencia solo con `nombres_comunes.desviaciones` en el source-spec de Curation, con la cita
+#     de la spec que exige el nombre; la diferencia se escala al PO.
+compartidos:
+  identidad: [standardizedIdType, standardizedIdNumber, standardizedIdName, standardizedfullIdNumber,
+              idTypeIdnumberIdentifier]
+  contraparte: [counterpartyIdType, counterpartyIdNumber, businessLineCode]
+  bloqueo: [subscriberBlockStatus, blockReason]
+  nombres: [fullName, fullNameid, firstName, secondName, firstLastName, secondLastName]
+  fechas: [cutoffDate, eventReceivedDate]
+  otros: [isMigrated, automationSequence]
+# Nombres que NO existen en los diccionarios de Colombia y su equivalente compartido. El significado puede diferir:
+# counterparty* es el tipo y número del SUSCRIPTOR (NIT de la fuente, por lookup del Business Line Code), no de la
+# persona.
+nombres_no_colombia:
+  currentPartyType: {usar: counterpartyIdType, nota: "en Colombia es el tipo de documento del suscriptor (contraparte), no de la persona"}
+  currentPartyIdNumber: {usar: counterpartyIdNumber, nota: "en Colombia es el NIT del suscriptor (contraparte), no el documento de la persona"}
+  subscriberBlockReason: {usar: blockReason, nota: "nombre compartido del motivo de bloqueo"}
+# Prefijos que también se tratan como compartidos (el ambiente puede tener variantes por fuente).
+prefijos_compartidos: [standardizedId, counterparty, subscriberBlock]

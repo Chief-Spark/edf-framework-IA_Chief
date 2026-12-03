@@ -1,0 +1,37 @@
+# Perfil de motor `colombia-java17` de edf-validation (HF-160, framework 1.10.0).
+# Rama de integración: feature/colombia_java17 de oxygen-validation (Alpha de Colombia).
+# SOLO IDENTIFICADORES (FQCN de paquetes y clases base, nombres de miembros que se sobrescriben, claves y nombres de
+# archivos de configuración). Ningún cuerpo de método ni lógica de la rama: el repositorio del framework es público.
+# Evidencia (lectura, 2026-12-03): copia completa de la rama en el Docker local del usuario
+# (oxygen-validation/oxygen-validation): ValidationProcessor.scala:3-10 (imports de la clase base), ValidationContext.scala,
+# utils/Util.scala:44 (getLookup), util/validation/ErrorSeverityUtil.scala:17 (ObjectError posicional),
+# engines/SparkValidatorCustomMode.scala:628 (marca de duplicado posicional), util/constants/Constants.scala:17
+# (EVENT_TYPE) y EventType.scala; pipeline.yaml (runtime J17 · Spark 3.5.3).
+perfil: colombia-java17
+runtime: {java: 17, spark: "3.5.3", scala: "2.12"}
+# Imports del framework que usa el processor generado (motor genérico 2404 -> rama). Los demás no cambian.
+imports_processor:
+  - com.experian.edf.oxygen.domain.TaggedValidatedEvent
+  - com.experian.edf.oxygen.domain.internal.{DomainData, FileMetadata}
+  - com.experian.edf.oxygen.domain.internal.events.QualityScore
+  - com.experian.edf.oxygen.domain.internal.processors.ProcessorContext
+  - com.experian.edf.oxygen.exception.MalformedFileException
+  - com.experian.edf.oxygen.lookup.OxygenLookup
+  - com.experian.edf.oxygen.validation.ValidationContext
+  - com.experian.edf.oxygen.validation.{ValidatedEvent, ValidatedEventValueObject, ValidationProcessor}
+  - com.experian.edf.oxygen.validation.utils.Util
+  - com.experian.edf.oxygen.validator.internal.{ObjectError, ValidationData, ValidationError, ValidationResult, ValidationSuccess}
+import_validated_event: com.experian.edf.oxygen.validation.ValidatedEvent
+# ObjectError del JAR: en la rama solo se usa posicional (no se ven los nombres de los parámetros).
+object_error_posicional: true
+# outputEventType por la constante de la rama: <objeto>.EVENT_TYPE.<NOMBRE>.
+event_type_objeto: com.experian.edf.oxygen.validation.util.constants.Constants
+# Registro en el ambiente (lo que lee el Docker: pipeline.yaml, validation configFiles).
+config:
+  aplicacion: {archivo: configs/validation-application.conf, lista: configs, clave: filePattern, despues_de: muric}
+  lookups: {archivo: configs/validation-lookup.conf, lista: lookups, clave: tableName,
+            processor: com.experian.edf.oxygen.validation.util.CSVLookupProcessor}
+repo: oxygen-validation
+# Paquetes que ya existen en la rama: el código generado no puede caer en ellos (choque de FQCN).
+paquetes_de_la_rama_prohibidos:
+  - com.experian.edf.oxygen.validation.source.sisben

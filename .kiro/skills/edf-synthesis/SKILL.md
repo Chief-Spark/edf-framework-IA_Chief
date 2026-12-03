@@ -46,6 +46,17 @@ Este skill convierte un mapeo de campos ya confirmado (normalmente ya resuelto e
 
 El principio que gobierna todo lo que sigue es el mismo que en `edf-pinning`, con un matiz propio de esta etapa: **genera mapeo confirmado, nunca handlers inventados.** El bloqueo típico de Synthesis no es "qué implementación usar" (no hay código que elegir), es "qué handler le corresponde a cada campo" — y ese tipo de bloqueo es fácil de rellenar sin darse cuenta con un criterio que suena razonable pero no es una cita de fuente. Un handler mal asignado (EUC donde debía ser LAP, o LFP donde debía ser EUC) cambia silenciosamente qué valor histórico sobrevive la reconciliación — es un error que no falla en build, falla en los datos.
 
+### Perfil de rama y destino real del GDD (1.10.0, HF-163)
+
+Con `motor.perfil: colombia-java17` en el insumo (`motor.evidencia`, `motor.gdd_destino.archivo` y
+`motor.gdd_destino.domain`), `render_synthesis_colombia.py` escribe el `domain` del GDD que lee el ambiente (p. ej.
+`creditBureau`, `configs-colombia/colombia-domain-dictionary-inner.json`), no la ingesta, y `entrega.json` (inserción
+textual de las entradas en ese archivo; la aplica `tools/entrega_docker_colombia.py`). Con `--gdd-destino <GDD real>`
+omite las entradas que ya existen con el mismo `fieldType` y `handler` (ausente = LFP) y las lista en
+`generacion.json` `omitidos_por_existir`; un choque de tipo o de handler, o un `name` que solo difiere en mayúsculas, es
+error. Las listas van como `Complex` (convención de Colombia; `verificar-claves.py` acepta `String` o `Complex` para el
+campo de advertencias). El `handler` LFP sigue explícito (decisión AJ-003): omitirlo es una decisión del usuario.
+
 ## Antes de generar nada: reúne el insumo
 
 Necesitas, como mínimo, por cada campo del dominio de la ingesta:

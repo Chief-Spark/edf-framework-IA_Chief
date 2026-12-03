@@ -51,6 +51,16 @@ Este skill convierte un mapeo de campos ya confirmado (normalmente ya resuelto e
 
 El principio que gobierna todo lo que sigue es el mismo que en `edf-pinning` y `edf-synthesis`, llevado al extremo más estricto de las tres etapas: **genera solo cadena de mapeo completa, nunca nombres de campo inventados a partir de un nombre de negocio en español.** En el ejemplo histórico del piloto SISBEN (no es fuente: la ingesta SISBEN vigente se rige por su spec), de 25 campos de negocio esperados, **solo 2 alcanzaban ese nivel de confirmación** (`personIdType`, `personIdNumber`). Este skill no cierra esa brecha por iniciativa propia — un nombre de campo mal inferido en Foundation se propaga silenciosamente a Calculation y de ahí al XPM, sin que el motor lo rechace (Foundation con `DERIVED` simplemente no encuentra el valor y usa `defaultValue` o `null`, sin fallar).
 
+### Perfil de rama y destino real (1.10.0, HF-163)
+
+Con `motor.perfil: colombia-java17` y `motor.evidencia` en el insumo, `render_statecalc_colombia.py` escribe además
+`entrega.json`: inserción textual de las entradas del foundation en `configs-colombia/statecalcAlpha-js-foundation-stage.json`
+(o `motor.destino.foundation`; las que ya existen iguales se omiten), copia de `statecalc-aggregate-<fuente>.json` a
+`configs-colombia/` y su nombre en `calculationConfigurations` de
+`configs-colombia/statecalculation-common-application-inner.conf` después de `statecalc-aggregate-muric.json` (nunca
+primero: el `domain` sale del primer aggregate). Lo aplica `tools/entrega_docker_colombia.py` (HF-166). Sin `motor` la
+salida no cambia.
+
 ## Antes de generar nada: reúne el insumo
 
 Necesitas, como mínimo, por cada campo del Behavioral Profile de la ingesta:

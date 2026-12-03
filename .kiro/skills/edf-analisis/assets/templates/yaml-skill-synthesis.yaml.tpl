@@ -5,6 +5,15 @@
 
 # ── Cabecera: copiar _cabecera-yaml-skill.yaml.tpl con etapa_pipeline: "Synthesis/Consistency" ──
 
+motor:                                              # HF-163 (1.10.0), opcional: destino en la rama de integración
+  perfil: generico                                  # generico | colombia-java17 (con inventario de la rama, HF-165)
+  evidencia: ""                                     # obligatoria con colombia-java17: "[C] <decisión o inventario> (<cita>)"
+  gdd_destino:                                      # con colombia-java17: el GDD que lee el ambiente (pipeline.yaml)
+    archivo: "configs-colombia/colombia-domain-dictionary-inner.json"
+    domain: ""                                      # el "domain" de ese archivo (p. ej. creditBureau); el GDD generado
+                                                    # lleva el mismo, no la ingesta. Las listas van como Complex y con
+                                                    # --gdd-destino se omiten las entradas que ya existen iguales
+
 modo_colombia:                                      # edf-synthesis SKILL «Modo Colombia» (HF-68)
   aplica: null                                      # true si la ingesta usa la configuración compartida de Synthesis de
                                                     # Colombia (un GDD, un diccionario y un customRulesFile para todo el HC);

@@ -68,6 +68,38 @@ properties:
       subscriber: {type: string, minLength: 1, x-placeholders: [subscriber]}
       zona_horaria: {type: string, minLength: 1, x-placeholders: [zona_horaria]}
 
+  motor:
+    type: object
+    additionalProperties: false
+    required: [perfil, evidencia]
+    description: >-
+      Opcional (HF-160, 1.10.0). Perfil del motor destino. Sin la clave (o con perfil generico) la salida es la de
+      siempre (motor genérico 2404). Con `colombia-java17` el generador usa los imports, el ObjectError posicional y la
+      constante de event type de la rama feature/colombia_java17 (assets/perfiles/colombia-java17.yaml), aísla el
+      código en un paquete propio (`paquete`, p. ej. sisbeniv) con clases `prefijo_clases` (p. ej. SisbenIv) y emite
+      la carpeta entrega/ con los bloques para los archivos que lee el ambiente (HF-163). `evidencia` cita la decisión
+      o el inventario de la rama (HF-165).
+    x-placeholders: [comentario_motor, bloque_imports_framework, import_validated_event, marca_duplicado_scala,
+                     a_object_error_scala, output_event_type_scala]
+    properties:
+      perfil: {type: string, enum: [generico, colombia-java17]}
+      evidencia: {type: string, minLength: 1}
+      paquete:
+        type: string
+        pattern: "^[a-z][a-z0-9]*$"
+        description: Segmento de paquete propio (reemplaza fuente.fuente en paquetes y rutas). Obligatorio con colombia-java17.
+      prefijo_clases:
+        type: string
+        pattern: "^[A-Z][A-Za-z0-9]*$"
+        description: Prefijo de las clases generadas (reemplaza fuente.Fuente). Obligatorio con colombia-java17.
+      event_type_constante:
+        type: string
+        pattern: "^[A-Z][A-Z0-9_]*$"
+        description: Nombre de la constante de la rama (Constants.EVENT_TYPE.<NOMBRE>) con el valor de fuente.event_type.
+      inventario:
+        type: string
+        description: Ruta del inventario de la rama de integración de la etapa 0 (HF-165), relativa al expediente.
+
   paquetes:
     type: object
     additionalProperties: false
@@ -395,6 +427,21 @@ properties:
         keys: {type: array, items: {type: string}, minItems: 1}
         filas_sinteticas: {type: array, items: {type: array, items: {type: string}}}
         supuestos: {$ref: "#/$defs/supuestos"}
+        tabla_existente:
+          type: object
+          additionalProperties: false
+          required: [archivo_registro, indices, evidencia]
+          description: >-
+            Opcional (HF-161, 1.10.0). La tabla YA está registrada en el ambiente de integración: el generador no
+            emite su bloque de lookup (reutiliza el registro) y consulta solo columnas llave reales. `indices` copia
+            los keys[].index del registro real (p. ej. "code/text", "code/text+name"); cada columna de `keys` debe ser
+            uno de ellos. Con --lookups-destino se cruza contra el archivo real. Las columnas de contenido que no se
+            pudieron verificar (CSV real no disponible) van en `columnas_pm`.
+          properties:
+            archivo_registro: {type: string, minLength: 1}
+            indices: {type: array, items: {type: string}, minItems: 1}
+            evidencia: {type: string, minLength: 1}
+            columnas_pm: {type: array, items: {type: string}}
 
   handoff_acceptance:
     type: object

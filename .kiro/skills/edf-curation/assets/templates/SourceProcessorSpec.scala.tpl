@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatestplus.junit.JUnitRunner
 import {{paquete_fuente}}.config.{{Fuente}}CurationSpec
-import {{paquete_fuente}}.processor.{{processor_clase}}
+import {{paquete_processor}}.{{processor_clase}}
 
 @RunWith(classOf[JUnitRunner])
 class {{processor_clase}}Spec extends AnyFunSuite {

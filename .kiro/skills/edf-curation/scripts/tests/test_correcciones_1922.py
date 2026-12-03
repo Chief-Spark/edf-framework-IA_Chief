@@ -51,7 +51,11 @@ def test_hf118_cur_pt02_tiene_fila_propia():
 
 def test_hf119_avisa_nombres_comunes_y_cruza_el_dictionary(spec, tmp_path, capsys):
     avisos = rt.avisos_dictionary(spec)
-    assert len(avisos) == 1 and "currentPartyType" in avisos[0] and "DomainDictionaryInternal.scala:47" in avisos[0]
+    # HF-164 (1.10.0): la lista sale de nombres-comunes-colombia.yaml; currentParty* ya no es un nombre común de
+    # Colombia (allí es counterparty*): lo avisa avisos_nombres_colombia, no HF-119.
+    assert len(avisos) == 1 and "subscriberBlockStatus" in avisos[0] and "DomainDictionaryInternal.scala:47" in avisos[0]
+    assert "currentPartyType" not in avisos[0]
+    assert any("currentPartyType" in a and "counterpartyIdType" in a for a in rt.avisos_nombres_colombia(spec))
     assert "conserve la entrada existente" in avisos[0]
     compartido = tmp_path / "dd.json"
     compartido.write_text(json.dumps({"domain": "colombia", "fields": [{"name": "grupoSisben"}]}), encoding="utf-8")

@@ -4,7 +4,7 @@
 package {{paquete_fuente}}
 
 import {{paquete_comun}}.Campos
-import com.experian.edf.oxygen.validation.domain.ValidatedEvent
+import {{import_validated_event}}
 import com.google.gson.Gson
 
 class {{Fuente}}ValidatedEvent(rec: String) extends ValidatedEvent(rec) {

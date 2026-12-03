@@ -8,10 +8,15 @@ manifest.json. Desde la auditoría 2026-11-24 (AUD-V1..AUD-V8) la salida evoluci
 1.9.2 (corrida E2E SISBEN, AUD-V-01..AUD-V-21): filePattern en validate[]/metrics[], lookupHome en los lookups,
 valor recibido en validatedRecordJson, reglas de fecha del nombre, regla solo_ceros, supuestos_resueltos, grupos de
 duplicados y nombres inválidos en el fixture, códigos de error en docs/ y nombre de la skill en el manifest.
+1.10.0: perfil de motor `motor.perfil: colombia-java17` (HF-160: imports, ObjectError posicional, event type por
+constante, paquete y prefijo propios), catálogos reutilizados `catalogos[].tabla_existente` y --lookups-destino
+(HF-161), claves publicadas del evento validado para el contrato con Curation (HF-162) y carpeta entrega/ con los
+bloques para los archivos que lee el ambiente (HF-163). Sin `motor` ni `tabla_existente` la salida no cambia.
 
 Uso:
     python render_templates.py --spec source-spec.yaml --out carpeta_salida
     python render_templates.py --spec source-spec.yaml --solo-verificar
+    python render_templates.py --spec source-spec.yaml --solo-verificar --lookups-destino <validation-lookup.conf>
 
 Pasos: (1) carga y valida el source-spec contra el esquema (draft 2020-12); (2) verificaciones semánticas
 (códigos de longitud fija y sin colisiones de subcadena, quality scores, métricas, referencias de catálogo,
@@ -40,6 +45,8 @@ SKILL_NAME = "edf-validation"  # nombre de la skill (SKILL.md); manifest y cabec
 SKILL_DIR = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = SKILL_DIR / "assets" / "templates"
 SCHEMA_PATH = SKILL_DIR / "assets" / "schema" / "source-spec.schema.yaml"
+PERFILES_DIR = SKILL_DIR / "assets" / "perfiles"
+RAIZ_FRAMEWORK = SKILL_DIR.parent.parent.parent
 
 PLACEHOLDER_RE = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 # ID de un supuesto de references/decisiones-y-abiertos.md (ADR-G1).
@@ -92,6 +99,47 @@ TEMPLATE_TARGETS: dict[str, str] = {
 
 class SpecError(Exception):
     """El source-spec no cumple el esquema o una regla semántica, o la generación encontró un problema."""
+
+
+# ------------------------------------------------------------------------------- perfil de motor (HF-160)
+PERFIL_GENERICO = "generico"
+
+
+def perfil_motor(spec: dict) -> str:
+    return str((spec.get("motor") or {}).get("perfil") or PERFIL_GENERICO)
+
+
+def cargar_perfil(nombre: str) -> dict | None:
+    """Datos del perfil (assets/perfiles/<nombre>.yaml); None para el motor genérico."""
+    if nombre == PERFIL_GENERICO:
+        return None
+    ruta = PERFILES_DIR / f"{nombre}.yaml"
+    if not ruta.is_file():
+        raise SpecError(f"motor.perfil {nombre!r}: falta {ruta.name} en assets/perfiles")
+    return yaml.safe_load(ruta.read_text(encoding="utf-8"))
+
+
+def spec_efectivo(spec: dict) -> dict:
+    """HF-160: con motor.paquete / motor.prefijo_clases el código va a un paquete y unas clases propias (p. ej. sisbeniv
+    / SisbenIv) para convivir con la implementación existente de la rama. Sin ellos devuelve la misma spec."""
+    motor = spec.get("motor") or {}
+    if not motor.get("paquete") and not motor.get("prefijo_clases"):
+        return spec
+    fuente = dict(spec["fuente"])
+    fuente["fuente"] = motor.get("paquete") or fuente["fuente"]
+    fuente["Fuente"] = motor.get("prefijo_clases") or fuente["Fuente"]
+    return {**spec, "fuente": fuente}
+
+
+def catalogos_nuevos(spec: dict) -> list[dict]:
+    """HF-161: catálogos que hay que registrar (los que no declaran tabla_existente)."""
+    return [c for c in spec["catalogos"] if not c.get("tabla_existente")]
+
+
+def claves_evento_validado(spec: dict) -> list[str]:
+    """HF-162: claves que publica validatedRecordJson (comoMapa del ValidatedEvent generado), en orden. Es el contrato
+    que lee Curation (contrato_entrada de su source-spec)."""
+    return [c["nombre"] for c in spec["campos"]]
 
 
 # --------------------------------------------------------------------------------------------- carga
@@ -624,13 +672,86 @@ def check_supuestos_resueltos(spec: dict) -> list[str]:
     return errors
 
 
+def check_motor(spec: dict) -> list[str]:
+    """HF-160: con colombia-java17, paquete y prefijo propios y fuera de los paquetes que ya tiene la rama."""
+    motor = spec.get("motor")
+    if not motor:
+        return []
+    errors = []
+    perfil = perfil_motor(spec)
+    if perfil == PERFIL_GENERICO:
+        if motor.get("event_type_constante"):
+            errors.append("motor.event_type_constante solo aplica con un perfil de rama (colombia-java17)")
+        return errors
+    try:
+        datos = cargar_perfil(perfil) or {}
+    except SpecError as exc:
+        return [str(exc)]
+    for clave in ("paquete", "prefijo_clases"):
+        if not motor.get(clave):
+            errors.append(f"motor.{clave} es obligatorio con el perfil {perfil}: el código generado va en un paquete y "
+                          "con clases propios para no chocar con la implementación existente de la rama (HF-160)")
+    efectivo = spec_efectivo(spec)
+    paquete = f"{spec['paquetes']['base_fuente']}.{efectivo['fuente']['fuente']}"
+    for prohibido in datos.get("paquetes_de_la_rama_prohibidos") or []:
+        for nombre, valor in (("paquete de la fuente", paquete), ("paquetes.comun", spec["paquetes"]["comun"])):
+            if valor == prohibido:
+                errors.append(f"{nombre} {valor} ya existe en la rama {perfil}: choque de FQCN (HF-160)")
+    return errors
+
+
+def check_catalogos_existentes(spec: dict) -> list[str]:
+    """HF-161: una tabla reutilizada solo se consulta por sus índices reales."""
+    errors = []
+    for cat in spec["catalogos"]:
+        existente = cat.get("tabla_existente")
+        if not existente:
+            continue
+        for key in cat["keys"]:
+            if key not in existente["indices"]:
+                errors.append(f"{cat['tabla']}: la columna de consulta {key!r} no es un índice del registro real "
+                              f"{existente['indices']} (HF-161)")
+    return errors
+
+
+def verificar_lookups_destino(spec: dict, texto: str) -> list[str]:
+    """HF-161: cruza los catálogos de la spec contra el archivo de lookups del ambiente (texto HOCON)."""
+    sys.path.insert(0, str(RAIZ_FRAMEWORK / "tools"))
+    import hocon_textual as ht  # noqa: E402 - módulo compartido del framework
+
+    try:
+        registrados = ht.lookups_registrados(texto)
+    except ht.ErrorEdicion as exc:
+        return [f"--lookups-destino: {exc}"]
+    errors = []
+    for cat in spec["catalogos"]:
+        tabla = cat["tabla"]
+        definiciones = registrados.get(tabla)
+        existente = cat.get("tabla_existente")
+        if existente:
+            if not definiciones:
+                errors.append(f"{tabla}: declarada tabla_existente pero no está registrada en el archivo de lookups del "
+                              "destino (HF-161)")
+                continue
+            indices = {i for d in definiciones for i in d}
+            for i in list(existente["indices"]) + list(cat["keys"]):
+                if i not in indices:
+                    errors.append(f"{tabla}: el índice {i!r} no está en el registro real {sorted(indices)} (HF-161)")
+        elif definiciones:
+            errors.append(f"{tabla}: ya está registrada en el destino con índices {definiciones[0]}; declárala "
+                          "tabla_existente y consulta sus columnas llave reales: registrarla otra vez pisa la "
+                          "definición existente (HF-54, HF-161)")
+    return errors
+
+
 def verify_spec(spec: dict, schema_path: Path = SCHEMA_PATH) -> list[str]:
     """Esquema + reglas semánticas. Devuelve todos los errores encontrados."""
     errors = validate_schema(spec, schema_path)
     if errors:
         return errors  # sin forma válida, las reglas semánticas no son confiables
     for check in (check_fields, check_codes, check_quality_scores, check_metrics, check_references,
-                  check_file_contract, check_metadata, check_fixture, check_supuestos_resueltos):
+                  check_file_contract, check_metadata, check_fixture, check_supuestos_resueltos, check_motor,
+                  check_catalogos_existentes):
         errors += check(spec)
     return errors
 
@@ -690,10 +811,11 @@ def render_regla(r: dict) -> str:
             f"      codigo = \"{scala_str(r['codigo'])}\", severidad = {sev}, causa = \"{scala_str(r['causa'])}\")")
 
 
-def render_lookup(cat: dict) -> str:
+def render_lookup(cat: dict, processor: str | None = None) -> str:
     keys = ",\n".join(f'      {{ index = "{hocon_str(k)}" }}' for k in cat["keys"])
     return ("  {\n"
-            f"    tableName = \"{hocon_str(cat['tabla'])}\"\n"
+            + (f"    processor = \"{hocon_str(processor)}\"\n" if processor else "")
+            + f"    tableName = \"{hocon_str(cat['tabla'])}\"\n"
             f"    file = ${{oxygen.application.paths.lookupHome}}\"/{hocon_str(cat['archivo'])}\"\n"
             "    fileFormat = \"csv\"\n"
             f"    delimiter = \"{hocon_str(cat['delimitador'])}\"\n"
@@ -953,6 +1075,68 @@ def render_error_codes(spec: dict) -> str:
     return "\n".join(unique)
 
 
+IMPORTS_GENERICOS = (
+    "com.experian.edf.oxygen.domain.TaggedValidatedEvent",
+    "com.experian.edf.oxygen.domain.internal.{DomainData, FileMetadata}",
+    "com.experian.edf.oxygen.domain.internal.events.QualityScore",
+    "com.experian.edf.oxygen.domain.processors.ProcessorContext",
+    "com.experian.edf.oxygen.exception.MalformedFileException",
+    "com.experian.edf.oxygen.lookup.OxygenLookup",
+    "com.experian.edf.oxygen.validation.context.ValidationContext",
+    "com.experian.edf.oxygen.validation.domain.{ValidatedEvent, ValidatedEventValueObject, ValidationProcessor}",
+    "com.experian.edf.oxygen.validation.utils.Util",
+    "com.experian.edf.oxygen.validation.validator.{ValidationData, ValidationError, ValidationResult, ValidationSuccess}",
+    "com.experian.edf.oxygen.validator.internal.ObjectError",
+)
+
+
+def contexto_motor(spec: dict) -> dict[str, str]:
+    """HF-160: huecos que dependen del motor destino. Sin perfil, el texto de siempre (motor genérico 2404)."""
+    event_type = str(spec["fuente"]["event_type"])
+    marca_pa04 = "  // ASSUMPTION VAL-PA04: outputEventType = fuente.event_type del source-spec."
+    datos = cargar_perfil(perfil_motor(spec))
+    if datos is None:
+        return {
+            "comentario_motor": "Imports de la versión 2404 del framework (no mezclar con 2306).",
+            "bloque_imports_framework": "\n".join(f"import {i}" for i in IMPORTS_GENERICOS),
+            "import_validated_event": "com.experian.edf.oxygen.validation.domain.ValidatedEvent",
+            "marca_duplicado_scala": ("ObjectError(\n    errorCodeName = \"OxygenDuplicateError\", errorCodeValue = "
+                                      "\"OxygenDuplicate\", errorLevel = \"\", messageKey = \"\")"),
+            "a_object_error_scala": ("ObjectError(\n    errorCodeName = e.campo, errorCodeValue = e.codigo, errorLevel = "
+                                     "e.nivel, messageKey = e.causa, errorType = \"event\")"),
+            "output_event_type_scala": f"{marca_pa04}\n  override val outputEventType: Int = {event_type}",
+        }
+    motor = spec["motor"]
+    perfil = datos["perfil"]
+    imports = list(datos["imports_processor"])
+    constante = motor.get("event_type_constante")
+    if constante:
+        imports.append(datos["event_type_objeto"])
+        objeto = datos["event_type_objeto"].rsplit(".", 1)[-1]
+        event_type_expr = (f"{marca_pa04[:-1]} ({event_type}); perfil {perfil}: la constante de la\n"
+                           f"  // rama {objeto}.EVENT_TYPE.{constante} (HF-160).\n"
+                           f"  override val outputEventType: Int = {objeto}.EVENT_TYPE.{constante}")
+    else:
+        event_type_expr = f"{marca_pa04}\n  override val outputEventType: Int = {event_type}"
+    posicional = bool(datos.get("object_error_posicional"))
+    return {
+        "comentario_motor": (f"Perfil de motor {perfil} (HF-160): imports de la rama de integración (Java "
+                             f"{datos['runtime']['java']} · Spark {datos['runtime']['spark']}). {motor['evidencia']}"
+                             .replace("\n", " ")),
+        "bloque_imports_framework": "\n".join(f"import {i}" for i in sorted(imports, key=lambda s: s.replace("{", " "))),
+        "import_validated_event": datos["import_validated_event"],
+        "marca_duplicado_scala": ("ObjectError(\"OxygenDuplicateError\", \"OxygenDuplicate\", \"\", \"\")  "
+                                  "// posicional, como el motor de la rama (HF-160)" if posicional else
+                                  "ObjectError(\n    errorCodeName = \"OxygenDuplicateError\", errorCodeValue = "
+                                  "\"OxygenDuplicate\", errorLevel = \"\", messageKey = \"\")"),
+        "a_object_error_scala": ("ObjectError(e.campo, e.codigo, e.nivel, e.causa, \"event\")  // posicional (HF-160)"
+                                 if posicional else
+                                 "ObjectError(\n    errorCodeName = e.campo, errorCodeValue = e.codigo, errorLevel = "
+                                 "e.nivel, messageKey = e.causa, errorType = \"event\")"),
+        "output_event_type_scala": event_type_expr,
+    }
+
+
 def build_context(spec: dict) -> dict[str, str]:
     """Valores de los {{huecos}} de las plantillas, calculados desde el source-spec."""
     f, archivo, dup = spec["fuente"], spec["archivo"], spec["duplicados"]
@@ -1052,7 +1236,10 @@ def build_context(spec: dict) -> dict[str, str]:
         "validate_file_name_hocon": hocon_str(diag["fileName"]),
         "validate_header_hocon": hocon_str(diag["header"]),
         "bloque_metricas": ",\n".join(render_metric(m) for m in spec["metricas"]),
-        "bloque_lookups": ",\n".join(render_lookup(c) for c in spec["catalogos"]),
+        # HF-161: solo los catálogos que no existen en el ambiente; HF-160: con perfil, con el processor de la rama.
+        "bloque_lookups": ",\n".join(render_lookup(c, ((cargar_perfil(perfil_motor(spec)) or {}).get("config") or {})
+                                                    .get("lookups", {}).get("processor"))
+                                      for c in catalogos_nuevos(spec)),
         "bloque_codigos_error": render_error_codes(spec),
         "bloque_catalogo_sintetico": render_catalog_scala(spec),
         "registro_base_scala": scala_list(fixture["registro_base"]),
@@ -1066,6 +1253,7 @@ def build_context(spec: dict) -> dict[str, str]:
                                               + list(fixture.get("footer") or [])),
         "bloque_casos_campo": render_field_tests(spec),
         "bloque_casos_fixture": render_fixture_tests(spec),
+        **contexto_motor(spec),
     }
 
 
@@ -1193,14 +1381,26 @@ def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR, insum
     problema lanza SpecError sin escribir nada; si no, escribe cada archivo. manifest["supuestos"] es el
     conjunto ordenado de IDs de las marcas (ADR-G1). Con `insumo` (la CLI lo pasa siempre), manifest["insumo"]
     registra la ruta tal como se dio y el sha256 de sus bytes (HF-105).
+
+    HF-160/HF-161/HF-163: con `motor` el código va al paquete y las clases propios (spec_efectivo) y, con un perfil de
+    rama, se escribe entrega/ (bloques para los archivos que lee el ambiente y entrega.json, que consume
+    tools/entrega_docker_colombia.py). Los catálogos con tabla_existente no se registran; si ninguno es nuevo no se
+    escribe el archivo de lookups. Sin `motor` ni `tabla_existente` la salida es la de siempre.
     """
+    original = spec
+    spec = spec_efectivo(spec)
     context = build_context(spec)
     files: dict[Path, str] = {}
     supuestos: set[str] = set()
     problems: list[str] = []
     resueltos = {r["id"]: r["fuente"] for r in spec.get("supuestos_resueltos") or []}
     resueltos_usados: set[str] = set()
+    marcas_omitidas: set[str] = set()
     for rel, target in TEMPLATE_TARGETS.items():
+        if rel == "lookups.conf.tpl" and not catalogos_nuevos(spec):
+            # HF-161: todas las tablas se reutilizan del ambiente. Sus marcas no se exigen en supuestos_resueltos.
+            marcas_omitidas |= set(marcas_supuesto(read_text(templates_dir / rel)))
+            continue
         body, missing = fill(read_text(templates_dir / rel), context)
         target_path, missing_path = fill(target, context)
         missing = missing | missing_path
@@ -1220,7 +1420,7 @@ def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR, insum
             problems.append(f"{rel}: marca ASSUMPTION sin ID en las líneas {sin_id} (AC-18a)")
         supuestos.update(marcas_supuesto(body))
         files[out / target_path] = body
-    sin_marca = sorted(set(resueltos) - resueltos_usados)
+    sin_marca = sorted(set(resueltos) - resueltos_usados - marcas_omitidas)
     if sin_marca:
         problems.append(f"supuestos_resueltos sin marca ASSUMPTION en la salida: {sin_marca}")
     for path, text in lookup_csvs(spec, out).items():
@@ -1229,6 +1429,8 @@ def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR, insum
             problems.append(f"{_rel(out, path)}: patrón prohibido en la salida {forbidden}")
         files[path] = text
 
+    entrega = archivos_entrega(original, spec, out, files)
+    files.update(entrega)
     ambiente = spec["ambiente"]
     manifest = {
         "skill": SKILL_NAME,
@@ -1248,6 +1450,16 @@ def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR, insum
     }
     if resueltos:
         manifest["supuestos_resueltos"] = [{"id": i, "fuente": resueltos[i]} for i in sorted(resueltos)]
+    if original.get("motor"):  # HF-160: solo con la clave (sin ella el manifiesto no cambia)
+        manifest["motor"] = {"perfil": perfil_motor(original), "evidencia": original["motor"]["evidencia"],
+                             "paquete_fuente": f"{spec['paquetes']['base_fuente']}.{spec['fuente']['fuente']}",
+                             "prefijo_clases": spec["fuente"]["Fuente"]}
+    reutilizados = [c["tabla"] for c in spec["catalogos"] if c.get("tabla_existente")]
+    if reutilizados:  # HF-161
+        manifest["catalogos_reutilizados"] = [
+            {"tabla": c["tabla"], "archivo_registro": c["tabla_existente"]["archivo_registro"],
+             "consulta": list(c["keys"]), "columnas_pm": list(c["tabla_existente"].get("columnas_pm") or [])}
+            for c in spec["catalogos"] if c.get("tabla_existente")]
     if insumo is not None:
         manifest["insumo"] = {"ruta": _ruta_portable_insumo(Path(insumo)),
                               "sha256": hashlib.sha256(Path(insumo).read_bytes()).hexdigest()}
@@ -1261,6 +1473,57 @@ def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR, insum
         _write(path, text)
     _write(out / "manifest.json", manifest_text)
     return manifest
+
+
+# ------------------------------------------------------------------------------------ entrega (HF-163)
+def elemento_hocon(bloque: str, cabecera: str) -> str:
+    """El objeto `{...}` de un bloque HOCON generado, sin los comentarios de línea completa, con una cabecera."""
+    lineas = bloque.replace("\r\n", "\n").split("\n")
+    ini = next(i for i, l in enumerate(lineas) if l.startswith("{"))
+    fin = max(i for i, l in enumerate(lineas) if l.startswith("}"))
+    cuerpo = [l for l in lineas[ini:fin + 1] if not l.strip().startswith("#") and l.strip()]
+    return "\n".join([f"# {cabecera}"] + cuerpo) + "\n"
+
+
+def archivos_entrega(original: dict, spec: dict, out: Path, files: dict[Path, str]) -> dict[Path, str]:
+    """HF-163: con un perfil de rama, los bloques para los archivos de configuración que lee el ambiente y
+    entrega.json (código a copiar y operaciones TEXTUALES de configuración). Vacío sin perfil."""
+    datos = cargar_perfil(perfil_motor(original))
+    if datos is None:
+        return {}
+    fuente = spec["fuente"]["fuente"]
+    cfg = datos["config"]
+    cabecera = (f"EDF {spec['fuente']['Fuente']} ({fuente}): generado por {SKILL_NAME} desde source-spec "
+                f"{spec['spec_version']}; HF-163")
+    bloque = next(text for path, text in files.items() if path.name == f"validation-configs-{fuente}.conf")
+    salida: dict[Path, str] = {}
+    app = f"entrega/validation-application.{fuente}.elemento.conf"
+    salida[out / app] = elemento_hocon(bloque, cabecera)
+    operaciones = [{"operacion": "hocon_insertar_elemento", "archivo": cfg["aplicacion"]["archivo"],
+                    "lista": cfg["aplicacion"]["lista"], "clave": cfg["aplicacion"]["clave"],
+                    "despues_de": cfg["aplicacion"]["despues_de"], "bloque": app}]
+    for cat in catalogos_nuevos(spec):
+        rel = f"entrega/validation-lookup.{cat['tabla']}.elemento.conf"
+        salida[out / rel] = f"# {cabecera}\n" + "\n".join(l[2:] for l in render_lookup(
+            cat, cfg["lookups"].get("processor")).split("\n")) + "\n"
+        operaciones.append({"operacion": "hocon_insertar_elemento", "archivo": cfg["lookups"]["archivo"],
+                            "lista": cfg["lookups"]["lista"], "clave": cfg["lookups"]["clave"], "bloque": rel})
+    codigo = sorted(_rel(out, path) for path in files if _rel(out, path).startswith("src/"))
+    entrega = {
+        "formato": "edf-entrega/1",
+        "etapa": "validation",
+        "perfil": datos["perfil"],
+        "repo": datos["repo"],
+        "fuente": original["fuente"]["fuente"],
+        "copiar": [{"origen": r, "destino": r} for r in codigo],
+        "config": operaciones,
+        "catalogos_reutilizados": [c["tabla"] for c in spec["catalogos"] if c.get("tabla_existente")],
+        "claves_validated_record_json": claves_evento_validado(spec),
+        "verificar": ["lookups del perfil del Docker: las tablas reutilizadas deben estar en el perfil de lookups "
+                      "(parity o uno propio); el perfil certification-vital no las trae"],
+    }
+    salida[out / "entrega" / "entrega.json"] = json.dumps(entrega, ensure_ascii=False, indent=2) + "\n"
+    return salida
 
 
 # ------------------------------------------------------------------------------------- avisos
@@ -1291,6 +1554,15 @@ def avisos_spec(spec: dict) -> list[str]:
                        "`tipo: solo_ceros` (checklist-entrega.md §2, AUD-V-03), como desviación declarada si copias un "
                        "anexo de la spec. Si la spec pide la lista literal, silencia este aviso con "
                        "lista_literal_intencional: \"<cita de la spec>\" (HF-100)")
+    motor = spec.get("motor") or {}
+    if motor.get("paquete") and motor["paquete"] not in str(spec["paquetes"]["comun"]).split("."):
+        out.append(f"AVISO motor.paquete: paquetes.comun ({spec['paquetes']['comun']}) no está bajo el paquete propio "
+                   f"{motor['paquete']}; la Capa A (FieldError, RecordValidator...) queda fuera del aislamiento. "
+                   f"Sugerido: <base_fuente>.{motor['paquete']}.common (HF-160)")
+    for cat in spec.get("catalogos") or []:
+        pm = (cat.get("tabla_existente") or {}).get("columnas_pm") or []
+        if pm:
+            out.append(f"AVISO {cat['tabla']}: columnas de contenido sin verificar contra el CSV real {pm} [PM] (HF-161)")
     out += avisos_nombres_invalidos(spec)
     out += contrastar_fixture(spec)
     return out
@@ -1372,6 +1644,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--spec", required=True, type=Path, help="source-spec YAML")
     parser.add_argument("--out", type=Path, help="carpeta de salida (se crea si no existe)")
     parser.add_argument("--solo-verificar", action="store_true", help="solo valida el spec; no genera")
+    parser.add_argument("--lookups-destino", type=Path,
+                        help="HF-161: archivo de lookups del ambiente (p. ej. configs/validation-lookup.conf) para "
+                             "cruzar tabla_existente, índices y tablas ya registradas")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -1386,6 +1661,13 @@ def main(argv: list[str] | None = None) -> int:
             for error in errors:
                 print(f"  - {error}", file=sys.stderr)
             return 2
+        if args.lookups_destino is not None:
+            errores_destino = verificar_lookups_destino(spec, args.lookups_destino.read_text(encoding="utf-8-sig"))
+            if errores_destino:
+                print("Los catálogos NO coinciden con el archivo de lookups del destino:", file=sys.stderr)
+                for error in errores_destino:
+                    print(f"  - {error}", file=sys.stderr)
+                return 2
         print(f"source-spec OK ({len(spec['campos'])} campos, {len(all_codes(spec))} códigos).")
         for aviso in avisos_spec(spec):
             print(f"  ! {aviso}")

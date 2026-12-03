@@ -56,6 +56,16 @@ ruta contiene «errorIn» (SparkAcceptor.scala:152-157), y busca la configuraci�
 marcador no llega a rejected/files/ (:544-555). Un nombre que no cumple el archivo.filePattern de Acceptance es error
 («X FILEPATTERN»).
 
+Contrato Validation -> Curation (HF-162, 1.10.0): con source-spec-validation.yaml y source-spec-curation.yaml, las
+claves del evento validado (campos[].nombre de Validation, lo que publica comoMapa) deben ser campos_entrada de Curation,
+en el mismo orden. Si Curation declara contrato_entrada es error («X CONTRATO V->C»); si no, aviso.
+
+Nombres comunes de Colombia (HF-164, 1.10.0): una clave publicada de nombres_no_colombia de
+.kiro/skills/edf-analisis/assets/nombres-comunes-colombia.yaml (currentPartyType, currentPartyIdNumber,
+subscriberBlockReason...) es aviso con el nombre compartido (counterpartyIdType, blockReason...), o nota si
+source-spec-curation.yaml la declara en nombres_comunes.desviaciones con la cita de la spec. La lista de advertencias
+puede ir en el GDD como String o como Complex (convención de Colombia para listas, HF-163).
+
 Contrato Synthesis -> State Calculation (HF-132): con yaml-skill-statecalc.yaml y yaml-skill-synthesis.yaml, cada clave
 curada que lee State Calculation (el `name` de los DERIVED de campos_a_generar, los orígenes de nivel A de mapeo_campos y
 el campo de plugin.recentBy, resuelto a su DERIVED si es un alias) debe estar en el GDD de Synthesis
@@ -127,6 +137,9 @@ HANDLERS_MOTOR = ("EUC", "LAP", "LFP")
 FIELD_TYPES_MOTOR = ("String", "Int", "Integer", "Long", "Double", "Boolean", "Complex", "Period")
 FIELD_TYPE_POR_TIPO_SALIDA = {"texto": "String", "entero": "Int", "largo": "Long", "booleano": "Boolean"}   # HF-157
 FIELD_TYPE_ADVERTENCIAS = "String"
+# HF-163: en el GDD de Colombia las listas van como Complex; se acepta para la lista de advertencias.
+FIELD_TYPE_ADVERTENCIAS_COLOMBIA = "Complex"
+NOMBRES_COMUNES = RAIZ / ".kiro" / "skills" / "edf-analisis" / "assets" / "nombres-comunes-colombia.yaml"
 
 
 def concreto(valor):
@@ -208,7 +221,8 @@ def fieldtype_gdd_generado(ruta, tipos_salida, advertencias):
         esperado, origen, error = tipo_esperado(nombre, tipos_salida, advertencias)
         if error:
             out.append((nombre, error))
-        elif esperado is not None and f["fieldType"] != esperado:
+        elif esperado is not None and f["fieldType"] != esperado and not (
+                nombre == advertencias and f["fieldType"] == FIELD_TYPE_ADVERTENCIAS_COLOMBIA):
             out.append((nombre, f"fieldType {f['fieldType']!r} en {ruta.name}, pero Curation lo publica con {origen}: "
                                 f"corresponde {esperado!r} (HF-154, HF-159)"))
     return out
@@ -250,10 +264,46 @@ def forma_gdd_synthesis(syn, tipos_salida, advertencias):
             continue
         if esperado is None:
             continue   # name que Curation no publica: ya lo reporta X NO EXISTE
-        if tipo != esperado:
+        if tipo != esperado and not (nombre == advertencias and tipo == FIELD_TYPE_ADVERTENCIAS_COLOMBIA):
             errores.append(("X FIELDTYPE", nombre, f"fieldType {tipo!r}, pero Curation lo publica con {origen}: "
                                                    f"corresponde {esperado!r} (HF-154)"))
     return errores, avisos
+
+
+def contrato_validation_curation(val, spec):
+    """HF-162: (es_error, mensaje) si campos_entrada de Curation no son las claves del evento validado de Validation."""
+    if not val or not spec:
+        return None
+    claves = [c.get("nombre") for c in (val.get("campos") or []) if isinstance(c, dict)]
+    entrada = list(spec.get("campos_entrada") or [])
+    if not claves or claves == entrada:
+        return None
+    faltan = [k for k in claves if k not in entrada]
+    sobran = [k for k in entrada if k not in claves]
+    msg = (f"campos_entrada de Curation no son las claves que publica el evento validado (faltan {faltan}, sobran "
+           f"{sobran}{', otro orden' if not faltan and not sobran else ''})")
+    return bool(spec.get("contrato_entrada")), msg
+
+
+def avisos_nombres_colombia(spec, publicadas):
+    """HF-164: claves publicadas que no existen en Colombia (nombres_no_colombia) con su nombre compartido."""
+    if not NOMBRES_COMUNES.is_file():
+        return []
+    import yaml
+    datos = yaml.safe_load(NOMBRES_COMUNES.read_text(encoding="utf-8")) or {}
+    no_col = datos.get("nombres_no_colombia") or {}
+    desv = {d.get("nombre"): d.get("cita") for d in ((spec.get("nombres_comunes") or {}).get("desviaciones") or [])
+            if isinstance(d, dict)}
+    out = []
+    for n in sorted(publicadas & set(no_col)):
+        if n in desv:
+            out.append(f"NOTA HF-164: {n!r} no existe en Colombia (compartido: {no_col[n]['usar']}); desviación "
+                       f"declarada: {desv[n]}. Escalar al PO")
+        else:
+            out.append(f"AVISO HF-164: {n!r} no existe en los diccionarios de Colombia; el nombre compartido es "
+                       f"{no_col[n]['usar']} ({no_col[n]['nota']}). Si la spec lo exige, declara "
+                       "nombres_comunes.desviaciones en source-spec-curation.yaml con la cita y escálalo al PO")
+    return out
 
 
 def es_derived(tipo):
@@ -639,6 +689,8 @@ def main(argv=None):
     if bandera_cur:
         publicadas.add(bandera_cur)
         tipos_salida[bandera_cur] = "booleano"
+    contrato_vc = contrato_validation_curation(val, spec)   # HF-162
+    avisos_164 = avisos_nombres_colombia(spec, publicadas)   # HF-164
 
     citas = []  # (archivo, clave)
     avisos_previos = []  # (archivo, clave) de entradas no confirmadas
@@ -713,6 +765,11 @@ def main(argv=None):
           + (f" · referencias field.X: {refs}" if refs else ""))
     for archivo, aviso in avisos_forma:
         print(f"  ! AVISO      {archivo}: {aviso}")
+    for aviso in avisos_164:
+        print(f"  ! {aviso}")
+    if contrato_vc and not contrato_vc[0]:
+        print(f"  ! AVISO      contrato Validation -> Curation: {contrato_vc[1]} (HF-162; declara contrato_entrada para "
+              "que el generador de Curation lo derive)")
     for archivo, ref, motivo in avisos_foundation:
         print(f"  ! AVISO      field.{ref} en {archivo}: {motivo}")
     for archivo, clave in avisos_previos:
@@ -747,8 +804,13 @@ def main(argv=None):
         print(f"  X BANDERA  {nombre!r}: {motivo} (HF-155, HF-157)")
     if error_version:
         print(f"  X VERSION GDD  {error_version} (HF-154)")
+    if contrato_vc and contrato_vc[0]:
+        print(f"  X CONTRATO V->C  {contrato_vc[1]} (HF-162)")
     if errores_patron:
         print("RESULTADO: filePattern de Acceptance incoherente con el de Validation (HF-107).")
+        return 1
+    if contrato_vc and contrato_vc[0]:
+        print("RESULTADO: Curation no lee las claves que publica el evento validado de Validation (HF-162).")
         return 1
     if errores_bandera:
         print("RESULTADO: la bandera de fuente de State Calculation no coincide con la que publica Curation (HF-157).")

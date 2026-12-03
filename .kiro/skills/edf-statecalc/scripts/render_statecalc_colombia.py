@@ -27,6 +27,12 @@ del compartido, que se ve en la consola, HF-158). HF-159: con where, plugin.rece
 modo_colombia.separacion_por_fuente.campo_recent_by ni valor_resultante.plugin.recentBy no se escribe plugin y el orden es
 asOfPeriod (MostRecentValue.scala:17, :29); si solo viene campo_recent_by, el plugin se construye de él; si vienen los
 dos y difieren, error.
+HF-163 (1.10.0): con `motor.perfil: colombia-java17` en el insumo se escribe además entrega.json, que aplica
+tools/entrega_docker_colombia.py: inserta (TEXTUAL) las entradas del foundation en el foundation que lee el ambiente
+(motor.destino.foundation, por defecto configs-colombia/statecalcAlpha-js-foundation-stage.json), copia el aggregate a
+configs-colombia/ y agrega su nombre a calculationConfigurations del conf (motor.destino.conf) después de
+motor.destino.despues_de (por defecto statecalc-aggregate-muric.json; nunca primero, el domain sale del primero). Sin
+`motor` la salida no cambia.
 Antes de escribir, verifica la salida con tools/verificar-artefactos-etapa.py statecalc --modo colombia (con las
 decisiones del PO, el ambiente y la bandera del insumo, y el compartido). Determinista. Salida: 0 OK; 1 si el insumo o
 la salida no pasan; 2 si falta un archivo.
@@ -188,6 +194,32 @@ def fuente_de(y: dict) -> str:
     return fuente
 
 
+def entrega_statecalc(y: dict, fuente: str, nombre_f: str, nombre_a: str) -> str | None:
+    """HF-163: entrega.json con las operaciones sobre los archivos que lee el ambiente (perfil colombia-java17)."""
+    motor = y.get("motor") or {}
+    if motor.get("perfil") in (None, "generico"):
+        return None
+    if motor.get("perfil") != "colombia-java17" or not motor.get("evidencia"):
+        raise ValueError("motor: perfil colombia-java17 con evidencia (HF-163)")
+    d = motor.get("destino") or {}
+    carpeta = d.get("carpeta", "configs-colombia")
+    entrega = {
+        "formato": "edf-entrega/1", "etapa": "statecalc", "perfil": "colombia-java17", "repo": "oxygen-statecalculation",
+        "fuente": fuente,
+        "copiar": [{"origen": nombre_a, "destino": f"{carpeta}/{nombre_a}"}],
+        "config": [
+            {"operacion": "json_insertar_campos", "archivo": d.get("foundation", f"{carpeta}/statecalcAlpha-js-foundation-stage.json"),
+             "arreglo": "fields", "clave": "name", "comparar": ["dataType"], "origen": nombre_f},
+            {"operacion": "hocon_insertar_cadena",
+             "archivo": d.get("conf", f"{carpeta}/statecalculation-common-application-inner.conf"),
+             "lista": "calculationConfigurations", "valor": nombre_a,
+             "despues_de": d.get("despues_de", "statecalc-aggregate-muric.json")},
+        ],
+        "verificar": ["aliasEnabled = true en el conf (los alias del foundation solo existen con él)"],
+    }
+    return json.dumps(entrega, ensure_ascii=False, indent=2) + "\n"
+
+
 def generar(insumo_ruta: Path, foundation_compartido: Path | None = None) -> dict[str, str]:
     try:
         import yaml
@@ -282,6 +314,9 @@ def generar(insumo_ruta: Path, foundation_compartido: Path | None = None) -> dic
                          + "\n  - ".join(hallazgos))
     nombre_f, nombre_a = nombres_archivo(fuente)
     salidas = {nombre_f: foundation, nombre_a: aggregate}
+    entrega = entrega_statecalc(y, fuente, nombre_f, nombre_a)   # HF-163
+    if entrega:
+        salidas["entrega.json"] = entrega
     procedencia = {
         "generador": "edf-statecalc/scripts/render_statecalc_colombia.py",
         "generador_sha256": sha256(Path(__file__).read_bytes()),

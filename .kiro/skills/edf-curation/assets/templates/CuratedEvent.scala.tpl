@@ -7,7 +7,7 @@
 // Con parametros.bandera_fuente (HF-157), la bandera de la fuente va con true en cada evento.
 package {{paquete_fuente}}
 
-import com.experian.edf.oxygen.domain.internal.CuratedEvent
+import {{import_curated_event}}
 import com.google.gson.GsonBuilder
 
 /** Campos curados, generados desde {{Fuente}}CurationSpec.Mapeos. */

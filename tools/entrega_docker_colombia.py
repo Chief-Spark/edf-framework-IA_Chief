@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""Prepara la entrega de una ingesta a los repos de la rama de integración de Colombia (HF-166, framework 1.10.0).
+
+Lee los `entrega.json` que escriben los generadores con el perfil `colombia-java17` (HF-163) en las propuestas del
+expediente, y la raíz de los repos del usuario: la de PoryectoDocker (`<raíz>/oxygen-<etapa>/oxygen-<etapa>`) o una
+carpeta con los repos de Bitbucket (`<raíz>/oxygen-<etapa>`). NO modifica esos repos: solo los lee. Produce en --salida:
+
+  archivos/<repo>/<ruta>   el contenido FINAL de cada archivo que cambia: el código generado (se copia tal cual) y cada
+                           archivo de configuración con el bloque de la ingesta insertado o reemplazado de forma
+                           TEXTUAL (tools/hocon_textual.py: el resto del archivo queda byte a byte igual, con su fin de
+                           línea y su BOM; no se reformatea JSON ni HOCON ajenos)
+  plan.json / plan.md      qué se crea, reemplaza o modifica en cada repo, con el sha256 antes y después
+  entregar-<fuente>.ps1    script PowerShell que el usuario corre en Windows (ver abajo)
+
+El script PowerShell, por cada repo y ANTES de tocar nada en ninguno:
+  - verifica que el repo está en la rama de trabajo (--rama, por defecto feature/sisben_agentico_java17), que la rama
+    base (--rama-base, por defecto origin/feature/colombia_java17) existe y es ancestro de HEAD, y que el árbol está
+    limpio (el control center del Docker también lo exige);
+  - verifica que cada archivo del repo tiene el sha256 que vio esta herramienta (si el repo cambió desde que se preparó
+    la entrega, se detiene: hay que volver a correr la herramienta) y que cada archivo de la entrega está íntegro;
+  - muestra el plan. Con -Simular termina ahí. Sin -Simular pide confirmación (salvo -SinConfirmar), anota el commit
+    previo de cada repo en rollback-<fecha>.txt, copia los archivos, hace UN commit por repo y NO hace push.
+  - Rollback: `git -C <repo> reset --hard <commit previo>` (queda escrito en rollback-<fecha>.txt). Si algo falla a
+    mitad de la aplicación, el script deshace solo los repos que ya tocó.
+
+Uso:
+    python tools/entrega_docker_colombia.py --expediente <expediente> --destino <raíz PoryectoDocker o repos> \\
+        --salida <carpeta de entrega> [--rama feature/sisben_agentico_java17] [--rama-base origin/feature/colombia_java17]
+Salida: 0 bien; 1 una operación no se puede hacer sin riesgo (choque, lista no encontrada...); 2 error de uso.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hocon_textual as ht  # noqa: E402
+
+RAMA = "feature/sisben_agentico_java17"
+RAMA_BASE = "origin/feature/colombia_java17"
+ETAPAS = ("validation", "curation", "synthesis", "statecalc")
+FORMATO = "edf-entrega/1"
+MARCA_SALIDA = "plan.json"
+
+
+class ErrorEntrega(Exception):
+    pass
+
+
+def sha(datos: bytes) -> str:
+    return hashlib.sha256(datos).hexdigest()
+
+
+def leer_entregas(expediente: Path) -> list[tuple[Path, dict]]:
+    """(carpeta base de la propuesta, entrega.json) por etapa, en el orden del pipeline."""
+    out = []
+    for etapa in ETAPAS:
+        prop = expediente / "propuestas" / etapa
+        for ruta in (prop / "entrega" / "entrega.json", prop / "entrega.json"):
+            if ruta.is_file():
+                datos = json.loads(ruta.read_text(encoding="utf-8"))
+                if datos.get("formato") != FORMATO:
+                    raise ErrorEntrega(f"{ruta}: formato {datos.get('formato')!r} (se espera {FORMATO})")
+                out.append((prop, datos))
+                break
+    if not out:
+        raise ErrorEntrega(f"no hay entrega.json en {expediente / 'propuestas'}/<etapa>: genera con motor.perfil "
+                           "colombia-java17 (HF-163)")
+    return out
+
+
+def repo_de(destino: Path, repo: str) -> Path:
+    """Carpeta del repo: layout PoryectoDocker (<raíz>/<repo>/<repo>) o carpeta de repos (<raíz>/<repo>)."""
+    for cand in (destino / repo / repo, destino / repo):
+        if cand.is_dir() and ((cand / "src").is_dir() or (cand / ".git").exists() or any(cand.glob("configs*"))):
+            return cand
+    raise ErrorEntrega(f"no se encontró el repo {repo} en {destino} (se buscó {repo}/{repo} y {repo})")
+
+
+def ruta_segura(rel: str) -> str:
+    partes = rel.replace("\\", "/").split("/")
+    if rel.startswith(("/", "\\")) or ".." in partes or ":" in partes[0]:
+        raise ErrorEntrega(f"ruta de destino no relativa al repo: {rel!r}")
+    return "/".join(partes)
+
+
+def choque_mayusculas(repo: Path, rel: str) -> str | None:
+    """Windows no distingue mayúsculas: un destino que existe con otra capitalización pisaría otro archivo."""
+    actual = repo
+    for parte in rel.split("/"):
+        if not actual.is_dir():
+            return None
+        nombres = {p.name: p for p in actual.iterdir()}
+        if parte in nombres:
+            actual = nombres[parte]
+            continue
+        otro = next((n for n in nombres if n.lower() == parte.lower()), None)
+        if otro is not None:
+            return str((actual / otro).relative_to(repo)).replace("\\", "/")
+        return None
+    return None
+
+
+def rama_actual(repo: Path) -> str | None:
+    if not (repo / ".git").exists():
+        return None
+    try:
+        r = subprocess.run(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True,
+                           text=True, timeout=20)
+        return r.stdout.strip() if r.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def aplicar_config(texto: str, op: dict, base: Path) -> tuple[str, str]:
+    """Aplica una operación de configuración a `texto` (contenido actual del archivo). Devuelve (texto, detalle)."""
+    tipo = op["operacion"]
+    if tipo == "hocon_insertar_elemento":
+        bloque = (base / op["bloque"]).read_text(encoding="utf-8")
+        nuevo, accion = ht.insertar_elemento_hocon(texto, op["lista"], bloque, op["clave"], op.get("despues_de"))
+        return nuevo, f"{accion} en {op['lista']} ({op['clave']} de {op['bloque']})"
+    if tipo == "hocon_insertar_cadena":
+        nuevo, accion = ht.insertar_cadena_lista(texto, op["lista"], op["valor"], op.get("despues_de"))
+        return nuevo, f"{accion}: {op['valor']!r} en {op['lista']}"
+    if tipo == "json_insertar_campos":
+        origen = json.loads((base / op["origen"]).read_text(encoding="utf-8"))
+        nuevo, info = ht.insertar_campos_json(texto, origen.get(op.get("arreglo", "fields")) or [],
+                                              op.get("arreglo", "fields"), op.get("clave", "name"),
+                                              tuple(op.get("comparar") or ()), op.get("por_defecto"))
+        return nuevo, (f"{len(info['insertados'])} entradas insertadas en {op.get('arreglo', 'fields')}; "
+                       f"{len(info['omitidos'])} omitidas por existir iguales"
+                       + (f" ({', '.join(info['omitidos'])})" if info["omitidos"] else ""))
+    raise ErrorEntrega(f"operación desconocida {tipo!r}")
+
+
+def preparar(expediente: Path, destino: Path) -> dict:
+    """Calcula en memoria el plan y el contenido final de cada archivo. No escribe nada."""
+    repos: dict[str, dict] = {}
+    for base, entrega in leer_entregas(expediente):
+        nombre = entrega["repo"]
+        r = repos.setdefault(nombre, {"repo": nombre, "dir": repo_de(destino, nombre), "etapas": [], "archivos": {},
+                                      "fuente": entrega.get("fuente")})
+        r["etapas"].append(entrega["etapa"])
+        for item in entrega.get("copiar") or []:
+            rel = ruta_segura(item["destino"])
+            choque = choque_mayusculas(r["dir"], rel)
+            if choque and choque != rel:
+                raise ErrorEntrega(f"{nombre}: {rel} chocaría en Windows con {choque} (solo difiere en mayúsculas)")
+            datos = (base / item["origen"]).read_bytes()
+            previo = r["dir"] / rel
+            antes = previo.read_bytes() if previo.is_file() else None
+            accion = "crear" if antes is None else ("sin_cambios" if antes == datos else "reemplazar")
+            r["archivos"][rel] = {"ruta": rel, "accion": accion, "etapa": entrega["etapa"], "contenido": datos,
+                                  "sha_antes": sha(antes) if antes is not None else "", "sha_despues": sha(datos),
+                                  "detalle": f"copia de propuestas/{entrega['etapa']}/{item['origen']}"}
+        for op in entrega.get("config") or []:
+            rel = ruta_segura(op["archivo"])
+            archivo = r["archivos"].get(rel)
+            if archivo is None:
+                ruta = r["dir"] / rel
+                if not ruta.is_file():
+                    raise ErrorEntrega(f"{nombre}: no existe el archivo de configuración {rel}")
+                crudo = ruta.read_bytes()
+                archivo = {"ruta": rel, "accion": "modificar", "etapa": entrega["etapa"], "original": crudo,
+                           "texto": crudo.decode("utf-8"), "sha_antes": sha(crudo), "detalle": ""}
+                r["archivos"][rel] = archivo
+            try:
+                archivo["texto"], detalle = aplicar_config(archivo["texto"], op, base)
+            except ht.ErrorEdicion as exc:
+                raise ErrorEntrega(f"{nombre}/{rel}: {exc}") from None
+            archivo["detalle"] = "; ".join(x for x in (archivo["detalle"], detalle) if x)
+        r["rama_actual"] = rama_actual(r["dir"])
+    for r in repos.values():
+        for a in r["archivos"].values():
+            if "texto" in a:
+                a["contenido"] = a["texto"].encode("utf-8")
+                a["sha_despues"] = sha(a["contenido"])
+                if a["contenido"] == a["original"]:
+                    a["accion"] = "sin_cambios"
+    return repos
+
+
+def ps_cadena(valor: str) -> str:
+    return "'" + str(valor).replace("'", "''") + "'"
+
+
+def guion_powershell(repos: dict, destino: Path, rama: str, rama_base: str, fuente: str, version: str) -> str:
+    bloques = []
+    for r in repos.values():
+        archivos = [a for a in r["archivos"].values() if a["accion"] != "sin_cambios"]
+        if not archivos:
+            continue
+        filas = ",\r\n".join(
+            "      @{ Origen = " + ps_cadena(f"archivos\\{r['repo']}\\" + a["ruta"].replace("/", "\\"))
+            + "; Destino = " + ps_cadena(a["ruta"].replace("/", "\\")) + "; Accion = " + ps_cadena(a["accion"])
+            + "; ShaAntes = " + ps_cadena(a["sha_antes"]) + "; ShaDespues = " + ps_cadena(a["sha_despues"]) + " }"
+            for a in archivos)
+        rel = str(r["dir"].relative_to(destino)).replace("/", "\\")
+        bloques.append("  @{ Nombre = " + ps_cadena(r["repo"]) + "; Ruta = " + ps_cadena(rel)
+                       + "; Etapas = " + ps_cadena(", ".join(r["etapas"])) + "; Archivos = @(\r\n" + filas + "\r\n    ) }")
+    datos = ",\r\n".join(bloques)
+    plantilla = PLANTILLA_PS1
+    for k, v in {"__VERSION__": version, "__FUENTE__": fuente, "__RAIZ__": ps_cadena(str(destino)),
+                 "__RAMA__": ps_cadena(rama), "__RAMA_BASE__": ps_cadena(rama_base), "__REPOS__": datos}.items():
+        plantilla = plantilla.replace(k, v)
+    return plantilla.replace("\r\n", "\n").replace("\n", "\r\n")
+
+
+PLANTILLA_PS1 = r"""<#
+  entregar-__FUENTE__.ps1 - generado por tools/entrega_docker_colombia.py (framework EDF __VERSION__, HF-166).
+  Aplica la entrega de la ingesta __FUENTE__ a los repos de la rama de trabajo. NO hace push.
+
+  Uso (PowerShell, desde esta carpeta):
+    .\entregar-__FUENTE__.ps1 -Simular          # verifica todo y muestra el plan; no cambia nada
+    .\entregar-__FUENTE__.ps1                   # verifica, muestra el plan, pide confirmación, copia y hace commit
+    .\entregar-__FUENTE__.ps1 -Raiz D:\otra\raiz # si los repos están en otra carpeta
+  Rollback (después de aplicar): git -C <repo> reset --hard <commit previo>; los commits previos quedan en
+  rollback-<fecha>.txt junto a este script.
+#>
+[CmdletBinding()]
+param(
+  [string]$Raiz = __RAIZ__,
+  [switch]$Simular,
+  [switch]$SinConfirmar,
+  [switch]$Fetch
+)
+$ErrorActionPreference = 'Stop'
+$Rama = __RAMA__
+$RamaBase = __RAMA_BASE__
+$Entrega = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Repos = @(
+__REPOS__
+)
+
+function Get-Sha([string]$Ruta) {
+  if (Test-Path -LiteralPath $Ruta -PathType Leaf) { return (Get-FileHash -Algorithm SHA256 -LiteralPath $Ruta).Hash.ToLower() }
+  return ''
+}
+function Invoke-Git([string]$Dir, [string[]]$Argumentos) {
+  # En Windows PowerShell 5.1, con 'Stop' el stderr de git redirigido (2>&1) sería un error terminante: aquí se
+  # decide por el código de salida.
+  $ErrorActionPreference = 'Continue'
+  $salida = & git -C $Dir @Argumentos 2>&1
+  return @{ Codigo = $LASTEXITCODE; Salida = (($salida | ForEach-Object { "$_" }) -join "`n").Trim() }
+}
+function Stop-Entrega([string]$Mensaje) { Write-Host "ERROR: $Mensaje" -ForegroundColor Red; exit 1 }
+
+# 1. Comprobaciones previas de TODOS los repos, antes de tocar ninguno.
+foreach ($r in $Repos) {
+  $dir = Join-Path $Raiz $r.Ruta
+  $r.Dir = $dir
+  if (-not (Test-Path -LiteralPath $dir -PathType Container)) { Stop-Entrega "no existe el repo $($r.Nombre) en $dir" }
+  if ((Invoke-Git $dir @('rev-parse', '--git-dir')).Codigo -ne 0) { Stop-Entrega "$dir no es un repositorio git" }
+  if ($Fetch) { $f = Invoke-Git $dir @('fetch', 'origin'); if ($f.Codigo -ne 0) { Stop-Entrega "$($r.Nombre): git fetch falló: $($f.Salida)" } }
+  $actual = (Invoke-Git $dir @('rev-parse', '--abbrev-ref', 'HEAD')).Salida
+  if ($actual -ne $Rama) { Stop-Entrega "$($r.Nombre) está en la rama '$actual'; haz checkout de '$Rama' (creada desde $RamaBase)" }
+  if ((Invoke-Git $dir @('rev-parse', '--verify', '--quiet', "$RamaBase^{commit}")).Codigo -ne 0) { Stop-Entrega "$($r.Nombre): no existe $RamaBase (git fetch origin, o usa -Fetch)" }
+  if ((Invoke-Git $dir @('merge-base', '--is-ancestor', $RamaBase, 'HEAD')).Codigo -ne 0) { Stop-Entrega "$($r.Nombre): $Rama no desciende de $RamaBase" }
+  $estado = (Invoke-Git $dir @('status', '--porcelain')).Salida
+  if ($estado) { Stop-Entrega "$($r.Nombre) tiene cambios sin commit:`n$estado" }
+  foreach ($a in $r.Archivos) {
+    $origen = Join-Path $Entrega $a.Origen
+    if ((Get-Sha $origen) -ne $a.ShaDespues) { Stop-Entrega "archivo de la entrega alterado o ausente: $($a.Origen)" }
+    $destino = Join-Path $dir $a.Destino
+    $actualSha = Get-Sha $destino
+    if ($actualSha -ne $a.ShaAntes) {
+      Stop-Entrega "$($r.Nombre)\$($a.Destino) cambió desde que se preparó la entrega (sha256 $actualSha, se esperaba '$($a.ShaAntes)'). Vuelve a correr tools/entrega_docker_colombia.py"
+    }
+  }
+}
+
+# 2. Plan.
+Write-Host "Plan de entrega ($Rama, base $RamaBase):" -ForegroundColor Cyan
+foreach ($r in $Repos) {
+  Write-Host "  $($r.Nombre) [$($r.Etapas)] -> $($r.Dir)"
+  foreach ($a in $r.Archivos) { Write-Host ("    {0,-11} {1}" -f $a.Accion, $a.Destino) }
+}
+if ($Simular) { Write-Host 'SIMULACIÓN: todas las comprobaciones pasaron; no se cambió nada.' -ForegroundColor Green; exit 0 }
+if (-not $SinConfirmar) {
+  $resp = Read-Host 'Escribe SI para aplicar (copiar y hacer commit, sin push)'
+  if ($resp -ne 'SI') { Write-Host 'Cancelado: no se cambió nada.'; exit 0 }
+}
+
+# 3. Aplicación: commit previo anotado, copia, verificación y un commit por repo (sin push).
+$fecha = Get-Date -Format 'yyyyMMdd-HHmmss'
+$rollback = Join-Path $Entrega "rollback-$fecha.txt"
+$hechos = @()
+try {
+  foreach ($r in $Repos) {
+    $r.Previo = (Invoke-Git $r.Dir @('rev-parse', 'HEAD')).Salida
+    Add-Content -LiteralPath $rollback -Value "git -C `"$($r.Dir)`" reset --hard $($r.Previo)   # $($r.Nombre)"
+  }
+  foreach ($r in $Repos) {
+    $hechos += $r
+    foreach ($a in $r.Archivos) {
+      $destino = Join-Path $r.Dir $a.Destino
+      $padre = Split-Path -Parent $destino
+      if (-not (Test-Path -LiteralPath $padre)) { New-Item -ItemType Directory -Force -Path $padre | Out-Null }
+      Copy-Item -LiteralPath (Join-Path $Entrega $a.Origen) -Destination $destino -Force
+      if ((Get-Sha $destino) -ne $a.ShaDespues) { throw "la copia de $($a.Destino) no quedó íntegra" }
+      $g = Invoke-Git $r.Dir @('add', '--', $a.Destino)
+      if ($g.Codigo -ne 0) { throw "git add $($a.Destino): $($g.Salida)" }
+    }
+    $c = Invoke-Git $r.Dir @('commit', '-m', "EDF: entrega __FUENTE__ ($($r.Etapas)) generada por el framework EDF __VERSION__ (HF-166)")
+    if ($c.Codigo -ne 0) { throw "git commit en $($r.Nombre): $($c.Salida)" }
+    Write-Host "  commit en $($r.Nombre): $((Invoke-Git $r.Dir @('rev-parse', '--short', 'HEAD')).Salida)" -ForegroundColor Green
+  }
+} catch {
+  Write-Host "ERROR: $($_.Exception.Message). Se deshacen los repos tocados." -ForegroundColor Red
+  foreach ($r in $hechos) {
+    Invoke-Git $r.Dir @('reset', '--hard', $r.Previo) | Out-Null
+    foreach ($a in $r.Archivos) {
+      if ($a.Accion -eq 'crear') { Remove-Item -LiteralPath (Join-Path $r.Dir $a.Destino) -Force -ErrorAction SilentlyContinue }
+    }
+  }
+  exit 1
+}
+Write-Host "Listo. Sin push. Rollback: ver $rollback (git reset --hard al commit previo de cada repo)." -ForegroundColor Cyan
+"""
+
+
+def plan_md(repos: dict, rama: str, rama_base: str, fuente: str) -> str:
+    lineas = [f"# Plan de entrega de {fuente} (HF-166)", "",
+              f"Rama de trabajo: `{rama}` (debe descender de `{rama_base}`). Sin push.", "",
+              f"Aplicar en Windows: `./entregar-{fuente}.ps1 -Simular` y después `./entregar-{fuente}.ps1`.", "",
+              "Rollback: `git -C <repo> reset --hard <commit previo>`; el script anota los commits previos en "
+              "`rollback-<fecha>.txt` y, si falla a mitad, deshace solo los repos que tocó.", ""]
+    for r in repos.values():
+        lineas += [f"## {r['repo']} ({', '.join(r['etapas'])})", ""]
+        if r.get("rama_actual") and r["rama_actual"] != rama:
+            lineas += [f"> Aviso: el repo está hoy en `{r['rama_actual']}`; el script exige `{rama}`.", ""]
+        lineas += ["| Acción | Archivo | Detalle |", "|---|---|---|"]
+        lineas += [f"| {a['accion']} | `{a['ruta']}` | {a['detalle']} |" for a in r["archivos"].values()]
+        lineas.append("")
+    return "\n".join(lineas)
+
+
+def escribir(repos: dict, salida: Path, destino: Path, rama: str, rama_base: str, version: str) -> dict:
+    if salida.exists() and any(salida.iterdir()):
+        if not (salida / MARCA_SALIDA).is_file():
+            raise ErrorEntrega(f"{salida} no está vacía y no es una entrega anterior: elige otra carpeta")
+        shutil.rmtree(salida)
+    fuente = next((r["fuente"] for r in repos.values() if r.get("fuente")), "ingesta")
+    plan = {"formato": "edf-plan-entrega/1", "framework": version, "rama": rama, "rama_base": rama_base,
+            "fuente": fuente, "generado": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "repos": []}
+    for r in repos.values():
+        entrada = {"repo": r["repo"], "carpeta": str(r["dir"].relative_to(destino)).replace("\\", "/"),
+                   "etapas": r["etapas"], "rama_actual": r.get("rama_actual"), "archivos": []}
+        for a in r["archivos"].values():
+            entrada["archivos"].append({k: a[k] for k in ("ruta", "accion", "etapa", "sha_antes", "sha_despues",
+                                                          "detalle")})
+            if a["accion"] != "sin_cambios":
+                ruta = salida / "archivos" / r["repo"] / a["ruta"]
+                ruta.parent.mkdir(parents=True, exist_ok=True)
+                ruta.write_bytes(a["contenido"])
+        plan["repos"].append(entrada)
+    (salida / MARCA_SALIDA).write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (salida / "plan.md").write_text(plan_md(repos, rama, rama_base, fuente), encoding="utf-8")
+    ps1 = guion_powershell(repos, destino, rama, rama_base, fuente, version)
+    (salida / f"entregar-{fuente}.ps1").write_bytes(b"\xef\xbb\xbf" + ps1.encode("utf-8"))   # BOM: Windows PS 5.1
+    return plan
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--expediente", type=Path, required=True, help="carpeta del expediente (con propuestas/<etapa>)")
+    ap.add_argument("--destino", type=Path, required=True,
+                    help="raíz de PoryectoDocker (oxygen-<etapa>/oxygen-<etapa>) o carpeta de repos (oxygen-<etapa>)")
+    ap.add_argument("--salida", type=Path, required=True, help="carpeta de entrega a crear")
+    ap.add_argument("--rama", default=RAMA)
+    ap.add_argument("--rama-base", default=RAMA_BASE)
+    args = ap.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, OSError):
+            pass
+    try:
+        destino = args.destino.resolve()
+        if not destino.is_dir():
+            raise ErrorEntrega(f"no existe --destino {destino}")
+        salida = args.salida.resolve()
+        if salida == destino or destino in salida.parents:
+            raise ErrorEntrega("--salida no puede estar dentro de --destino (la herramienta no escribe en los repos)")
+        version = (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip()
+        repos = preparar(args.expediente.resolve(), destino)
+        plan = escribir(repos, salida, destino, args.rama, args.rama_base, version)
+    except ErrorEntrega as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    except (OSError, json.JSONDecodeError, KeyError) as exc:
+        print(f"ERROR: {exc!r}", file=sys.stderr)
+        return 2
+    for r in plan["repos"]:
+        print(f"{r['repo']} ({', '.join(r['etapas'])}):")
+        for a in r["archivos"]:
+            print(f"  {a['accion']:<11} {a['ruta']}  {a['detalle']}")
+    print(f"OK: entrega en {args.salida} (plan.md, entregar-{plan['fuente']}.ps1). Nada se escribió en los repos.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

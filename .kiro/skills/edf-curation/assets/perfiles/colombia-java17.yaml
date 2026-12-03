@@ -1,0 +1,34 @@
+# Perfil de motor `colombia-java17` de edf-curation (HF-160, framework 1.10.0).
+# Rama de integración: feature/colombia_java17 de oxygen-curation (Alpha de Colombia).
+# SOLO IDENTIFICADORES (FQCN de paquetes y clases base, nombres de miembros, claves y archivos de configuración).
+# Ningún cuerpo de método ni lógica de la rama: el repositorio del framework es público.
+# Evidencia (lectura, 2026-12-03): zip de la rama (extension/processor/SisbenCurationProcessor.scala: imports y
+# miembros que sobrescribe; common/util/constants/Constants.scala:17 EVENT_TYPE; common/event/...); inner del Docker
+# configs-colombia/curation-common-application-inner.conf (configs[] y lookups[] en el mismo archivo, processor
+# CSVLookupProcessor); pipeline.yaml (curation: J11 · Spark 3.3.1; corre en la imagen Spark 3.5.8-java17).
+# Ojo: la carpeta de Curation del Docker está en `main` genérico; el código Colombia vive en la rama del zip.
+perfil: colombia-java17
+runtime: {java: 11, spark: "3.3.1", scala: "2.12"}
+import_curation_processor: com.experian.edf.oxygen.curation.engines.CurationProcessor
+import_processor_context: com.experian.edf.oxygen.domain.processors.CurationProcessorContext
+import_curated_event: com.experian.edf.oxygen.curation.domain.CuratedEvent
+import_payload: com.experian.edf.oxygen.domain.internal.Payload
+event_type_objeto: com.experian.edf.oxygen.curation.common.util.constants.Constants
+# Convención de la rama: processor en extension/processor, eventos en common/event.
+paquete_processor_prefijo: com.experian.edf.oxygen.curation.extension.processor
+paquete_eventos_prefijo: com.experian.edf.oxygen.curation.common.event
+# Utilidades compartidas de la rama que hacen una transformación que la spec puede pedir (se declara si se reutilizan).
+utilidades_compartidas:
+  nombre: com.experian.edf.oxygen.curation.common.standardization.ColombiaCurator.getStandardizedName
+  documento: com.experian.edf.oxygen.curation.common.standardization.ColombiaCurator.getTruncatedStandardizedIdNumber
+config:
+  aplicacion: {archivo: configs-colombia/curation-common-application-inner.conf, lista: configs, clave: filePattern,
+               despues_de: MuricCurationProcessor}
+  lookups: {archivo: configs-colombia/curation-common-application-inner.conf, lista: lookups, clave: tableName,
+            processor: com.experian.edf.oxygen.curation.common.util.CSVLookupProcessor}
+repo: oxygen-curation
+paquetes_de_la_rama_prohibidos:
+  - com.experian.edf.oxygen.curation.extension.processor
+  - com.experian.edf.oxygen.curation.common.event
+  - com.experian.edf.oxygen.curation.common.util
+  - com.experian.edf.oxygen.curation.common.standardization

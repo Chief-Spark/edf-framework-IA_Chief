@@ -236,6 +236,27 @@ Lo hace el ingeniero en el fork, fuera de esta skill, siguiendo `references/runb
 copiar a rutas del fork, fusionar fragmentos, compilar y probar, ejecución local, Docker o EMR, y diagnóstico. Interpretar con
 `references/interpretar-salida.md`.
 
+## Perfil de motor, contrato derivado y entrega (1.10.0, HF-160 a HF-164)
+
+Sin estas claves la salida es la de siempre (salvo el aviso HF-164 en `MANIFEST.json`).
+
+| Clave del source-spec | Efecto |
+|---|---|
+| `motor.perfil: colombia-java17` + `motor.evidencia` | Clase base y tipos de la rama (`assets/perfiles/colombia-java17.yaml`): `curation.domain.CuratedEvent` (no `domain.internal`), `domain.internal.Payload`, `curation.engines.CurationProcessor`, `domain.processors.CurationProcessorContext` |
+| `motor.paquete`, `motor.prefijo_clases` | Obligatorios con el perfil. Clases `<Prefijo>*`; los paquetes (`paquetes.fuente`, `paquetes.compartido`, `paquetes.processor`) deben contener el segmento propio. Convención de la rama: processor bajo `curation.extension.processor` (`paquetes.processor`, `rutas_destino.raiz_processor`) y eventos bajo `curation.common.event`. Las rutas deben corresponder a los paquetes |
+| `motor.event_type_constante` | `outputEventType = Constants.EVENT_TYPE.<NOMBRE>` de `curation.common.util.constants` |
+| `motor.utilidades_compartidas[]` `{transformacion, decision, motivo}` | Obligatorio con el perfil para cada transformación `nombre` / `documento` que use la spec: la rama ya las resuelve con `ColombiaCurator` (nombre estandarizado, documento truncado). `no_reutilizar` con el motivo cuando la spec pide otra regla (SISBEN 1.0.3 §10.1-§10.2: manda la spec). `reutilizar` no lo genera 1.10.0 (parte manual) |
+| `contrato_entrada` `{generador: edf-validation, source_spec}` | HF-162: las claves de `validatedRecordJson` se **derivan** del generador de Validation (`claves_evento_validado`): `campos_entrada`, el fixture y los códigos deben coincidir; resuelve C-CUR-07 |
+| `catalogos[].tabla_existente` y `--lookups-destino <inner>` | HF-161: como en Validation; una tabla registrada no se emite. Con el perfil, cada tabla nueva lleva `processor = ...curation.common.util.CSVLookupProcessor` |
+| `nombres_comunes.desviaciones[]` `{nombre, cita}` | HF-164: un nombre publicado de `nombres_no_colombia` (`currentPartyType`, `currentPartyIdNumber`, `subscriberBlockReason`) da ADVERTENCIA con el nombre compartido (`counterpartyIdType`, `counterpartyIdNumber`, `blockReason`; lista en `edf-analisis/assets/nombres-comunes-colombia.yaml`); con la desviación declarada queda como NOTA y se escala al PO |
+
+Con el perfil se escribe `entrega/` (HF-163): el elemento `{ filePattern, processor }` para `configs` y uno por tabla
+nueva para `lookups`, los dos en `configs-colombia/curation-common-application-inner.conf` (el motor indexa por
+`filePattern`: un elemento con el mismo patrón se **reemplaza**), y `entrega.json`. Pendiente [PM]: si en la rama
+`readAcceptedEvent` o `curationService` de `CurationProcessor` son abstractos (el `main` genérico los trae con valor
+por defecto; la implementación existente de la rama los sobrescribe). La carpeta de Curation del Docker está en `main`
+genérico: se compila desde la rama de integración.
+
 ## Contrato de entrada (hand-off desde Acceptance)
 
 Curation consume lo que Acceptance deja en `acceptedDir`. Antes de generar, confirmar:

@@ -19,6 +19,12 @@ Escribe (nombres fijos, SKILL.md «Modo Colombia»):
   - generacion.json                             procedencia: script y sha256, framework (VERSION), insumo y sha256, y
                                                 el sha256 de cada archivo generado. Los JSON del motor no admiten
                                                 comentarios: la procedencia va aquí.
+HF-163 (1.10.0): con `motor.perfil: colombia-java17` en el insumo, `domain` = motor.gdd_destino.domain (el del GDD que lee
+el ambiente, p. ej. creditBureau; no la ingesta) y se escribe entrega.json (inserción TEXTUAL de las entradas en
+motor.gdd_destino.archivo, que aplica tools/entrega_docker_colombia.py). Con --gdd-destino <GDD real>, una entrada cuyo
+name ya existe ahí con el mismo fieldType y handler (ausente = LFP) se omite (generacion.json omitidos_por_existir); con
+otro fieldType o handler, o un name que solo difiere en mayúsculas, error. Las listas van como Complex (convención de
+Colombia; el insumo lo declara en fieldType). Sin `motor` la salida no cambia.
 Antes de escribir, verifica la salida con tools/verificar-artefactos-etapa.py (GDD y bloque en modo Colombia, y el
 borrado de HF-91 con carga.tipo_carga). Determinista: mismo insumo y mismo script dan los mismos bytes.
 Salida: 0 OK; 1 si el insumo o la salida no pasan; 2 si falta un archivo o PyYAML.
@@ -112,9 +118,76 @@ def generar_gdd(insumo: dict) -> str:
                              f"{', '.join(va.FIELD_TYPES_MOTOR)} (DomainDictionaryInternal.scala:56-63)")
         entrada = {k: c[k] for k in claves_entrada}
         filas.append(json.dumps(entrada, ensure_ascii=False))
-    ingesta = insumo["documento"]["ingesta"]
+    ingesta = dominio_gdd(insumo)
     return ('{\n  "domain": ' + json.dumps(ingesta, ensure_ascii=False) + f',\n  "version": {version},\n  "fields": [\n    '
             + ",\n    ".join(filas) + "\n  ]\n}\n")
+
+
+PERFIL_RAMA = "colombia-java17"
+
+
+def motor_rama(insumo: dict) -> dict | None:
+    """HF-163: bloque `motor` del insumo si declara el perfil de rama; None si no."""
+    motor = insumo.get("motor") or {}
+    if motor.get("perfil") in (None, "generico"):
+        return None
+    if motor.get("perfil") != PERFIL_RAMA:
+        raise ValueError(f"motor.perfil {motor.get('perfil')!r} desconocido (generico | {PERFIL_RAMA})")
+    destino = motor.get("gdd_destino") or {}
+    if not motor.get("evidencia") or not destino.get("archivo") or not destino.get("domain"):
+        raise ValueError("motor (perfil colombia-java17) exige evidencia y gdd_destino.archivo y gdd_destino.domain "
+                         "(el GDD que lee el ambiente y su domain; HF-163)")
+    return motor
+
+
+def dominio_gdd(insumo: dict) -> str:
+    """`domain` del GDD: el del GDD destino con perfil de rama (HF-163); si no, la ingesta (como antes)."""
+    motor = motor_rama(insumo)
+    return motor["gdd_destino"]["domain"] if motor else insumo["documento"]["ingesta"]
+
+
+def omitir_existentes(gdd: str, destino: Path) -> tuple[str, list[str]]:
+    """HF-163: quita del GDD las entradas que ya existen iguales en el GDD destino (handler ausente = LFP). Falla si
+    existen con otro fieldType o handler, o si solo difieren en mayúsculas."""
+    datos = json.loads(gdd)
+    reales = json.loads(destino.read_text(encoding="utf-8-sig"))
+    por_nombre = {f.get("name"): f for f in reales.get("fields") or [] if isinstance(f, dict)}
+    minus = {str(n).lower(): n for n in por_nombre}
+    quedan, omitidos, errores = [], [], []
+    for f in datos["fields"]:
+        previo = por_nombre.get(f["name"])
+        if previo is not None:
+            if previo.get("fieldType") == f["fieldType"] and previo.get("handler", "LFP") == f["handler"]:
+                omitidos.append(f["name"])
+                continue
+            errores.append(f"{f['name']} ya existe en el GDD destino con fieldType {previo.get('fieldType')!r} y "
+                           f"handler {previo.get('handler', 'LFP')!r}: no se pisa (N3, decisión humana)")
+        elif f["name"].lower() in minus:
+            errores.append(f"{f['name']} solo difiere en mayúsculas de {minus[f['name'].lower()]} del GDD destino (N4)")
+        quedan.append(f)
+    if errores:
+        raise ValueError("--gdd-destino: " + "; ".join(errores))
+    filas = [json.dumps(f, ensure_ascii=False) for f in quedan]
+    texto = ('{\n  "domain": ' + json.dumps(datos["domain"], ensure_ascii=False) + f',\n  "version": {datos["version"]},'
+             + '\n  "fields": [\n    ' + ",\n    ".join(filas) + "\n  ]\n}\n")
+    return texto, omitidos
+
+
+def entrega_synthesis(insumo: dict) -> str | None:
+    """HF-163: entrega.json (inserción textual de las entradas del GDD en el archivo que lee el ambiente)."""
+    motor = motor_rama(insumo)
+    if motor is None:
+        return None
+    entrega = {
+        "formato": "edf-entrega/1", "etapa": "synthesis", "perfil": PERFIL_RAMA, "repo": "oxygen-synthesis",
+        "fuente": insumo["documento"]["ingesta"], "copiar": [],
+        "config": [{"operacion": "json_insertar_campos", "archivo": motor["gdd_destino"]["archivo"], "arreglo": "fields",
+                    "clave": "name", "comparar": ["fieldType", "handler"], "por_defecto": {"handler": "LFP"},
+                    "origen": "domaindictionary.json"}],
+        "verificar": ["consistencycheck-common-application-inner.conf: eventTypeList incluye la fuente y "
+                      "shouldFilterDeletedEvents (solo lectura; la ingesta no escribe claves de consistencyCheck)"],
+    }
+    return json.dumps(entrega, ensure_ascii=False, indent=2) + "\n"
 
 
 def lista_verificar(texto: str) -> list[str]:
@@ -183,7 +256,7 @@ def generar_bloque(insumo: dict, insumo_nombre: str, insumo_sha: str, script_sha
     return "\n".join(cab + lista_verificar(TPL_BLOQUE.read_text(encoding="utf-8")) + pie) + "\n"
 
 
-def generar(insumo_ruta: Path) -> dict[str, str]:
+def generar(insumo_ruta: Path, gdd_destino: Path | None = None) -> dict[str, str]:
     try:
         import yaml
     except ImportError as exc:  # pragma: no cover - depende del equipo
@@ -198,6 +271,9 @@ def generar(insumo_ruta: Path) -> dict[str, str]:
     script_sha = sha256(Path(__file__).read_bytes())
     version = (RAIZ / "VERSION").read_text(encoding="utf-8").strip()
     gdd = generar_gdd(insumo)
+    omitidos: list[str] = []
+    if gdd_destino is not None:   # HF-163
+        gdd, omitidos = omitir_existentes(gdd, gdd_destino)
     n = len(json.loads(gdd)["fields"])
     ingesta = insumo["documento"]["ingesta"]
     nombre_bloque = f"consistency-application-block.{ingesta}.conf"
@@ -212,11 +288,17 @@ def generar(insumo_ruta: Path) -> dict[str, str]:
     if hallazgos:
         raise ValueError("la salida no pasa tools/verificar-artefactos-etapa.py:\n  - " + "\n  - ".join(hallazgos))
     salidas = {"domaindictionary.json": gdd, nombre_bloque: bloque}
+    entrega = entrega_synthesis(insumo)
+    if entrega:
+        salidas["entrega.json"] = entrega
     procedencia = {
         "generador": "edf-synthesis/scripts/render_synthesis_colombia.py", "generador_sha256": script_sha,
         "framework": version, "insumo": insumo_ruta.name, "insumo_sha256": sha256(crudo),
         "archivos": [{"archivo": k, "sha256": sha256(v.encode("utf-8"))} for k, v in salidas.items()],
     }
+    if gdd_destino is not None:   # HF-163: solo con la opción (sin ella generacion.json no cambia)
+        procedencia["gdd_destino"] = gdd_destino.name
+        procedencia["omitidos_por_existir"] = omitidos
     salidas["generacion.json"] = json.dumps(procedencia, ensure_ascii=False, indent=2) + "\n"
     return salidas
 
@@ -225,9 +307,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--insumo", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--gdd-destino", type=Path, help="HF-163: GDD que lee el ambiente; se omiten las entradas que ya "
+                                                        "existen iguales")
     args = ap.parse_args(argv)
     try:
-        salidas = generar(args.insumo)
+        salidas = generar(args.insumo, args.gdd_destino)
     except ErrorUso as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2

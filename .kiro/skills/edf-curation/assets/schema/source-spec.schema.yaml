@@ -68,11 +68,75 @@ properties:
       subscriber: {type: string}
       output_event_type: {type: integer}
       output_event_type_estado: {$ref: "#/$defs/estado"}
+  motor:
+    type: object
+    additionalProperties: false
+    required: [perfil, evidencia]
+    description: >-
+      Opcional (HF-160, 1.10.0). Perfil del motor destino. Sin la clave (o con perfil generico) la salida es la de
+      siempre. Con colombia-java17 (assets/perfiles/colombia-java17.yaml): CuratedEvent de la rama, outputEventType por
+      la constante de la rama (event_type_constante), processor en extension.processor y eventos en common.event con
+      paquete y clases propios (paquete, prefijo_clases), declaración de las utilidades compartidas de la rama
+      (utilidades_compartidas) y carpeta entrega/ (HF-163).
+    properties:
+      perfil: {enum: [generico, colombia-java17]}
+      evidencia: {type: string, minLength: 1}
+      paquete: {type: string, pattern: "^[a-z][a-z0-9]*$"}
+      prefijo_clases: {type: string, pattern: "^[A-Z][A-Za-z0-9]*$"}
+      event_type_constante: {type: string, pattern: "^[A-Z][A-Z0-9_]*$"}
+      inventario: {type: string}
+      utilidades_compartidas:
+        type: array
+        description: >-
+          Una entrada por transformación de la spec que la rama ya resuelve con una utilidad compartida (nombre,
+          documento: ColombiaCurator). Con colombia-java17 es obligatoria para cada una que use campos_curados.
+          `no_reutilizar` exige el motivo (la spec pide otra regla); `reutilizar` no lo genera 1.10.0 (queda manual).
+        items:
+          type: object
+          additionalProperties: false
+          required: [transformacion, decision, motivo]
+          properties:
+            transformacion: {enum: [nombre, documento]}
+            decision: {enum: [reutilizar, no_reutilizar]}
+            motivo: {type: string, minLength: 1}
+  contrato_entrada:
+    type: object
+    additionalProperties: false
+    required: [generador, source_spec]
+    description: >-
+      Opcional (HF-162, 1.10.0). Contrato Validation -> Curation DERIVADO: el generador carga el source-spec de
+      Validation (ruta relativa a este source-spec), calcula las claves que publica su evento validado
+      (claves_evento_validado de edf-validation) y exige que campos_entrada, las claves del fixture y los códigos de
+      error coincidan. Resuelve C-CUR-07 con esa fuente.
+    properties:
+      generador: {const: edf-validation}
+      source_spec: {type: string, minLength: 1}
+  nombres_comunes:
+    type: object
+    additionalProperties: false
+    description: >-
+      Opcional (HF-164). Desviaciones declaradas de la lista de nombres comunes de Colombia
+      (edf-analisis/assets/nombres-comunes-colombia.yaml): un nombre de `nombres_no_colombia` que la spec exige se
+      declara aquí con su cita y el aviso se convierte en una nota (la diferencia se escala al PO).
+    properties:
+      desviaciones:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [nombre, cita]
+          properties:
+            nombre: {type: string}
+            cita: {type: string, minLength: 1}
   paquetes:
     type: object
     required: [fuente, compartido]
     properties:
       fuente: {type: string, pattern: "^[a-z][a-z0-9_.]*[a-z0-9]$"}
+      processor:
+        type: string
+        pattern: "^[a-z][a-z0-9_.]*[a-z0-9]$"
+        description: Opcional (HF-160). Paquete del processor; por defecto paquetes.fuente + ".processor".
       compartido: {type: string, pattern: "^[a-z][a-z0-9_.]*[a-z0-9]$"}
       compartido_estado: {$ref: "#/$defs/estado"}
   processor:
@@ -185,6 +249,18 @@ properties:
         claves: {type: array, minItems: 1, items: {type: string}}
         uso_curation: {enum: [homologar, enriquecer, solo_validation]}
         registrar_en_curation: {type: boolean}
+        tabla_existente:
+          type: object
+          additionalProperties: false
+          required: [archivo_registro, indices, evidencia]
+          description: >-
+            Opcional (HF-161). La tabla ya está registrada en el archivo de lookups que lee Curation: no se emite su
+            entrada; `claves` debe ser uno de sus índices reales. Con --lookups-destino se cruza contra el archivo.
+          properties:
+            archivo_registro: {type: string, minLength: 1}
+            indices: {type: array, minItems: 1, items: {type: string}}
+            evidencia: {type: string, minLength: 1}
+            columnas_pm: {type: array, items: {type: string}}
   campos_curados:
     type: array
     minItems: 1
@@ -261,7 +337,11 @@ x-placeholders:
   paquete_fuente: {origen: paquetes.fuente}
   paquete_compartido: {origen: paquetes.compartido}
   processor_clase: {origen: processor.nombre_clase}
-  processor_fqcn: {origen: "derivado: paquetes.fuente + .processor. + processor.nombre_clase"}
+  processor_fqcn: {origen: "derivado: paquete_processor + . + processor.nombre_clase"}
+  paquete_processor: {origen: "derivado: paquetes.processor o paquetes.fuente + .processor (HF-160)"}
+  bloque_imports_framework: {origen: "derivado: motor.perfil (imports del motor genérico o de la rama, HF-160)"}
+  import_curated_event: {origen: "derivado: motor.perfil (CuratedEvent del motor genérico o de la rama, HF-160)"}
+  output_event_type_scala: {origen: "derivado: fuente.output_event_type o motor.event_type_constante (HF-160)"}
   file_pattern_hocon: {origen: "derivado: archivo.file_pattern con escape HOCON"}
   regex_derivacion_scala: {origen: archivo.regex_derivacion}
   tipo_por_prefijo_scala: {origen: "derivado: archivo.tipo_por_prefijo"}

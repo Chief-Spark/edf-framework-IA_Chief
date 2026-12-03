@@ -1,7 +1,7 @@
 ﻿// VAL-TPL-06 · Capa C · plantilla (esqueleto convertido en parametrizada: las reglas entre campos,
 // el filtro, los duplicados y la normalización vienen como datos del source-spec).
 // Generado por la skill edf-validation desde source-spec ({{spec_version}}). No editar a mano.
-// Imports de la versión 2404 del framework (no mezclar con 2306).
+// {{comentario_motor}}
 package {{paquete_fuente}}.processor
 
 import java.time.{Instant, LocalDate, ZoneId}
@@ -12,17 +12,7 @@ import {{paquete_comun}}.{Catalogo, CatalogoDeConsulta, FieldError, RecordValida
 import {{paquete_fuente}}.{{Fuente}}ValidatedEvent
 import {{paquete_fuente}}.config.{{Fuente}}Spec
 import {{paquete_fuente}}.validator.{{Fuente}}FileMetadata
-import com.experian.edf.oxygen.domain.TaggedValidatedEvent
-import com.experian.edf.oxygen.domain.internal.{DomainData, FileMetadata}
-import com.experian.edf.oxygen.domain.internal.events.QualityScore
-import com.experian.edf.oxygen.domain.processors.ProcessorContext
-import com.experian.edf.oxygen.exception.MalformedFileException
-import com.experian.edf.oxygen.lookup.OxygenLookup
-import com.experian.edf.oxygen.validation.context.ValidationContext
-import com.experian.edf.oxygen.validation.domain.{ValidatedEvent, ValidatedEventValueObject, ValidationProcessor}
-import com.experian.edf.oxygen.validation.utils.Util
-import com.experian.edf.oxygen.validation.validator.{ValidationData, ValidationError, ValidationResult, ValidationSuccess}
-import com.experian.edf.oxygen.validator.internal.ObjectError
+{{bloque_imports_framework}}
 import org.slf4j.LoggerFactory.getLogger
 
 /** Catálogo sobre el lookup del framework (VAL-RC05).
@@ -50,16 +40,13 @@ class {{Fuente}}ValidationProcessor(processorContext: ProcessorContext) extends 
 
   @transient private lazy val catalogo: Catalogo = new OxygenCatalogo(() => lookupService)
 
-  private val MarcaDuplicado = ObjectError(
-    errorCodeName = "OxygenDuplicateError", errorCodeValue = "OxygenDuplicate", errorLevel = "", messageKey = "")
+  private val MarcaDuplicado = {{marca_duplicado_scala}}
 
-  // ASSUMPTION VAL-PA04: outputEventType = fuente.event_type del source-spec.
-  override val outputEventType: Int = {{event_type}}
+{{output_event_type_scala}}
 
   private def hoy: LocalDate = LocalDate.now(ZoneId.of(spec.zonaHoraria))
 
-  private def aObjectError(e: FieldError): ObjectError = ObjectError(
-    errorCodeName = e.campo, errorCodeValue = e.codigo, errorLevel = e.nivel, messageKey = e.causa, errorType = "event")
+  private def aObjectError(e: FieldError): ObjectError = {{a_object_error_scala}}
 
   private def resultado(errores: Seq[FieldError]): ValidationResult =
     if (errores.isEmpty) new ValidationSuccess(new ValidationData, Array.empty[ObjectError])

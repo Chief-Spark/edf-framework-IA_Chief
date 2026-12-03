@@ -6,6 +6,14 @@
 
 # ── Cabecera: copiar _cabecera-yaml-skill.yaml.tpl con etapa_pipeline: "State Calculation" ──
 
+motor:                                              # HF-163 (1.10.0), opcional: destino en la rama de integración
+  perfil: generico                                  # generico | colombia-java17 (con inventario de la rama, HF-165)
+  evidencia: ""                                     # obligatoria con colombia-java17: "[C] <decisión o inventario> (<cita>)"
+  destino:                                          # opcional; por defecto los archivos de configs-colombia/
+    foundation: "configs-colombia/statecalcAlpha-js-foundation-stage.json"   # se insertan las entradas (texto)
+    conf: "configs-colombia/statecalculation-common-application-inner.conf"  # calculationConfigurations
+    despues_de: "statecalc-aggregate-muric.json"    # nunca primero: el domain sale del primer aggregate
+
 ambiente:                                           # HF-155: qué ejecuta el ambiente de State Calculation
   soporta_where: false                              # true SOLO con decisión humana registrada (p. ej. AJ-004): el ambiente
                                                     # ejecuta where (Nashorn). Con true se genera un único where por sección:
