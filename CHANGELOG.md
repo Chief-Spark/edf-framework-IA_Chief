@@ -1,5 +1,65 @@
 # Changelog
 
+## [1.10.3] — HF-170 a HF-175: hallazgos de framework de las auditorías AJ-005 (SISBEN v2)
+
+Origen: las tres auditorías independientes de la corrida SISBEN v2 tras AJ-005 (Validation, Curation, Synthesis y State
+Calculation). Todo es aditivo: sin perfil de rama ni las claves nuevas, la salida de los generadores no cambia (salvo el
+texto de `verificar` de Validation con perfil, que ya no nombra perfiles de lookups que no existen).
+
+### HF-170 · Curation: miembros que la rama puede declarar abstractos (AUD-C5-03, P2)
+- Con `motor.perfil: colombia-java17`, el processor sobrescribe `readAcceptedEvent` (lanza `UnsupportedOperationException`:
+  el motor no lo llama, la lectura va por `curateEvent`) y `curationService` (`(None: Option[Null]).orNull`, la forma del
+  processor existente de la rama). Compila tanto si la rama los declara abstractos como si tienen valor por defecto.
+- Perfil `edf-curation/assets/perfiles/colombia-java17.yaml`: `import_validated_event` y `sobrescribir_miembros`
+  (identificadores).
+
+### HF-171 · Curation: `fragmentos/` es referencia con perfil (AUD-C5-04, P2)
+- Con perfil, cada `.conf` de `fragmentos/` empieza con «REFERENCIA (HF-171 …): no integrar desde aquí; integrar con
+  entrega/ (HF-163)»; el de lookups deja de nombrar el tercer argumento de CurationApp (en el ambiente es otro inner) y
+  nombra el destino real. `MANIFEST.json` gana `fragmentos_referencia`.
+
+### HF-172 · Contenido real de las tablas nuevas para el lookupHome (AUD-V5-04, AUD-C5-06, P2)
+- Validation y Curation: `catalogos[].contenido_para_ambiente: {evidencia}` (solo tabla nueva; incompatible con
+  `tabla_existente`). Con perfil, el generador escribe `entrega/catalogos/<archivo>` (cabecera + filas) y `entrega.json`
+  gana `datos: [{tipo: lookup_csv, tabla, origen, archivo, destino_relativo, evidencia}]`.
+- Curation: `catalogos[].filas` opcional (filas completas en el orden de `columnas`). En el catálogo de homologación
+  deben coincidir con `homologacion_tipo_documento.tabla` (error si no); el CSV de pruebas y el de entrega salen de ellas.
+  Así el CSV es el MISMO que el de Validation.
+- `tools/entrega_docker_colombia.py`: junta los `datos` de todas las etapas, los deduplica por archivo (el mismo archivo
+  con otro contenido es error: el lookupHome es uno solo), los deja en `<salida>/datos/lookups/`, `plan.md` los lista y
+  el PowerShell acepta `-Lookups <carpeta>` para copiarlos ANTES de tocar los repos (sin sobrescribir uno distinto salvo
+  con `-Forzar`, que guarda una copia `.antes-<fecha>`); sin `-Lookups` solo avisa.
+- Validation: el `verificar` de `entrega.json` nombra las tablas reutilizadas que deben estar en el lookupHome y las
+  tablas nuevas que hay que copiar antes (antes hablaba de perfiles de lookups que el Docker no tiene).
+
+### HF-173 · `verificar-claves.py` y las entradas omitidas por existir (AUD-SS5-01, P2)
+- Lee `omitidos_por_existir` del `generacion.json` junto al GDD generado y las da por presentes en el cruce HF-132, con
+  una NOTA (antes: «NO ESTÁ EN EL GDD» con salida 1 aunque la entrada existiera en el GDD destino).
+
+### HF-174 · La entrega comprueba lo que se omitió al generar (AUD-SS5-02, P2)
+- Synthesis con `--gdd-destino`: `generacion.json` guarda `gdd_destino_sha256`; la operación de `entrega.json` lleva
+  `requiere_existentes` con las entradas omitidas.
+- State Calculation con `where`: la operación del foundation lleva `requiere_existentes: [{name: <bandera>, dataType:
+  BOOLEAN}]` (la bandera no la declara la ingesta).
+- `tools/hocon_textual.py` (`insertar_campos_json`): si una entrada requerida no existe igual en el destino, error
+  «volver a generar contra este destino». Sin esto, un destino sin la bandera daba la sección vacía para todo PIN sin
+  aviso.
+
+### HF-175 · Alias y `type` en la entrega del foundation; hash aprobado en el expediente (AUD-SS5-07 P3, AUD-V5-03 P2)
+- `insertar_campos_json`: `aliases` (ningún alias nuevo puede ser name o alias existente, ni un name nuevo alias
+  existente; sin distinguir mayúsculas) y `comparar_si_existe` (compara `type` solo si está en las dos entradas). La
+  entrega de State Calculation los usa.
+- `tools/validar-expediente.py` regla 7h: un artefacto `aprobado` con `hash` sha256 y `ruta` a un ARCHIVO que hoy tiene
+  otro contenido es hallazgo («re-aprobar o volver a propuesto»). Las carpetas no se comprueban (su hash sigue la receta
+  `--hash-de`, que el validador no reproduce); un archivo ausente es aviso.
+
+### No hecho
+- AUD-C5-05 (P3): prueba generada de la homologación por el lookup real. Exige un `OxygenLookup` falso con la API del
+  JAR, que aquí no se puede verificar; queda para la prueba del lado del fork (runbook, AUD-C9).
+
+### Pruebas
+- `tests/test_regresion_hf170_hf175.py` (nuevo).
+
 ## [1.10.2] — HF-169: entrega de Acceptance a la rama de Colombia
 
 Origen: piloto SISBEN (2026-12-03). En el Docker de la rama Alpha de Colombia (`feature/colombia_java17`), Acceptance lee `configs-colombia/acceptance-application.conf` (`pipeline.yaml`). Ese archivo tiene la lista `oxygen.stage.acceptance.configs` y NO tiene `fileConditions`, aunque el motor de la rama la soporta (`DatasetAcceptanceConfig.fileConditions`). edf-acceptance solo generaba los bloques para el inner de innersource y `tools/entrega_docker_colombia.py` no cubría la etapa: la ingesta no quedaba cableada en Acceptance. CONFIDENCIALIDAD: solo identificadores (archivo, listas y claves); las pruebas usan un HOCON sintético con la misma forma.

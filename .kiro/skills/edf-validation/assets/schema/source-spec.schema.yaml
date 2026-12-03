@@ -488,6 +488,18 @@ properties:
           description: >-
             Opcional (HF-167, 1.10.1). El nombre de la tabla NUEVA es provisional: lo fija el dueño de los catálogos.
             manifest.json y entrega.json la listan en `catalogos_nombre_pm` [PM]. Incompatible con `tabla_existente`.
+        contenido_para_ambiente:
+          type: object
+          additionalProperties: false
+          required: [evidencia]
+          description: >-
+            Opcional (HF-172, 1.10.3). Tabla NUEVA cuyas `filas_sinteticas` son el contenido REAL que debe existir en
+            el lookupHome del ambiente (p. ej. la tabla propia de una fuente con el contenido completo de la spec). Con
+            un perfil de rama el generador escribe entrega/catalogos/<archivo> (cabecera + filas, con el delimitador
+            del catálogo) y entrega.json gana `datos` [{tipo: lookup_csv, origen, archivo, destino_relativo}], que
+            tools/entrega_docker_colombia.py lleva a la carpeta de lookups. Incompatible con `tabla_existente`.
+          properties:
+            evidencia: {type: string, minLength: 1}
 
   handoff_acceptance:
     type: object

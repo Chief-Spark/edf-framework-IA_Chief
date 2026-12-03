@@ -286,6 +286,25 @@ properties:
           description: >-
             Opcional (HF-167, 1.10.1). Nombre provisional de una tabla NUEVA: lo fija el dueño de los catálogos.
             MANIFEST.json y entrega.json la listan en `catalogos_nombre_pm` [PM].
+        filas:
+          type: array
+          items: {type: array, items: {type: string}}
+          description: >-
+            Opcional (HF-172, 1.10.3). Filas completas del catálogo, en el orden de `columnas`. Si el catálogo es el de
+            la homologación, el CSV de pruebas (y el de entrega/catalogos/ con contenido_para_ambiente) se escribe con
+            ellas en vez de derivarlo de homologacion_tipo_documento.tabla; deben coincidir con esa tabla (cada clave,
+            su valor; vacío para un valor null) y cubrir todas sus claves. Sirve para que el CSV sea el MISMO que el de
+            Validation (mismo archivo para el mismo lookupHome).
+        contenido_para_ambiente:
+          type: object
+          additionalProperties: false
+          required: [evidencia]
+          description: >-
+            Opcional (HF-172, 1.10.3). Tabla NUEVA cuyo contenido es el real (no sintético). Con un perfil de rama se
+            escribe entrega/catalogos/<archivo> y entrega.json gana `datos` [{tipo: lookup_csv, origen, archivo,
+            destino_relativo}]. Incompatible con `tabla_existente`.
+          properties:
+            evidencia: {type: string, minLength: 1}
   campos_curados:
     type: array
     minItems: 1

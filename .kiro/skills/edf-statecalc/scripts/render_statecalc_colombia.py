@@ -194,7 +194,7 @@ def fuente_de(y: dict) -> str:
     return fuente
 
 
-def entrega_statecalc(y: dict, fuente: str, nombre_f: str, nombre_a: str) -> str | None:
+def entrega_statecalc(y: dict, fuente: str, nombre_f: str, nombre_a: str, bandera: str | None = None) -> str | None:
     """HF-163: entrega.json con las operaciones sobre los archivos que lee el ambiente (perfil colombia-java17)."""
     motor = y.get("motor") or {}
     if motor.get("perfil") in (None, "generico"):
@@ -209,7 +209,12 @@ def entrega_statecalc(y: dict, fuente: str, nombre_f: str, nombre_a: str) -> str
         "copiar": [{"origen": nombre_a, "destino": f"{carpeta}/{nombre_a}"}],
         "config": [
             {"operacion": "json_insertar_campos", "archivo": d.get("foundation", f"{carpeta}/statecalcAlpha-js-foundation-stage.json"),
-             "arreglo": "fields", "clave": "name", "comparar": ["dataType"], "origen": nombre_f},
+             "arreglo": "fields", "clave": "name", "comparar": ["dataType"], "comparar_si_existe": ["type"],
+             "aliases": "aliases",
+             "origen": nombre_f,
+             # HF-174 (AUD-SS5-02): la bandera del where no la declara la ingesta (ya está en el compartido): la
+             # entrega exige que exista allí como BOOLEAN; si no, cada PIN recibiría la sección vacía sin aviso.
+             **({"requiere_existentes": [{"name": bandera, "dataType": "BOOLEAN"}]} if bandera else {})},
             {"operacion": "hocon_insertar_cadena",
              "archivo": d.get("conf", f"{carpeta}/statecalculation-common-application-inner.conf"),
              "lista": "calculationConfigurations", "valor": nombre_a,
@@ -314,7 +319,7 @@ def generar(insumo_ruta: Path, foundation_compartido: Path | None = None) -> dic
                          + "\n  - ".join(hallazgos))
     nombre_f, nombre_a = nombres_archivo(fuente)
     salidas = {nombre_f: foundation, nombre_a: aggregate}
-    entrega = entrega_statecalc(y, fuente, nombre_f, nombre_a)   # HF-163
+    entrega = entrega_statecalc(y, fuente, nombre_f, nombre_a, bandera if evidencia else None)   # HF-163, HF-174
     if entrega:
         salidas["entrega.json"] = entrega
     procedencia = {

@@ -173,8 +173,10 @@ def omitir_existentes(gdd: str, destino: Path) -> tuple[str, list[str]]:
     return texto, omitidos
 
 
-def entrega_synthesis(insumo: dict) -> str | None:
-    """HF-163: entrega.json (inserción textual de las entradas del GDD en el archivo que lee el ambiente)."""
+def entrega_synthesis(insumo: dict, requeridas: list[dict] | None = None) -> str | None:
+    """HF-163: entrega.json (inserción textual de las entradas del GDD en el archivo que lee el ambiente). HF-174: las
+    entradas omitidas por existir en el GDD destino al generar van en `requiere_existentes` de la operación;
+    tools/entrega_docker_colombia.py exige que sigan iguales en el destino de la entrega."""
     motor = motor_rama(insumo)
     if motor is None:
         return None
@@ -183,7 +185,8 @@ def entrega_synthesis(insumo: dict) -> str | None:
         "fuente": insumo["documento"]["ingesta"], "copiar": [],
         "config": [{"operacion": "json_insertar_campos", "archivo": motor["gdd_destino"]["archivo"], "arreglo": "fields",
                     "clave": "name", "comparar": ["fieldType", "handler"], "por_defecto": {"handler": "LFP"},
-                    "origen": "domaindictionary.json"}],
+                    "origen": "domaindictionary.json",
+                    **({"requiere_existentes": requeridas} if requeridas else {})}],
         "verificar": ["consistencycheck-common-application-inner.conf: eventTypeList incluye la fuente y "
                       "shouldFilterDeletedEvents (solo lectura; la ingesta no escribe claves de consistencyCheck)"],
     }
@@ -272,6 +275,7 @@ def generar(insumo_ruta: Path, gdd_destino: Path | None = None) -> dict[str, str
     version = (RAIZ / "VERSION").read_text(encoding="utf-8").strip()
     gdd = generar_gdd(insumo)
     omitidos: list[str] = []
+    completo = json.loads(gdd)["fields"]
     if gdd_destino is not None:   # HF-163
         gdd, omitidos = omitir_existentes(gdd, gdd_destino)
     n = len(json.loads(gdd)["fields"])
@@ -288,7 +292,8 @@ def generar(insumo_ruta: Path, gdd_destino: Path | None = None) -> dict[str, str
     if hallazgos:
         raise ValueError("la salida no pasa tools/verificar-artefactos-etapa.py:\n  - " + "\n  - ".join(hallazgos))
     salidas = {"domaindictionary.json": gdd, nombre_bloque: bloque}
-    entrega = entrega_synthesis(insumo)
+    requeridas = [f for f in completo if f["name"] in set(omitidos)]   # HF-174 (AUD-SS5-02)
+    entrega = entrega_synthesis(insumo, requeridas)
     if entrega:
         salidas["entrega.json"] = entrega
     procedencia = {
@@ -298,6 +303,7 @@ def generar(insumo_ruta: Path, gdd_destino: Path | None = None) -> dict[str, str
     }
     if gdd_destino is not None:   # HF-163: solo con la opción (sin ella generacion.json no cambia)
         procedencia["gdd_destino"] = gdd_destino.name
+        procedencia["gdd_destino_sha256"] = sha256(gdd_destino.read_bytes())   # HF-174 (AUD-SS5-02)
         procedencia["omitidos_por_existir"] = omitidos
     salidas["generacion.json"] = json.dumps(procedencia, ensure_ascii=False, indent=2) + "\n"
     return salidas

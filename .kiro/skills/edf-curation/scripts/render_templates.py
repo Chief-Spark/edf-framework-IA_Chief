@@ -1229,6 +1229,24 @@ def contexto_motor(spec: dict[str, Any]) -> dict[str, Callable[[], Any]]:
                  f"(= {evento}, fuente.output_event_type).\n  override val outputEventType: Int = {objeto}.EVENT_TYPE.{constante}")
     else:
         linea = f"{marca}\n  override val outputEventType: Int = {evento}"
+    miembros = datos.get("sobrescribir_miembros") or []
+    if miembros:   # HF-170 (AUD-C5-03): compila aunque la rama los declare abstractos
+        bloques = []
+        if "readAcceptedEvent" in miembros:
+            imports.append(datos["import_validated_event"])
+            vev = datos["import_validated_event"].rsplit(".", 1)[-1]
+            bloques.append(
+                f"  // HF-170 (perfil {datos['perfil']}): el motor no lo llama (la lectura va por curateEvent); se\n"
+                f"  // sobrescribe para compilar aunque la rama lo declare abstracto, como el processor existente.\n"
+                f"  override def readAcceptedEvent(acceptedRecord: String): {vev} =\n"
+                f"    throw new UnsupportedOperationException(s\"${{getClass.getName}}: readAcceptedEvent no se usa; "
+                f"la lectura va por curateEvent\")")
+        if "curationService" in miembros:
+            bloques.append(
+                f"  // HF-170 (perfil {datos['perfil']}): sin servicio de curation propio (misma forma que el processor\n"
+                f"  // existente de la rama; sin tipo para no depender del FQCN del servicio).\n"
+                f"  override val curationService = (None: Option[Null]).orNull")
+        linea = linea + "\n\n" + "\n\n".join(bloques)
     orden = sorted(imports, key=lambda s: s.replace("{", " "))
     return {"bloque_imports_framework": lambda: "\n".join(f"import {i}" for i in orden),
             "import_curated_event": lambda: datos["import_curated_event"],
@@ -1329,6 +1347,9 @@ def check_cabecera_catalogo(spec: dict[str, Any], c: dict[str, Any]) -> list[str
     if existente and (copia or c.get("nombre_pm")):
         errores.append(f"{c['tabla']}: tabla_existente es incompatible con cabecera_de y nombre_pm (son de una tabla "
                        "nueva) (HF-167)")
+    if existente and c.get("contenido_para_ambiente"):
+        errores.append(f"{c['tabla']}: tabla_existente es incompatible con contenido_para_ambiente (HF-172)")
+    errores += check_filas_catalogo(spec, c)
     for cabecera, origen in (((existente or {}).get("cabecera_real"), "tabla_existente.cabecera_real"),
                              ((copia or {}).get("cabecera_real"), f"cabecera_de {(copia or {}).get('tabla')}")):
         if not cabecera:
@@ -1344,6 +1365,29 @@ def check_cabecera_catalogo(spec: dict[str, Any], c: dict[str, Any]) -> list[str
     return errores
 
 
+def check_filas_catalogo(spec: dict[str, Any], c: dict[str, Any]) -> list[str]:
+    """HF-172: `filas` en el orden de `columnas`; en el catálogo de homologación, iguales a la tabla del spec."""
+    filas = c.get("filas")
+    if filas is None:
+        return []
+    errores = [f"{c['tabla']}: fila {i + 1} con {len(f)} celdas; columnas {len(c['columnas'])} (HF-172)"
+               for i, f in enumerate(filas) if len(f) != len(c["columnas"])]
+    hom = spec["homologacion_tipo_documento"]
+    if errores or c["tabla"] != hom["catalogo"]["tabla"]:
+        return errores
+    ic = c["columnas"].index(hom["catalogo"]["columna_clave"])
+    iv = c["columnas"].index(hom["catalogo"]["columna_valor"])
+    tabla = {str(k): ("" if v is None else str(v)) for k, v in hom["tabla"].items()}
+    vistas = {}
+    for f in filas:
+        vistas[f[ic]] = f[iv]
+    if vistas != tabla:
+        dif = sorted(k for k in set(vistas) | set(tabla) if vistas.get(k) != tabla.get(k))
+        errores.append(f"{c['tabla']}: `filas` no coincide con homologacion_tipo_documento.tabla en las claves {dif} "
+                       "(HF-172)")
+    return errores
+
+
 def catalogos_nombre_pm(spec: dict[str, Any]) -> list[dict[str, Any]]:
     """HF-167: tablas nuevas con nombre provisional [PM] (lo fija el dueño de los catálogos)."""
     return [{"tabla": c["tabla"], "archivo": c["archivo"], "cabecera_de": (c.get("cabecera_de") or {}).get("tabla"),
@@ -1356,6 +1400,8 @@ def csv_homologacion(spec: dict[str, Any]) -> str:
     sep = cat["delimitador"]
     desc = hom.get("descripciones") or {}
     filas = [sep.join(str(c) for c in cat["columnas"])]
+    if cat.get("filas") is not None:   # HF-172: filas completas declaradas (las mismas de Validation)
+        return "\n".join(filas + [sep.join(f) for f in cat["filas"]]) + "\n"
     clave, valor = hom["catalogo"]["columna_clave"], hom["catalogo"]["columna_valor"]
     otras = [c for c in cat["columnas"] if c not in (clave, valor)]
 
@@ -1412,6 +1458,7 @@ def preparar(spec_path: Path, templates: Path, schema_path: Path) -> dict[str, A
     sin_marca = sorted(set(resueltos) - usados)
     if sin_marca:
         raise RenderError(f"supuestos_resueltos sin marca ASSUMPTION en la salida: {sin_marca}")
+    contenidos = fragmentos_de_referencia(original, contenidos)   # HF-171
     lk_in = fixture_path.parent / fixture_spec["lookups_dir"]
     tabla_hom = spec["homologacion_tipo_documento"]["catalogo"]["tabla"]
     for c in catalogos_de_curation(spec):
@@ -1425,6 +1472,28 @@ def preparar(spec_path: Path, templates: Path, schema_path: Path) -> dict[str, A
     return {"spec": spec, "curados": curados, "resumen": resumen, "contenidos": contenidos,
             "lk_in": lk_in, "tabla_hom": tabla_hom, "resueltos": resueltos, "original": original,
             "contrato": contrato}
+
+
+def fragmentos_de_referencia(original: dict[str, Any], contenidos: list) -> list:
+    """HF-171 (AUD-C5-04, 1.10.3): con un perfil de rama, fragmentos/ es solo REFERENCIA; lo que se integra es entrega/
+    (HF-163), que apunta a los archivos que lee el ambiente. Los .conf de fragmentos/ llevan esa advertencia en la
+    primera línea y el de lookups deja de nombrar el tercer argumento de CurationApp (en el ambiente es otro inner).
+    Sin perfil, la salida no cambia."""
+    datos = cargar_perfil(perfil_motor(original))
+    if datos is None:
+        return contenidos
+    aviso = (f"# REFERENCIA (HF-171, perfil {datos['perfil']}): no integrar desde aquí; integrar con entrega/ (HF-163), "
+             f"que apunta a los archivos que lee el ambiente.\n")
+    salida = []
+    for tpl_id, destino, texto in contenidos:
+        if destino.startswith("fragmentos/") and destino.endswith(".conf"):
+            if tpl_id == "CUR-TPL-09":
+                texto = re.sub(r"^# Destino: .*$",
+                               f"# Destino real: {datos['config']['lookups']['archivo']} (lista "
+                               f"{datos['config']['lookups']['lista']}), vía entrega/.", texto, count=1, flags=re.M)
+            texto = aviso + texto
+        salida.append((tpl_id, destino, texto))
+    return salida
 
 
 def verificar(spec_path: Path, schema_path: Path, templates: Path) -> str:
@@ -1503,6 +1572,9 @@ def render(spec_path: Path, out: Path, templates: Path, schema_path: Path,
             for c in reutilizados]
     if catalogos_nombre_pm(spec):   # HF-167
         manifest["catalogos_nombre_pm"] = catalogos_nombre_pm(spec)
+    if cargar_perfil(perfil_motor(original)) is not None:   # HF-171
+        manifest["fragmentos_referencia"] = ("fragmentos/ es solo referencia: no integrar desde ahí; integrar con "
+                                             "entrega/ (HF-163)")
     entrega = escribir_entrega(original, spec, out, manifest)   # HF-163
     if entrega:
         manifest["entrega"] = entrega
@@ -1540,6 +1612,19 @@ def escribir_entrega(original: dict[str, Any], spec: dict[str, Any], out: Path, 
         escritos[rel] = cabecera + "\n" + lookups_hocon(uno, sangria="") + "\n"
         operaciones.append({"operacion": "hocon_insertar_elemento", "archivo": cfg["lookups"]["archivo"],
                             "lista": cfg["lookups"]["lista"], "clave": cfg["lookups"]["clave"], "bloque": rel})
+    datos_lookup = []
+    for c in spec["catalogos"]:   # HF-172: contenido real de las tablas nuevas para el lookupHome del ambiente
+        if not c.get("contenido_para_ambiente"):
+            continue
+        rel = f"entrega/catalogos/{nombre_archivo(c['archivo'])}"
+        if c["tabla"] == spec["homologacion_tipo_documento"]["catalogo"]["tabla"]:
+            escritos[rel] = csv_homologacion(spec)
+        else:
+            escritos[rel] = "\n".join([c["delimitador"].join(c["columnas"])]
+                                      + [c["delimitador"].join(f) for f in c.get("filas") or []]) + "\n"
+        datos_lookup.append({"tipo": "lookup_csv", "tabla": c["tabla"], "origen": rel,
+                             "archivo": nombre_archivo(c["archivo"]), "destino_relativo": nombre_archivo(c["archivo"]),
+                             "evidencia": c["contenido_para_ambiente"]["evidencia"]})
     codigo = sorted({a["archivo"] for a in manifest["archivos"] if a["archivo"].startswith("src/")}
                     | {a["ruta"] for a in manifest.get("otros_archivos") or [] if a["ruta"].startswith("src/")}
                     | {a["ruta"] for a in manifest.get("marcas_sintetico") or [] if a["ruta"].startswith("src/")})
@@ -1550,8 +1635,12 @@ def escribir_entrega(original: dict[str, Any], spec: dict[str, Any], out: Path, 
         "config": operaciones,
         "catalogos_reutilizados": [c["tabla"] for c in spec["catalogos"] if c.get("tabla_existente")],
         **({"catalogos_nombre_pm": catalogos_nombre_pm(spec)} if catalogos_nombre_pm(spec) else {}),
+        **({"datos": datos_lookup} if datos_lookup else {}),
         "verificar": [f"Curation del Docker está en `main` genérico: compilar desde la rama de integración "
-                      f"({datos['perfil']}); el inner nombra processors de Colombia que el `main` no trae"],
+                      f"({datos['perfil']}); el inner nombra processors de Colombia que el `main` no trae"]
+                     + ([f"tablas nuevas de la ingesta: copiar sus CSV de datos/ al lookupHome ANTES de aplicar el "
+                         f"bloque de lookups: {', '.join(d['archivo'] for d in datos_lookup)} (HF-172)"]
+                        if datos_lookup else []),
     }
     escritos["entrega/entrega.json"] = json.dumps(entrega, ensure_ascii=False, indent=2) + "\n"
     salida = []

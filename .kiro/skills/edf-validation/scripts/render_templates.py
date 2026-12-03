@@ -750,6 +750,9 @@ def check_catalogos_existentes(spec: dict) -> list[str]:
     for cat in spec["catalogos"]:
         existente = cat.get("tabla_existente")
         copia = cat.get("cabecera_de")
+        if existente and cat.get("contenido_para_ambiente"):
+            errors.append(f"{cat['tabla']}: tabla_existente es incompatible con contenido_para_ambiente (el contenido "
+                          "de una tabla existente no lo entrega la ingesta) (HF-172)")
         if existente and (copia or cat.get("nombre_pm")):
             errors.append(f"{cat['tabla']}: tabla_existente es incompatible con cabecera_de y nombre_pm (son de una "
                           "tabla nueva) (HF-167)")
@@ -1571,6 +1574,24 @@ def archivos_entrega(original: dict, spec: dict, out: Path, files: dict[Path, st
         operaciones.append({"operacion": "hocon_insertar_elemento", "archivo": cfg["lookups"]["archivo"],
                             "lista": cfg["lookups"]["lista"], "clave": cfg["lookups"]["clave"], "bloque": rel})
     codigo = sorted(_rel(out, path) for path in files if _rel(out, path).startswith("src/"))
+    datos_lookup = []
+    for cat in spec["catalogos"]:   # HF-172: contenido real de las tablas nuevas para el lookupHome del ambiente
+        if not cat.get("contenido_para_ambiente"):
+            continue
+        rel = f"entrega/catalogos/{cat['archivo']}"
+        delim = cat["delimitador"]
+        salida[out / rel] = "\n".join([delim.join(cat["columnas"])] + [delim.join(f) for f in cat["filas_sinteticas"]]) + "\n"
+        datos_lookup.append({"tipo": "lookup_csv", "tabla": cat["tabla"], "origen": rel, "archivo": cat["archivo"],
+                             "destino_relativo": cat["archivo"],
+                             "evidencia": cat["contenido_para_ambiente"]["evidencia"]})
+    reutilizadas = [c["tabla"] for c in spec["catalogos"] if c.get("tabla_existente")]
+    verificar_ = [f"lookupHome del ambiente (oxygen.application.paths.lookupHome; en el Docker, la carpeta de lookups "
+                  f"del data plane): deben estar los CSV de las tablas reutilizadas: {', '.join(reutilizadas) or '—'} "
+                  f"(HF-172)"]
+    if datos_lookup:
+        verificar_.append("tablas nuevas de la ingesta: copiar sus CSV de datos/ al lookupHome ANTES de aplicar el "
+                          "bloque de lookups (si falta el archivo, el job de Validation puede caer para todas las "
+                          f"fuentes): {', '.join(d['archivo'] for d in datos_lookup)} (HF-172)")
     entrega = {
         "formato": "edf-entrega/1",
         "etapa": "validation",
@@ -1582,8 +1603,8 @@ def archivos_entrega(original: dict, spec: dict, out: Path, files: dict[Path, st
         "catalogos_reutilizados": [c["tabla"] for c in spec["catalogos"] if c.get("tabla_existente")],
         **({"catalogos_nombre_pm": catalogos_nombre_pm(spec)} if catalogos_nombre_pm(spec) else {}),
         "claves_validated_record_json": claves_evento_validado(spec),
-        "verificar": ["lookups del perfil del Docker: las tablas reutilizadas deben estar en el perfil de lookups "
-                      "(parity o uno propio); el perfil certification-vital no las trae"],
+        **({"datos": datos_lookup} if datos_lookup else {}),
+        "verificar": verificar_,
     }
     salida[out / "entrega" / "entrega.json"] = json.dumps(entrega, ensure_ascii=False, indent=2) + "\n"
     return salida

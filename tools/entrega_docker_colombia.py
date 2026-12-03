@@ -76,6 +76,30 @@ def leer_entregas(expediente: Path) -> list[tuple[Path, dict]]:
     return out
 
 
+def preparar_datos(expediente: Path) -> dict[str, dict]:
+    """HF-172: archivos de datos que la entrega deja en el ambiente fuera de los repos (hoy, CSV de catálogos nuevos
+    para el lookupHome). Junta los `datos` de todas las etapas y los deduplica por archivo: el mismo archivo con otro
+    contenido en dos etapas es error (el lookupHome es uno solo)."""
+    datos: dict[str, dict] = {}
+    for base, entrega in leer_entregas(expediente):
+        for d in entrega.get("datos") or []:
+            if d.get("tipo") != "lookup_csv":
+                raise ErrorEntrega(f"{entrega['etapa']}: dato de tipo desconocido {d.get('tipo')!r}")
+            rel = ruta_segura(d["destino_relativo"])
+            contenido = (base / d["origen"]).read_bytes()
+            previo = datos.get(rel)
+            if previo is not None and previo["contenido"] != contenido:
+                raise ErrorEntrega(f"{rel}: {previo['etapas'][0]} y {entrega['etapa']} entregan el mismo catálogo con "
+                                   "contenido distinto; el lookupHome es uno solo: igualar las filas en los insumos "
+                                   "(HF-172)")
+            if previo is None:
+                datos[rel] = {"archivo": rel, "tabla": d.get("tabla"), "contenido": contenido, "sha": sha(contenido),
+                              "etapas": [entrega["etapa"]], "evidencia": d.get("evidencia")}
+            else:
+                previo["etapas"].append(entrega["etapa"])
+    return datos
+
+
 def repo_de(destino: Path, repo: str) -> Path:
     """Carpeta del repo: layout PoryectoDocker (<raíz>/<repo>/<repo>) o carpeta de repos (<raíz>/<repo>)."""
     for cand in (destino / repo / repo, destino / repo):
@@ -135,7 +159,10 @@ def aplicar_config(texto: str, op: dict, base: Path) -> tuple[str, str]:
         origen = json.loads((base / op["origen"]).read_text(encoding="utf-8"))
         nuevo, info = ht.insertar_campos_json(texto, origen.get(op.get("arreglo", "fields")) or [],
                                               op.get("arreglo", "fields"), op.get("clave", "name"),
-                                              tuple(op.get("comparar") or ()), op.get("por_defecto"))
+                                              tuple(op.get("comparar") or ()), op.get("por_defecto"),
+                                              comparar_si_existe=tuple(op.get("comparar_si_existe") or ()),
+                                              aliases=op.get("aliases"),
+                                              requiere_existentes=op.get("requiere_existentes"))
         return nuevo, (f"{len(info['insertados'])} entradas insertadas en {op.get('arreglo', 'fields')}; "
                        f"{len(info['omitidos'])} omitidas por existir iguales"
                        + (f" ({', '.join(info['omitidos'])})" if info["omitidos"] else ""))
@@ -194,7 +221,12 @@ def ps_cadena(valor: str) -> str:
     return "'" + str(valor).replace("'", "''") + "'"
 
 
-def guion_powershell(repos: dict, destino: Path, rama: str, rama_base: str, fuente: str, version: str) -> str:
+def guion_powershell(repos: dict, destino: Path, rama: str, rama_base: str, fuente: str, version: str,
+                     datos: dict | None = None) -> str:
+    lookups = ",\r\n".join(
+        "  @{ Origen = " + ps_cadena("datos\\lookups\\" + d["archivo"].replace("/", "\\")) + "; Archivo = "
+        + ps_cadena(d["archivo"].replace("/", "\\")) + "; Sha = " + ps_cadena(d["sha"]) + " }"
+        for d in (datos or {}).values())
     bloques = []
     for r in repos.values():
         archivos = [a for a in r["archivos"].values() if a["accion"] != "sin_cambios"]
@@ -213,7 +245,8 @@ def guion_powershell(repos: dict, destino: Path, rama: str, rama_base: str, fuen
     datos = ",\r\n".join(bloques)
     plantilla = PLANTILLA_PS1
     for k, v in {"__VERSION__": version, "__FUENTE__": fuente, "__RAIZ__": ps_cadena(str(destino)),
-                 "__RAMA__": ps_cadena(rama), "__RAMA_BASE__": ps_cadena(rama_base), "__REPOS__": datos}.items():
+                 "__RAMA__": ps_cadena(rama), "__RAMA_BASE__": ps_cadena(rama_base), "__REPOS__": datos,
+                 "__DATOS__": lookups}.items():
         plantilla = plantilla.replace(k, v)
     return plantilla.replace("\r\n", "\n").replace("\n", "\r\n")
 
@@ -226,6 +259,8 @@ PLANTILLA_PS1 = r"""<#
     .\entregar-__FUENTE__.ps1 -Simular          # verifica todo y muestra el plan; no cambia nada
     .\entregar-__FUENTE__.ps1                   # verifica, muestra el plan, pide confirmación, copia y hace commit
     .\entregar-__FUENTE__.ps1 -Raiz D:\otra\raiz # si los repos están en otra carpeta
+    .\entregar-__FUENTE__.ps1 -Lookups <carpeta lookupHome>   # HF-172: copia antes los CSV de datos\lookups
+                                                 # (sin sobrescribir uno distinto salvo con -Forzar)
   Rollback (después de aplicar): git -C <repo> reset --hard <commit previo>; los commits previos quedan en
   rollback-<fecha>.txt junto a este script.
 #>
@@ -234,7 +269,9 @@ param(
   [string]$Raiz = __RAIZ__,
   [switch]$Simular,
   [switch]$SinConfirmar,
-  [switch]$Fetch
+  [switch]$Fetch,
+  [string]$Lookups = '',
+  [switch]$Forzar
 )
 $ErrorActionPreference = 'Stop'
 $Rama = __RAMA__
@@ -242,6 +279,9 @@ $RamaBase = __RAMA_BASE__
 $Entrega = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Repos = @(
 __REPOS__
+)
+$Datos = @(
+__DATOS__
 )
 
 function Get-Sha([string]$Ruta) {
@@ -281,12 +321,33 @@ foreach ($r in $Repos) {
   }
 }
 
+# 1b. HF-172: datos para el lookupHome (CSV de catálogos nuevos), comprobados antes de tocar nada.
+foreach ($d in $Datos) {
+  $origen = Join-Path $Entrega $d.Origen
+  if ((Get-Sha $origen) -ne $d.Sha) { Stop-Entrega "archivo de datos de la entrega alterado o ausente: $($d.Origen)" }
+  $d.Destino = ''
+  $d.Accion = 'manual'
+  if ($Lookups) {
+    if (-not (Test-Path -LiteralPath $Lookups -PathType Container)) { Stop-Entrega "no existe la carpeta de lookups $Lookups" }
+    $d.Destino = Join-Path $Lookups $d.Archivo
+    $actualSha = Get-Sha $d.Destino
+    if (-not $actualSha) { $d.Accion = 'crear' }
+    elseif ($actualSha -eq $d.Sha) { $d.Accion = 'sin_cambios' }
+    elseif ($Forzar) { $d.Accion = 'reemplazar' }
+    else { Stop-Entrega "$($d.Destino) ya existe con otro contenido; revísalo o usa -Forzar (se guarda una copia)" }
+  }
+}
+
 # 2. Plan.
 Write-Host "Plan de entrega ($Rama, base $RamaBase):" -ForegroundColor Cyan
 foreach ($r in $Repos) {
   Write-Host "  $($r.Nombre) [$($r.Etapas)] -> $($r.Dir)"
   foreach ($a in $r.Archivos) { Write-Host ("    {0,-11} {1}" -f $a.Accion, $a.Destino) }
   foreach ($v in $r.Verificar) { Write-Host "    VERIFICAR: $v" -ForegroundColor Yellow }
+}
+foreach ($d in $Datos) {
+  if ($d.Accion -eq 'manual') { Write-Host "  DATOS: copia $($d.Origen) al lookupHome del ambiente ANTES de correr (o usa -Lookups <carpeta>)" -ForegroundColor Yellow }
+  else { Write-Host ("  DATOS {0,-11} {1}" -f $d.Accion, $d.Destino) }
 }
 if ($Simular) { Write-Host 'SIMULACIÓN: todas las comprobaciones pasaron; no se cambió nada.' -ForegroundColor Green; exit 0 }
 if (-not $SinConfirmar) {
@@ -302,6 +363,14 @@ try {
   foreach ($r in $Repos) {
     $r.Previo = (Invoke-Git $r.Dir @('rev-parse', 'HEAD')).Salida
     Add-Content -LiteralPath $rollback -Value "git -C `"$($r.Dir)`" reset --hard $($r.Previo)   # $($r.Nombre)"
+  }
+  foreach ($d in $Datos) {
+    if ($d.Accion -eq 'crear' -or $d.Accion -eq 'reemplazar') {
+      if ($d.Accion -eq 'reemplazar') { Copy-Item -LiteralPath $d.Destino -Destination "$($d.Destino).antes-$fecha" -Force }
+      Copy-Item -LiteralPath (Join-Path $Entrega $d.Origen) -Destination $d.Destino -Force
+      if ((Get-Sha $d.Destino) -ne $d.Sha) { throw "la copia de $($d.Archivo) al lookupHome no quedó íntegra" }
+      Add-Content -LiteralPath $rollback -Value "# lookup $($d.Accion): $($d.Destino)"
+    }
   }
   foreach ($r in $Repos) {
     $hechos += $r
@@ -332,12 +401,20 @@ Write-Host "Listo. Sin push. Rollback: ver $rollback (git reset --hard al commit
 """
 
 
-def plan_md(repos: dict, rama: str, rama_base: str, fuente: str) -> str:
+def plan_md(repos: dict, rama: str, rama_base: str, fuente: str, datos: dict | None = None) -> str:
     lineas = [f"# Plan de entrega de {fuente} (HF-166)", "",
               f"Rama de trabajo: `{rama}` (debe descender de `{rama_base}`). Sin push.", "",
               f"Aplicar en Windows: `./entregar-{fuente}.ps1 -Simular` y después `./entregar-{fuente}.ps1`.", "",
               "Rollback: `git -C <repo> reset --hard <commit previo>`; el script anota los commits previos en "
               "`rollback-<fecha>.txt` y, si falla a mitad, deshace solo los repos que tocó.", ""]
+    if datos:   # HF-172
+        lineas += ["## Datos para el lookupHome (fuera de los repos)", "",
+                   "Copiar ANTES de aplicar los bloques de lookups (si falta el CSV, el job de la etapa puede caer para "
+                   f"todas las fuentes). Con `./entregar-{fuente}.ps1 -Lookups <carpeta>` el script los copia.", "",
+                   "| Archivo | Tabla | Etapas | sha256 | Evidencia |", "|---|---|---|---|---|"]
+        lineas += [f"| `datos/lookups/{d['archivo']}` | {d.get('tabla') or ''} | {', '.join(d['etapas'])} | "
+                   f"`{d['sha'][:12]}…` | {d.get('evidencia') or ''} |" for d in datos.values()]
+        lineas.append("")
     for r in repos.values():
         lineas += [f"## {r['repo']} ({', '.join(r['etapas'])})", ""]
         if r.get("rama_actual") and r["rama_actual"] != rama:
@@ -350,7 +427,8 @@ def plan_md(repos: dict, rama: str, rama_base: str, fuente: str) -> str:
     return "\n".join(lineas)
 
 
-def escribir(repos: dict, salida: Path, destino: Path, rama: str, rama_base: str, version: str) -> dict:
+def escribir(repos: dict, salida: Path, destino: Path, rama: str, rama_base: str, version: str,
+             datos: dict | None = None) -> dict:
     if salida.exists() and any(salida.iterdir()):
         if not (salida / MARCA_SALIDA).is_file():
             raise ErrorEntrega(f"{salida} no está vacía y no es una entrega anterior: elige otra carpeta")
@@ -370,9 +448,15 @@ def escribir(repos: dict, salida: Path, destino: Path, rama: str, rama_base: str
                 ruta.parent.mkdir(parents=True, exist_ok=True)
                 ruta.write_bytes(a["contenido"])
         plan["repos"].append(entrada)
+    for d in (datos or {}).values():   # HF-172
+        ruta = salida / "datos" / "lookups" / d["archivo"]
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_bytes(d["contenido"])
+    if datos:
+        plan["datos"] = [{k: d[k] for k in ("archivo", "tabla", "sha", "etapas", "evidencia")} for d in datos.values()]
     (salida / MARCA_SALIDA).write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (salida / "plan.md").write_text(plan_md(repos, rama, rama_base, fuente), encoding="utf-8")
-    ps1 = guion_powershell(repos, destino, rama, rama_base, fuente, version)
+    (salida / "plan.md").write_text(plan_md(repos, rama, rama_base, fuente, datos), encoding="utf-8")
+    ps1 = guion_powershell(repos, destino, rama, rama_base, fuente, version, datos)
     (salida / f"entregar-{fuente}.ps1").write_bytes(b"\xef\xbb\xbf" + ps1.encode("utf-8"))   # BOM: Windows PS 5.1
     return plan
 
@@ -400,7 +484,8 @@ def main(argv: list[str] | None = None) -> int:
             raise ErrorEntrega("--salida no puede estar dentro de --destino (la herramienta no escribe en los repos)")
         version = (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip()
         repos = preparar(args.expediente.resolve(), destino)
-        plan = escribir(repos, salida, destino, args.rama, args.rama_base, version)
+        datos = preparar_datos(args.expediente.resolve())
+        plan = escribir(repos, salida, destino, args.rama, args.rama_base, version, datos)
     except ErrorEntrega as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
@@ -411,6 +496,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{r['repo']} ({', '.join(r['etapas'])}):")
         for a in r["archivos"]:
             print(f"  {a['accion']:<11} {a['ruta']}  {a['detalle']}")
+    for d in plan.get("datos") or []:
+        print(f"datos (lookupHome): datos/lookups/{d['archivo']} ({', '.join(d['etapas'])})")
     print(f"OK: entrega en {args.salida} (plan.md, entregar-{plan['fuente']}.ps1). Nada se escribió en los repos.")
     return 0
 

@@ -13,6 +13,12 @@ import_curation_processor: com.experian.edf.oxygen.curation.engines.CurationProc
 import_processor_context: com.experian.edf.oxygen.domain.processors.CurationProcessorContext
 import_curated_event: com.experian.edf.oxygen.curation.domain.CuratedEvent
 import_payload: com.experian.edf.oxygen.domain.internal.Payload
+# HF-170 (AUD-C5-03, 1.10.3): miembros de CurationProcessor que el SISBEN existente de la rama sobrescribe. En la copia
+# genérica tienen valor por defecto, pero en la rama podrían ser abstractos: el processor generado los sobrescribe con
+# la misma forma que el SISBEN existente para compilar en los dos casos. El motor no llama a readAcceptedEvent
+# (Curator.scala:76 lo tiene comentado en la copia genérica).
+import_validated_event: com.experian.edf.oxygen.curation.domain.ValidatedEvent
+sobrescribir_miembros: [readAcceptedEvent, curationService]
 event_type_objeto: com.experian.edf.oxygen.curation.common.util.constants.Constants
 # Convención de la rama: processor en extension/processor, eventos en common/event.
 paquete_processor_prefijo: com.experian.edf.oxygen.curation.extension.processor

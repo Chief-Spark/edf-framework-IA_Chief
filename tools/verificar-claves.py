@@ -92,6 +92,7 @@ Salida: 0 si todo coincide (o si la carpeta de insumos existe y no hay nada que 
 inexistentes, un X FILEPATTERN (HF-107) o un X FIELDTYPE / X FIELDTYPE GDD / X HANDLER (HF-154, HF-159), 2 si falta PyYAML, si no existe el expediente o la carpeta de insumos (HF-70: antes daba «nada que
 cruzar» con 0, un falso verde) o si hay citas aguas abajo sin el source-spec de Curation para cruzarlas.
 """
+import json
 import pathlib
 import re
 import sys
@@ -584,6 +585,17 @@ def version_gdd_generado(ruta):
     return None
 
 
+def omitidos_por_existir(gdd_generado: pathlib.Path) -> list[str]:
+    """HF-173: nombres que render_synthesis_colombia.py --gdd-destino omitió (generacion.json junto al GDD generado)."""
+    proc = gdd_generado.parent / "generacion.json"
+    if not proc.is_file():
+        return []
+    try:
+        return list(json.loads(proc.read_text(encoding="utf-8")).get("omitidos_por_existir") or [])
+    except (ValueError, AttributeError):
+        return []
+
+
 def leer_nombres(ruta):
     """`name` de fields[] de un dictionary JSON, o un nombre por línea."""
     texto = ruta.read_text(encoding="utf-8")
@@ -655,6 +667,12 @@ def main(argv=None):
         # HF-144: con el GDD generado (ART-061) se cruza contra él, que es lo que lee el motor; si no, contra el insumo.
         en_gdd = leer_nombres(gdd_generado) | gdd_compartido
         print(f"GDD de Synthesis para el cruce HF-132: {gdd_generado} (generado, ART-061)")
+        omitidos = omitidos_por_existir(gdd_generado)   # HF-173 (AUD-SS5-01)
+        if omitidos:
+            en_gdd |= set(omitidos)
+            print(f"  ! NOTA HF-173: {len(omitidos)} entrada(s) omitida(s) al generar porque ya existen iguales en el GDD "
+                  f"destino (generacion.json omitidos_por_existir): {', '.join(omitidos)}. Se dan por presentes; la "
+                  "entrega comprueba que sigan en el destino (requiere_existentes)")
         fuera_gdd = [(c, o) for c, o in claves_statecalc_para_gdd(sc_132) if c not in en_gdd]
     elif syn_132 and sc_132:
         en_gdd = nombres_gdd_synthesis(syn_132) | gdd_compartido

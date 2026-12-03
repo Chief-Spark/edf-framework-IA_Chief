@@ -37,6 +37,10 @@ Verifica:
          `condiciones` el marcador «revisión no sustantiva (§3d-bis)», con justificacion que cite (a)-(d),
          riesgo no menor que la primera aprobacion y actor Desarrollador, PO o Aprobador designado. Un insumo
          critico (o de State Calculation) nunca lleva el marcador: siempre §3c.
+  7h. (1.10.3, HF-175, AUD-V5-03) Un artefacto `aprobado` cuya `ruta` es un ARCHIVO del expediente y que registra
+      `hash` (sha256:<hex>) debe tener hoy ese mismo contenido; si no, se aprobó otro contenido: re-aprobar (§3c/§3d) o
+      volver a `propuesto`. Las rutas a carpetas no se comprueban (su hash sigue una receta propia, `--hash-de`, que
+      este validador no reproduce) y una ruta que no existe es aviso (expediente copiado sin propuestas).
   8. Con --cruzado: la bitacora no reusa IDs, sus IDs son crecientes, y eventos_totales / ultimo_evento
      coinciden con la bitacora.
 Opciones:
@@ -345,6 +349,29 @@ def bitacora_cruzada(estado, btxt):
     return fallos, ids
 
 
+def regla_hash_aprobado(estado, base):
+    """7h (HF-175): artefacto aprobado con hash de ARCHIVO distinto del contenido actual = hallazgo."""
+    import hashlib
+    fallos, avisos = [], []
+    for et in estado.get("etapas", []):
+        for a in et.get("artefactos", []):
+            h, ruta = a.get("hash"), a.get("ruta") or ""
+            if a.get("estado_artefacto") != "aprobado" or not h or not str(h).startswith("sha256:") or ruta.endswith("/"):
+                continue
+            archivo = base / ruta
+            if archivo.is_dir():
+                continue
+            if not archivo.is_file():
+                avisos.append(f"7h. {a.get('id')}: aprobado con hash pero {ruta} no existe en el expediente")
+                continue
+            actual = hashlib.sha256(archivo.read_bytes()).hexdigest()
+            if actual != h.split(":", 1)[1]:
+                fallos.append(f"7h. [HF-175] {a.get('id')} ({ruta}): aprobado con otro contenido (hash registrado "
+                              f"{h.split(':', 1)[1][:12]}…, actual {actual[:12]}…): re-aprobar (§3c/§3d) o volver a "
+                              "`propuesto`")
+    return fallos, avisos
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
@@ -429,6 +456,11 @@ def main(argv=None):
 
     # 7. Reglas de gobierno de references/03 (1.9.0)
     fallos += reglas_gobierno(estado)
+
+    # 7h. Hash aprobado frente al contenido actual (1.10.3)
+    f_hash, a_hash = regla_hash_aprobado(estado, ruta.resolve().parent)
+    fallos += f_hash
+    avisos += a_hash
 
     # 6. Anti-PII y 8. bitacora
     pii = hallazgos_pii(raw, ruta.name)

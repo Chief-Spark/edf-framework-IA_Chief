@@ -349,13 +349,21 @@ def _render_entrada(entrada: dict, sangria: str, paso: str, fin: str) -> str:
 
 
 def insertar_campos_json(texto: str, campos: list[dict], arreglo: str = "fields", clave: str = "name",
-                         comparar: tuple[str, ...] = (), por_defecto: dict | None = None) -> tuple[str, dict]:
+                         comparar: tuple[str, ...] = (), por_defecto: dict | None = None,
+                         comparar_si_existe: tuple[str, ...] = (), aliases: str | None = None,
+                         requiere_existentes: list[dict] | None = None) -> tuple[str, dict]:
     """Agrega `campos` al final del arreglo `arreglo` de primer nivel con la sangría del archivo.
 
     Un campo cuyo `clave` ya existe igual (mismas claves `comparar`, o todo el objeto si `comparar` es vacío) se omite;
     si existe distinto, ErrorEdicion. `por_defecto` da el valor de una clave ausente al comparar (p. ej. handler ausente
     = LFP en el GDD, DomainDictionaryInternal). Un nombre que solo difiere en mayúsculas también es ErrorEdicion (N4: un
-    consumidor que no distingue mayúsculas los confunde). Devuelve (texto, {"insertados": [...], "omitidos": [...]})."""
+    consumidor que no distingue mayúsculas los confunde). Devuelve (texto, {"insertados": [...], "omitidos": [...]}).
+
+    1.10.3: `comparar_si_existe` compara una clave solo si está en las dos entradas (HF-175: `type` del foundation).
+    `aliases` (nombre de la clave de alias, p. ej. "aliases") exige que ningún alias de un campo nuevo sea name o alias
+    existente y que ningún name nuevo sea alias existente, sin distinguir mayúsculas (HF-175, AUD-SS5-07).
+    `requiere_existentes` [{clave: ..., k: v}] exige que esas entradas existan en el destino con esos valores
+    (`por_defecto` aplica): son las que el generador omitió por existir al generar contra otra copia (HF-174)."""
     bom, cuerpo = separar_bom(texto)
     fin = eol(cuerpo)
     try:
@@ -364,6 +372,20 @@ def insertar_campos_json(texto: str, campos: list[dict], arreglo: str = "fields"
         raise ErrorEdicion(f"el archivo destino no es JSON válido: {exc}") from None
     existentes = {f.get(clave): f for f in datos.get(arreglo) or [] if isinstance(f, dict)}
     minus = {str(k).lower(): k for k in existentes}
+    pd0 = por_defecto or {}
+    for req in requiere_existentes or []:   # HF-174
+        previo = existentes.get(req[clave])
+        distinto = None if previo is None else {k: (previo.get(k, pd0.get(k)), v) for k, v in req.items()
+                                                if k != clave and previo.get(k, pd0.get(k)) != v}
+        if previo is None or distinto:
+            raise ErrorEdicion(f"{req[clave]} debía existir en el destino {('con ' + str(req)) if previo is None else ''}"
+                               f"{('distinto ' + str(distinto)) if distinto else ''}: el artefacto se generó contra otra "
+                               "copia; volver a generar contra este destino (HF-174)")
+    alias_existentes: dict[str, str] = {}
+    if aliases:   # HF-175
+        for nombre_e, f in existentes.items():
+            for al in f.get(aliases) or []:
+                alias_existentes[str(al).lower()] = f"alias {al!r} de {nombre_e}"
     insertar, omitidos = [], []
     for c in campos:
         nombre = c[clave]
@@ -372,14 +394,27 @@ def insertar_campos_json(texto: str, campos: list[dict], arreglo: str = "fields"
             pd = por_defecto or {}
             val = lambda d, k: d.get(k, pd.get(k))  # noqa: E731
             iguales = all(val(previo, k) == val(c, k) for k in comparar) if comparar else previo == c
+            opcionales = [k for k in comparar_si_existe if k in previo and k in c]
+            iguales = iguales and all(previo[k] == c[k] for k in opcionales)
             if not iguales:
-                distinto = {k: (val(previo, k), val(c, k)) for k in (comparar or c.keys()) if val(previo, k) != val(c, k)}
+                distinto = {k: (val(previo, k), val(c, k)) for k in (list(comparar or c.keys()) + opcionales)
+                            if val(previo, k) != val(c, k)}
                 raise ErrorEdicion(f"{nombre} ya existe en el destino con otro valor {distinto}: no se pisa (decisión "
                                    "humana)")
             omitidos.append(nombre)
             continue
         if str(nombre).lower() in minus:
             raise ErrorEdicion(f"{nombre} solo difiere en mayúsculas de {minus[str(nombre).lower()]} del destino (N4)")
+        if aliases:   # HF-175
+            if str(nombre).lower() in alias_existentes:
+                raise ErrorEdicion(f"{nombre} ya es {alias_existentes[str(nombre).lower()]} en el destino (HF-175)")
+            for al in c.get(aliases) or []:
+                choque = minus.get(str(al).lower())
+                if choque is not None:
+                    raise ErrorEdicion(f"el alias {al!r} de {nombre} es el name {choque} del destino (HF-175)")
+                if str(al).lower() in alias_existentes:
+                    raise ErrorEdicion(f"el alias {al!r} de {nombre} ya es {alias_existentes[str(al).lower()]} en el "
+                                       "destino (HF-175)")
         insertar.append(c)
     if not insertar:
         return texto, {"insertados": [], "omitidos": omitidos}
