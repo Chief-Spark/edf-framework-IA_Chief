@@ -3,8 +3,8 @@
   "generado_por": {
     "skill": "edf-orquestador",
     "version": "1.3.0",
-    "actualizado_en": "2026-12-02T11:59:08-05:00",
-    "vista_md_regenerada_en": "2026-12-02T11:59:08-05:00"
+    "actualizado_en": "2026-12-02T19:32:56-05:00",
+    "vista_md_regenerada_en": "2026-12-02T19:32:56-05:00"
   },
   "ingesta": {
     "id": "sisben",
@@ -362,7 +362,7 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": "APR-016",
+      "ref_aprobacion": "APR-048",
       "preguntas_abiertas": [
         "PA-010",
         "PA-015",
@@ -383,7 +383,7 @@
         "c6_justificacion_si_riesgo_alto": true,
         "resultado": "habilitada",
         "condiciones_fallidas": [],
-        "evaluado_en": "2026-11-29T13:36:32-05:00"
+        "evaluado_en": "2026-12-02T19:32:43-05:00"
       },
       "iniciada_en": "2026-11-29T13:36:33-05:00",
       "cerrada_en": "2026-11-29T13:46:52-05:00"
@@ -412,10 +412,10 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-032): v1.1.0 tras AUD-C-01..08; ningún desplegable cambia (fragmentos y src/main idénticos); --solo-verificar OK (16 eventos); hocon OK; verificar-claves coherente; suite 141",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Analista (edf-analisis): v1.2.0 por AJ-004 (parametros.bandera_fuente isSISBEN, HF-157; 552a48c); --solo-verificar OK; verificar-claves coherente (35 claves publicadas); AUD-CUR3C APROBADO CON OBSERVACIONES (INT-085); AUD-DELTA Curation APROBADO (INT-088)",
+            "reportada_en": "2026-12-03"
           },
-          "hash": "sha256:95944b727dd7e37003365f680db8ac8485e6e174d2d9141f117223301f0efd91"
+          "hash": "sha256:758beb6dad880c8dc0cb8f5bf5bcb82579497730e6dab44e977e9cf83666c8f4"
         },
         {
           "id": "ART-031",
@@ -427,10 +427,10 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Generador edf-curation (render_templates.py, 1.9.27-1.9.28) con ART-030 v1.2.0: --solo-verificar OK; isSISBEN = true en los 16 eventos esperados; advertencia HF-119 con la bandera (AUD-CUR3C-03); AUD-CUR3C (INT-085)",
+            "reportada_en": "2026-12-03"
           },
-          "hash": "sha256:f99bae06439ef17825511058ed718064573976b5525b649f851a25ab308eee5a",
+          "hash": "sha256:c410bc15ce461c0393b3fbcc5884854f9befa3686c63945333e3e34930fed908",
           "riesgo": "alto"
         },
         {
@@ -443,10 +443,10 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Generador edf-curation (render_templates.py, 1.9.27-1.9.28) con ART-030 v1.2.0: --solo-verificar OK; isSISBEN = true en los 16 eventos esperados; advertencia HF-119 con la bandera (AUD-CUR3C-03); AUD-CUR3C (INT-085)",
+            "reportada_en": "2026-12-03"
           },
-          "hash": "sha256:9c0ae574dc786896e6febdb90e23cccaee048c922cbc4ad9bee4bbd921a627c2",
+          "hash": "sha256:e2a5b7c8f58194293b41010078f40e3075b86dc2ef024f7da53f61ec489ba6d4",
           "riesgo": "alto"
         },
         {
@@ -459,10 +459,10 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-curation (INT-040): regenerado con 1.9.22; solo cambian Transformaciones (NFC), su Spec y MANIFEST; verificaciones OK; suite 147; HU §5.3 y casos de identidad 16/16; aviso HF-119 de 7 nombres comunes",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Generador edf-curation (render_templates.py, 1.9.27-1.9.28) con ART-030 v1.2.0: --solo-verificar OK; isSISBEN = true en los 16 eventos esperados; advertencia HF-119 con la bandera (AUD-CUR3C-03); AUD-CUR3C (INT-085)",
+            "reportada_en": "2026-12-03"
           },
-          "hash": "sha256:b902ef99601607c2bb0ff9a12ed1f8f0b4b6e52198ac37578a0c39430bb680e3",
+          "hash": "sha256:5948c2618745ab9d755f2094c7012189c3f76eb9bc611d94f8632d0b47daa9b0",
           "riesgo": "medio"
         },
         {
@@ -476,10 +476,10 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-032): v1.1.0 tras AUD-C-01..08; ningún desplegable cambia (fragmentos y src/main idénticos); --solo-verificar OK (16 eventos); hocon OK; verificar-claves coherente; suite 141",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Analista (edf-analisis): v1.1.4 por AUD-CUR3C-01 (isSISBEN publicada y no es clave del matcher, pendiente #5 [PM]; ae2ef50); verificar-claves coherente; AUD-DELTA Curation APROBADO (INT-088)",
+            "reportada_en": "2026-12-03"
           },
-          "hash": "sha256:632bee83868e37b1d1b77364b062416517ab93d8a456d865d7c0444968efca3d"
+          "hash": "sha256:31ae7fa7a1dec609d47667e50bc72cafbb52f6885628967d22d538de3b720e21"
         }
       ],
       "evidencia_pipeline": {
@@ -490,7 +490,7 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": "APR-028",
+      "ref_aprobacion": "APR-054",
       "preguntas_abiertas": [],
       "riesgos": [
         "RG-015",
@@ -507,10 +507,10 @@
         "c6_justificacion_si_riesgo_alto": true,
         "resultado": "habilitada",
         "condiciones_fallidas": [],
-        "evaluado_en": "2026-11-29T14:11:14-05:00"
+        "evaluado_en": "2026-12-02T19:32:44-05:00"
       },
       "iniciada_en": "2026-11-29T14:11:14-05:00",
-      "cerrada_en": "2026-11-29T14:36:41-05:00"
+      "cerrada_en": "2026-12-02T19:32:43-05:00"
     },
     {
       "id": "curation_stock",
@@ -535,10 +535,10 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Auditor de Curation (INT-057): ART-040 por referencia a ART-031 (d904d033…) y ART-032 (9c0ae574…) en el Stock compartido de Colombia (PA-017); selección por lineage.fileName (SparkCurator.scala:269-276); NonFatal capturado; lambdaSync no aplica",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Generador edf-curation: mismo processor que ART-031 (isSISBEN), runMode stock; AUD-CUR3C (INT-085)",
+            "reportada_en": "2026-12-03"
           },
-          "hash": "sha256:f99bae06439ef17825511058ed718064573976b5525b649f851a25ab308eee5a",
+          "hash": "sha256:c410bc15ce461c0393b3fbcc5884854f9befa3686c63945333e3e34930fed908",
           "riesgo": "alto"
         }
       ],
@@ -549,7 +549,7 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": "APR-027",
+      "ref_aprobacion": "APR-055",
       "preguntas_abiertas": [],
       "riesgos": [
         "RG-009",
@@ -559,7 +559,18 @@
       "transicion_habilitada": true,
       "nota_regla_de_corte": null,
       "iniciada_en": "2026-11-29T16:44:55-05:00",
-      "cerrada_en": "2026-11-29T16:45:56-05:00"
+      "cerrada_en": "2026-12-02T19:32:44-05:00",
+      "checklist_bloqueo": {
+        "c1_etapa_previa_aprobada": true,
+        "c2_aprobacion_registrada": true,
+        "c3_dependencias_satisfechas": true,
+        "c4_sin_preguntas_bloqueantes": true,
+        "c5_evidencia_pipeline": true,
+        "c6_justificacion_si_riesgo_alto": true,
+        "resultado": "habilitada",
+        "condiciones_fallidas": [],
+        "evaluado_en": "2026-12-02T19:32:44-05:00"
+      }
     },
     {
       "id": "pinning",
@@ -631,7 +642,7 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": "APR-032",
+      "ref_aprobacion": "APR-058",
       "preguntas_abiertas": [],
       "riesgos": [
         "RG-002",
@@ -651,10 +662,10 @@
         "c6_justificacion_si_riesgo_alto": true,
         "resultado": "habilitada",
         "condiciones_fallidas": [],
-        "evaluado_en": "2026-11-29T16:45:56-05:00"
+        "evaluado_en": "2026-12-02T19:32:44-05:00"
       },
       "iniciada_en": "2026-11-29T16:45:57-05:00",
-      "cerrada_en": "2026-11-29T16:52:57-05:00"
+      "cerrada_en": "2026-12-02T19:32:44-05:00"
     },
     {
       "id": "synthesis",
@@ -680,26 +691,26 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-052): v1.1.0 (5b68e09d…) tras AUD-S-02..07; verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente (HF-132)",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Analista (edf-analisis): v1.4.0 por AJ-003 (HF-154: {name, fieldType, handler}, LFP explícito, version 1) y AJ-004 (isSISBEN Boolean, HF-157); verificar-claves coherente; AUD-SYN3C APROBADO CON OBSERVACIONES (INT-086); AUD-DELTA Synthesis APROBADO (INT-088)",
+            "reportada_en": "2026-12-03"
           },
-          "hash": "sha256:48fd844458cb861d779ebec1fbed8e9f847cbc29b06f0f18f58e9f3d818a00a9"
+          "hash": "sha256:696654fd037ea57185b892c28c82fb4156897f1429a7763cf754ab41a1c1582b"
         },
         {
           "id": "ART-061",
           "tipo": "configuracion",
-          "nombre": "entradas del GDD de la ingesta en modo Colombia: domaindictionary.json version 2 con los fields[] de la ingesta (handler LFP/LAP/EUC solo confirmados) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68)",
+          "nombre": "entradas del GDD de la ingesta en modo Colombia: domaindictionary.json \"version\": 1 con los fields[] de la ingesta {name, fieldType, handler} (handler LFP explícito; isSISBEN Boolean) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68, HF-154)",
           "ruta": "propuestas/synthesis/domaindictionary.json",
           "obligatorio": true,
           "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-synthesis (INT-064): plantillas llenadas desde ART-060 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente; reproducible; 0 duplicados, 0 handler null, 0 claves compartidas activas",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Generador edf-synthesis (render_synthesis_colombia.py, 1.9.28) con ART-060 v1.4.0: verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente (cruce del fieldType del GDD generado, AUD-SYN3C-05); AUD-SYN3C (INT-086)",
+            "reportada_en": "2026-12-03"
           },
           "riesgo": "alto",
-          "hash": "sha256:65d9e32a639a80ea4d8a9af2624dca79405713edfddfc9c66e32dfc262063cf4"
+          "hash": "sha256:27fd67773ef639508b2ce7ef1481d6955e5304f4d41bd126a052dbc87908361f"
         },
         {
           "id": "ART-062",
@@ -712,10 +723,10 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-synthesis (INT-064): plantillas llenadas desde ART-060 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente; reproducible; 0 duplicados, 0 handler null, 0 claves compartidas activas",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Generador edf-synthesis (render_synthesis_colombia.py, 1.9.28) con ART-060 v1.4.0: 0 líneas activas; verificador synthesis --modo colombia OK; AUD-SYN3C (INT-086)",
+            "reportada_en": "2026-12-03"
           },
-          "hash": "sha256:5f2a95386788f0e3bc59eec3589130465b6a7f407ed8f63128c1954ebe9c6d63"
+          "hash": "sha256:7c11d5b4890a0555bcdb9be5cf3404d503ad456cb2cd32fd0e0b84346c921d81"
         }
       ],
       "evidencia_pipeline": {
@@ -725,7 +736,7 @@
         "verificada_en": null
       },
       "aprobacion_requerida": true,
-      "ref_aprobacion": "APR-035",
+      "ref_aprobacion": "APR-062",
       "preguntas_abiertas": [],
       "riesgos": [
         "RG-023"
@@ -741,10 +752,10 @@
         "c6_justificacion_si_riesgo_alto": true,
         "resultado": "habilitada",
         "condiciones_fallidas": [],
-        "evaluado_en": "2026-11-29T16:52:57-05:00"
+        "evaluado_en": "2026-12-02T19:32:45-05:00"
       },
       "iniciada_en": "2026-11-29T16:52:57-05:00",
-      "cerrada_en": "2026-11-29T17:00:18-05:00"
+      "cerrada_en": "2026-12-02T19:32:45-05:00"
     },
     {
       "id": "state_calculation",
@@ -770,48 +781,48 @@
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Analista (INT-052): v1.1.0 (411b2da5…) con SUP-APR-08 (dos DERIVED fechaActualizacionCns), aliasEnabled precondición crítica; verificar-artefactos-etapa statecalc OK (HF-130); control negativo HF-128 da hallazgo",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Analista (edf-analisis): v1.2.0 por AJ-004 (where sobre isSISBEN, groupBy, forma MURIC, sin plugin; HF-155, HF-156, HF-159) con las notas AUD-DELTA-04 y -05; verificador statecalc --modo colombia --foundation-compartido ARTEFACTOS OK; AUD-SC3C APROBADO CON CONDICIONES (INT-087); AUD-DELTA APROBADO CON OBSERVACIONES (INT-088)",
+            "reportada_en": "2026-12-03"
           },
-          "hash": "sha256:411b2da5cfd100b12019a32f8e1a3547981ebe26b7605d782e51ef5a2e94ca73"
+          "hash": "sha256:2342bc79cf6834673adb04c15ff2d3397505efe568c81485d71f43ae239b5ed7"
         },
         {
           "id": "ART-071",
           "tipo": "configuracion",
-          "nombre": "entradas fields[] de la ingesta en modo Colombia: campos Foundation solo DERIVED con aliases (JDK 17, sin CALCULATED; HF-88), sin repetir un name existente salvo la excepción HF-130 (SUP-APR-08)",
-          "ruta": "propuestas/statecalc/statecalc-foundation-local.json",
+          "nombre": "entradas fields[] de la ingesta en modo Colombia: statecalc-foundation-sisben.json, ocho DERIVED (name, description, dataType, aliases) con el domain del foundation compartido, sin CALCULATED ni defaultValue y sin repetir un name ni alias existente; la bandera isSISBEN ya existe en el compartido y no se re-declara (HF-155, HF-156)",
+          "ruta": "propuestas/statecalc/statecalc-foundation-sisben.json",
           "obligatorio": true,
           "estado_artefacto": "aprobado",
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-statecalc (INT-067): plantillas llenadas desde ART-070 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa statecalc --modo colombia OK con la excepción HF-130; controles negativos where, CALCULATED y HF-128 con hallazgo; reproducible; verificar-claves coherente; cruce P6 contra el GDD generado OK",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Generador edf-statecalc (render_statecalc_colombia.py --foundation-compartido, 1.9.28) con ART-070 v1.2.0: verificador statecalc --modo colombia ARTEFACTOS OK; idéntico al de 8fee022 tras AUD-DELTA-04/05; generacion.json 1ba01e6a…; AUD-SC3C (INT-087)",
+            "reportada_en": "2026-12-03"
           },
           "riesgo": "critico",
-          "hash": "sha256:98c7292d2f4a016019069112e678fd5b2456d864d2bfb1e8960c86cf23fe6c6d"
+          "hash": "sha256:cb9c0f5da9ef3d9b3e4e64e59f5445dd09aa9bde026d821cea240f6ef6919f87"
         },
         {
           "id": "ART-072",
           "tipo": "configuracion",
-          "nombre": "secciones de la ingesta en modo Colombia: CalculationSection para integrar en el statecalc-calculation compartido de Colombia, sin where ni CALCULATED (JDK 17), cada una con separacion por fuente sin where (plugin.recentBy con defaultValue [P], u otro mecanismo declarado como decision del PO) y sin repetir una seccion existente; groupBy plano (HF-77, HF-88)",
-          "ruta": "propuestas/statecalc/statecalc-calculation-local.json",
+          "nombre": "sección de la ingesta en modo Colombia: statecalc-aggregate-sisben.json (raíz solo calculations) con la CalculationSection sisben MOST_RECENT_VALUE: where sobre la bandera isSISBEN (HF-155, PA-019), groupBy plano [tipoDocumento, numeroDocumento] también en select y sin plugin (orden asOfPeriod, decisión humana AJ-004 del 2026-12-03); sin CALCULATED",
+          "ruta": "propuestas/statecalc/statecalc-aggregate-sisben.json",
           "obligatorio": true,
           "estado_artefacto": "aprobado",
           "riesgo": "critico",
           "prevalidacion": {
             "compila": null,
             "linting": true,
-            "reportada_por": "Generador edf-statecalc (INT-067): plantillas llenadas desde ART-070 v1.1.0 (la skill no trae generador); verificar-artefactos-etapa statecalc --modo colombia OK con la excepción HF-130; controles negativos where, CALCULATED y HF-128 con hallazgo; reproducible; verificar-claves coherente; cruce P6 contra el GDD generado OK",
-            "reportada_en": "2026-11-29"
+            "reportada_por": "Generador edf-statecalc (render_statecalc_colombia.py --foundation-compartido, 1.9.28) con ART-070 v1.2.0: verificador statecalc --modo colombia ARTEFACTOS OK; idéntico al de 8fee022 tras AUD-DELTA-04/05; AUD-SC3C (INT-087)",
+            "reportada_en": "2026-12-03"
           },
-          "hash": "sha256:3faa17472a96a7293dfb4fbffc4b4243b82f8180a6f47eab9f209410361f7070"
+          "hash": "sha256:7cdc6e7f929643346c5b7e5641483b7421b906ddda7bbe3ccd1223afc2c6de29"
         },
         {
           "id": "ART-073",
           "tipo": "prueba",
-          "nombre": "CA1 en el XPM compartido de Colombia: Data Provisioning consulta la sección sisben; casos en el fork: PIN con eventos SISBEN (seis atributos), PIN sin eventos SISBEN (seis nulos, SUP-APR-06/08), PIN mixto (evento SISBEN más reciente por fechaActualizacionCns), aliasEnabled = true; el caso mixto lleva un evento de otra fuente MÁS RECIENTE (asOfPeriod) que el último de SISBEN (AUD-SC-07); precondición: propuestas/statecalc/lista-verificacion-fork.md (AUD-SC-08)",
-          "ruta": null,
+          "nombre": "CA1 en el XPM compartido de Colombia: Data Provisioning consulta la sección sisben (lista por documento); casos en el fork: PIN solo SISBEN, PIN mixto con evento de otra fuente más reciente, PIN con dos documentos, PIN sin SISBEN (lista vacía), empate de asOfPeriod y registro con isSISBEN sin documento (llave «nullnull»); precondición crítica aliasEnabled = true; precondición: propuestas/statecalc/lista-verificacion-fork.md",
+          "ruta": "propuestas/statecalc/lista-verificacion-fork.md",
           "obligatorio": true,
           "estado_artefacto": "ausente",
           "riesgo": "critico"
@@ -830,7 +841,8 @@
         "RG-008",
         "RG-018",
         "RG-019",
-        "RG-010"
+        "RG-010",
+        "RG-024"
       ],
       "transicion_habilitada": false,
       "nota_regla_de_corte": null,
@@ -2056,6 +2068,495 @@
       ],
       "resultado": "aplicado",
       "ref_bitacora": "BIT-0289"
+    },
+    {
+      "id": "APR-046",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-030"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:42-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] AUD-CUR3C APROBADO CON OBSERVACIONES (INT-085) y AUD-DELTA Curation APROBADO (INT-088): frente a v1.1.0 solo cambia parametros.bandera_fuente = isSISBEN [C] (decisión humana del usuario, AJ-004, INT-083; HF-157); campos_curados, catálogo y fixture de entrada iguales; --solo-verificar OK y verificar-claves coherente. Cambia un valor desplegable (el processor publica la clave): §3c, no §3d-bis; la transición acceptance → curation_flow está suspendida (BIT-0303) y se re-aprueba después. N3 por el criterio más alto (06 §2): toca el evento curado que consume el job compartido de Pinning; mismo riesgo que APR-014 (alto). Impacto en otras ingestas: ninguno (clave aditiva de SISBEN); reversión: §3c retirando la bandera.",
+      "condiciones": [
+        "Se registra el hash sha256:758beb6dad880c8dc0cb8f5bf5bcb82579497730e6dab44e977e9cf83666c8f4 con la receta del orquestador (--hash-de, AUD-CUR3C-04); el anterior (95944b72…) queda en APR-014",
+        "isSISBEN no es un campo de spec §10.1: desviación a declarar en la spec 1.0.4 (paquete-confirmacion-po.md §3); el nombre es el de la bandera del foundation compartido [PM] (lista del fork, punto 3)",
+        "Siguen vigentes las condiciones de APR-014: D-C01 (SUP-APR-04) y RG-015 (alto) bloquean la integración al fork y la certificación de Curation y de Pinning"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0323"
+    },
+    {
+      "id": "APR-047",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-034"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:43-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] AUD-CUR3C-01 (P1) aplicado (ae2ef50): el contrato declara que el evento curado publica la bandera BOOLEAN isSISBEN y que no es clave del matcher de Colombia (pendiente #5 [PM]); AUD-DELTA Curation APROBADO (INT-088); verificar-claves coherente. Va por §3c con ART-030 (misma transición suspendida, BIT-0303). Mismo riesgo que APR-015 y APR-039 (alto): contrato de identidad con el job compartido (06 §2.1).",
+      "condiciones": [
+        "Se registra el hash sha256:31ae7fa7a1dec609d47667e50bc72cafbb52f6885628967d22d538de3b720e21 (receta del orquestador); el anterior (632bee83…) queda en APR-039",
+        "Pendiente #5 [PM]: identifying-attributes-new.json, IdentityAttributesKey y doesMatch del job compartido no leen isSISBEN; si la leyeran, la regla 1 uniría por tipo + número sin el nombre (contra spec §11 y ART-050): N3 y §3c",
+        "Siguen vigentes las condiciones de APR-015 y APR-039 (RG-004, RG-015)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0324"
+    },
+    {
+      "id": "APR-048",
+      "tipo": "transicion",
+      "desde_etapa": "acceptance",
+      "hacia_etapa": "curation_flow",
+      "artefactos": [
+        "ART-030",
+        "ART-034"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:43-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado (prompt 02): c1 cumple (acceptance aprobada, APR-012; no cambió y §3c paso 4 no la repite); c2 con esta aprobación; c3 cumple (ART-030 v1.2.0, APR-046, y ART-034 v1.1.4, APR-047, aprobados); c4 cumple (curation_flow sin preguntas abiertas; PA-019 resuelta por decisión humana; PA-010/015/016 de acceptance no bloqueantes); c5 por §3b: acceptance aprobada con evidencia diferida (RG-014 abierto); c6: impacto en otras ingestas: bandera aditiva de SISBEN en el evento curado; reversión: §3c sobre ART-030 y ART-034; no afectación estática por verificar-claves, dinámica en RG-015 y RG-016. Re-aprueba APR-016 tras la suspensión de BIT-0303.",
+      "condiciones": [
+        "Evidencia diferida: RG-012 y RG-014 siguen abiertos y bloquean la integración al fork y la certificación",
+        "Siguen vigentes las condiciones de APR-016 (APR-012, RG-005, RG-007, RG-011, RG-006, RG-013, RG-015, RG-004, HF-54; SUP-APR-02..04 los confirman sus dueños reales; solo datos sintéticos, [A:OQ-07(a)])",
+        "Ningún artefacto ART-031..033 se aprueba sin su auditoría: AUD-CUR3C (INT-085)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0325"
+    },
+    {
+      "id": "APR-049",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-031",
+        "ART-032",
+        "ART-033"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:43-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] AUD-CUR3C APROBADO CON OBSERVACIONES (INT-085) y AUD-DELTA Curation APROBADO (INT-088): la única diferencia es la bandera isSISBEN = true en cada evento curado, también en el registro vacío de último recurso (ART-031), su entrada en el fragmento del domain dictionary (ART-032) y su comprobación en el Spec, también en el registro ilegible (ART-033, AUD-CUR3C-05); flujo, valores curados, códigos y omisión D-C01 sin cambio. Riesgo por el criterio más alto, como APR-018: ART-031 alto (llave de identidad), ART-032 alto (dictionary compartido), ART-033 medio. Impacto en otras ingestas: solo el dictionary compartido (AUD-CUR3C-03); reversión: retirar los fragmentos aditivos o §3c.",
+      "condiciones": [
+        "Hashes con UNA sola receta, la del orquestador (--hash-de sobre la ruta registrada; AUD-CUR3C-04): ART-031 sha256:c410bc15ce461c0393b3fbcc5884854f9befa3686c63945333e3e34930fed908; ART-032 sha256:e2a5b7c8f58194293b41010078f40e3075b86dc2ef024f7da53f61ec489ba6d4; ART-033 sha256:5948c2618745ab9d755f2094c7012189c3f76eb9bc611d94f8632d0b47daa9b0. Fuera de las rutas registradas: MANIFEST.json a9703e98…, expected/ 8fb780ac…. APR-018 registró ART-032 y ART-033 con find|sort|sha256sum: esos hashes no se comparan con estos",
+        "Condición de integración de ART-032, AUD-CUR3C-03 [PM]: se busca isSISBEN en el dictionary de Curation del fork (--dictionary-compartido o a mano); si existe, se conserva la entrada existente y no se agrega la de SISBEN",
+        "Siguen vigentes las condiciones de APR-018 y APR-044: HF-54 y HF-119 [PM] al fusionar; prevalidacion.compila = null; la compilación se confirma en Experian (AJ-002, AUD-HF153-04, RG-016)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0326"
+    },
+    {
+      "id": "APR-050",
+      "tipo": "contexto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-030",
+        "ART-031",
+        "ART-032",
+        "ART-033",
+        "ART-034"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:43-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Curation flow se re-aprueba con evidencia diferida: sin pipeline ni fork. Cumple §3b: ART-030 (APR-046), ART-034 (APR-047) y ART-031..033 (APR-049) aprobados; sin preguntas bloqueantes en curation_flow; AUD-CUR3C sin P0 y con su P1 aplicado (INT-085); AUD-DELTA Curation APROBADO (INT-088). Cambió la salida de la etapa (la bandera isSISBEN, AJ-004), por eso se repite su aprobación (§3d paso 4). Aprueba el Desarrollador con justificación (N3).",
+      "condiciones": [
+        "Evidencia diferida: sin pipeline ni fork, observada = null; RG-016 (alto) sigue abierto con su criterio de cierre (a)-(g); la bitácora registra «diferida»",
+        "Siguen vigentes las condiciones de APR-019: RG-015 y RG-004 bloquean la integración y la certificación; HF-54 y HF-119 al integrar; RG-005, RG-007, RG-011, RG-006 y RG-013 se citan; SUP-APR-02..04 los confirman sus dueños reales; solo datos sintéticos ([A:OQ-07(a)])",
+        "AUD-CUR3C-03 [PM] (isSISBEN en el dictionary del fork) es condición de integración, no de aprobación",
+        "La transición hacia pinning necesita además curation_stock aprobada (regla 7a: una aprobación por arista)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0328"
+    },
+    {
+      "id": "APR-051",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-040"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:43-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Mismo cambio y mismo dictamen que APR-049 (AUD-CUR3C, INT-085): el processor que entra al Stock compartido publica isSISBEN = true en el mismo flujo, sin ninguna excepción nueva: no cambia nada que afecte a RG-020. Mismo riesgo que APR-021 y APR-045 (alto). N3: job compartido de todas las fuentes de Colombia (06 §2.1).",
+      "condiciones": [
+        "Mismo hash que ART-031: sha256:c410bc15ce461c0393b3fbcc5884854f9befa3686c63945333e3e34930fed908 (receta del orquestador, AUD-CUR3C-04)",
+        "Siguen vigentes las condiciones de APR-021, APR-026 y APR-045 (RG-020, RG-021)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0329"
+    },
+    {
+      "id": "APR-052",
+      "tipo": "transicion",
+      "desde_etapa": "acceptance",
+      "hacia_etapa": "curation_stock",
+      "artefactos": [
+        "ART-030",
+        "ART-040"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:43-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado: c1 cumple (APR-012); c2 con esta aprobación, que por HF-124 rehabilita la arista hacia curation_stock (re-aprueba APR-022 tras BIT-0303); c3 cumple (ART-030 v1.2.0 aprobado, APR-046; ART-040 aprobado, APR-051); c4 cumple (curation_stock sin preguntas; PA-017 resuelta por decisión humana; PA-010/015/016 no bloqueantes); c5 por §3b (RG-014 abierto); c6: impacto en otras ingestas: Stock compartido, riesgo en RG-020; reversión: retirar el bloque y la entrada de lookup de SISBEN del inner; sin elevadores nuevos.",
+      "condiciones": [
+        "Evidencia diferida: RG-014 sigue abierto",
+        "Siguen vigentes las condiciones de APR-022 y de APR-048: RG-005, RG-007, RG-011, RG-006, RG-013, RG-015, HF-54, HF-119 y PA-013"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0330"
+    },
+    {
+      "id": "APR-053",
+      "tipo": "contexto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-040"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:43-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Curation stock se re-aprueba con evidencia diferida: sin pipeline ni fork. Su único artefacto obligatorio, ART-040, está aprobado (APR-051) con el processor que publica isSISBEN; sin preguntas bloqueantes. Cambió la salida del processor (la bandera), por eso se repite la aprobación de la etapa (§3d paso 4). Como en APR-026, RG-021 y RG-020 son condición de integración, no de aprobación (curation.md §9). Riesgo alto con justificación escrita.",
+      "condiciones": [
+        "Evidencia diferida: RG-021 (alto) sigue abierto con el criterio de curation.md §9.4; la bitácora registra «diferida»",
+        "RG-020 sigue abierto: compilar y probar en el fork, una corrida de flow antes del Stock y el JAR con SISBENCurationProcessor en la misma entrega que el bloque",
+        "Siguen vigentes las condiciones de APR-026 (puntos [PM] de §9.4, PA-013, RG-015, HF-54, HF-119)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0331"
+    },
+    {
+      "id": "APR-054",
+      "tipo": "transicion",
+      "desde_etapa": "curation_flow",
+      "hacia_etapa": "pinning",
+      "artefactos": [
+        "ART-050"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:44-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado: c1 cumple (curation_flow APR-050 y curation_stock APR-053, con evidencia diferida); c2 con esta aprobación y la de la otra arista (regla 7a, una por arista, HF-140); c3 cumple (ART-050 aprobado, APR-023/APR-038, sin cambios: hash d5bc1fe0… intacto); c4 cumple (pinning, curation_flow y curation_stock sin preguntas abiertas; PA-009 y PA-017 resueltas); c5 por §3b (RG-016 y RG-021 abiertos); c6: impacto en otras ingestas: job compartido de Pinning de Colombia sin configuración propia de SISBEN; isSISBEN no es clave del matcher (ART-034 v1.1.4, pendiente #5 [PM]); reversión: retirar a SISBEN de la entrada del job; no afectación pendiente en RG-003 y RG-004. Re-aprueba APR-028 tras BIT-0304; la arista curation_stock → pinning es APR-055.",
+      "condiciones": [
+        "Evidencia diferida: RG-016 y RG-021 siguen abiertos",
+        "ART-050 y ART-053 no cambian: no se re-aprueban (regla 7e; hashes intactos)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0332"
+    },
+    {
+      "id": "APR-055",
+      "tipo": "transicion",
+      "desde_etapa": "curation_stock",
+      "hacia_etapa": "pinning",
+      "artefactos": [
+        "ART-050"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:44-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado: c1 cumple (curation_flow APR-050 y curation_stock APR-053, con evidencia diferida); c2 con esta aprobación y la de la otra arista (regla 7a, una por arista, HF-140); c3 cumple (ART-050 aprobado, APR-023/APR-038, sin cambios: hash d5bc1fe0… intacto); c4 cumple (pinning, curation_flow y curation_stock sin preguntas abiertas; PA-009 y PA-017 resueltas); c5 por §3b (RG-016 y RG-021 abiertos); c6: impacto en otras ingestas: job compartido de Pinning de Colombia sin configuración propia de SISBEN; isSISBEN no es clave del matcher (ART-034 v1.1.4, pendiente #5 [PM]); reversión: retirar a SISBEN de la entrada del job; no afectación pendiente en RG-003 y RG-004. Re-aprueba APR-027 tras BIT-0305; misma decisión que APR-054 (arista curation_flow → pinning).",
+      "condiciones": [
+        "Evidencia diferida: RG-016 y RG-021 siguen abiertos",
+        "ART-050 y ART-053 no cambian: no se re-aprueban (regla 7e; hashes intactos)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0333"
+    },
+    {
+      "id": "APR-056",
+      "tipo": "contexto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-050",
+        "ART-053"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:44-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Pinning se re-aprueba con evidencia diferida: sin pipeline ni fork. ART-050 y ART-053 no cambian (hashes intactos, regla 7e: ART-050 d5bc1fe0…; ART-053 e473d34e…, el sha256 de su único archivo, receta de APR-040); sin preguntas bloqueantes en pinning. Se repite la aprobación porque §3c en cadena devolvió la etapa a no_iniciada (BIT-0306), no porque cambie su alcance: SISBEN sigue en el job compartido (PA-002) y isSISBEN no es clave del matcher (ART-034 v1.1.4, AUD-CUR3C-01). Aprueba el Desarrollador con justificación (N3, 06 §4).",
+      "condiciones": [
+        "Evidencia diferida: sin pipeline ni fork, observada = null; RG-022 (alto) sigue abierto con su criterio de cierre 1-6; la bitácora registra «diferida»",
+        "Siguen vigentes las condiciones de APR-031: RG-002, RG-003, RG-004, RG-015 y RG-017; RG-004, RG-015 y RG-017 bloquean la integración al fork y la certificación; aguas arriba RG-012, RG-014, RG-016, RG-020 y RG-021",
+        "ART-053 conserva el hash de APR-040 (sha256 del archivo); la receta del orquestador sobre la carpeta da cb1034de…; el contenido no cambió (AUD-CUR3C-04: se declara la receta)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0335"
+    },
+    {
+      "id": "APR-057",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-060"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:44-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] AUD-SYN3C APROBADO CON OBSERVACIONES (INT-086; siete P3, AUD-SYN3C-01..05 aplicados en 1.9.28) y AUD-DELTA Synthesis APROBADO (INT-088): GDD versión 1 con {name, fieldType, handler}, handler LFP explícito y sin description (decisión humana AJ-003, INT-082; HF-154) y 35 campos con isSISBEN Boolean LFP (AJ-004, HF-157); el fieldType de cada entrada coincide con el tipo_salida de Curation (verificar-claves, AUD-SYN3C-05). Cambia un valor desplegable (ART-061): §3c, con la transición pinning → synthesis suspendida (BIT-0306) y re-aprobada después. Mismo riesgo que APR-024 y APR-041 (alto); no es crítico.",
+      "condiciones": [
+        "Se registra el hash sha256:696654fd037ea57185b892c28c82fb4156897f1429a7763cf754ab41a1c1582b (receta del orquestador); los anteriores quedan en APR-024 (5b68e09d…) y APR-041 (48fd8444…)",
+        "[PM] version-gdd-compartido (el GDD compartido de Colombia declara \"version\": 1; con 2 el fieldType no se lee), [PM] reglas-consistencia-tipos (AUD-HF154-04) y [PM] isSISBEN Boolean en el GDD del fork: van al criterio de cierre de RG-023",
+        "Siguen vigentes las condiciones de APR-024 y APR-041 (cruce con el GDD del fork, HF-134; supuesto domain [P])"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0336"
+    },
+    {
+      "id": "APR-058",
+      "tipo": "transicion",
+      "desde_etapa": "pinning",
+      "hacia_etapa": "synthesis",
+      "artefactos": [
+        "ART-060"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:44-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado: c1 cumple (APR-056); c2 con esta aprobación (re-aprueba APR-032 tras BIT-0306); c3 cumple (ART-060 v1.4.0 aprobado, APR-057); c4 cumple (pinning y synthesis sin preguntas; PA-010/012/013/015/016 no bloqueantes); c5 por §3b (RG-022 abierto); c6: impacto en otras ingestas: Synthesis compartida, SISBEN solo agrega 35 entradas LFP al GDD sin duplicar nombres; reversión: retirar las entradas de SISBEN o §3c; no afectación estática por verificar-claves, dinámica en RG-022 y RG-023.",
+      "condiciones": [
+        "Evidencia diferida: RG-022 sigue abierto",
+        "Ningún artefacto ART-061..062 se aprueba sin su auditoría: AUD-SYN3C (INT-086)",
+        "Siguen vigentes las condiciones de APR-032 (pinnedDir es la salida del job compartido [PM]; RG-010 abierto en state_calculation)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0337"
+    },
+    {
+      "id": "APR-059",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-061",
+        "ART-062"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:45-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] AUD-SYN3C APROBADO CON OBSERVACIONES (INT-086) y AUD-DELTA Synthesis APROBADO (INT-088): ART-061 reproduce ART-060 v1.4.0 (\"version\": 1, 35 entradas {name, fieldType, handler}, LFP explícito, isSISBEN Boolean); verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente, con el cruce del fieldType del GDD generado (AUD-SYN3C-05); ART-062 sigue sin líneas activas, con los pendientes [PM] nuevos solo en comentarios. Mismo riesgo que APR-033 y APR-042 (alto). N3: GDD y conf compartidos de Colombia.",
+      "condiciones": [
+        "Hashes (receta del orquestador): ART-061 sha256:27fd67773ef639508b2ce7ef1481d6955e5304f4d41bd126a052dbc87908361f; ART-062 sha256:7c11d5b4890a0555bcdb9be5cf3404d503ad456cb2cd32fd0e0b84346c921d81; generacion.json 3d7cf1ee…",
+        "Precondiciones de integración [PM]: los 35 name, isSISBEN incluido, se cruzan con el GDD del fork (--dictionary-compartido, HF-134), también sin distinguir mayúsculas; queda una sola entrada por name frente a ART-032",
+        "Siguen vigentes las condiciones de APR-033 (la 2 modificada en BIT-0282) y APR-042"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0338"
+    },
+    {
+      "id": "APR-060",
+      "tipo": "contexto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-060",
+        "ART-061",
+        "ART-062"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "Desarrollador",
+        "identificador": "SIM-DEV-01"
+      },
+      "timestamp": "2026-12-02T19:32:45-05:00",
+      "riesgo": "alto",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-DEV-01] Synthesis se re-aprueba con evidencia diferida: sin pipeline ni fork. Cumple §3b: ART-060 (APR-057), ART-061 y ART-062 (APR-059) aprobados; sin preguntas bloqueantes en synthesis. Cambió el GDD (forma y versión por AJ-003; isSISBEN por AJ-004), por eso se repite la aprobación de la etapa (§3d paso 4). Aprueba el Desarrollador con justificación (N3).",
+      "condiciones": [
+        "Evidencia diferida: sin pipeline ni fork, observada = null; RG-023 (alto) sigue abierto con su criterio de cierre 1-9, que incluye los [PM] version-gdd-compartido, reglas-consistencia-tipos e isSISBEN Boolean; la bitácora registra «diferida»",
+        "Siguen vigentes las condiciones de APR-034: RG-022 abierto; el GDD se cruza con el del fork (HF-134); pinnedDir es la salida del job compartido [PM]; RG-010 se confirma con el dueño de QP y el de Data Provisioning antes de producción"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0340"
+    },
+    {
+      "id": "APR-061",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-070"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "PO",
+        "identificador": "SIM-PO-01"
+      },
+      "timestamp": "2026-12-02T19:32:45-05:00",
+      "riesgo": "critico",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-PO-01] AUD-SC3C APROBADO CON CONDICIONES (INT-087): su P1 AUD-SC3C-01 se cerró al quitar plugin por la decisión humana del 2026-12-03 (INT-084) y AUD-SC3C-02..10 están aplicados; AUD-DELTA APROBADO CON OBSERVACIONES (INT-088): DELTA-02..05 aplicados y DELTA-01 cumplido (PA-019; corrección de PA-006, BIT-0294). El insumo expresa decisiones humanas reales (PA-019, AJ-004): where sobre isSISBEN, groupBy [tipoDocumento, numeroDocumento] en select, aggregate sin domain y sin plugin (orden asOfPeriod); verificador statecalc --modo colombia --foundation-compartido ARTEFACTOS OK; verificar-claves coherente. Insumo crítico: §3c sin excepción (transición synthesis → state_calculation suspendida en BIT-0307 y re-aprobada después).",
+      "condiciones": [
+        "N4 simulada: no habilita integrar, certificar ni producción; ratifica el PO real",
+        "Se registra el hash sha256:2342bc79cf6834673adb04c15ff2d3397505efe568c81485d71f43ae239b5ed7 (receta del orquestador); el anterior (411b2da5…) queda en APR-025",
+        "RG-024 (alto): D-S02 y D-S03 pendientes de la spec 1.0.4 y del PO real; Hydration y Data Provisioning confirman la forma de lista y la lista vacía",
+        "Precondición crítica [PM]: aliasEnabled = true en el fork (sin ella fechaEncuesta y fechaModificacion salen nulas para todos los PIN)",
+        "Siguen abiertos RG-008, RG-018 y RG-010; RG-019 cerrado sin objeto (PA-019, BIT-0297); PA-004 y PA-005 siguen como decisiones simuladas que ratifica el PO real"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0341"
+    },
+    {
+      "id": "APR-062",
+      "tipo": "transicion",
+      "desde_etapa": "synthesis",
+      "hacia_etapa": "state_calculation",
+      "artefactos": [
+        "ART-070"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "PO",
+        "identificador": "SIM-PO-01"
+      },
+      "timestamp": "2026-12-02T19:32:45-05:00",
+      "riesgo": "critico",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-PO-01] Checklist reevaluado: c1 cumple (APR-060); c2 con esta aprobación (re-aprueba APR-035 tras BIT-0307); c3 cumple (ART-070 v1.2.0 aprobado, APR-061); c4 cumple (synthesis y state_calculation sin preguntas abiertas; PA-019 resuelta por decisión humana; PA-004 y PA-005 resueltas como decisiones simuladas); c5 por §3b (RG-023 abierto; §3b admite la evidencia diferida de la etapa N y excluye aprobar state_calculation con ella); c6: riesgo crítico, actor PO; impacto en otras ingestas: foundation y calculation compartidos (RG-008); reversión: retirar las entradas de SISBEN; no afectación: ART-073 en el fork.",
+      "condiciones": [
+        "N4 simulada: no habilita integrar, certificar ni producción; ratifica el PO real",
+        "Evidencia diferida aguas arriba: RG-012, RG-014, RG-016, RG-021, RG-022 y RG-023 siguen abiertos",
+        "ART-071 y ART-072 pasan el verificador en modo Colombia con --insumo y --foundation-compartido y se auditaron (AUD-SC3C, AUD-DELTA) antes de que SIM-PO-01 los apruebe"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0342"
+    },
+    {
+      "id": "APR-063",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-071"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "PO",
+        "identificador": "SIM-PO-01"
+      },
+      "timestamp": "2026-12-02T19:32:45-05:00",
+      "riesgo": "critico",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-PO-01] AUD-SC3C (INT-087) y AUD-DELTA (INT-088): reproduce ART-070 v1.2.0: ocho DERIVED (tipoDocumento, numeroDocumento y los seis de spec §13; dos con aliases), con description, sin defaultValue ni CALCULATED y con el domain del compartido; isSISBEN no se re-declara (existe en el compartido como BOOLEAN, HF-156); cruce con el foundation compartido de referencia sin choques, tampoco por mayúsculas (HF-159); verificador ARTEFACTOS OK; idéntico byte a byte tras AUD-DELTA-04 y -05.",
+      "condiciones": [
+        "N4 simulada: no habilita integrar, certificar ni producción; ratifica el PO real",
+        "Se registra el hash sha256:cb9c0f5da9ef3d9b3e4e64e59f5445dd09aa9bde026d821cea240f6ef6919f87 (generacion.json 1ba01e6a…); el de statecalc-foundation-local.json (98c7292d…) queda en APR-036",
+        "Precondición crítica [PM]: aliasEnabled = true en el fork",
+        "[PM] ningún name ni alias existe en la versión del fork del foundation compartido (RG-008); la isSISBEN del compartido es la misma clave que emite Curation (lista del fork, punto 3)",
+        "[PM] AUD-DELTA-03: con STATECALC_OUTPUT_FOUNDATION activa, la escritura del foundation con Spark y caseSensitive = false podría fallar por columnas que solo difieren en mayúsculas (aviso del verificador)"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0343"
+    },
+    {
+      "id": "APR-064",
+      "tipo": "artefacto",
+      "desde_etapa": null,
+      "hacia_etapa": null,
+      "artefactos": [
+        "ART-072"
+      ],
+      "decision": "aprobada",
+      "actor": {
+        "rol": "PO",
+        "identificador": "SIM-PO-01"
+      },
+      "timestamp": "2026-12-02T19:32:45-05:00",
+      "riesgo": "critico",
+      "nivel_friccion": "detallada",
+      "justificacion": "[SIMULADO · aprobador SIM-PO-01] AUD-SC3C (INT-087) y AUD-DELTA (INT-088): reproduce ART-070 v1.2.0: sección sisben MOST_RECENT_VALUE con select de ocho campos, groupBy [tipoDocumento, numeroDocumento], where `return (field.containsKey('isSISBEN') && field.isSISBEN)` (forma exacta de HF-155) y sin plugin (orden asOfPeriod, que el motor pone en todo registro, FoundationStateCalculator.scala:50: sin NPE posible); raíz solo calculations; verificador ARTEFACTOS OK; idéntico byte a byte tras AUD-DELTA-04 y -05.",
+      "condiciones": [
+        "N4 simulada: no habilita integrar, certificar ni producción; ratifica el PO real",
+        "Se registra el hash sha256:7cdc6e7f929643346c5b7e5641483b7421b906ddda7bbe3ccd1223afc2c6de29; el de statecalc-calculation-local.json (3faa1747…) queda en APR-037",
+        "RG-024: forma de lista y lista vacía con Hydration y Data Provisioning; colisión de la llave del grupo (AUD-SC3C-06) y llave «nullnull» de un registro sin documento (AUD-DELTA-05) [P]",
+        "[PM] el where corre en el runtime del fork (lista del fork, punto 1) y el aggregate sin domain carga después del compartido (AUD-SC3C-07)",
+        "ART-073 sigue ausente: es la prueba en el fork (lista del fork, punto 17); sin ella no se aprueba la etapa"
+      ],
+      "resultado": "aplicado",
+      "ref_bitacora": "BIT-0344"
     }
   ],
   "preguntas_abiertas": [
@@ -2275,6 +2776,18 @@
       "resuelta_en": "2026-11-29T16:18:46-05:00",
       "respuesta": "SUP-APR-08 [P], alternativa (A) (reemplaza a SUP-APR-07, que queda [S]): dos DERIVED que leen la misma clave fechaActualizacionCns (LONG): uno con defaultValue \"0\" y sin alias, solo para plugin.recentBy; otro sin defaultValue con aliases [fechaModificacion], que es el que selecciona la sección. Con un evento de otra fuente, el primero escribe 0 y el segundo no escribe nada ni su alias (FoundationStateCalculator.scala:52-58, :103-105 [P]): seis nulos y ningún 0 en la sección; el orden sigue por la As-Of-Date (PA-006). No cambian Curation, la etapa 0 ni Synthesis (no se agrega ordenSisben; sin §3c). Condición: el framework cambia antes la regla de no repetir name (HF-130) con una excepción estrecha y su prueba; si no, se vuelve a decidir entre (B) y SUP-APR-07. aliasEnabled = true pasa a ser precondición crítica de ART-073. Dueños reales: el PO y el dueño del framework.",
       "ref_bitacora": "BIT-0184"
+    },
+    {
+      "id": "PA-019",
+      "pregunta": "¿El ambiente de State Calculation de Experian ejecuta `where` (filtro JavaScript por sección)? PA-003 y spec §13:347 partían de «JDK 17 sin Nashorn: no se usan campos CALCULATED ni filtros where».",
+      "origen": "Usuario (INT-083): el aggregate MURIC del ambiente corre con where; traza-ajustes-experian.md AJ-004",
+      "etapa_afectada": "state_calculation",
+      "bloqueante": true,
+      "estado": "resuelta",
+      "abierta_en": "2026-12-02T19:27:56-05:00",
+      "resuelta_en": "2026-12-02T19:27:56-05:00",
+      "respuesta": "Decisión humana del usuario, AJ-004, 2026-12-02: SÍ. El ambiente de State Calculation de Experian ejecuta where (el aggregate MURIC del equipo corre con where sobre su bandera de fuente). Corrige la premisa técnica de PA-003 y de spec §13:347; la decisión de alcance de PA-003 sigue (el corte agrega o modifica, no quita). Diseño que fija el usuario: where sobre la bandera isSISBEN (ya existe en el foundation compartido; la emite Curation), aggregate sin domain, groupBy [tipoDocumento, numeroDocumento] con los dos en select, foundation con la forma del compartido y archivos statecalc-foundation-sisben.json y statecalc-aggregate-sisben.json. Decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03: sin plugin.recentBy; orden por asOfPeriod, el defecto del motor, como MURIC. El framework sigue sin generar CALCULATED (HF-155). Las desviaciones D-S02 y D-S03 van a la spec 1.0.4 y al PO real (RG-024).",
+      "ref_bitacora": "BIT-0292"
     }
   ],
   "riesgos": [
@@ -2403,7 +2916,7 @@
       "descripcion": "Evidencia diferida de curation_flow: aprobada sin ejecución de pipeline (observada null)",
       "nivel": "alto",
       "etapa_afectada": "curation_flow",
-      "mitigacion": "Cierre con el prompt 05, después de RG-014: (a) acceptance-curation-flow (paso de Curation) sobre los aceptados de la muestra, observada en curation/curated/flow, marcador ready-curate, joblog y reportada_por; (b) 19 eventos curados, 0 registro:ERROR_INTERNO y las advertencias esperadas; (c) el evento en S3 conserva la omisión de D-C01 (cierra el [PM] de RG-015 y de ART-034); (d) compilación, SISBENCurationProcessorSpec, TransformacionesSpec y prueba con un TaggedValidatedEvent real en verde en el fork; (e) HF-54 y HF-119 verificados en el inner y el dictionary del fork y el CSV de la 202 en la ruta del file; (f) Zephyr de HU §5.3",
+      "mitigacion": "Cierre con el prompt 05, después de RG-014: (a) acceptance-curation-flow (paso de Curation) sobre los aceptados de la muestra, observada en curation/curated/flow, marcador ready-curate, joblog y reportada_por; (b) 19 eventos curados, 0 registro:ERROR_INTERNO y las advertencias esperadas; (c) el evento en S3 conserva la omisión de D-C01 (cierra el [PM] de RG-015 y de ART-034); (d) compilación, SISBENCurationProcessorSpec, TransformacionesSpec y prueba con un TaggedValidatedEvent real en verde en el fork; (e) HF-54 y HF-119 verificados en el inner y el dictionary del fork y el CSV de la 202 en la ruta del file; (f) Zephyr de HU §5.3; (g) el evento curado en S3 lleva isSISBEN = true (AJ-004, HF-157) y el dictionary del fork conserva una sola entrada isSISBEN (AUD-CUR3C-03)",
       "estado": "abierto"
     },
     {
@@ -2427,8 +2940,8 @@
       "descripcion": "Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true",
       "nivel": "alto",
       "etapa_afectada": "state_calculation",
-      "mitigacion": "El PO real confirma antes de certificar State Calculation; prueba de entrada en el fork de plugin.recentBy (HF-131: MostRecentValueConfig es case class interna; fallo ruidoso probable, silencioso posible) antes de ART-073; ART-073 con caso mixto discriminante (evento de otra fuente más reciente, AUD-SC-07), seis nulos sin 0 para un PIN sin eventos SISBEN y resultado independiente del orden de las dos entradas; [PM] aliasEnabled = true y nombres del foundation compartido; plan B si recentBy no funciona: groupBy [dataSource] (sección como lista, decisión del PO real) o código (alcance N4)",
-      "estado": "abierto"
+      "mitigacion": "Cerrado sin objeto: con where (PA-019) la sección se separa por isSISBEN y no hay dos entradas fechaActualizacionCns ni defaultValue (SUP-APR-08 sin objeto); sin plugin (decisión humana del usuario, AJ-004, 2026-12-03) tampoco aplica su parte HF-131 (deserialización de plugin.recentBy)",
+      "estado": "cerrado"
     },
     {
       "id": "RG-020",
@@ -2451,7 +2964,7 @@
       "descripcion": "Evidencia diferida de pinning: SISBEN aprobado en el job compartido de Pinning de Colombia sin ejecución (observada null)",
       "nivel": "alto",
       "etapa_afectada": "pinning",
-      "mitigacion": "Cierre con el prompt 05, después de RG-016 y RG-021: (1) RG-004 cerrado (en el fork: ColombiaIdentityMatcher, identifying-attributes-new.json, reusePin = true, curatedDir compartido con la salida de SISBEN (PA-017), HBase y ningún *-common-application.conf tocado); (2) RG-017 cerrado (proceso BDIIREGI/RNEC); (3) corrida del job compartido de Pinning de Colombia con los curados sintéticos de SISBEN: el evento sin standardizedIdName o sin standardizedIdType no falla y recibe PIN nuevo (RG-015); (4) medición de RG-003; (5) Zephyr de HU §5.4",
+      "mitigacion": "Cierre con el prompt 05, después de RG-016 y RG-021: (1) RG-004 cerrado (en el fork: ColombiaIdentityMatcher, identifying-attributes-new.json, reusePin = true, curatedDir compartido con la salida de SISBEN (PA-017), HBase y ningún *-common-application.conf tocado); (2) RG-017 cerrado (proceso BDIIREGI/RNEC); (3) corrida del job compartido de Pinning de Colombia con los curados sintéticos de SISBEN: el evento sin standardizedIdName o sin standardizedIdType no falla y recibe PIN nuevo (RG-015); (4) medición de RG-003; (5) Zephyr de HU §5.4; (6) en el fork, el matcher compartido no lee isSISBEN (ART-034 v1.1.4, pendiente #5 [PM], AUD-CUR3C-01)",
       "estado": "abierto"
     },
     {
@@ -2459,7 +2972,15 @@
       "descripcion": "Evidencia diferida de synthesis: SISBEN aprobado en la Synthesis compartida de Colombia sin ejecución (observada null)",
       "nivel": "alto",
       "etapa_afectada": "synthesis",
-      "mitigacion": "Cierre con el prompt 05, después de RG-022: (1) job de Synthesis compartido con los pineados sintéticos de SISBEN (al menos dos deltas) y otra fuente; (2) LFP por campo (gana el evento más reciente) y la salida de la otra fuente sin cambios; (3) ningún evento de SISBEN llega con inferredAsDeleted y se confirma el valor vigente de shouldFilterDeletedEvents; (4) cruce del GDD con el del fork sin duplicar nombres (HF-134); (5) claves nulas omitidas según el insumo ([P], RG-015); (6) Zephyr de HU §5.5",
+      "mitigacion": "Cierre con el prompt 05, después de RG-022: (1) job de Synthesis compartido con los pineados sintéticos de SISBEN (al menos dos deltas) y otra fuente; (2) LFP por campo (gana el evento más reciente) y la salida de la otra fuente sin cambios; (3) ningún evento de SISBEN llega con inferredAsDeleted y se confirma el valor vigente de shouldFilterDeletedEvents; (4) cruce del GDD con el del fork sin duplicar nombres (HF-134); (5) claves nulas omitidas según el insumo ([P], RG-015); (6) Zephyr de HU §5.5; (7) [PM] version-gdd-compartido: el GDD compartido de Colombia declara \"version\": 1; (8) [PM] reglas-consistencia-tipos: ninguna regla de consistencia compartida usa un name de SISBEN con otro tipo (AUD-HF154-04); (9) [PM] isSISBEN llega al sintetizado como Boolean (LFP)",
+      "estado": "abierto"
+    },
+    {
+      "id": "RG-024",
+      "descripcion": "Desviaciones de la spec 1.0.3 en State Calculation sin la spec 1.0.4 ni la ratificación del PO real: D-S02 (where sobre isSISBEN; spec §13:347 dice que no se usan filtros where) y D-S03 (groupBy [tipoDocumento, numeroDocumento], los dos en select y la sección como LISTA con un elemento por documento; un PIN sin eventos SISBEN recibe la lista vacía). Hydration y Data Provisioning no han confirmado que aceptan la forma de lista ni la lista vacía (spec §13 describe un objeto con seis atributos)",
+      "nivel": "alto",
+      "etapa_afectada": "state_calculation",
+      "mitigacion": "El dueño de la spec las lleva a la 1.0.4 (§13 y §13:347); el PO real las ratifica; Hydration y Data Provisioning confirman la forma de lista y la lista vacía (lista del fork, puntos 9 y 10). Bloquea la integración al fork, la certificación y la producción de State Calculation; no bloquea la propuesta ni la auditoría",
       "estado": "abierto"
     }
   ],
@@ -2467,8 +2988,8 @@
   "patrones_conocidos": [],
   "bitacora": {
     "ruta": "bitacora.md",
-    "ultimo_evento": "BIT-0290",
-    "eventos_totales": 290,
+    "ultimo_evento": "BIT-0345",
+    "eventos_totales": 345,
     "append_only": true,
     "retencion_meses": 24
   }

@@ -1,6 +1,6 @@
 # Estado de la ingesta — SISBEN IV (`sisben`)
 
-> Vista regenerada desde `estado-ingesta.json` el 2026-12-02T11:59:08-05:00. No se edita a mano: la fuente de verdad es el JSON.
+> Vista regenerada desde `estado-ingesta.json` el 2026-12-02T19:32:56-05:00. No se edita a mano: la fuente de verdad es el JSON.
 > **Corrida autónoma: todas las aprobaciones son SIMULADAS** (SIM-DEV-01, SIM-PO-01). Las decisiones de `decisiones-externas/` son humanas (PO y dueño del job de Pinning) y así se registran.
 
 | Campo | Valor |
@@ -9,7 +9,7 @@
 | Fuente oficial | mixto |
 | reusePIN | `true` |
 | Business Light Code | batch |
-| Bitácora | 290 eventos, último BIT-0290 |
+| Bitácora | 345 eventos, último BIT-0345 |
 
 ## Etapas
 
@@ -17,11 +17,11 @@
 |---|---|---|---|---|---|---|
 | 0 | Analisis de Requerimiento y Contexto | `aprobada` | bajo | 4/4 | APR-006 | ✅ |
 | 1 | Validation | `aprobada` | medio | 6/6 | APR-010 | ✅ |
-| 2 | Acceptance | `aprobada` | medio | 4/4 | APR-016 | ✅ |
-| 3 | Curation - Flow | `aprobada` | medio | 5/5 | APR-028 | ✅ |
-| 4 | Curation - Stock | `aprobada` | medio | 1/1 | APR-027 | ✅ |
-| 5 | Pinning | `aprobada` | alto | 2/4 | APR-032 | ✅ |
-| 6 | Synthesis / Consistency | `aprobada` | alto | 3/3 | APR-035 | ✅ |
+| 2 | Acceptance | `aprobada` | medio | 4/4 | APR-048 | ✅ |
+| 3 | Curation - Flow | `aprobada` | medio | 5/5 | APR-054 | ✅ |
+| 4 | Curation - Stock | `aprobada` | medio | 1/1 | APR-055 | ✅ |
+| 5 | Pinning | `aprobada` | alto | 2/4 | APR-058 | ✅ |
+| 6 | Synthesis / Consistency | `aprobada` | alto | 3/3 | APR-062 | ✅ |
 | 7 | State Calculation | `en_progreso` | critico | 3/4 | — | 🔒 |
 
 ## Artefactos
@@ -42,23 +42,23 @@
 | acceptance | ART-021 | bloque HOCON de la ingesta (fileActions, recordAcceptance; umbral 0.90 parametrizable) | `aprobado` | sha256:b06b642ce422 |
 | acceptance | ART-022 | condiciones con nombre (fileConditions[]) | `aprobado` | sha256:50f964b87537 |
 | acceptance | ART-023 | AcceptanceExpressionsSpec + fixture de eventos validados sinteticos | `aprobado` | sha256:11776824555a |
-| curation_flow | ART-030 | insumo: source-spec-curation.yaml (edf-analisis) | `aprobado` | sha256:95944b727dd7 |
-| curation_flow | ART-031 | SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado | `aprobado` | sha256:f99bae06439e |
-| curation_flow | ART-032 | bloque HOCON (filePattern + processor), lookups, entradas del domain dictionary | `aprobado` | sha256:9c0ae574dc78 |
-| curation_flow | ART-033 | fixture sintetico y tests de curation | `aprobado` | sha256:b902ef996016 |
-| curation_flow | ART-034 | contrato Curation -> Pinning de la ingesta (steering 11 §4) | `aprobado` | sha256:632bee83868e |
-| curation_stock | ART-040 | mismo processor de curation_flow corriendo en runMode stock (evidencia del DAG collection-stock) | `aprobado` | sha256:f99bae06439e |
+| curation_flow | ART-030 | insumo: source-spec-curation.yaml (edf-analisis) | `aprobado` | sha256:758beb6dad88 |
+| curation_flow | ART-031 | SISBENCurationProcessor + CuratedEvent + CurationSpec + lector del evento aceptado | `aprobado` | sha256:c410bc15ce46 |
+| curation_flow | ART-032 | bloque HOCON (filePattern + processor), lookups, entradas del domain dictionary | `aprobado` | sha256:e2a5b7c8f581 |
+| curation_flow | ART-033 | fixture sintetico y tests de curation | `aprobado` | sha256:5948c2618745 |
+| curation_flow | ART-034 | contrato Curation -> Pinning de la ingesta (steering 11 §4) | `aprobado` | sha256:31ae7fa7a1de |
+| curation_stock | ART-040 | mismo processor de curation_flow corriendo en runMode stock (evidencia del DAG collection-stock) | `aprobado` | sha256:c410bc15ce46 |
 | pinning | ART-050 | insumo: yaml-skill-pinning.yaml (edf-analisis) | `aprobado` | sha256:d5bc1fe01ee1 |
 | pinning | ART-051 | SISBENIdentityMatcher.scala con la verificacion aritmetica del umbral (solo modo propio; no aplica en modo Colombia: se reutiliza el matcher compartido, edf-pinning SKILL «Modo Colombia») | `ausente` | — |
 | pinning | ART-052 | identifying-attributes.json (solo modo propio; no aplica en modo Colombia: se reutiliza la lista compartida identifying-attributes-new.json) | `ausente` | — |
 | pinning | ART-053 | bloque HOCON de la ingesta en modo Colombia: sin claves compartidas, solo la lista de verificacion de las claves compartidas en el conf de Colombia (matcher compartido y lista identifying-attributes-new.json referenciados), sin redefinirlas ni escribir reusePin (HF-57, HF-59) | `aprobado` | sha256:e473d34e9e1e |
-| synthesis | ART-060 | insumo: yaml-skill-synthesis.yaml (edf-analisis) | `aprobado` | sha256:48fd844458cb |
-| synthesis | ART-061 | entradas del GDD de la ingesta en modo Colombia: domaindictionary.json version 2 con los fields[] de la ingesta (handler LFP/LAP/EUC solo confirmados) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68) | `aprobado` | sha256:65d9e32a639a |
-| synthesis | ART-062 | bloque HOCON de la ingesta en modo Colombia: lista de verificacion, solo comentarios VERIFICAR con las rutas HOCON completas de las claves compartidas de oxygen.stage.consistencyCheck en el conf de Colombia (diccionario, GDD, customRulesFile, dateType, checkFileTagEnabled, eventTypeList y lecturas .get sin valor por defecto), sin redefinirlas ni escribir claves (HF-68) | `aprobado` | sha256:5f2a95386788 |
-| state_calculation | ART-070 | insumo: yaml-skill-statecalc.yaml (edf-analisis) | `aprobado` | sha256:411b2da5cfd1 |
-| state_calculation | ART-071 | entradas fields[] de la ingesta en modo Colombia: campos Foundation solo DERIVED con aliases (JDK 17, sin CALCULATED; HF-88), sin repetir un name existente salvo la excepción HF-130 (SUP-APR-08) | `aprobado` | sha256:98c7292d2f4a |
-| state_calculation | ART-072 | secciones de la ingesta en modo Colombia: CalculationSection para integrar en el statecalc-calculation compartido de Colombia, sin where ni CALCULATED (JDK 17), cada una con separacion por fuente sin where (plugin.recentBy con defaultValue [P], u otro mecanismo declarado como decision del PO) y sin repetir una seccion existente; groupBy plano (HF-77, HF-88) | `aprobado` | sha256:3faa17472a96 |
-| state_calculation | ART-073 | CA1 en el XPM compartido de Colombia: Data Provisioning consulta la sección sisben; casos en el fork: PIN con eventos SISBEN (seis atributos), PIN sin eventos SISBEN (seis nulos, SUP-APR-06/08), PIN mixto (evento SISBEN más reciente por fechaActualizacionCns), aliasEnabled = true; el caso mixto lleva un evento de otra fuente MÁS RECIENTE (asOfPeriod) que el último de SISBEN (AUD-SC-07); precondición: propuestas/statecalc/lista-verificacion-fork.md (AUD-SC-08) | `ausente` | — |
+| synthesis | ART-060 | insumo: yaml-skill-synthesis.yaml (edf-analisis) | `aprobado` | sha256:696654fd037e |
+| synthesis | ART-061 | entradas del GDD de la ingesta en modo Colombia: domaindictionary.json "version": 1 con los fields[] de la ingesta {name, fieldType, handler} (handler LFP explícito; isSISBEN Boolean) para integrar en el GDD compartido de Colombia, sin duplicar ni modificar entradas existentes (HF-68, HF-154) | `aprobado` | sha256:27fd67773ef6 |
+| synthesis | ART-062 | bloque HOCON de la ingesta en modo Colombia: lista de verificacion, solo comentarios VERIFICAR con las rutas HOCON completas de las claves compartidas de oxygen.stage.consistencyCheck en el conf de Colombia (diccionario, GDD, customRulesFile, dateType, checkFileTagEnabled, eventTypeList y lecturas .get sin valor por defecto), sin redefinirlas ni escribir claves (HF-68) | `aprobado` | sha256:7c11d5b4890a |
+| state_calculation | ART-070 | insumo: yaml-skill-statecalc.yaml (edf-analisis) | `aprobado` | sha256:2342bc79cf68 |
+| state_calculation | ART-071 | entradas fields[] de la ingesta en modo Colombia: statecalc-foundation-sisben.json, ocho DERIVED (name, description, dataType, aliases) con el domain del foundation compartido, sin CALCULATED ni defaultValue y sin repetir un name ni alias existente; la bandera isSISBEN ya existe en el compartido y no se re-declara (HF-155, HF-156) | `aprobado` | sha256:cb9c0f5da9ef |
+| state_calculation | ART-072 | sección de la ingesta en modo Colombia: statecalc-aggregate-sisben.json (raíz solo calculations) con la CalculationSection sisben MOST_RECENT_VALUE: where sobre la bandera isSISBEN (HF-155, PA-019), groupBy plano [tipoDocumento, numeroDocumento] también en select y sin plugin (orden asOfPeriod, decisión humana AJ-004 del 2026-12-03); sin CALCULATED | `aprobado` | sha256:7cdc6e7f9296 |
+| state_calculation | ART-073 | CA1 en el XPM compartido de Colombia: Data Provisioning consulta la sección sisben (lista por documento); casos en el fork: PIN solo SISBEN, PIN mixto con evento de otra fuente más reciente, PIN con dos documentos, PIN sin SISBEN (lista vacía), empate de asOfPeriod y registro con isSISBEN sin documento (llave «nullnull»); precondición crítica aliasEnabled = true; precondición: propuestas/statecalc/lista-verificacion-fork.md | `ausente` | — |
 
 ## Aprobaciones
 
@@ -109,6 +109,25 @@
 | APR-043 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | medio | BIT-0285 |
 | APR-044 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0287 |
 | APR-045 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0289 |
+| APR-046 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0323 |
+| APR-047 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0324 |
+| APR-048 | transicion | acceptance → curation_flow | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0325 |
+| APR-049 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0326 |
+| APR-050 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0328 |
+| APR-051 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0329 |
+| APR-052 | transicion | acceptance → curation_stock | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0330 |
+| APR-053 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0331 |
+| APR-054 | transicion | curation_flow → pinning | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0332 |
+| APR-055 | transicion | curation_stock → pinning | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0333 |
+| APR-056 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0335 |
+| APR-057 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0336 |
+| APR-058 | transicion | pinning → synthesis | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0337 |
+| APR-059 | artefacto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0338 |
+| APR-060 | contexto | — → — | aprobada | Desarrollador `SIM-DEV-01` | alto | BIT-0340 |
+| APR-061 | artefacto | — → — | aprobada | PO `SIM-PO-01` | critico | BIT-0341 |
+| APR-062 | transicion | synthesis → state_calculation | aprobada | PO `SIM-PO-01` | critico | BIT-0342 |
+| APR-063 | artefacto | — → — | aprobada | PO `SIM-PO-01` | critico | BIT-0343 |
+| APR-064 | artefacto | — → — | aprobada | PO `SIM-PO-01` | critico | BIT-0344 |
 
 ## Preguntas abiertas
 
@@ -130,6 +149,7 @@
 - PA-016 (abierta, no bloqueante): ¿El dueño de la spec registra en spec §8 el código de rechazo de archivo SISBEN_ACC_001 y la condición FQS_BAJO_UMBRAL_SISBEN (SUP-T2-002, convención del analista)?
 - PA-017 (resuelta, bloqueante): Plataforma (Experian / Cloud Engineering): (1) ¿acceptance/accepted/ retiene todos los deltas, sin expiración? (2) ¿ACCEPTED_DIRECTORY y curatedDir del ambiente son los propios de SISBEN de spec §14 (el archivado de stock mueve todo curatedDir)? (3) ¿existe la configuración lambdaSync en el ambiente de stock?
 - PA-018 (resuelta, bloqueante): El defaultValue "0" del campo de orden (fechaActualizacionCns) se aplica también a su alias (FoundationStateCalculator.scala:54-58, :103-105): un PIN sin eventos SISBEN sale con cinco nulos y fechaModificacion = 0 (1970). ¿(a) se acepta el 0 como «sin información», (b) Curation publica una clave propia solo para el orden (cambia spec §10.1, §3c) o (c) se ordena por otra clave de SISBEN no publicada (no hay otra obligatoria y propia)?
+- PA-019 (resuelta, bloqueante): ¿El ambiente de State Calculation de Experian ejecuta `where` (filtro JavaScript por sección)? PA-003 y spec §13:347 partían de «JDK 17 sin Nashorn: no se usan campos CALCULATED ni filtros where».
 
 ## Riesgos
 
@@ -153,8 +173,9 @@
 | RG-016 | alto | curation_flow | abierto | Evidencia diferida de curation_flow: aprobada sin ejecución de pipeline (observada null) |
 | RG-017 | alto | pinning | abierto | Verificación diferida de BDIIREGI/RNEC (SUP-APR-05): no se sabe qué proceso hace la validación contra Registraduría (HU §5.4, spec §11) |
 | RG-018 | alto | state_calculation | abierto | Un registro que el DNP marca como excluido de publicación (marca = 1) es visible en el XPM (PA-005) |
-| RG-019 | alto | state_calculation | abierto | Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true |
+| RG-019 | alto | state_calculation | cerrado | Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true |
 | RG-020 | alto | curation_stock | abierto | SISBEN entra al Curation Stock compartido de Colombia: una excepción no controlada del processor de SISBEN haría fallar la curación completa de todas las fuentes («Full curation FAILED», SparkCurator.scala:144-149) |
 | RG-021 | alto | curation_stock | abierto | Evidencia diferida de curation_stock: SISBEN aprobado en el Stock compartido sin ejecución de pipeline (observada null) |
 | RG-022 | alto | pinning | abierto | Evidencia diferida de pinning: SISBEN aprobado en el job compartido de Pinning de Colombia sin ejecución (observada null) |
 | RG-023 | alto | synthesis | abierto | Evidencia diferida de synthesis: SISBEN aprobado en la Synthesis compartida de Colombia sin ejecución (observada null) |
+| RG-024 | alto | state_calculation | abierto | Desviaciones de la spec 1.0.3 en State Calculation sin la spec 1.0.4 ni la ratificación del PO real: D-S02 (where sobre isSISBEN; spec §13:347 dice que no se usan filtros where) y D-S03 (groupBy [tipoDocumento, numeroDocumento], los dos en select y la sección como LISTA con un elemento por documento; un PIN sin eventos SISBEN recibe la lista vacía). Hydration y Data Provisioning no han confirmado que aceptan la forma de lista ni la lista vacía (spec §13 describe un objeto con seis atributos) |

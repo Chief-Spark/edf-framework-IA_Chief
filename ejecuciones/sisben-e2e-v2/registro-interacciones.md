@@ -682,3 +682,67 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Respuesta:** Sin conflictos: oxygen-curation 5bbad62 y oxygen-validation 4c0b9be1, 2 archivos cada uno, subidos
 - **Decisión:** Pendiente recompilar en Experian. Se crea traza-ajustes-experian.md para documentar cada ajuste (AJ-001, AJ-002)
 - **Bitácora:** —
+
+## INT-082 · Usuario (decisión humana real, AJ-003) · `synthesis`
+
+- **Cuándo:** 2026-12-02T19:27:55-05:00
+- **Pedido:** 2026-12-02: que el GDD de Synthesis (domaindictionary.json, ART-061) tenga la forma del diccionario del motor de su equipo (traza-ajustes-experian.md AJ-003).
+- **Respuesta:** Decisión humana real, no simulada: cada entrada de fields[] es {name, fieldType, handler}; handler LFP explícito; sin description; "version": 1, que es la versión del diccionario real del ambiente.
+- **Decisión:** HF-154 (framework 1.9.26, commit 000e3e5): plantilla, generador, verificadores y prueba de regresión. ART-060 pasa a v1.3.0 y luego a v1.4.0 (con isSISBEN Boolean por AJ-004); ART-061 y ART-062 se regeneran. Como cambia un valor desplegable del insumo, la re-aprobación va por §3c en cadena, junto con AJ-004.
+- **Bitácora:** —
+
+## INT-083 · Usuario (decisión humana real, AJ-004) · `state_calculation`
+
+- **Cuándo:** 2026-12-02T19:27:56-05:00
+- **Pedido:** 2026-12-02: el usuario entrega el aggregate MURIC de su ambiente (statecalc-aggregate-muric.json, consultado como referencia y no copiado al repositorio) como modelo del artefacto de State Calculation.
+- **Respuesta:** Decisiones humanas reales: (1) el ambiente de State Calculation de Experian SÍ ejecuta where (MURIC corre con where): corrige la premisa técnica de PA-003 y de spec §13:347 «JDK 17 sin where» (PA-019); (2) aggregate sin domain; (3) where sobre la bandera isSISBEN, que ya existe en el foundation compartido y que emite Curation; (4) groupBy [tipoDocumento, numeroDocumento] y los dos en select; (5) foundation con la forma del compartido; (6) archivos statecalc-foundation-sisben.json y statecalc-aggregate-sisben.json.
+- **Decisión:** HF-155 a HF-157 (1.9.27, e827f28) y HF-158 (552a48c). ART-030 v1.2.0 (bandera), ART-060 v1.4.0 (GDD con isSISBEN Boolean) y ART-070 v1.2.0 (where, groupBy, forma MURIC) con sus artefactos regenerados (552a48c). Revisión §3c en cadena desde Curation. PA-019 se registra como decisión humana real.
+- **Bitácora:** —
+
+## INT-084 · Usuario (decisión humana real, AJ-004 sobre AUD-SC3C-01) · `state_calculation`
+
+- **Cuándo:** 2026-12-02T19:27:56-05:00
+- **Pedido:** 2026-12-03: AUD-SC3C-01 (P1): plugin.recentBy sobre fechaActualizacionCns sin defaultValue lanza NPE (MostRecentValue.scala:22) con un registro que pasa el where sin el campo, y la deserialización de MostRecentValueConfig nunca se probó. Se le pregunta al usuario qué orden quiere.
+- **Respuesta:** Decisión humana real: SIN plugin.recentBy. El orden es asOfPeriod, el defecto del motor (MostRecentValue.scala:17, :29), como el aggregate MURIC del ambiente.
+- **Decisión:** HF-159 (1.9.28, 8fee022): campo_recent_by opcional con where. ART-070 sigue en v1.2.0 sin plugin y ART-072 se regenera sin plugin. Cierra AUD-SC3C-01. PA-006 queda superada en el mecanismo, no en la intención, y RG-019 queda sin objeto completo, también su parte HF-131 (AUD-SC3C-04, AUD-SC3C-08).
+- **Bitácora:** —
+
+## INT-085 · Auditor independiente (edf-curation, AUD-CUR3C) · `curation_flow`
+
+- **Cuándo:** 2026-12-02T19:27:56-05:00
+- **Pedido:** Auditoría §3c de Curation por AJ-004: ART-030 v1.2.0 (parametros.bandera_fuente isSISBEN, HF-157), ART-031..033 regenerados y ART-034 v1.1.3 → v1.1.4.
+- **Respuesta:** APROBADO CON OBSERVACIONES. P1 AUD-CUR3C-01: isSISBEN no es clave del matcher; aplicado en ART-034 v1.1.4 (pendiente #5 [PM], ae2ef50). AUD-CUR3C-03: parte de framework aplicada en 1.9.28 (HF-159: la advertencia HF-119 incluye la bandera); queda [PM] buscar isSISBEN en el dictionary de Curation del fork y conservar la entrada existente. AUD-CUR3C-04: los hashes se registran con una sola receta (--hash-de del orquestador) y se declara en condiciones; ART-032 y ART-033 se habían registrado con find|sort|sha256sum (APR-018). AUD-CUR3C-05 aplicado (HF-159).
+- **Decisión:** AUD-CUR3C-03 [PM] queda como condición de integración de ART-032 y AUD-CUR3C-04 como condición de la re-aprobación de ART-031..033 y ART-040. Se registra la revisión §3c en cadena.
+- **Bitácora:** —
+
+## INT-086 · Auditor independiente (edf-synthesis, AUD-SYN3C) · `synthesis`
+
+- **Cuándo:** 2026-12-02T19:27:56-05:00
+- **Pedido:** Auditoría §3c de Synthesis: ART-060 v1.4.0 (GDD de 35 campos, versión 1, {name, fieldType, handler}, isSISBEN Boolean), ART-061 y ART-062 regenerados.
+- **Respuesta:** APROBADO CON OBSERVACIONES, siete P3: AUD-SYN3C-01 a -05 aplicados en 1.9.28 (HF-159; -05: verificar-claves cruza el fieldType del GDD generado con el tipo_salida de Curation). AUD-HF154-01, -03 y -04 cerrados.
+- **Decisión:** Re-aprobar ART-060 por §3c, ART-061 y ART-062, y la etapa synthesis con evidencia diferida; los [PM] version-gdd-compartido, reglas-consistencia-tipos e isSISBEN Boolean van al criterio de cierre de RG-023. AUD-SYN3C-06 y -07 (P3) quedan anotados.
+- **Bitácora:** —
+
+## INT-087 · Auditor independiente (edf-statecalc, AUD-SC3C) · `state_calculation`
+
+- **Cuándo:** 2026-12-02T19:27:56-05:00
+- **Pedido:** Auditoría §3c de State Calculation: ART-070 v1.2.0 (where sobre isSISBEN, groupBy, forma MURIC), ART-071, ART-072 y lista del fork regenerados.
+- **Respuesta:** APROBADO CON CONDICIONES. P1 AUD-SC3C-01 (plugin.recentBy sin defaultValue: NPE posible y deserialización sin probar) cerrado al quitar plugin por la decisión humana del 2026-12-03 (INT-084). AUD-SC3C-02 a -10 aplicados en ART-070 v1.2.0, la lista del fork y HF-159 (forma de lista, colisión de la llave del grupo, empate de asOfPeriod, domain del aggregate, mayúsculas).
+- **Decisión:** El PO simulado re-aprueba ART-070, ART-071 y ART-072 (N4). Corrección de PA-006 (AUD-SC3C-08); RG-019 sin objeto (AUD-SC3C-04).
+- **Bitácora:** —
+
+## INT-088 · Auditor independiente (re-auditoría por diferencia, commit 8fee022, AUD-DELTA) · `state_calculation`
+
+- **Cuándo:** 2026-12-02T19:27:56-05:00
+- **Pedido:** Re-auditoría por diferencia de las tres etapas sobre 8fee022 (1.9.28).
+- **Respuesta:** State Calculation APROBADO CON OBSERVACIONES; Synthesis APROBADO; Curation APROBADO. Condición AUD-DELTA-01 (P2): registrar la decisión del 2026-12-03 en la traza AJ-004 y la corrección de PA-006. P3: DELTA-02 (informe-ejecucion.md:35 y :43 describen plugin.recentBy); DELTA-03 ([PM] con STATECALC_OUTPUT_FOUNDATION activa, la escritura del foundation con Spark y caseSensitive = false podría fallar por columnas que solo difieren en mayúsculas, StateCalcIOUtils.scala:100-103, :144-157); DELTA-04 (confidencialidad: el texto sobre el foundation compartido en genérico); DELTA-05 (caso «nullnull» en ART-073, QueryFunctions.scala:38-39).
+- **Decisión:** DELTA-02 a -05 aplicados antes de registrar: aviso de tools/verificar-artefactos-etapa.py y CHANGELOG 1.9.28 (sin cambiar VERSION; 500 pruebas OK); ART-070 sigue v1.2.0 con nota en su registro de cambios; lista del fork; propuestas/statecalc/ regenerado (ART-071 y ART-072 idénticos; generacion.json cambia por el hash del insumo); adenda en informe-ejecucion.md. DELTA-01 se cumple con PA-019, la corrección de PA-006 y la traza AJ-004.
+- **Bitácora:** —
+
+## INT-089 · Aprobador simulado SIM-DEV-01 / SIM-PO-01 (v2) · `state_calculation`
+
+- **Cuándo:** 2026-12-02T19:32:56-05:00
+- **Pedido:** Re-aprobar por §3c en cadena, en orden, lo que cambiaron AJ-003 y AJ-004 (INT-082..084), con las auditorías AUD-CUR3C, AUD-SYN3C, AUD-SC3C y AUD-DELTA (INT-085..088).
+- **Respuesta:** SIM-DEV-01 (alto): ART-030 y ART-034 (APR-046, APR-047); acceptance → curation_flow (APR-048); ART-031..033 (APR-049); etapa curation_flow con evidencia diferida (APR-050); ART-040 (APR-051); acceptance → curation_stock (APR-052); etapa curation_stock (APR-053); curation_flow → pinning y curation_stock → pinning, una por arista (APR-054, APR-055); etapa pinning sin cambios en ART-050/053 (APR-056); ART-060 (APR-057); pinning → synthesis (APR-058); ART-061 y ART-062 (APR-059); etapa synthesis (APR-060). SIM-PO-01 (crítico, N4 simulada): ART-070 (APR-061), synthesis → state_calculation (APR-062), ART-071 (APR-063) y ART-072 (APR-064). Todas las N4 con la condición «N4 simulada: no habilita integrar, certificar ni producción; ratifica el PO real».
+- **Decisión:** Registradas APR-046..APR-064 (BIT-0323..BIT-0344) después de la suspensión en cadena (BIT-0303..BIT-0308). state_calculation queda en_progreso: falta ART-073 en el fork. Expediente VÁLIDO.
+- **Bitácora:** BIT-0291..BIT-0344

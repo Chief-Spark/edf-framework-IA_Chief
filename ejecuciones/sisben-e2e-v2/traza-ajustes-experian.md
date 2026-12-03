@@ -29,10 +29,12 @@ Aquí va solo el resumen. El detalle de cada paso está en `registro-interaccion
 |---|---|---|---|
 | validation | e66e4db | 4c0b9be1 | pendiente: recompilar con AJ-002 |
 | acceptance | 84d587b | c1da2e4 | pendiente |
-| curation | 152fc47 | 5bbad62 | pendiente: recompilar con AJ-002 |
-| pinning | 0729eeb | 8bcd2aa | no aplica: solo documentación |
-| synthesis | 1cc77eb | e86f2e0 | pendiente: carga de configuración |
-| statecalculation | e752f1c | 6cb68f7 | pendiente: carga de configuración |
+| curation | 152fc47 | 5bbad62 | pendiente: recompilar con AJ-002. AJ-004 (bandera `isSISBEN`) pendiente de entregar |
+| pinning | 0729eeb | 8bcd2aa | no aplica: solo documentación. ART-050 y ART-053 no cambian con AJ-003/AJ-004 |
+| synthesis | 1cc77eb | e86f2e0 | pendiente: carga de configuración. AJ-003/AJ-004 (GDD versión 1 con `isSISBEN`) pendiente de entregar |
+| statecalculation | e752f1c | 6cb68f7 | pendiente: carga de configuración. AJ-004 (`statecalc-*-sisben.json`) pendiente de entregar |
+
+Los commits de AJ-003 y AJ-004 en los repos `-chief` y en Bitbucket se hacen después de esta re-aprobación: hasta entonces la tabla conserva los últimos commits entregados.
 
 ## Ajustes
 
@@ -82,31 +84,43 @@ Commits por repo:
 
 - **Estado:** pendiente de confirmar. Falta recompilar `oxygen-curation` y `oxygen-validation` en Experian.
 
-### AJ-003 · Formato del GDD de Synthesis igual al diccionario del motor (en curso)
+### AJ-003 · Formato del GDD de Synthesis igual al diccionario del motor
 
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-02 |
-| Reporte | El usuario pide que `domaindictionary.json` tenga la forma del diccionario del motor de su equipo: `{name, fieldType, handler}`. Decisiones del usuario: handler `"LFP"` explícito, sin `description`, y `"version": 1`, que es la versión del diccionario real del ambiente |
+| Reporte | El usuario pide que `domaindictionary.json` tenga la forma del diccionario del motor de su equipo: `{name, fieldType, handler}`. Decisiones humanas reales del usuario: handler `"LFP"` explícito, sin `description`, y `"version": 1`, que es la versión del diccionario real del ambiente (INT-082) |
 | Causa | Convención del framework: «LFP = ausencia de la clave», `name` + `description` y `"version": 2` |
 | Hallazgo | HF-154 (P2) |
-| Corrección en la skill | 1.9.26 (sin cerrar): plantilla, generador, verificadores y prueba `tests/test_regresion_hf154.py` |
-| Re-auditoría | AUD-HF154: APROBADO CON OBSERVACIONES. Gobierno por §3c, no §3d-bis: suspende pinning→synthesis y, en cadena, synthesis→state_calculation |
-| Artefactos | ART-060 v1.3.0, ART-061 y ART-062 regenerados, **pendientes de re-aprobación** (siguen aprobados con el hash anterior, regla 7e) |
+| Corrección en la skill | 1.9.26: plantilla, generador, verificadores y prueba `tests/test_regresion_hf154.py`. 1.9.28 (HF-159): `verificar-claves.py` cruza el `fieldType` del GDD generado (AUD-SYN3C-05) |
+| Framework | 1.9.26 (000e3e5) y 1.9.28 (8fee022) |
+| Re-auditoría | AUD-HF154: APROBADO CON OBSERVACIONES. AUD-SYN3C: APROBADO CON OBSERVACIONES, siete P3 (01 a 05 aplicados en 1.9.28; AUD-HF154-01, -03 y -04 cerrados). AUD-DELTA (8fee022): Synthesis APROBADO |
+| Artefactos re-aprobados (§3c, simulado) | ART-060 v1.4.0 con APR-057; ART-061 y ART-062 con APR-059; etapa synthesis con APR-060 (evidencia diferida, RG-023 con los `[PM]` version-gdd-compartido, reglas-consistencia-tipos e `isSISBEN` Boolean); transición pinning → synthesis con APR-058 |
+| Trazabilidad | INT-082, INT-086, INT-088, INT-089; BIT-0301 (corrección de ART-060, cita APR-024 y APR-041), BIT-0307 (suspensión), BIT-0318, BIT-0336 a BIT-0340. Commits de la corrida: 552a48c (regeneración), 8fee022 |
 
-- **Estado:** en curso. Se cierra junto con AJ-004 en una sola revisión §3c en cadena, desde Curation.
+Commits por repo: pendiente de entregar (synthesis).
 
-### AJ-004 · State Calculation con la forma de MURIC: where, groupBy y sin domain (en definición)
+- **Estado:** re-aprobado en la corrida, pendiente de entregar a los repos y de confirmar en Experian (carga del GDD versión 1).
+
+### AJ-004 · State Calculation con la forma de MURIC: where, groupBy, sin domain y sin plugin
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-12-02 |
-| Reporte | El usuario entrega `statecalc-aggregate-muric.json` como modelo del artefacto que genera State Calculation |
-| Decisiones del usuario | La raíz lleva solo `calculations`, sin `domain`. El `where` filtra con la bandera `isSISBEN`, que emite Curation. `groupBy` por `tipoDocumento` y `numeroDocumento`, y esos dos campos van también en el `select`. El orden es por `fechaActualizacionCns` (`plugin.recentBy`). El ambiente de Experian **sí ejecuta `where`**: MURIC corre con `where`. Eso contradice la premisa de JDK 17 sin Nashorn de PA-003 y de spec §13 (`:347`) |
-| Vista previa | `statecalc-aggregate-sisben.json` (preliminar, entregado al usuario) |
-| Impacto | Exige §3c en Curation (bandera `isSISBEN`), en Synthesis (GDD con `isSISBEN` Boolean) y en State Calculation (foundation y calculation). Además, cambiar la regla HF-88 («nunca where») por un hecho del ambiente confirmado por una persona |
+| Fecha | 2026-12-02 y 2026-12-03 |
+| Reporte | El usuario entrega `statecalc-aggregate-muric.json` como modelo del artefacto que genera State Calculation (consultado como referencia; no se copia al repositorio) |
+| Decisiones del usuario, 2026-12-02 (INT-083) | El ambiente de Experian **sí ejecuta `where`**: MURIC corre con `where`. Eso corrige la premisa de JDK 17 sin Nashorn de PA-003 y de spec §13 (`:347`): **PA-019**, registrada como decisión humana (BIT-0291, BIT-0292). La raíz del aggregate lleva solo `calculations`, sin `domain`. El `where` filtra con la bandera `isSISBEN`, que ya existe en el foundation compartido y que emite Curation. `groupBy` por `tipoDocumento` y `numeroDocumento`, y esos dos campos van también en el `select`. El foundation tiene la forma del compartido. Archivos `statecalc-foundation-sisben.json` y `statecalc-aggregate-sisben.json` |
+| Decisión del usuario, 2026-12-03 (INT-084, sobre AUD-SC3C-01) | **Sin `plugin.recentBy`.** El orden es `asOfPeriod`, el defecto del motor (`MostRecentValue.scala:17`, `:29`), como MURIC. Motivo: con `recentBy` sin `defaultValue`, un registro que pasa el `where` sin el campo lanza NPE (`MostRecentValue.scala:22`). La intención de PA-006 (el registro más reciente) sigue, porque `asOfPeriod` sale del `asOfDate` = `FECHA_ACTUALIZACION_CNS` |
+| Hallazgos | HF-155 (P1), HF-156 (P2), HF-157 (P2), HF-158 y HF-159 (P3) |
+| Corrección en la skill | 1.9.27: `where` según el ambiente, archivos del equipo y bandera de fuente (HF-155 a HF-157). HF-158: `generacion.json` sin nombres internos. 1.9.28: `plugin.recentBy` opcional con `where`, aviso por mayúsculas y cruces nuevos (HF-159). Pruebas `tests/test_regresion_hf155_hf157.py` y `tests/test_regresion_hf159.py` |
+| Framework | 1.9.27 (e827f28), 552a48c (HF-158 y regeneración), ae2ef50 (ART-034 v1.1.4), 1.9.28 (8fee022). Los textos de AUD-DELTA-02 a -05 todavía no tienen commit |
+| Re-auditoría | AUD-CUR3C: APROBADO CON OBSERVACIONES (P1 AUD-CUR3C-01 aplicado). AUD-SC3C: APROBADO CON CONDICIONES (P1 AUD-SC3C-01 cerrado al quitar `plugin`; 02 a 10 aplicados). AUD-DELTA (8fee022): State Calculation APROBADO CON OBSERVACIONES, Curation APROBADO. AUD-DELTA-01 (P2): esta traza y la corrección de PA-006 (BIT-0294); DELTA-02 a -05 (P3) aplicados |
+| Gobierno | §3c en cadena desde Curation: insumos a `propuesto` (BIT-0299 a BIT-0302); suspensión de las transiciones y etapas a `no_iniciada` (BIT-0303 a BIT-0308); correcciones sobre PA-003, PA-006, PA-007/SUP-APR-06 y PA-018/SUP-APR-08 (BIT-0293 a BIT-0296); RG-019 cerrado sin objeto (BIT-0297); RG-024 nuevo: desviaciones D-S02 y D-S03 pendientes de la spec 1.0.4, del PO real y de Hydration y Data Provisioning (BIT-0298) |
+| Artefactos re-aprobados (§3c, simulado) | Curation: ART-030 v1.2.0 (APR-046), ART-034 v1.1.4 (APR-047), ART-031 a ART-033 (APR-049), ART-040 (APR-051); etapas curation_flow (APR-050) y curation_stock (APR-053). Pinning sin cambios en sus artefactos; etapa re-aprobada (APR-056). State Calculation, N4 con el PO simulado: ART-070 v1.2.0 (APR-061), ART-071 (APR-063), ART-072 (APR-064). Transiciones: APR-048, APR-052, APR-054, APR-055, APR-058 y APR-062. ART-073 sigue ausente: es la prueba en el fork |
+| Trazabilidad | INT-083 a INT-089; BIT-0291 a BIT-0345 |
 
-- **Estado:** en definición. Falta el plan de la revisión §3c en cadena.
+Commits por repo: pendiente de entregar (curation, synthesis y statecalculation).
+
+- **Estado:** re-aprobado en la corrida (aprobaciones simuladas; las N4 las ratifica el PO real), pendiente de entregar a los repos y de confirmar en Experian. State Calculation sigue `en_progreso`: falta ART-073 en el fork.
 
 <!-- Plantilla para el próximo ajuste:
 

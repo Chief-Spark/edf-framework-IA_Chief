@@ -19,7 +19,7 @@
 #
 # PA-019 (nueva decisión humana; la registra el Orquestador): decisión humana del usuario, AJ-004, 2026-12-02: el
 #   ambiente de State Calculation de Experian SÍ ejecuta `where` (MURIC corre con where sobre su bandera; el foundation
-#   compartido tiene 199 campos CALCULATED en JavaScript). Corrige la premisa de PA-003 y de spec §13 línea 347 («State
+#   compartido tiene campos CALCULATED en JavaScript). Corrige la premisa de PA-003 y de spec §13 línea 347 («State
 #   Calculation corre en JDK 17: no se usan campos CALCULATED ni filtros where (dependen de Nashorn)»). El framework
 #   sigue sin generar CALCULATED (HF-155): un renombre es un DERIVED con aliases.
 #
@@ -78,8 +78,13 @@
 #     merge del domain se cita en ContextUtils.scala:27 (no :26) y se aclara que ningún código del motor lee el domain
 #     del aggregate.
 #   - AUD-SC3C-10 (lista_verificacion_fork): caso de empate (dos registros del mismo documento con el mismo
-#     asOfPeriod) y nota de standardizedIdType/standardizedIdNumber del compartido (AJ-004 mantiene tipoDocumento /
+#     asOfPeriod) y nota sobre los campos de documento estandarizados del compartido (AJ-004 mantiene tipoDocumento /
 #     numeroDocumento).
+#   - AUD-DELTA-04 (re-auditoría por diferencia, 2026-12-03; confidencialidad, el repositorio es público): el texto
+#     sobre el foundation compartido queda en genérico (sin nombrar sus campos ni contarlos): ambiente.evidencia,
+#     este registro de cambios y lista_verificacion_fork (campos SISBEN anteriores y campos de documento).
+#   - AUD-DELTA-05: los casos de ART-073 suman el registro con isSISBEN y sin documento (llave de grupo «nullnull»).
+#   Solo comentarios y textos; ningún valor que llegue a ART-071 o ART-072 cambia. Sigue la versión 1.2.0.
 
 documento:
   tipo: "intermediario-skill"
@@ -138,7 +143,7 @@ trazabilidad:
 
 ambiente:                                           # HF-155: qué ejecuta el ambiente de State Calculation
   soporta_where: true                               # PA-019
-  evidencia: "[C] decisión humana del usuario, AJ-004, 2026-12-02: el ambiente de State Calculation de Experian ejecuta where (el aggregate MURIC del equipo corre con where sobre su bandera de fuente; el foundation compartido tiene 199 campos CALCULATED en JavaScript). PA-019; corrige la premisa de PA-003 y de spec §13:347"
+  evidencia: "[C] decisión humana del usuario, AJ-004, 2026-12-02: el ambiente de State Calculation de Experian ejecuta where (el aggregate MURIC del equipo corre con where sobre su bandera de fuente; el foundation compartido tiene campos CALCULATED en JavaScript). PA-019; corrige la premisa de PA-003 y de spec §13:347"
   soporta_calculated: true                          # informativo (el compartido tiene CALCULATED); el framework no los genera (HF-155)
 
 modo_colombia:
@@ -295,17 +300,17 @@ lista_verificacion_fork:
   - "[PM] where en el runtime del fork: que State Calculation del ambiente ejecute el where (motor de script del JDK del runtime; CalculationStateCalculator.scala:30 pide el motor nashorn y :50-52 registra el where); la evidencia es MURIC (PA-019). Probar la sección sisben con un PIN sintético antes de ART-073"
   - "[PM] Curation emite isSISBEN = true en cada evento curado de SISBEN (ART-031 de source-spec-curation.yaml v1.2.0) y Synthesis la conserva (ART-061 con isSISBEN Boolean LFP)"
   - "[PM] isSISBEN del foundation compartido es el mismo campo (misma clave y mayúsculas, DERIVED BOOLEAN sin defaultValue true) que emite Curation; ninguna otra fuente publica isSISBEN = true"
-  - "[PM] campos SISBEN anteriores del foundation compartido: el compartido trae entradas anteriores relacionadas con SISBEN, con otros nombres y sin choque con los de esta ingesta; confirmar con el equipo que ninguna sección vigente del calculation compartido publica ya datos de SISBEN con ellas (dos secciones de SISBEN en el XPM)"
+  - "[PM] campos SISBEN anteriores del foundation compartido: si el compartido trae entradas anteriores relacionadas con SISBEN (con otros nombres y sin choque con los de esta ingesta), confirmar con el equipo que ninguna sección vigente del calculation compartido publica ya datos de SISBEN con ellas (dos secciones de SISBEN en el XPM)"
   - "[PM] PRECONDICIÓN CRÍTICA: aliasEnabled = true (computeAliasInFoundation; SparkStateCalculator.scala:166-171) para fechaEncuesta y fechaModificacion; sin ella las dos salen null para todos los PIN"
   - "[PM] forma de la sección (AUD-SC3C-02): con groupBy la sección `sisben` pasa de un objeto a una LISTA con un elemento por documento (CalculationStateCalculator.scala:123-143; D-S03) y un PIN sin eventos SISBEN recibe la lista vacía [P] (:130-142). Verificar con Hydration y con Data Provisioning que aceptan la forma de lista y la lista vacía (spec §13 describe un objeto con seis atributos)"
   - "[PM] colisión de la llave del groupBy (AUD-SC3C-06): la llave concatena tipoDocumento y numeroDocumento sin separador (QueryFunctions.scala:39); dos documentos del mismo PIN con la misma concatenación no se juntan: uno pisa al otro y se pierde en silencio un elemento [P]. Improbable; confirmarlo con el PO real (spec 1.0.4)"
-  - "[PM] nombres que no existan en el calculation compartido (sección sisben) ni, en la versión del fork, en el foundation compartido (los ocho name y los dos aliases) (RG-008). El compartido ya tiene campos de documento estandarizados (standardizedIdType / standardizedIdNumber); la decisión humana AJ-004 mantiene tipoDocumento / numeroDocumento para groupBy y select (AUD-SC3C-10)"
+  - "[PM] nombres que no existan en el calculation compartido (sección sisben) ni, en la versión del fork, en el foundation compartido (los ocho name y los dos aliases) (RG-008). Sobre los campos de documento estandarizados del compartido: la decisión humana AJ-004 mantiene tipoDocumento / numeroDocumento para groupBy y select (AUD-SC3C-10)"
   - "[PM] domain al fusionar: el aggregate de SISBEN no trae domain; el merge copia el domain del primer archivo de la lista (ContextUtils.scala:27) y ningún otro código del motor lee el domain del aggregate [P]. CalculationConfiguration lo declara requerido (CalculationConfiguration.java:15-16): comprobar que el ambiente acepta el archivo sin domain al deserializarlo (MURIC ya corre así) y que el aggregate compartido carga primero (AUD-SC3C-07)"
   - "[PM] caso de empate (AUD-SC3C-10): dos registros de SISBEN del mismo documento con el mismo asOfPeriod (p. ej. dos sintéticos del mismo periodo con distinta relación o suscriptor): sin plugin el orden es asOfPeriod y gana el primero de la lista del foundation (FoundationStateCalculator.scala:42; MostRecentValue.scala:22-23, sortBy estable) [P], que no es una regla de negocio; verificarlo en ART-073 y confirmar la granularidad de asOfPeriod del conf de Colombia"
   - "[PM] modo delta: deltaMode, deltaModeAccountLevel, doesComputeXpm (SparkStateCalculator.scala:187-188)"
   - "[PM] el enricher del fork (StateCalcApp.scala:15) no cambia la sección"
   - "[PM] que la corrida lea el sintetizado de Colombia que incluye a SISBEN y escriba el XPM compartido (s3://colombia-data/sisben/statecalc/calculated/, spec §14)"
-  - "[PM] ART-073: PIN solo SISBEN (un elemento con los ocho campos, del registro con el asOfPeriod mayor); PIN mixto con un evento de otra fuente más reciente (solo los valores de SISBEN); PIN con dos documentos SISBEN (dos elementos); PIN sin SISBEN (lista vacía); empate de asOfPeriod en un documento (qué gana)"
+  - "[PM] ART-073: PIN solo SISBEN (un elemento con los ocho campos, del registro con el asOfPeriod mayor); PIN mixto con un evento de otra fuente más reciente (solo los valores de SISBEN); PIN con dos documentos SISBEN (dos elementos); PIN sin SISBEN (lista vacía); empate de asOfPeriod en un documento (qué gana); registro con isSISBEN y sin documento: un elemento con tipoDocumento y numeroDocumento nulos y llave de grupo «nullnull» (QueryFunctions.scala:38-39) [P], improbable porque Pinning exige standardizedId* (AUD-DELTA-05)"
   - "[PM] certificación de cuatro dimensiones antes de producción (steering 07 §5.7), incluida la unicidad 0 % (RG-003)"
 
 fuera_de_alcance_frontera_xpm:

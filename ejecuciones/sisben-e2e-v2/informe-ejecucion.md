@@ -32,7 +32,7 @@ Datos de la corrida:
 - §3b no admite evidencia diferida en N4.
 - La aprobación de la etapa es del PO real o del Aprobador designado.
 
-La precondición de ART-073 está en `expedientes/sisben/propuestas/statecalc/lista-verificacion-fork.md`. Lo más crítico de esa lista: `aliasEnabled = true` y una prueba de entrada que confirme que `plugin.recentBy` se deserializa (HF-131).
+La precondición de ART-073 está en `expedientes/sisben/propuestas/statecalc/lista-verificacion-fork.md`. Lo más crítico de esa lista: `aliasEnabled = true` y una prueba de entrada que confirme que `plugin.recentBy` se deserializa (HF-131). *Superado por AJ-004: la sección ya no lleva `plugin` y lo más crítico es `aliasEnabled = true` y la forma de lista de la sección (ver §9).*
 
 ## 2. Qué cambió frente a la primera corrida por las decisiones de los `.md`
 
@@ -40,7 +40,7 @@ La precondición de ART-073 está en `expedientes/sisben/propuestas/statecalc/li
 |---|---|---|
 | Tipo de carga | Carga completa; R-26 pedía quitar `#sisben` a quien no viniera | **Delta**: nada se borra por ausencia, las salidas llegan por `Estado` y QP queda fuera de alcance (PA-003). `inferDelete` y `shouldFilterDeletedEvents` están prohibidos con delta (HF-89..91) |
 | Pinning | `reusePin = false` en un job propio, con dudas | **Job compartido** con `reusePin = true` heredado, sin configuración propia (PA-002); matcher real documentado (PA-001, HF-84) |
-| State Calculation | Bloqueada: el filtro de vigencia exigía `where` (Nashorn) | **JDK 17** sin `where` ni `CALCULATED`; separación por fuente con `plugin.recentBy` (HF-88, PA-006); seis nulos para un PIN sin eventos SISBEN (SUP-APR-06/08, HF-130). Llega a tener sus artefactos aprobados |
+| State Calculation | Bloqueada: el filtro de vigencia exigía `where` (Nashorn) | **JDK 17** sin `where` ni `CALCULATED`; separación por fuente con `plugin.recentBy` (HF-88, PA-006); seis nulos para un PIN sin eventos SISBEN (SUP-APR-06/08, HF-130). Llega a tener sus artefactos aprobados. *Superado por AJ-004 (§9): el ambiente sí ejecuta `where` (PA-019) y el orden es `asOfPeriod`, sin `plugin`* |
 | Curation Stock | Aprobada por referencia | **Stock compartido** de Colombia (PA-017): sin Stock propio y con riesgo de tumbar el job de todas las fuentes (RG-020) |
 
 ## 3. Dictámenes de auditoría
@@ -155,3 +155,19 @@ verificar-insumo-pinning (insumos v2): 1 error (HF-138, ver abajo)
 | `auditorias/` | Siete informes de auditoría |
 | `hallazgos-framework.md` | HF-84..HF-150 y HC-06..HC-10, cada uno con su commit |
 | `herramientas/` | Orquestador emulado y generadores de Synthesis y State Calculation de la corrida |
+
+## 9. Adenda: AJ-002 a AJ-004 (2026-12-02 y 2026-12-03)
+
+Después del cierre, los artefactos se entregaron a los repos del motor y el ambiente de Experian trajo tres ajustes. El detalle está en `traza-ajustes-experian.md`. Lo anterior de este informe queda como historia de la corrida.
+
+| Ajuste | Qué cambió | Framework | Gobierno |
+|---|---|---|---|
+| AJ-002 | Llamadas al logger que no compilaban en Scala (HF-153) | 1.9.25 | §3d: APR-043 a APR-045 |
+| AJ-003 | GDD de Synthesis `{name, fieldType, handler}`, handler LFP explícito, sin `description`, `"version": 1` (decisión humana, HF-154) | 1.9.26, 1.9.28 | §3c en cadena (abajo) |
+| AJ-004 | El ambiente **sí ejecuta `where`** (PA-019, decisión humana): sección `sisben` con `where` sobre `isSISBEN`, `groupBy [tipoDocumento, numeroDocumento]`, aggregate sin `domain` y, por la decisión del 2026-12-03, **sin `plugin.recentBy`**: el orden es `asOfPeriod`. Curation emite la bandera `isSISBEN` (HF-155 a HF-159) | 1.9.27, 1.9.28 | §3c en cadena (abajo) |
+
+**Qué deja sin objeto AJ-004.** La separación por fuente sin `where` (`plugin.recentBy` con `defaultValue`, HF-88), los seis nulos para un PIN sin SISBEN (PA-007 / SUP-APR-06), las dos entradas `fechaActualizacionCns` (PA-018 / SUP-APR-08, HF-130) y RG-019, también su parte HF-131. PA-006 cambia de mecanismo pero conserva la intención (el registro más reciente). Con `groupBy` la sección es una **lista** con un elemento por documento y un PIN sin SISBEN recibe la lista vacía: eso, con el `where`, se aparta de spec §13 y queda en RG-024 hasta la spec 1.0.4, el PO real y la confirmación de Hydration y Data Provisioning.
+
+**Revisión §3c en cadena (aprobaciones simuladas).** Se suspendieron las transiciones desde acceptance (APR-016 y APR-022), curation_flow, curation_stock, pinning y synthesis, y las etapas siguientes volvieron a `no_iniciada`. Luego se re-aprobaron en orden, con las auditorías AUD-CUR3C, AUD-SYN3C, AUD-SC3C y la re-auditoría por diferencia AUD-DELTA: APR-046 a APR-060 (SIM-DEV-01, alto) y APR-061 a APR-064 (SIM-PO-01, N4 simulada: no habilita integrar, certificar ni producción). ART-050 y ART-053 de Pinning no cambiaron. State Calculation sigue `en_progreso`: falta ART-073 en el fork, cuya precondición es `propuestas/statecalc/lista-verificacion-fork.md`. Lo más crítico de esa lista ahora: `aliasEnabled = true`, que el `where` corra en el runtime del fork y que Hydration y Data Provisioning acepten la lista.
+
+**Expediente al cierre de la adenda:** 64 aprobaciones, 19 preguntas (PA-019 es decisión humana real), 24 riesgos (22 abiertos), 345 eventos de bitácora (BIT-0001 a BIT-0345) e interacciones hasta INT-089. Validador: EXPEDIENTE VÁLIDO.

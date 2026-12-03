@@ -3,7 +3,7 @@
   "generador_sha256": "c73aeda67d5a11e5b857e217655ba5e9943b246ffc43caa68e710067c72ede96",
   "framework": "1.9.28",
   "insumo": "yaml-skill-statecalc.yaml",
-  "insumo_sha256": "da09e85ad8202578e66cd5c2b79220fb47046e72e3bd990e6370c23b1c092e5d",
+  "insumo_sha256": "2342bc79cf6834673adb04c15ff2d3397505efe568c81485d71f43ae239b5ed7",
   "plantillas": [
     "foundation-fields.json.template",
     "calculation-section.json.template"
@@ -12,7 +12,7 @@
   "foundation_compartido_sha256": "f0a436bf34a98e769d0be47188e549cc4ac848fd0ca046b6947a2062e53ea14a",
   "where": {
     "admitido": true,
-    "evidencia": "[C] decisión humana del usuario, AJ-004, 2026-12-02: el ambiente de State Calculation de Experian ejecuta where (el aggregate MURIC del equipo corre con where sobre su bandera de fuente; el foundation compartido tiene 199 campos CALCULATED en JavaScript). PA-019; corrige la premisa de PA-003 y de spec §13:347",
+    "evidencia": "[C] decisión humana del usuario, AJ-004, 2026-12-02: el ambiente de State Calculation de Experian ejecuta where (el aggregate MURIC del equipo corre con where sobre su bandera de fuente; el foundation compartido tiene campos CALCULATED en JavaScript). PA-019; corrige la premisa de PA-003 y de spec §13:347",
     "bandera_fuente": "isSISBEN"
   },
   "avisos": [

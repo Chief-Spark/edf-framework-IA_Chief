@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 2026-11-29 |
+| Fecha | 2026-11-29; actualizado el 2026-12-03 con AJ-003 y AJ-004 (`traza-ajustes-experian.md`) |
 | Para | PO (o Aprobador designado), dueño de la spec, dueño del job de Pinning de Colombia, plataforma, dueño del reporting estándar y dueño de QP |
-| Fuentes | `expedientes/sisben/estado-ingesta.json` (42 aprobaciones, 18 preguntas, 23 riesgos), `informe-ejecucion.md`, `auditorias/*.md`, `expedientes/sisben/insumos/*`, `fuentes/hu-sisben.md` y `fuentes/spec-sisben.md` 1.0.3, `decisiones-externas/` y `propuestas/statecalc/lista-verificacion-fork.md` |
+| Fuentes | `expedientes/sisben/estado-ingesta.json` (64 aprobaciones, 19 preguntas, 24 riesgos), `informe-ejecucion.md`, `traza-ajustes-experian.md`, `auditorias/*.md`, `expedientes/sisben/insumos/*`, `fuentes/hu-sisben.md` y `fuentes/spec-sisben.md` 1.0.3, `decisiones-externas/` y `propuestas/statecalc/lista-verificacion-fork.md` |
 | Datos | Solo sintéticos. Este documento no contiene datos personales ni datos reales |
 
-> **Aviso importante.** Todas las aprobaciones de esta corrida son **simuladas**: las dio el aprobador simulado `SIM-DEV-01` (como Desarrollador) y `SIM-PO-01` (como PO, en las de nivel N4). No reemplazan una aprobación humana. Las únicas decisiones humanas reales son **PA-001, PA-002 y PA-003** (documentos de `decisiones-externas/`) y **PA-017** (respuesta de plataforma sobre Curation Stock). Esas cuatro no se vuelven a preguntar.
+> **Aviso importante.** Todas las aprobaciones de esta corrida son **simuladas**: las dio el aprobador simulado `SIM-DEV-01` (como Desarrollador) y `SIM-PO-01` (como PO, en las de nivel N4). No reemplazan una aprobación humana. Las únicas decisiones humanas reales son **PA-001, PA-002 y PA-003** (documentos de `decisiones-externas/`), **PA-017** (respuesta de plataforma sobre Curation Stock) y las del usuario en los ajustes que trajo el ambiente de Experian: **AJ-003** (forma del GDD de Synthesis) y **AJ-004**, registrada como **PA-019** (el ambiente de State Calculation ejecuta `where`; forma MURIC de la sección; sin `plugin.recentBy`). Esas no se vuelven a preguntar.
 
 ---
 
@@ -17,6 +17,8 @@
 
 **Alineación con 1.9.24.** Al cierre se re-aprobaron por §3d-bis (revisión no sustantiva, mismo riesgo) los artefactos que habían quedado con el framework anterior: ART-050 v1.2.0 (APR-038), ART-034 v1.1.3 (APR-039), ART-053 (APR-040), ART-060 v1.2.0 (APR-041) y ART-062 (APR-042). Ningún valor desplegable cambió y no se reabrió ninguna etapa. Ver `informe-ejecucion.md`, adenda de §7.
 
+**Ajustes AJ-003 y AJ-004 (2026-12-02 y 2026-12-03).** Con los artefactos ya en los repos del motor, el usuario tomó tres decisiones humanas reales: el GDD de Synthesis con la forma del diccionario de su equipo (`{name, fieldType, handler}`, versión 1); el ambiente de State Calculation **sí ejecuta `where`** (PA-019), con la sección de SISBEN filtrada por la bandera `isSISBEN`, agrupada por documento y sin `domain`; y, el 2026-12-03, **sin `plugin.recentBy`** (orden por `asOfPeriod`). Cambiaron los insumos de Curation, Synthesis y State Calculation, así que se aplicó §3c en cadena: se suspendieron las transiciones desde Acceptance, las etapas siguientes volvieron a `no_iniciada` y todo se re-aprobó en orden (APR-046 a APR-064), con auditorías independientes (AUD-CUR3C, AUD-SYN3C, AUD-SC3C y AUD-DELTA). Por PA-019 quedan **sin objeto** PA-007 / SUP-APR-06, PA-018 / SUP-APR-08 y RG-019; PA-006 cambia de mecanismo. Ver `informe-ejecucion.md` §9.
+
 **Estado por etapa.**
 
 | Etapa | Estado | Aprobación de la etapa (simulada) | Evidencia de ejecución |
@@ -24,11 +26,11 @@
 | 0 · Análisis | aprobada | APR-002 | No aplica (la etapa no corre en el pipeline) |
 | 1 · Validation | aprobada | APR-008 | Diferida: RG-012 |
 | 2 · Acceptance | aprobada | APR-012 | Diferida: RG-014 |
-| 3a · Curation Flow | aprobada | APR-019 | Diferida: RG-016 |
-| 3b · Curation Stock | aprobada (Stock compartido de Colombia, PA-017) | APR-026 | Diferida: RG-021 |
-| 4 · Pinning | aprobada (job compartido, PA-002) | APR-031 | Diferida: RG-022 |
-| 5 · Synthesis | aprobada | APR-034 | Diferida: RG-023 |
-| 6 · State Calculation | **en curso** | Ninguna. ART-070, ART-071 y ART-072 aprobados por el PO simulado (APR-025, APR-036, APR-037) y transición APR-035 | Falta ART-073, que solo se puede hacer en el fork |
+| 3a · Curation Flow | aprobada | APR-050 (re-aprobada por AJ-004; antes APR-019) | Diferida: RG-016 |
+| 3b · Curation Stock | aprobada (Stock compartido de Colombia, PA-017) | APR-053 (antes APR-026) | Diferida: RG-021 |
+| 4 · Pinning | aprobada (job compartido, PA-002) | APR-056 (antes APR-031; sus artefactos no cambiaron) | Diferida: RG-022 |
+| 5 · Synthesis | aprobada | APR-060 (re-aprobada por AJ-003 y AJ-004; antes APR-034) | Diferida: RG-023 |
+| 6 · State Calculation | **en curso** | Ninguna. ART-070, ART-071 y ART-072 aprobados por el PO simulado (APR-061, APR-063, APR-064) y transición APR-062 | Falta ART-073, que solo se puede hacer en el fork |
 
 Siete etapas están aprobadas con aprobación **simulada**; seis de ellas con evidencia **diferida** (la etapa 0 no la necesita). State Calculation no se puede aprobar en esta corrida: es N4, la evidencia diferida no aplica a ella y su aprobación es del PO real o del Aprobador designado.
 
@@ -36,19 +38,22 @@ Siete etapas están aprobadas con aprobación **simulada**; seis de ellas con ev
 
 | Persona | Qué se le pide | Detalle |
 |---|---|---|
-| PO real o Aprobador designado | Confirmar o rechazar 6 decisiones simuladas, ratificar las 4 aprobaciones N4 (APR-025, APR-035, APR-036, APR-037) y dar el cierre formal de la etapa 0; cofirmar 2 | §2.1 |
-| Dueño de la spec | Confirmar 4 decisiones, cofirmar 2, aplicar 1 y redactar la versión 1.0.4 | §2.2 y §3 |
+| PO real o Aprobador designado | Confirmar o rechazar 3 decisiones simuladas, ratificar las desviaciones D-S02 y D-S03 (RG-024) y las 4 aprobaciones N4 (APR-061, APR-062, APR-063, APR-064) y dar el cierre formal de la etapa 0; cofirmar 2 | §2.1 |
+| Dueño de la spec | Confirmar 4 decisiones, cofirmar 2, aplicar los cambios de PA-019, AJ-003 y AJ-004 y redactar la versión 1.0.4 | §2.2 y §3 |
 | Dueño del job de Pinning de Colombia | Confirmar 1 decisión (BDIIREGI) y cofirmar 1 (omisión de claves nulas) | §2.3 |
 | Dueño del reporting estándar | Confirmar 1 decisión (contador de menores) | §2.4 y §4 |
-| Dueño del framework y Desarrollador real | Cofirmar 1 (SUP-APR-08) y confirmar 1 (SUP-T2-003), respectivamente | §2.5 y §2.6 |
+| Dueño del framework | Ninguna decisión: SUP-APR-08 quedó sin objeto por PA-019 | §2.5 |
+| Desarrollador real | Confirmar 1 decisión (SUP-T2-003) | §2.6 |
 | Plataforma | Ninguna decisión simulada; apoyo a las pruebas del fork | §2.7 y §5 |
 | Dueño de QP | Ninguna decisión simulada; responder PA-013 y RG-010 | §2.7, §4 y §6 |
+| Dueños de Hydration y de Data Provisioning | Ninguna decisión simulada; confirmar que aceptan la sección `sisben` como lista y la lista vacía (RG-024) | §2.7 y §5 |
 
 **Por qué no se puede certificar sin esas respuestas.** Las aprobaciones simuladas habilitan la propuesta y la auditoría, pero no la integración al fork, la certificación ni la producción:
 
 - APR-031 exige que los dueños reales confirmen SUP-APR-02 a SUP-APR-05 antes de integrar al fork o certificar.
 - RG-015 (omisión de claves nulas) y RG-017 (BDIIREGI) bloquean la integración y la certificación de Curation y Pinning hasta que confirmen sus dueños.
-- APR-025, APR-035, APR-036 y APR-037 dicen de forma expresa que no habilitan la integración al foundation compartido, la certificación ni la producción mientras el PO real no las ratifique.
+- APR-061, APR-062, APR-063 y APR-064 dicen de forma expresa: «N4 simulada: no habilita integrar, certificar ni producción; ratifica el PO real».
+- RG-024 (desviaciones D-S02 y D-S03 de spec §13) bloquea la integración, la certificación y la producción de State Calculation hasta la spec 1.0.4, la ratificación del PO real y la confirmación de Hydration y Data Provisioning.
 - Además falta toda la evidencia de ejecución (RG-012, RG-014, RG-016, RG-021, RG-022 y RG-023), que se toma en el fork en el orden de §5.
 
 ---
@@ -67,19 +72,22 @@ Marque una casilla por fila. Si rechaza, escriba en «Comentario» qué opción 
 | ID | Qué se decidió | Por qué (fuente) | Si se rechaza | Respuesta |
 |---|---|---|---|---|
 | PA-004 | La sección `#sisben` no publica `idEstado`. Lleva solo los seis atributos de spec §13 y R-26 se cumple con ellos. Consecuencia aceptada: una persona con Estado 10 o 40 a 91 sigue mostrando grupo y nivel | Spec §13 y HU §5.6 solo listan seis atributos; retirar o anular la sección lo excluye PA-003 (respuesta de PA-004, BIT-0170) | Publicar `idEstado` es un cambio de spec §13: §3c del insumo de State Calculation (ART-070), con nivel N4; se regeneran ART-071 y ART-072 | ☐ Confirmo ☐ Rechazo — Comentario: |
-| PA-005 | Un registro con `marca = 1` («excluido de publicación») llega a `#sisben` como cualquier otro; el XPM no lo refleja ni lo oculta. Riesgo asociado: RG-018 (lo decide también Cumplimiento) | HU R-11 (la marca no filtra), catálogo 203 (código 1 de tipo MARCA) y §13 sin la marca (respuesta de PA-005, BIT-0171) | Ocultarlo exige `where` o código, excluidos por JDK 17 y PA-003: es decisión de alcance ([A:CQ-006]) y §3c de ART-070. Mientras tanto RG-018 bloquea la producción | ☐ Confirmo ☐ Rechazo — Comentario: |
-| PA-006 | El orden de la sección (`plugin.recentBy`) usa `fechaActualizacionCns` | Es la As-Of-Date (spec §3 pos. 22), obligatoria con sev. 1, el criterio de duplicados de §6 y un nombre propio de SISBEN (respuesta de PA-006, BIT-0173) | §3c de ART-070 (APR-025: este insumo no admite §3d-bis); se regeneran ART-071 y ART-072 | ☐ Confirmo ☐ Rechazo — Comentario: |
-| PA-007 · SUP-APR-06 (desviación D-S01) | Un PIN sin eventos SISBEN recibe la sección `#sisben` con sus seis atributos nulos. Una sección toda nula significa «sin información SISBEN» | Sin `where` (JDK 17) no hay forma de evitarlo por configuración; se aparta de spec §13 y HU §5.6 (respuesta de PA-007, BIT-0174; cabecera D-S01 de `yaml-skill-statecalc.yaml`) | Exigir que esos PIN no reciban la sección es alcance: la etapa State Calculation se bloquea y el cambio va por §3c de ART-070 ([A:CQ-006]) | ☐ Confirmo ☐ Rechazo — Comentario: |
-| PA-018 · SUP-APR-08 (cofirma: dueño del framework, §2.5) | Dos entradas DERIVED que leen `fechaActualizacionCns`: una con `defaultValue "0"` y sin alias, solo para ordenar; otra sin `defaultValue` con alias `fechaModificacion`, que es la que se publica. Resultado: seis nulos y ningún 0 para un PIN sin eventos SISBEN. Precondición crítica: `aliasEnabled = true` | El `defaultValue "0"` también se aplicaba al alias y daba `fechaModificacion = 0` (año 1970); esta opción no cambia Curation ni Synthesis (respuesta de PA-018, BIT-0184) | Se vuelve a decidir entre la alternativa (B) de la auditoría (ordenar por `fechaCorte`) y SUP-APR-07. Siempre §3c de ART-070. Si se elige SUP-APR-07, además §3c del insumo de Curation (ART-030), §3d de ART-002 y cambio del GDD de Synthesis | ☐ Confirmo ☐ Rechazo — Comentario: |
-| SUP-APR-07 (superado, solo informativo) | Curation publicaba una clave técnica propia, `ordenSisben`, solo para ordenar la sección | Se decidió primero para resolver PA-018. La auditoría de State Calculation mostró que había una alternativa sin cambiar Curation, y SUP-APR-08 la reemplazó; SUP-APR-07 quedó marcado `[S]` (superado) (respuesta de PA-018; `auditorias/statecalc.md` §4) | No se pide confirmarlo. Solo vuelve a considerarse si se rechaza SUP-APR-08 | No requiere respuesta |
+| PA-005 | Un registro con `marca = 1` («excluido de publicación») llega a `#sisben` como cualquier otro; el XPM no lo refleja ni lo oculta. Riesgo asociado: RG-018 (lo decide también Cumplimiento) | HU R-11 (la marca no filtra), catálogo 203 (código 1 de tipo MARCA) y §13 sin la marca (respuesta de PA-005, BIT-0171) | Con PA-019 el ambiente admite un `where`, pero ocultarlo sigue siendo decisión de alcance (PA-003, [A:CQ-006]) y §3c de ART-070. Mientras tanto RG-018 bloquea la producción | ☐ Confirmo ☐ Rechazo — Comentario: |
+| PA-006 (superada por decisión humana; solo informativo) | El mecanismo simulado (`plugin.recentBy` = `fechaActualizacionCns`) lo reemplazó la decisión humana del usuario del 2026-12-03 (AJ-004, sobre AUD-SC3C-01): sin `plugin`, la sección ordena por `asOfPeriod`, el defecto del motor. La intención sigue: el registro más reciente, porque `asOfPeriod` sale del `asOfDate` = `FECHA_ACTUALIZACION_CNS` | Corrección de PA-006 (BIT-0294); `insumos/source-spec-validation.yaml:92` | No se pide confirmarla: es decisión humana | No requiere respuesta |
+| PA-007 · SUP-APR-06 (sin objeto por PA-019; solo informativo) | Ya no aplica: con `where` y `groupBy` un PIN sin eventos SISBEN recibe la sección como lista vacía, no con seis nulos (D-S01 queda `[S]`). La forma de lista se ratifica en la fila D-S02 y D-S03 | Corrección BIT-0295 | — | No requiere respuesta |
+| PA-018 · SUP-APR-08 (sin objeto por PA-019; solo informativo) | Ya no hay dos entradas `fechaActualizacionCns` ni `defaultValue "0"`: queda una sola entrada sin `defaultValue`, publicada como `fechaModificacion` | Corrección BIT-0296 | — | No requiere respuesta |
+| SUP-APR-07 (superado, sin objeto; solo informativo) | Curation publicaba una clave técnica propia, `ordenSisben`, solo para ordenar la sección | SUP-APR-08 lo reemplazó y PA-019 dejó sin objeto a los dos | — | No requiere respuesta |
+| D-S02 y D-S03 (RG-024; diseño decidido por el usuario en AJ-004, que ratifica el PO) | D-S02: la sección `sisben` filtra con `where` por la bandera `isSISBEN` (spec §13:347 dice que no se usan filtros `where`). D-S03: `groupBy [tipoDocumento, numeroDocumento]`, esos dos campos en `select` y la sección pasa a ser una **lista** con un elemento por documento del PIN; un PIN sin eventos SISBEN recibe la lista vacía (spec §13 describe un objeto con seis atributos) | PA-019 (BIT-0292; INT-083); cabecera de `yaml-skill-statecalc.yaml` v1.2.0 (D-S02, D-S03); AUD-SC3C-02 | Si el PO pide la forma de objeto de spec §13 u otra separación por fuente: §3c de ART-070 con nivel N4 y regeneración de ART-071 y ART-072. Si además se quita la bandera, §3c de ART-030 | ☐ Ratifico ☐ No ratifico — Comentario: |
 | PA-014 · SUP-APR-03 → SUP-T2-001 (cofirma: dueño de la spec) | Un delta sin novedades, o con todas sus filas filtradas, se **rechaza** en Acceptance (`aceptar_cuerpo_vacio: false`; `accept` sin cambios). En el insumo de Acceptance es el supuesto SUP-T2-001 | Las fuentes no definen el FQS 0/0; rechazar es el comportamiento del motor y conserva la alarma ante un error real de extracción; aceptar cambiaría el criterio de aceptación (respuesta de PA-014, BIT-0095) | Si se elige aceptar el cuerpo vacío (opción b): §3c del insumo de Acceptance (ART-020) con riesgo alto, porque cambia `accept`; se regeneran ART-021 a ART-023. Ver también RG-013 | ☐ Confirmo ☐ Rechazo — Comentario: |
-| APR-025 (ratificación N4) | El PO simulado aprobó el insumo de State Calculation (ART-070 v1.1.0) con riesgo crítico | Re-auditoría `statecalc.md` §7.1 APROBADO; el verificador en modo Colombia dio OK y los controles negativos confirman la excepción HF-130 (APR-025) | ART-070 vuelve a `propuesto` por §3c (sin excepción: es crítico); se suspende APR-035 y se regeneran ART-071 y ART-072 | ☐ Ratifico ☐ No ratifico — Comentario: |
-| APR-035 (ratificación N4) | Transición Synthesis → State Calculation, con riesgo crítico | Lista de verificación de la transición completa; PA-004 a PA-007 y PA-018 resueltas como decisiones simuladas; evidencia diferida aguas arriba (APR-035) | La transición queda sin habilitar y no se integra nada al foundation ni al calculation compartidos. Si la causa está en el insumo, §3c de ART-070. Las etapas anteriores no se reabren | ☐ Ratifico ☐ No ratifico — Comentario: |
-| APR-036 (ratificación N4) | Aprobación de ART-071 (siete entradas DERIVED para el foundation compartido de Colombia) | `statecalc.md` §8.1 APROBADO; reproduce ART-070 y SUP-APR-08; verificador OK (APR-036) | ART-071 no se integra. Si la causa está en el insumo, §3c de ART-070; si solo está en la generación, se regenera ART-071 y se vuelve a auditar | ☐ Ratifico ☐ No ratifico — Comentario: |
-| APR-037 (ratificación N4) | Aprobación de ART-072 (sección `sisben` con MOST_RECENT_VALUE, los seis atributos y `plugin.recentBy`, sin `where` ni `groupBy`) | §8.1 APROBADO; el riesgo HF-131 no bloquea porque ART-073 detecta el fallo silencioso (APR-037). Si la prueba de entrada falla, el plan B de RG-019 (`groupBy [dataSource]` o código) es decisión del PO real | ART-072 no se integra. Cualquier cambio de la sección, incluido el plan B de RG-019, va por §3c de ART-070 | ☐ Ratifico ☐ No ratifico — Comentario: |
+| APR-061 (ratificación N4) | El PO simulado re-aprobó el insumo de State Calculation (ART-070 v1.2.0: `where` sobre `isSISBEN`, `groupBy`, sin `domain` ni `plugin`) con riesgo crítico | AUD-SC3C APROBADO CON CONDICIONES (su P1 se cerró al quitar `plugin`) y AUD-DELTA APROBADO CON OBSERVACIONES; verificador en modo Colombia OK con el foundation compartido (APR-061) | ART-070 vuelve a `propuesto` por §3c (sin excepción: es crítico); se suspende APR-062 y se regeneran ART-071 y ART-072 | ☐ Ratifico ☐ No ratifico — Comentario: |
+| APR-062 (ratificación N4) | Transición Synthesis → State Calculation, con riesgo crítico | Lista de verificación de la transición completa; PA-019 resuelta por decisión humana; evidencia diferida aguas arriba (APR-062) | La transición queda sin habilitar y no se integra nada al foundation ni al aggregate compartidos. Si la causa está en el insumo, §3c de ART-070. Las etapas anteriores no se reabren | ☐ Ratifico ☐ No ratifico — Comentario: |
+| APR-063 (ratificación N4) | Aprobación de ART-071, `statecalc-foundation-sisben.json`: ocho entradas DERIVED para el foundation compartido de Colombia, sin `defaultValue`; la bandera `isSISBEN` ya existe en el compartido | AUD-SC3C y AUD-DELTA; reproduce ART-070; verificador OK (APR-063) | ART-071 no se integra. Si la causa está en el insumo, §3c de ART-070; si solo está en la generación, se regenera ART-071 y se vuelve a auditar | ☐ Ratifico ☐ No ratifico — Comentario: |
+| APR-064 (ratificación N4) | Aprobación de ART-072, `statecalc-aggregate-sisben.json`: sección `sisben` MOST_RECENT_VALUE con `where` sobre `isSISBEN`, `groupBy [tipoDocumento, numeroDocumento]` y sin `plugin` | AUD-SC3C y AUD-DELTA; verificador OK; la forma de lista queda en RG-024 (APR-064) | ART-072 no se integra. Cualquier cambio de la sección va por §3c de ART-070 | ☐ Ratifico ☐ No ratifico — Comentario: |
 | APR-002 (cierre formal pendiente) | Cierre formal de la etapa 0 (análisis), que el PO simulado no podía dar | APR-002, condición 1: «Cierre formal de la etapa 0 por el PO real pendiente [PM]» | Si objeta un mapeo o el alcance, se revisan ART-001 a ART-004 por §3d; si eso cambia un insumo de etapa, §3c de ese insumo | ☐ Cierro ☐ Objeto — Comentario: |
 | SUP-APR-05 (cofirma; principal en §2.3) | BDIIREGI/RNEC es una dependencia externa a Pinning de SISBEN | Ver §2.3 | Si SISBEN tiene que hacerla, es una decisión de alcance del PO (ver §2.3) | ☐ Confirmo ☐ Rechazo — Comentario: |
 | PA-012 (cofirma; principal en §2.4) | El contador «REGISTROS MENORES DE EDAD» no es salida de Validation | Ver §2.4 | Ver §2.4 | ☐ Confirmo ☐ Rechazo — Comentario: |
+
+APR-025, APR-035, APR-036 y APR-037 ya no se ratifican: la revisión §3c de AJ-004 las reemplazó por APR-061 a APR-064. Sus hashes quedan registrados en ellas.
 
 ### 2.2 Dueño de la spec
 
@@ -91,7 +99,7 @@ Marque una casilla por fila. Si rechaza, escriba en «Comentario» qué opción 
 | SUP-T2-002 | Acceptance usa la condición `FQS_BAJO_UMBRAL_SISBEN` y el código de rechazo `SISBEN_ACC_001` | Convención del analista, 14 caracteres como los códigos de spec §8; falta registrarlo en la spec (cabecera de `source-spec-acceptance.yaml`; PA-016) | Otro nombre o código cambia un valor desplegable, así que no cabe §3d-bis: §3c de ART-020 y regeneración de ART-021 a ART-023 | ☐ Confirmo ☐ Rechazo — Comentario: |
 | PA-014 · SUP-APR-03 (cofirma; principal en §2.1) | Rechazo del delta con cuerpo vacío | Ver §2.1 | Ver §2.1 | ☐ Confirmo ☐ Rechazo — Comentario: |
 | PA-012 (cofirma; principal en §2.4) | El contador de menores es del reporting estándar | Ver §2.4 | Ver §2.4 | ☐ Confirmo ☐ Rechazo — Comentario: |
-| PA-007 · SUP-APR-06 (aplicación) | Si el PO confirma, el dueño de la spec corrige §13 y HU §5.6 | Respuesta de PA-007 | Ver §2.1 y §3.10 | ☐ Aplico ☐ No aplico — Comentario: |
+| PA-019, AJ-003 y AJ-004 (aplicación) | Llevar a la spec 1.0.4 los cambios de §3.10 y §3.14 a §3.16: decisiones humanas reales (PA-019, GDD versión 1) y, si el PO las ratifica, D-S02 y D-S03 | PA-019 (BIT-0292); INT-082 a INT-084 | Si no se aplican, la spec 1.0.3 y los artefactos aprobados se contradicen y RG-024 sigue abierto | ☐ Aplico ☐ No aplico — Comentario: |
 
 ### 2.3 Dueño del job de Pinning de Colombia
 
@@ -112,7 +120,7 @@ Además, RG-013 le pide un pendiente manual: que `RPT_SISBEN_ACCEPTANCE_PROCESAD
 
 | ID | Qué se decidió | Por qué (fuente) | Si se rechaza | Respuesta |
 |---|---|---|---|---|
-| PA-018 · SUP-APR-08 (cofirma; principal en §2.1) | La regla del framework que prohíbe repetir un `name` admite una excepción estrecha (HF-130, ya aplicada en la 1.9.23) para las dos entradas `fechaActualizacionCns` | La respuesta de PA-018 nombra como dueños reales al PO y al dueño del framework | Ver §2.1 | ☐ Confirmo ☐ Rechazo — Comentario: |
+| PA-018 · SUP-APR-08 (sin objeto por PA-019; solo informativo) | La excepción HF-130 para dos entradas `fechaActualizacionCns` ya no se usa en SISBEN: con `where` queda una sola entrada. HF-130 sigue en el framework para ingestas sin `where` | Corrección BIT-0296 | — | No requiere respuesta |
 
 ### 2.6 Desarrollador real
 
@@ -126,6 +134,7 @@ El JSON no nombra un dueño individual para SUP-T2-003; `informe-ejecucion.md` �
 
 - **Plataforma.** No tiene decisiones simuladas que confirmar. Su decisión sobre Curation Stock (PA-017) es humana y no se vuelve a preguntar. Se le pide apoyo en el fork (§5): ambiente de prueba con datos sintéticos, Stock compartido y despliegue conjunto del JAR y el bloque.
 - **Dueño de QP.** No tiene decisiones simuladas que confirmar. Se le pide responder PA-013 (§4) y RG-010 (§6).
+- **Dueños de Hydration y de Data Provisioning.** No tienen decisiones simuladas. Se les pide confirmar que aceptan la sección `sisben` como lista con un elemento por documento y la lista vacía de un PIN sin eventos SISBEN (RG-024; lista del fork, puntos 9 y 10), y, con el dueño de QP, RG-010.
 
 ---
 
@@ -136,8 +145,8 @@ Cada cambio se aplica **solo si se confirma** la decisión que lo origina (§2).
 ### 3.0 Spec y HU, cabecera, «Versión / fecha» y nueva fila «Cambios en 1.0.4»
 
 - **Texto actual:** «1.0.3 / 2026-11-29».
-- **Texto propuesto:** «1.0.4 / <fecha>» y una fila nueva: «Cambios en 1.0.4 | Confirmaciones de la corrida v2 de SISBEN: Anexo A con D-01 a D-05; `filePattern` con marca de tiempo opcional en Validation y Acceptance; omisión de las claves `standardizedId*` nulas (§10.1, §10.4); §13 con el orden, los nulos y sin `idEstado`; §14 frente a los directorios compartidos; HU §5.1, §5.4 y §5.6 alineadas».
-- **Origen:** todas las decisiones de este apartado.
+- **Texto propuesto:** «1.0.4 / <fecha>» y una fila nueva: «Cambios en 1.0.4 | Confirmaciones de la corrida v2 de SISBEN: Anexo A con D-01 a D-05; `filePattern` con marca de tiempo opcional en Validation y Acceptance; omisión de las claves `standardizedId*` nulas (§10.1, §10.4); §10.1 con la bandera `isSISBEN`; §11: `isSISBEN` no es bandera del matcher; §12: GDD versión 1 con `fieldType`; §13 con `where`, `groupBy`, `select` y la sección como lista, y sin la premisa de JDK 17 sin `where`; sin `idEstado`; §14 frente a los directorios compartidos; HU §5.1, §5.4 y §5.6 alineadas».
+- **Origen:** todas las decisiones de este apartado, incluidas las decisiones humanas PA-019, AJ-003 y AJ-004.
 
 ### 3.1 Spec, Anexo A, `archivo.nombre` (D-01)
 
@@ -232,28 +241,40 @@ Cada cambio se aplica **solo si se confirma** la decisión que lo origina (§2).
 - **Texto actual:** «Aceptados | `s3://colombia-data/sisben/acceptance/accepted/`» y «Curados | `s3://colombia-data/sisben/curation/curated/` (`flow/`, `stock/`)».
 - **Texto propuesto:** agregar una nota debajo de la tabla: «Por decisión de plataforma (PA-017), `ACCEPTED_DIRECTORY` y `curatedDir` son compartidos con las demás fuentes de Colombia, y `acceptance/accepted/` retiene todos los deltas, sin expiración. SISBEN entra al Curation Stock compartido de Colombia, sin Stock propio. Las rutas de Aceptados y Curados de esta tabla son **[el dueño de la spec elige una: (a) prefijos o subcarpetas dentro de los directorios compartidos de Colombia; (b) rutas de otro ambiente]**». Aclarar en la misma nota que Pinned y Sintetizados son la salida de los jobs compartidos de Colombia.
 - **Origen:** PA-017 (decisión humana), AUD-C-20, APR-020 condición 4, APR-029 condición 4; para Pinned, AUD-P-15 y APR-032.
-- **Nota:** las rutas de §14 son de solo lectura y no cambian ningún valor desplegable; las casillas afectadas del contrato (ART-034) ya se corrigieron por §3d-bis (APR-029) y se re-aprobaron al alinear con 1.9.24 (ART-034 v1.1.3, APR-039).
+- **Nota:** las rutas de §14 son de solo lectura y no cambian ningún valor desplegable; las casillas afectadas del contrato (ART-034) ya se corrigieron por §3d-bis (APR-029) y se re-aprobaron al alinear con 1.9.24 (ART-034 v1.1.3, APR-039) y por AJ-004 (v1.1.4, APR-047).
 
-### 3.10 Spec, §13, y HU §5.6 (PA-004, PA-006, PA-007 / SUP-APR-06, PA-018 / SUP-APR-08)
+### 3.10 Spec, §13, y HU §5.6 (PA-019, D-S02, D-S03, PA-004)
 
-- **Texto actual (§13, primera viñeta):** «La sección se genera para todo PIN con eventos SISBEN y toma el valor más reciente de cada campo (§12)».
-- **Texto propuesto:** «La sección toma los valores del evento SISBEN más reciente del PIN según `fechaActualizacionCns` (la As-Of-Date, §3 pos. 22). Como State Calculation corre sin `where`, un PIN sin eventos SISBEN también recibe la sección, con sus seis atributos nulos y sin ningún valor por defecto (ningún 0). Una sección toda nula significa "sin información SISBEN"; en un PIN con eventos SISBEN, `grupoSisben` y `nivelSisben` nunca son nulos (sev. 1). Un PIN que no viene en un corte conserva su sección; las salidas llegan como cambio de `Estado` (§10.3)».
-- **Texto propuesto (viñeta nueva):** «La sección no publica `idEstado`: una salida del DNP (Estado 10 o 40 a 91) actualiza los seis atributos con los del último evento, y la persona sigue mostrando grupo y nivel».
-- **Texto actual (HU §5.6):** solo el escenario «Sección generada» para «un PIN con al menos un evento SISBEN».
-- **Texto propuesto (HU §5.6, dos escenarios nuevos):**
+- **Texto actual (§13, tabla):** seis atributos (`grupoSisben`, `nivelSisben`, `fechaEncuesta`, `fechaModificacion`, `codDepartamentoSisben`, `codMunicipioSisben`).
+- **Texto propuesto (§13, tabla):** agregar al principio `tipoDocumento` (campo curado `tipoDocumento`, entero) y `numeroDocumento` (campo curado `numeroDocumento`, texto).
+- **Texto actual (§13, primera viñeta):** «La sección se genera para todo PIN con eventos SISBEN y toma el valor más reciente de cada campo (§12). Un PIN que no viene en un corte conserva su sección; las salidas llegan como cambio de `Estado` (§10.3)».
+- **Texto propuesto:** «La sección `sisben` es una **lista** con un elemento por documento del PIN (`tipoDocumento`, `numeroDocumento`). State Calculation agrupa los eventos SISBEN por esos dos campos y cada elemento toma los valores del evento SISBEN más reciente del documento según `asOfPeriod`, que sale del `asOfDate` = `FECHA_ACTUALIZACION_CNS` (§3). Solo cuentan los eventos de SISBEN: la sección filtra con `where` por la bandera `isSISBEN` (§10.1). Un PIN sin eventos SISBEN recibe la lista vacía. Un PIN que no viene en un corte conserva su sección; las salidas llegan como cambio de `Estado` (§10.3)».
+- **Texto actual (§13, segunda viñeta, línea 347):** «State Calculation corre en JDK 17: no se usan campos `CALCULATED` ni filtros `where` (dependen de Nashorn)».
+- **Texto propuesto:** «El ambiente de State Calculation de Colombia ejecuta `where` (PA-019). La sección usa un solo `where`, el de la bandera `isSISBEN`: `return (field.containsKey('isSISBEN') && field.isSISBEN)`. No se usan campos `CALCULATED`».
+- **Texto propuesto (viñeta nueva):** «La sección no publica `idEstado`: una salida del DNP (Estado 10 o 40 a 91) actualiza los atributos con los del último evento, y la persona sigue mostrando grupo y nivel».
+- **Texto actual (HU §5.6):** el escenario «Sección generada» para «un PIN con al menos un evento SISBEN», con seis atributos.
+- **Texto propuesto (HU §5.6):** cambiar el escenario «Sección generada» y agregar tres:
 
   ```gherkin
+    Scenario: Sección generada
+      Given un PIN con al menos un evento SISBEN
+      Then el XPM tiene la sección "sisben" con un elemento por documento, cada uno con tipoDocumento, numeroDocumento, grupoSisben, nivelSisben, fechaEncuesta, fechaModificacion, codDepartamentoSisben y codMunicipioSisben (spec §13)
+
     Scenario: PIN sin eventos SISBEN
       Given un PIN sin ningún evento SISBEN
-      Then el XPM tiene la sección "#sisben" con sus seis atributos nulos y ningún valor 0
+      Then el XPM tiene la sección "sisben" como lista vacía
 
-    Scenario: Orden por fecha de actualización CNS
+    Scenario: Dos documentos en el mismo PIN
+      Given un PIN con eventos SISBEN bajo dos documentos distintos
+      Then la sección "sisben" tiene dos elementos, uno por documento
+
+    Scenario: Evento más reciente de otra fuente
       Given un PIN con eventos SISBEN y un evento más reciente de otra fuente
-      Then la sección "#sisben" muestra los valores del evento SISBEN con mayor fechaActualizacionCns
+      Then la sección "sisben" muestra solo los valores del evento SISBEN más reciente
   ```
 
-- **Origen:** PA-004 (sin `idEstado`), PA-006 (orden), PA-007 / SUP-APR-06 y D-S01 (sección con nulos), PA-018 / SUP-APR-08 (ningún 0), RG-019 y el caso mixto de ART-073 (AUD-SC-07).
-- **Nota para el dueño de la spec:** el insumo usa `sisben` como nombre de la sección y la spec dice `#sisben`; esa forma está marcada `[P]` (APR-037, AUD-SC-05). Conviene que la 1.0.4 diga cuál es el nombre visible.
+- **Origen:** PA-019 (decisión humana), D-S02 y D-S03 (diseño del usuario, AJ-004, que ratifica el PO, §2.1), PA-004 (sin `idEstado`), AUD-SC3C-02, RG-024.
+- **Nota para el dueño de la spec:** el insumo usa `sisben` como nombre de la sección y la spec dice `#sisben`; esa forma está marcada `[P]` (APR-064, AUD-SC-05). Conviene que la 1.0.4 diga cuál es el nombre visible.
 
 ### 3.11 HU §5.4 y spec §11, BDIIREGI (SUP-APR-05)
 
@@ -285,6 +306,24 @@ Cada cambio se aplica **solo si se confirma** la decisión que lo origina (§2).
 - **Texto propuesto:** «El Anexo A se verificó el <fecha de la 1.0.4> con el generador vigente de `edf-validation` (`scripts/render_templates.py --solo-verificar` → `source-spec OK (…)`) y con `prevalidar_archivo.py` sobre la muestra sintética (§15)». El resultado se copia de la nueva verificación, hecha después de aplicar 3.1 a 3.6.
 - **Origen:** AUD-E0-04 (`render-templates.jar` está obsoleto desde la 1.4.0 de la skill); la etapa 0 verificó el Anexo A con `render_templates.py --solo-verificar` (`analisis/contexto-ingesta.md`, pie de trazabilidad).
 
+### 3.14 Spec, §10.1, clave nueva `isSISBEN` (AJ-004)
+
+- **Texto actual:** la tabla no tiene la clave y termina con «Esta tabla es la **lista completa** de campos del evento curado de SISBEN: no hay campos internos adicionales».
+- **Texto propuesto:** agregar la fila «— | `isSISBEN` | booleano | Constante `true` en todo evento curado de SISBEN, también en el registro ilegible. Bandera de fuente: la usa State Calculation para filtrar la sección (§13); no es clave del matcher (§11) | Público». La frase final queda igual.
+- **Origen:** AJ-004 (decisión humana del usuario: el `where` filtra por la bandera `isSISBEN`, que ya existe en el foundation compartido), ART-030 v1.2.0, HF-157.
+
+### 3.15 Spec, §11, fila «Bandera de fuente» (AJ-004)
+
+- **Texto actual:** «Ninguna. SISBEN no usa `isOfficialSource` ni otra bandera. Por eso el par se confirma con la regla 2 (documento y nombre)».
+- **Texto propuesto:** «Ninguna para el matcher. El evento curado publica `isSISBEN` (§10.1) solo para State Calculation; el matcher compartido no la lee. Por eso el par se confirma con la regla 2 (documento y nombre)».
+- **Origen:** AUD-CUR3C-01; ART-034 v1.1.4, pendiente #5 `[PM]` (que el matcher no lea `isSISBEN`, §5 paso 6).
+
+### 3.16 Spec, §12, segunda viñeta (AJ-003)
+
+- **Texto actual:** «El `domaindictionary.json` no declara handlers para los campos de SISBEN: todos usan el comportamiento por defecto del motor (LFP, valor del evento más reciente)».
+- **Texto propuesto:** «El `domaindictionary.json` es versión 1 y declara cada campo de SISBEN con `{name, fieldType, handler}`, sin `description`: `handler` `LFP` explícito (valor del evento más reciente) y `fieldType` según el tipo de §10.1 (texto → `String`, entero → `Int`, largo → `Long`, booleano → `Boolean`; la lista de advertencias va como `String`). `isSISBEN` va como `Boolean`».
+- **Origen:** AJ-003 (decisión humana del usuario: forma del diccionario del motor del equipo, versión 1), HF-154; AJ-004 (`isSISBEN`).
+
 ---
 
 ## 4. Preguntas abiertas no bloqueantes
@@ -305,22 +344,22 @@ Cada cambio se aplica **solo si se confirma** la decisión que lo origina (§2).
 
 - Solo datos sintéticos. Usar datos reales exige una decisión escrita de Experian ([A:OQ-07(a)], N4).
 - Nada se integra al inner compartido de producción antes de cerrar RG-020 y RG-021, ni al fork antes de que los dueños confirmen SUP-APR-02 a SUP-APR-05 (APR-031).
-- **Al fusionar, el ingeniero verifica:** el orden de los bloques del inner y que no se capture ningún bloque de QP (PA-013); una sola entrada de la tabla 202 en el inner de lookups (HF-54); que `standardizedId*`, `currentParty*` y `subscriberBlock*` no existan ya en el dictionary del fork (HF-119); los 34 nombres del GDD frente al GDD del fork (HF-134); los nombres y aliases del foundation y la sección `sisben` del calculation compartidos (RG-008).
+- **Al fusionar, el ingeniero verifica:** el orden de los bloques del inner y que no se capture ningún bloque de QP (PA-013); una sola entrada de la tabla 202 en el inner de lookups (HF-54); que `standardizedId*`, `currentParty*` y `subscriberBlock*` no existan ya en el dictionary del fork (HF-119); `isSISBEN` en el dictionary de Curation del fork, conservando la entrada existente (AUD-CUR3C-03); los 35 nombres del GDD frente al GDD del fork, incluida `isSISBEN` (HF-134), y que el GDD compartido declare `"version": 1`; los nombres y aliases del foundation y la sección `sisben` del aggregate compartidos, también sin distinguir mayúsculas (RG-008, HF-159).
 
 | Paso | Qué se hace | Criterio de cierre |
 |---|---|---|
 | 1 | **Compilar y correr las pruebas.** Hoy la compilación consta como no ejecutada (APR-007, APR-011, APR-018) | Compilación y `mvn test` del fork en verde, incluidas `SISBENValidationProcessorSpec`, `SISBENAcceptanceExpressionsSpec`, `SISBENCurationProcessorSpec`, `TransformacionesSpec` y una prueba con un `TaggedValidatedEvent` real. Cubre el criterio (d) de RG-012, RG-014 y RG-016 y el criterio (3) de RG-021 |
-| 2 | **Prueba de entrada de `plugin.recentBy` (HF-131).** Una sección MOST_RECENT_VALUE con `plugin.recentBy`, antes de ART-073 | La etapa arranca y el orden sigue `fechaActualizacionCns`. Si falla de forma ruidosa (la etapa no arranca) o silenciosa (el orden cae a `asOfPeriod`), se activa el plan B de RG-019, que decide el PO real (§2.1, APR-037) |
-| 3 | **`aliasEnabled = true`** en la configuración de Colombia (`computeAliasInFoundation`). En el mismo paso: modo delta (`deltaMode`, `deltaModeAccountLevel`, `doesComputeXpm`) y JDK 17 del runtime (lista del fork, puntos 1, 4 y 8) | Valor confirmado. Sin él, `fechaEncuesta` y `fechaModificacion` salen nulas para todos los PIN |
+| 2 | **Prueba de entrada del `where` en el runtime del fork** (lista del fork, punto 1). La sección `sisben` con un PIN sintético, antes de ART-073 | La etapa arranca y registra la función `aggregated_where_sisben`; el PIN recibe un elemento. Si el motor de script no está, la etapa no arranca (fallo ruidoso): se escala al PO real, porque PA-019 dice que el ambiente ejecuta `where` |
+| 3 | **`aliasEnabled = true`** en la configuración de Colombia (`computeAliasInFoundation`). En el mismo paso: modo delta (`deltaMode`, `deltaModeAccountLevel`, `doesComputeXpm`), la `isSISBEN` del foundation compartido (misma clave que emite Curation) y el aggregate sin `domain` al fusionar (lista del fork, puntos 3, 7, 8 y 13) | Valor confirmado. Sin él, `fechaEncuesta` y `fechaModificacion` salen nulas para todos los PIN |
 | 4a | **DAG de Validation** sobre la muestra sintética (RG-012) | (a) `daily-validation` con salida observada en `validation/validated/`, joblog, identificadores de clúster y de paso, y quién lo reporta; (b) conteos de spec §15: 21 / 1 / 20 / 1 con ERR_016 / 0 duplicados / RQS 0,95; (c) el archivo sin marca genera `errorInFileName` con SISBEN_ERR_024; (d) paso 1; (e) Zephyr de HU §5.1, salvo «el log incrementa» |
 | 4b | **DAG de Acceptance** sobre la salida validada (RG-014, después de RG-012) | (a) `acceptance-curation-flow` con salida observada en `acceptance/accepted/`; (b) 20 / 19 aceptados / 1 rechazado / 0,95, con el menor fuera del FQS; (c) el archivo sin marca llega a `rejected/files/` (HU §5.1 de punta a punta); (d) paso 1; (e) Zephyr de HU §5.2 |
-| 4c | **DAG de Curation Flow** sobre los aceptados (RG-016, después de RG-014) | (a) salida en `curation/curated/flow` con el marcador `ready-curate`; (b) 19 eventos curados, 0 `registro:ERROR_INTERNO` y las advertencias esperadas; (c) el evento en S3 conserva la omisión de D-C01; (d) paso 1; (e) HF-54, HF-119 y el CSV de la tabla 202 en su ruta; (f) Zephyr de HU §5.3 |
+| 4c | **DAG de Curation Flow** sobre los aceptados (RG-016, después de RG-014) | (a) salida en `curation/curated/flow` con el marcador `ready-curate`; (b) 19 eventos curados, 0 `registro:ERROR_INTERNO` y las advertencias esperadas; (c) el evento en S3 conserva la omisión de D-C01 y lleva `isSISBEN = true`; (d) paso 1; (e) HF-54, HF-119 y el CSV de la tabla 202 en su ruta; (f) Zephyr de HU §5.3 |
 | 4d | **DAG de Curation Stock** (RG-021) | Se hace en el paso 5 |
 | 4e | **Job compartido de Pinning** con los curados sintéticos (RG-022, después de RG-016 y RG-021, y **después del paso 6**) | (1) RG-004 cerrado; (2) RG-017 cerrado; (3) un evento sin `standardizedIdName` o sin `standardizedIdType` no falla y recibe PIN nuevo (RG-015); (4) medición de RG-003; (5) Zephyr de HU §5.4 |
-| 4f | **Synthesis compartida** con los pineados sintéticos (RG-023, después de RG-022) | (1) al menos dos deltas de SISBEN y otra fuente; (2) gana el evento más reciente por campo y la salida de la otra fuente no cambia; (3) ningún evento de SISBEN llega con `inferredAsDeleted` y se confirma el valor vigente de `shouldFilterDeletedEvents` (AUD-S-09); (4) GDD sin nombres duplicados (HF-134); (5) claves nulas omitidas según el insumo (RG-015); (6) Zephyr de HU §5.5 |
+| 4f | **Synthesis compartida** con los pineados sintéticos (RG-023, después de RG-022) | (1) al menos dos deltas de SISBEN y otra fuente; (2) gana el evento más reciente por campo y la salida de la otra fuente no cambia; (3) ningún evento de SISBEN llega con `inferredAsDeleted` y se confirma el valor vigente de `shouldFilterDeletedEvents` (AUD-S-09); (4) GDD sin nombres duplicados (HF-134), versión 1 y sin reglas de consistencia compartidas que usen un nombre de SISBEN con otro tipo; (5) claves nulas omitidas según el insumo (RG-015); (6) Zephyr de HU §5.5 |
 | 5 | **Stock compartido con otra fuente y reversión** (RG-020 y RG-021, después de RG-016). Requiere el ambiente de prueba de plataforma | `collection-stock` sobre un `ACCEPTED_DIRECTORY` de prueba con al menos dos deltas sintéticos de SISBEN y otra fuente: sin «Full curation FAILED»; conteo de SISBEN en `curatedDir/stock` igual a la suma de aceptados; salida de la otra fuente igual a la de una corrida sin SISBEN; `flow/` archivado. Un evento ilegible de SISBEN no tumba el job. JAR con `SISBENCurationProcessor` en la misma entrega que el bloque. Reversión probada: retirar el bloque y la entrada de lookup sin tocar las demás fuentes |
 | 6 | **Verificación del matcher (RG-004) y de BDIIREGI (RG-017)** | RG-004: en el fork, `ColombiaIdentityMatcher`, `identifying-attributes-new.json`, `reusePin = true`, `curatedDir` compartido con la salida de SISBEN (PA-017), HBase y ningún `*-common-application.conf` tocado; el ingeniero resuelve los 13 VERIFICAR de ART-053 (APR-030). RG-017: el dueño del job de Pinning confirma qué proceso hace la validación, o el PO decide que no aplica y se aplica §3.11 |
-| 7 | **ART-073** en el XPM compartido (RG-019) | PIN de otra fuente: sección con seis nulos y ningún 0. PIN mixto **discriminante**: un evento de otra fuente más reciente (por `asOfPeriod`) que el último de SISBEN, y la sección muestra el evento SISBEN más reciente por `fechaActualizacionCns` (AUD-SC-07). Resultado independiente del orden de las dos entradas `fechaActualizacionCns`. Además, puntos 5, 6, 7 y 9 de la lista del fork: ninguna otra fuente emite `fechaActualizacionCns`; si el XPM o Hydration descartan las secciones todo nulas; el enricher no cambia la sección; la corrida lee el sintetizado de Colombia y escribe el XPM compartido |
+| 7 | **ART-073** en el XPM compartido (RG-024; lista del fork, punto 17) | PIN solo SISBEN: un elemento con los ocho campos, del evento con el `asOfPeriod` mayor. PIN mixto, con un evento de otra fuente más reciente: la sección muestra solo valores de SISBEN. PIN con eventos SISBEN bajo dos documentos: dos elementos. PIN sin eventos SISBEN: lista vacía. Empate de `asOfPeriod` en un documento: qué elemento gana. Registro con `isSISBEN` y sin documento: un elemento con `tipoDocumento` y `numeroDocumento` nulos (llave `nullnull`; improbable, porque Pinning exige `standardizedId*`). Evento sin `fechaDigitacion`: `fechaEncuesta` nula. Además, puntos 9 a 11 y 14 a 16 de la lista del fork: Hydration y Data Provisioning aceptan la lista y la lista vacía; la colisión de la llave del grupo; el enricher no cambia la sección; la corrida lee el sintetizado de Colombia y escribe el XPM compartido |
 | 8 | **Certificación de 4 dimensiones** antes de producción (steering 07 §5.7) | Incluye la unicidad del 0 % (RG-003): se miden los PIN nuevos creados con un documento que ya existía; si es mayor que 0 %, decide el PO antes de producción. Con ART-073 y la certificación, el PO real o el Aprobador designado aprueban la etapa State Calculation |
 
 **Orden real de cierre.** Por las dependencias de los criterios, el orden es: 1, 2, 3, 4a, 4b, 4c, 5, 6, 4e, 4f, 7 y 8.
@@ -329,7 +368,7 @@ Cada cambio se aplica **solo si se confirma** la decisión que lo origina (§2).
 
 ## 6. Riesgos abiertos
 
-RG-009 está cerrado por la decisión humana PA-017 y no aparece en la tabla.
+RG-009 (cerrado por la decisión humana PA-017) y RG-019 (cerrado sin objeto por PA-019 y por la decisión del 2026-12-03, BIT-0297) no aparecen en la tabla.
 
 | ID | Nivel | Qué es | Quién lo cierra |
 |---|---|---|---|
@@ -350,11 +389,11 @@ RG-009 está cerrado por la decisión humana PA-017 y no aparece en la tabla.
 | RG-016 | alto | Evidencia diferida de Curation Flow | Ingeniero del fork (§5, paso 4c) |
 | RG-017 | alto | Verificación diferida de BDIIREGI/RNEC: no se sabe qué proceso la hace | Dueño del job de Pinning, o el PO si decide que no aplica (§2.3, §3.11) |
 | RG-018 | alto | Un registro con `marca = 1` es visible en el XPM (PA-005) | PO real y Cumplimiento; bloquea la producción |
-| RG-019 | alto | Dos entradas DERIVED con el mismo `name` para separar orden y publicación (SUP-APR-08), comportamiento no ejecutado | PO real y prueba en el fork (§5, pasos 2, 3 y 7) |
 | RG-020 | alto | Un fallo del processor de SISBEN tumbaría el Curation Stock de todas las fuentes de Colombia | Ingeniero del fork, con el ambiente de prueba de plataforma (§5, paso 5) |
 | RG-021 | alto | Evidencia diferida de Curation Stock compartido | Ingeniero del fork (§5, paso 5) |
 | RG-022 | alto | Evidencia diferida de Pinning en el job compartido | Ingeniero del fork (§5, paso 4e) |
 | RG-023 | alto | Evidencia diferida de Synthesis compartida | Ingeniero del fork (§5, paso 4f) |
+| RG-024 | alto | Desviaciones D-S02 y D-S03 de spec §13 (`where`, `groupBy`, `select` y la sección como lista) sin la spec 1.0.4 ni la ratificación del PO real; Hydration y Data Provisioning sin confirmar la lista y la lista vacía | PO real (§2.1), dueño de la spec (§3.10) y dueños de Hydration y Data Provisioning (§2.7; §5, paso 7) |
 
 ---
 
@@ -369,17 +408,18 @@ RG-009 está cerrado por la decisión humana PA-017 y no aparece en la tabla.
 | SUP-APR-03 | §2.1 (principal), §2.2 (cofirma), §2.4 |
 | SUP-APR-04 | §2.2 (principal), §2.3 (cofirma); §3.7, §3.8 |
 | SUP-APR-05 | §2.3 (principal), §2.1 (cofirma); §3.11 |
-| SUP-APR-06 | §2.1, §2.2; §3.10 |
-| SUP-APR-07 | §2.1, como superado por SUP-APR-08 (solo informativo) |
-| SUP-APR-08 | §2.1 (principal), §2.5 (cofirma); §3.10 |
+| SUP-APR-06 | §2.1, como sin objeto por PA-019 (solo informativo) |
+| SUP-APR-07 | §2.1, como superado y sin objeto (solo informativo) |
+| SUP-APR-08 | §2.1 y §2.5, como sin objeto por PA-019 (solo informativo) |
 
 ### 7.2 Preguntas (PA-*) que aparecen en el JSON
 
 | ID | Dónde está | Nota |
 |---|---|---|
 | PA-001, PA-002, PA-003 | Aviso inicial; citadas en §2 y §3 | Decisiones humanas: no se vuelven a preguntar |
-| PA-004, PA-005, PA-006 | §2.1; §3.10 | |
-| PA-007 | §2.1, §2.2; §3.10 | Igual a SUP-APR-06 |
+| PA-004, PA-005 | §2.1; §3.10 | |
+| PA-006 | §2.1 | Superada en el mecanismo por la decisión humana AJ-004 del 2026-12-03 (BIT-0294) |
+| PA-007 | §2.1 | Igual a SUP-APR-06; sin objeto por PA-019 (BIT-0295) |
 | PA-008 | §2.2, §2.3; §3.7 | Igual a SUP-APR-04 |
 | PA-009 | §2.3; §3.11 | Igual a SUP-APR-05 |
 | PA-010 | §4 | |
@@ -389,35 +429,36 @@ RG-009 está cerrado por la decisión humana PA-017 y no aparece en la tabla.
 | PA-014 | §2.1; §2.2 | Igual a SUP-APR-03 y SUP-T2-001 |
 | PA-015, PA-016 | §4 | |
 | PA-017 | Aviso inicial; §2.7; §3.9; §5 | Decisión humana: no se vuelve a preguntar |
-| PA-018 | §2.1, §2.5; §3.10 | Igual a SUP-APR-08 |
+| PA-018 | §2.1, §2.5 | Igual a SUP-APR-08; sin objeto por PA-019 (BIT-0296) |
+| PA-019 | Aviso inicial; §1; §2.1, §2.2; §3.10; §5 | Decisión humana (AJ-004): no se vuelve a preguntar |
 
 ### 7.3 Riesgos (RG-*) que aparecen en el JSON
 
-RG-001 a RG-023, todos en §6, salvo **RG-009**, que está cerrado por PA-017 y se explica al inicio de §6. Los de evidencia diferida (RG-012, RG-014, RG-016, RG-021, RG-022 y RG-023) tienen además su criterio de cierre en §5.
+RG-001 a RG-024, todos en §6, salvo **RG-009** (cerrado por PA-017) y **RG-019** (cerrado sin objeto por PA-019), que se explican al inicio de §6. Los de evidencia diferida (RG-012, RG-014, RG-016, RG-021, RG-022 y RG-023) tienen además su criterio de cierre en §5.
 
 ### 7.4 IDs citados que no son del JSON
 
-Los supuestos SUP-T2-001 a SUP-T2-003 y las desviaciones D-01 a D-05, D-A01, D-C01 y D-S01 están en `expedientes/sisben/insumos/`. Los hallazgos AUD-* y HF-* están en `auditorias/*.md` y en `hallazgos-framework.md`. Los eventos BIT-* están en `expedientes/sisben/bitacora.md`. Las aprobaciones APR-* y los artefactos ART-* están en el JSON.
+Los supuestos SUP-T2-001 a SUP-T2-003 y las desviaciones D-01 a D-05, D-A01, D-C01, D-S01 (`[S]`), D-S02 y D-S03 están en `expedientes/sisben/insumos/`. Los ajustes AJ-* están en `traza-ajustes-experian.md`; las interacciones INT-* en `registro-interacciones.md`. Los hallazgos AUD-* y HF-* están en `auditorias/*.md` y en `hallazgos-framework.md`. Los eventos BIT-* están en `expedientes/sisben/bitacora.md`. Las aprobaciones APR-* y los artefactos ART-* están en el JSON.
 
 ### 7.5 Resultado
 
-Se comprobó con un script (expresiones regulares sobre este documento, el JSON y las fuentes listadas en la cabecera):
+Se comprobó con un script (expresiones regulares sobre este documento, el JSON, la bitácora, `registro-interacciones.md` y las fuentes listadas en la cabecera), después de la revisión de AJ-003 y AJ-004:
 
-- **SUP-APR-*:** el JSON tiene 8 (SUP-APR-01 a SUP-APR-08); los 8 están en el documento.
-- **PA-*:** el JSON tiene 18 (PA-001 a PA-018); las 18 están en el documento.
-- **RG-*:** el JSON tiene 23 (RG-001 a RG-023); los 23 están en el documento. RG-009 está cerrado y se menciona, pero no figura en la tabla de riesgos abiertos.
-- **IDs inexistentes:** ninguno. De los 139 IDs distintos que cita el documento, todos existen en las fuentes. Todos los SUP-APR-*, PA-*, RG-*, APR-* y ART-* citados existen en el JSON.
+- **SUP-APR-*:** el JSON tiene 8 (SUP-APR-01 a SUP-APR-08); los 8 están en el documento. SUP-APR-06, SUP-APR-07 y SUP-APR-08 quedan solo informativos (sin objeto por PA-019).
+- **PA-*:** el JSON tiene 19 (PA-001 a PA-019); las 19 están en el documento. PA-019 es decisión humana real.
+- **RG-*:** el JSON tiene 24 (RG-001 a RG-024); los 24 están en el documento. RG-009 y RG-019 están cerrados y se mencionan, pero no figuran en la tabla de riesgos abiertos.
+- **IDs inexistentes:** ninguno. De los 166 IDs distintos que cita el documento, todos existen en las fuentes. Todos los SUP-APR-*, PA-*, RG-*, APR-* y ART-* citados existen en el JSON; los BIT-* en la bitácora y los INT-* en `registro-interacciones.md`.
 
 **Decisiones por dueño** (principal + cofirma):
 
 | Dueño | Principales | Cofirmas | Total |
 |---|:-:|:-:|:-:|
-| PO real o Aprobador designado | 11 (6 decisiones, 4 ratificaciones N4 y el cierre de la etapa 0) | 2 | 13 |
-| Dueño de la spec | 4 | 2 (y 1 aplicación: PA-007) | 7 |
+| PO real o Aprobador designado | 9 (3 decisiones, la ratificación de D-S02 y D-S03, 4 ratificaciones N4 y el cierre de la etapa 0) | 2 | 11 |
+| Dueño de la spec | 4 | 2 (y 1 aplicación: PA-019, AJ-003 y AJ-004) | 7 |
 | Dueño del job de Pinning de Colombia | 1 | 1 | 2 |
 | Dueño del reporting estándar | 1 | 0 | 1 |
-| Dueño del framework | 0 | 1 | 1 |
+| Dueño del framework | 0 | 0 | 0 |
 | Desarrollador real | 1 | 0 | 1 |
-| Plataforma y dueño de QP | 0 | 0 | 0 |
+| Plataforma, dueño de QP y dueños de Hydration y Data Provisioning | 0 | 0 | 0 (confirmaciones de §2.7, sin decisión simulada) |
 
-Hay además una fila solo informativa, SUP-APR-07, que no requiere respuesta.
+Hay además filas solo informativas, que no requieren respuesta: PA-006 (superada por decisión humana), PA-007 / SUP-APR-06, PA-018 / SUP-APR-08 (en §2.1 y §2.5) y SUP-APR-07.

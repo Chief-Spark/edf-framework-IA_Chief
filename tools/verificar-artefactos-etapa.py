@@ -54,7 +54,9 @@ encontró la auditoría y que el motor no reporta como error claro:
                 (AUD-SC3C-09): un name o alias de la ingesta que coincide con uno existente SOLO en mayúsculas es aviso
                 N4 (no hallazgo): el motor distingue mayúsculas (CalculationUtils.scala:44; el registro es un mapa por
                 nombre exacto) y no se pisan en State Calculation, pero un consumidor que no las distinga (Spark SQL
-                con caseSensitive = false, Hydration, Data Provisioning) puede confundirlos: se escala.
+                con caseSensitive = false, Hydration, Data Provisioning) puede confundirlos: se escala. [PM] Con
+                STATECALC_OUTPUT_FOUNDATION activa, la escritura del foundation con Spark (StateCalcIOUtils.scala:100-103,
+                :144-157) con caseSensitive = false podría fallar por esas columnas (AUD-DELTA-03).
               - Con --foundation (HF-73): cada campo de select/groupBy/aggregates[].field es un campo del registro
                 Foundation: el nombre final de un campo (un `name` con punto `a.b` queda como `b`,
                 FoundationFunctions.scala:68-71) o un campo que inyecta el motor. Un `aliases[]` vale con aviso:
@@ -670,8 +672,10 @@ def choques_mayusculas(nombres: list[str], existentes) -> list[tuple[str, str]]:
 AVISO_MAYUSCULAS = ("coincide solo en mayúsculas con {existente} (foundation compartido): el motor distingue mayúsculas "
                     "(CalculationUtils.scala:44; el registro es un mapa por nombre exacto) y en State Calculation no se "
                     "pisan, pero un consumidor que no las distinga (Spark SQL con caseSensitive = false, Hydration, Data "
-                    "Provisioning) puede confundirlos. Aviso N4: se escala; renombrar o confirmar con el dueño del "
-                    "compartido (HF-159)")
+                    "Provisioning) puede confundirlos. [PM] Con la funcionalidad STATECALC_OUTPUT_FOUNDATION activa, la "
+                    "escritura del foundation con Spark (StateCalcIOUtils.scala:100-103, :144-157) con caseSensitive = "
+                    "false podría fallar por columnas que solo difieren en mayúsculas (AUD-DELTA-03). Aviso N4: se "
+                    "escala; renombrar o confirmar con el dueño del compartido (HF-159)")
 
 
 def verificar_where(s: dict, foundation: dict | None, comp: dict | None, bandera_fuente: str | None,

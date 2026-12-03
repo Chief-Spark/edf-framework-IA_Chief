@@ -4948,3 +4948,938 @@ Tipos de evento válidos: `inicio_expediente` · `interaccion` · `propuesta` ·
 | **Corrige** | — |
 
 ---
+
+## BIT-0291 · `pregunta_abierta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-019: ¿El ambiente de State Calculation de Experian ejecuta `where` (filtro JavaScript por sección)? PA-003 y spec §13:347 partían de «JDK 17 sin Nashorn: no se usan campos CALCULATED ni filtros where». |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:27:56-05:00 |
+| **Por qué** | Usuario (INT-083): el aggregate MURIC del ambiente corre con where; traza-ajustes-experian.md AJ-004 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0292 · `cierre_pregunta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-019 resuelta: Decisión humana del usuario, AJ-004, 2026-12-02: SÍ. El ambiente de State Calculation de Experian ejecuta where (el aggregate MURIC del equipo corre con where sobre su bandera de fuente). Corrige la premisa técnica de PA-003 y de spec §13:347; la decisión de alcance de PA-003 sigue (el corte agrega o modifica, no quita). Diseño que fija el usuario: where sobre la bandera isSISBEN (ya existe en el foundation compartido; la emite Curation), aggregate sin domain, groupBy [tipoDocumento, numeroDocumento] con los dos en select, foundation con la forma del compartido y archivos statecalc-foundation-sisben.json y statecalc-aggregate-sisben.json. Decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03: sin plugin.recentBy; orden por asOfPeriod, el defecto del motor, como MURIC. El framework sigue sin generar CALCULATED (HF-155). Las desviaciones D-S02 y D-S03 van a la spec 1.0.4 y al PO real (RG-024). |
+| **Quién** | Usuario (humano) · Desarrollador de la ingesta |
+| **Cuándo** | 2026-12-02T19:27:56-05:00 |
+| **Por qué** | Respuesta del usuario en la conversación (decisión humana real, no simulada): INT-083 (2026-12-02) e INT-084 (2026-12-03); traza-ajustes-experian.md AJ-004 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.1 · condición 4 |
+| **Corrige** | — |
+
+---
+
+## BIT-0293 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-003: su premisa técnica («JDK 17 sin Nashorn: sin where ni CALCULATED», Pregunta-R26.md §2; spec §13:347) queda corregida por PA-019 (el ambiente ejecuta where). Su decisión de alcance sigue: el archivo es delta, el corte agrega o modifica y no quita; no se filtra por vigencia ni se retira la sección (ART-070 v1.2.0, alcance.no_genera) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:27:56-05:00 |
+| **Por qué** | Decisión humana del usuario, AJ-004 (PA-019, INT-083); AUD-DELTA-01 (INT-088) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | R4.1 · traza AJ-004 |
+| **Corrige** | PA-003 (BIT-0007) |
+
+---
+
+## BIT-0294 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-006: queda superado el MECANISMO (plugin.recentBy = fechaActualizacionCns, DERIVED LONG con defaultValue "0"): la sección ordena por asOfPeriod, el defecto del motor (MostRecentValue.scala:17, :29), sin plugin. Sigue la INTENCIÓN (el registro más reciente): asOfPeriod sale del asOfDate = FECHA_ACTUALIZACION_CNS (insumos/source-spec-validation.yaml:92; spec §3 guard-rails). fechaActualizacionCns sigue en el foundation y se publica como fechaModificacion |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:27:56-05:00 |
+| **Por qué** | Decisión humana del usuario, AJ-004 (AUD-SC3C-01), 2026-12-03 (INT-084); AUD-SC3C-08; AUD-DELTA-01 (INT-088) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-070, ART-072 |
+| **Trazabilidad** | R4.1 · traza AJ-004 |
+| **Corrige** | PA-006 (BIT-0173) |
+
+---
+
+## BIT-0295 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-007 / SUP-APR-06 [SIMULADO]: sin objeto por PA-019. Con where y groupBy un PIN sin eventos SISBEN recibe la sección como lista vacía [P] (CalculationStateCalculator.scala:130-142), no la sección con seis nulos; D-S01 queda [S]. La forma de lista y la lista vacía pasan a RG-024 (Hydration y Data Provisioning) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:27:56-05:00 |
+| **Por qué** | PA-019 (decisión humana del usuario, AJ-004); AUD-SC3C-08 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | R4.1 · traza AJ-004 |
+| **Corrige** | PA-007 (BIT-0174) |
+
+---
+
+## BIT-0296 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | PA-018 / SUP-APR-08 [SIMULADO]: sin objeto por PA-019. Con where no hay campo de orden con defaultValue: queda una sola entrada fechaActualizacionCns LONG con aliases [fechaModificacion] y sin defaultValue; la excepción HF-130 ya no se usa en SISBEN |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:27:56-05:00 |
+| **Por qué** | PA-019 (decisión humana del usuario, AJ-004); AUD-SC3C-08 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-070, ART-071 |
+| **Trazabilidad** | R4.1 · traza AJ-004 |
+| **Corrige** | PA-018 (BIT-0184) |
+
+---
+
+## BIT-0297 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-019 (alto, state_calculation): Dos entradas DERIVED con el mismo name (fechaActualizacionCns) para separar el campo de orden del publicado (SUP-APR-08, PA-018): comportamiento [P] leído en el motor y no ejecutado; depende de la excepción HF-130 y de aliasEnabled = true |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:27:56-05:00 |
+| **Por qué** | PA-019 y decisión humana del usuario AJ-004 (AUD-SC3C-01), 2026-12-03; AUD-SC3C-04 (INT-087, INT-084) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0298 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-024 (alto, state_calculation): Desviaciones de la spec 1.0.3 en State Calculation sin la spec 1.0.4 ni la ratificación del PO real: D-S02 (where sobre isSISBEN; spec §13:347 dice que no se usan filtros where) y D-S03 (groupBy [tipoDocumento, numeroDocumento], los dos en select y la sección como LISTA con un elemento por documento; un PIN sin eventos SISBEN recibe la lista vacía). Hydration y Data Provisioning no han confirmado que aceptan la forma de lista ni la lista vacía (spec §13 describe un objeto con seis atributos) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:27:56-05:00 |
+| **Por qué** | PA-019 y AJ-004 (INT-083); AUD-SC3C-02; paquete-confirmacion-po.md §3 |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0299 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3c de ART-030 (v1.1.0 → v1.2.0, sha256:758beb6d…): parametros.bandera_fuente = isSISBEN [C]. El processor publica isSISBEN = true (BOOLEAN) en cada evento curado, también en el registro vacío de último recurso; entra en ClavesPublicadas, expected/ y el fragmento del domain dictionary. Cambia un valor desplegable: §3c, no §3d-bis. ART-030 vuelve a propuesto; el hash aprobado (95944b72…) queda en APR-014 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:26-05:00 |
+| **Por qué** | Decisión humana del usuario, AJ-004 (INT-083); HF-157 (1.9.27); AUD-CUR3C (INT-085) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-030 |
+| **Trazabilidad** | references/03 §3c paso 1 |
+| **Corrige** | APR-014 |
+
+---
+
+## BIT-0300 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3c de ART-034 (v1.1.3 → v1.1.4, sha256:31ae7fa7…): el evento curado publica la bandera BOOLEAN isSISBEN; no es clave del matcher de Colombia (pendiente #5 [PM]: que identifying-attributes-new.json, IdentityAttributesKey y doesMatch no la lean). Va con la §3c de ART-030 (misma transición). El hash aprobado (632bee83…) queda en APR-039 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | AUD-CUR3C-01 (P1, INT-085); decisión humana del usuario, AJ-004 (INT-083) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | references/03 §3c paso 1 |
+| **Corrige** | APR-039 |
+
+---
+
+## BIT-0301 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3c de ART-060 (v1.2.0 → v1.4.0, sha256:696654fd…; v1.3.0 no se aprobó): GDD versión 1 con entradas {name, fieldType, handler}, handler LFP explícito y sin description (AJ-003, HF-154), 35 campos con isSISBEN Boolean LFP (AJ-004, HF-157) y los pendientes [PM] version-gdd-compartido y reglas-consistencia-tipos. Cambian valores desplegables (ART-061): §3c, no §3d-bis. El hash aprobado queda en APR-024 (5b68e09d…) y APR-041 (48fd8444…) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | Decisiones humanas del usuario AJ-003 (INT-082) y AJ-004 (INT-083); HF-154 (1.9.26); AUD-SYN3C (INT-086) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-060 |
+| **Trazabilidad** | references/03 §3c paso 1 |
+| **Corrige** | APR-024, APR-041 |
+
+---
+
+## BIT-0302 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3c de ART-070 (v1.1.0 → v1.2.0, sha256:2342bc79…): ambiente.soporta_where con evidencia humana (PA-019); where sobre isSISBEN; groupBy [tipoDocumento, numeroDocumento] con los dos en select; sin plugin (orden asOfPeriod, decisión del 2026-12-03); una sola entrada fechaActualizacionCns sin defaultValue (SUP-APR-08 sin objeto); archivos statecalc-foundation-sisben.json y statecalc-aggregate-sisben.json (HF-156); texto genérico sobre el foundation compartido (AUD-DELTA-04) y caso «nullnull» (AUD-DELTA-05). Insumo crítico: §3c sin excepción. El hash aprobado (411b2da5…) queda en APR-025 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | Decisión humana del usuario, AJ-004, 2026-12-02 y 2026-12-03 (PA-019, INT-083, INT-084); AUD-SC3C (INT-087); AUD-DELTA (INT-088) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | references/03 §3c paso 1 |
+| **Corrige** | APR-025 |
+
+---
+
+## BIT-0303 · `bloqueo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `acceptance` → estado `aprobada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | §3c paso 2 (regla 7b, condición 3): ART-030 v1.2.0 y ART-034 v1.1.4, insumos de curation_flow, volvieron a propuesto. transicion_habilitada es por etapa (HF-124): se suspenden APR-016 (acceptance → curation_flow) y APR-022 (acceptance → curation_stock). La etapa acceptance no cambió y sigue aprobada (APR-012) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0304 · `bloqueo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_flow` → estado `no_iniciada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | §3c paso 2, regla 7b: su dependencia acceptance quedó sin transición habilitada. Se suspende APR-028 (curation_flow → pinning). Su insumo y sus artefactos cambian (AJ-004): la etapa se vuelve a aprobar (la aprobación APR-019 queda como histórica) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0305 · `bloqueo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `curation_stock` → estado `no_iniciada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | §3c paso 2, regla 7b: su dependencia acceptance quedó sin transición habilitada (HF-124). Se suspende APR-027 (curation_stock → pinning). ART-040 es el processor de ART-031 regenerado: la etapa se vuelve a aprobar (APR-026 queda como histórica) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0306 · `bloqueo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `pinning` → estado `no_iniciada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | §3c paso 2, regla 7b: sus dependencias curation_flow y curation_stock quedaron sin transición habilitada. Se suspende APR-032 (pinning → synthesis). ART-050 y ART-053 no cambian: siguen aprobados con sus hashes (regla 7e) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0307 · `bloqueo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `synthesis` → estado `no_iniciada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | §3c paso 2, regla 7b: su dependencia pinning quedó sin transición habilitada y su insumo ART-060 v1.4.0 está en propuesto. Se suspende APR-035 (synthesis → state_calculation) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0308 · `bloqueo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Etapa `state_calculation` → estado `no_iniciada` · transicion_habilitada=False |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | §3c paso 2, regla 7b: su dependencia synthesis quedó sin transición habilitada y su insumo ART-070 v1.2.0 está en propuesto. No se aprueba ningún artefacto de la etapa mientras dure la suspensión |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.2 · prompt 02 |
+| **Corrige** | — |
+
+---
+
+## BIT-0309 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3c de ART-031, ART-032 y ART-033: regenerados con ART-030 v1.2.0 (HF-157; 1.9.27-1.9.28). ART-031: SISBENCuratedEvent y SISBENCurationSpec publican isSISBEN = true y la cuentan en ClavesPublicadas; ART-032: entrada isSISBEN en el fragmento del domain dictionary; ART-033: SISBENCurationProcessorSpec comprueba la bandera, también en el registro ilegible (AUD-CUR3C-05). Fuera de las rutas registradas cambian también MANIFEST.json (a9703e98…) y expected/ (8fb780ac…). Hashes con la receta del orquestador (AUD-CUR3C-04) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | AJ-004 (INT-083); AUD-CUR3C APROBADO CON OBSERVACIONES (INT-085); AUD-DELTA Curation APROBADO (INT-088) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | — |
+| **Artefactos** | ART-031, ART-032, ART-033 |
+| **Trazabilidad** | references/03 §3c paso 2 |
+| **Corrige** | APR-018, APR-044 |
+
+---
+
+## BIT-0310 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-031 registrado como prevalidado (propuestas/curation/src/main/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:27-05:00 |
+| **Por qué** | Generador edf-curation (render_templates.py, 1.9.27-1.9.28) con ART-030 v1.2.0: --solo-verificar OK; isSISBEN = true en los 16 eventos esperados; advertencia HF-119 con la bandera (AUD-CUR3C-03); AUD-CUR3C (INT-085) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-031 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0311 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-032 registrado como prevalidado (propuestas/curation/fragmentos/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | Generador edf-curation (render_templates.py, 1.9.27-1.9.28) con ART-030 v1.2.0: --solo-verificar OK; isSISBEN = true en los 16 eventos esperados; advertencia HF-119 con la bandera (AUD-CUR3C-03); AUD-CUR3C (INT-085) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-032 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0312 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-033 registrado como prevalidado (propuestas/curation/src/test/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | Generador edf-curation (render_templates.py, 1.9.27-1.9.28) con ART-030 v1.2.0: --solo-verificar OK; isSISBEN = true en los 16 eventos esperados; advertencia HF-119 con la bandera (AUD-CUR3C-03); AUD-CUR3C (INT-085) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | medio |
+| **Artefactos** | ART-033 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0313 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3c de ART-040 (curation_stock): mismo processor que ART-031, regenerado con ART-030 v1.2.0 (isSISBEN); mismo hash que ART-031 |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | ART-040 comparte la ruta y el hash de ART-031 (INT-085) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | — |
+| **Artefactos** | ART-040 |
+| **Trazabilidad** | references/03 §3c paso 2 |
+| **Corrige** | APR-021, APR-045 |
+
+---
+
+## BIT-0314 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-040 registrado como prevalidado (propuestas/curation/src/main/) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | Generador edf-curation: mismo processor que ART-031 (isSISBEN), runMode stock; AUD-CUR3C (INT-085) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-040 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0315 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Revisión §3c de ART-061 y ART-062: regenerados con ART-060 v1.4.0 (render_synthesis_colombia.py, 1.9.28). ART-061: domaindictionary.json "version": 1 con 35 entradas {name, fieldType, handler} (LFP explícito, isSISBEN Boolean; HF-154). ART-062: sigue sin líneas activas; cabecera con el insumo v1.4.0 y pendientes [PM] version-gdd-compartido, reglas-consistencia-tipos y nombres que solo difieren en mayúsculas. generacion.json 3d7cf1ee… |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | AJ-003 (INT-082) y AJ-004 (INT-083); AUD-SYN3C (INT-086); AUD-DELTA Synthesis APROBADO (INT-088) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | — |
+| **Artefactos** | ART-061, ART-062 |
+| **Trazabilidad** | references/03 §3c paso 2 |
+| **Corrige** | APR-033, APR-042 |
+
+---
+
+## BIT-0316 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-061 registrado como prevalidado (propuestas/synthesis/domaindictionary.json) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | Generador edf-synthesis (render_synthesis_colombia.py, 1.9.28) con ART-060 v1.4.0: verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente (cruce del fieldType del GDD generado, AUD-SYN3C-05); AUD-SYN3C (INT-086) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-061 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0317 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-062 registrado como prevalidado (propuestas/synthesis/consistency-application-block.sisben.conf) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | Generador edf-synthesis (render_synthesis_colombia.py, 1.9.28) con ART-060 v1.4.0: 0 líneas activas; verificador synthesis --modo colombia OK; AUD-SYN3C (INT-086) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-062 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0318 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-071: ruta y nombre nuevos (HF-156, AJ-004): propuestas/statecalc/statecalc-foundation-sisben.json, ocho entradas DERIVED con description y sin defaultValue (cb9c0f5d…). El archivo aprobado statecalc-foundation-local.json (APR-036, 98c7292d…) se borró de propuestas/statecalc/ en 552a48c; su hash queda en APR-036 y su contenido en git |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | AJ-004 (INT-083, INT-084); AUD-SC3C (INT-087); AUD-DELTA (INT-088) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-071 |
+| **Trazabilidad** | references/03 §3c paso 2 |
+| **Corrige** | APR-036 |
+
+---
+
+## BIT-0319 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-071 registrado como prevalidado (propuestas/statecalc/statecalc-foundation-sisben.json) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | Generador edf-statecalc (render_statecalc_colombia.py --foundation-compartido, 1.9.28) con ART-070 v1.2.0: verificador statecalc --modo colombia ARTEFACTOS OK; idéntico al de 8fee022 tras AUD-DELTA-04/05; generacion.json 1ba01e6a…; AUD-SC3C (INT-087) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | critico |
+| **Artefactos** | ART-071 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0320 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-072: ruta y nombre nuevos (HF-156, AJ-004): propuestas/statecalc/statecalc-aggregate-sisben.json, raíz solo calculations, sección sisben con where sobre isSISBEN, groupBy [tipoDocumento, numeroDocumento] y sin plugin (7cdc6e7f…). El archivo aprobado statecalc-calculation-local.json (APR-037, 3faa1747…) se borró de propuestas/statecalc/ en 552a48c (renombrado); su hash queda en APR-037 y su contenido en git |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | AJ-004 (INT-083, INT-084); AUD-SC3C (INT-087); AUD-DELTA (INT-088) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-072 |
+| **Trazabilidad** | references/03 §3c paso 2 |
+| **Corrige** | APR-037 |
+
+---
+
+## BIT-0321 · `propuesta`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-072 registrado como prevalidado (propuestas/statecalc/statecalc-aggregate-sisben.json) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | Generador edf-statecalc (render_statecalc_colombia.py --foundation-compartido, 1.9.28) con ART-070 v1.2.0: verificador statecalc --modo colombia ARTEFACTOS OK; idéntico al de 8fee022 tras AUD-DELTA-04/05; AUD-SC3C (INT-087) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | critico |
+| **Artefactos** | ART-072 |
+| **Trazabilidad** | prompt 08 · paso 6 |
+| **Corrige** | — |
+
+---
+
+## BIT-0322 · `correccion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | ART-073 (sigue ausente: es la prueba en el fork): ruta propuestas/statecalc/lista-verificacion-fork.md (precondición, 485e353b…) y nombre con los casos del diseño con where: PIN solo SISBEN, PIN mixto con evento de otra fuente más reciente, PIN con dos documentos, PIN sin SISBEN (lista vacía), empate de asOfPeriod y registro con isSISBEN sin documento (llave «nullnull», AUD-DELTA-05). Salen el caso mixto discriminante de recentBy y los seis nulos (RG-019 sin objeto) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:29:28-05:00 |
+| **Por qué** | AJ-004 (INT-083, INT-084); AUD-SC3C-10 (INT-087); AUD-DELTA-05 (INT-088) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | ART-073 |
+| **Trazabilidad** | R4.1 · prompt 08 |
+| **Corrige** | — |
+
+---
+
+## BIT-0323 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-046 (artefacto): Re-aprobación de ART-030 v1.2.0 (references/03 §3c paso 3) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:42-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] AUD-CUR3C APROBADO CON OBSERVACIONES (INT-085) y AUD-DELTA Curation APROBADO (INT-088): frente a v1.1.0 solo cambia parametros.bandera_fuente = isSISBEN [C] (decisión humana del usuario, AJ-004, INT-083; HF-157); campos_curados, catálogo y fixture de entrada iguales; --solo-verificar OK y verificar-claves coherente. Cambia un valor desplegable (el processor publica la clave): §3c, no §3d-bis; la transición acceptance → curation_flow está suspendida (BIT-0303) y se re-aprueba después. N3 por el criterio más alto (06 §2): toca el evento curado que consume el job compartido de Pinning; mismo riesgo que APR-014 (alto). Impacto en otras ingestas: ninguno (clave aditiva de SISBEN); reversión: §3c retirando la bandera. |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | alto |
+| **Artefactos** | ART-030 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0324 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-047 (artefacto): Re-aprobación de ART-034 v1.1.4 (references/03 §3c paso 3) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:43-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] AUD-CUR3C-01 (P1) aplicado (ae2ef50): el contrato declara que el evento curado publica la bandera BOOLEAN isSISBEN y que no es clave del matcher de Colombia (pendiente #5 [PM]); AUD-DELTA Curation APROBADO (INT-088); verificar-claves coherente. Va por §3c con ART-030 (misma transición suspendida, BIT-0303). Mismo riesgo que APR-015 y APR-039 (alto): contrato de identidad con el job compartido (06 §2.1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | alto |
+| **Artefactos** | ART-034 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0325 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-048 (transicion): Re-aprobación de la transición acceptance → curation_flow (references/03 §3c paso 4) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:43-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado (prompt 02): c1 cumple (acceptance aprobada, APR-012; no cambió y §3c paso 4 no la repite); c2 con esta aprobación; c3 cumple (ART-030 v1.2.0, APR-046, y ART-034 v1.1.4, APR-047, aprobados); c4 cumple (curation_flow sin preguntas abiertas; PA-019 resuelta por decisión humana; PA-010/015/016 de acceptance no bloqueantes); c5 por §3b: acceptance aprobada con evidencia diferida (RG-014 abierto); c6: impacto en otras ingestas: bandera aditiva de SISBEN en el evento curado; reversión: §3c sobre ART-030 y ART-034; no afectación estática por verificar-claves, dinámica en RG-015 y RG-016. Re-aprueba APR-016 tras la suspensión de BIT-0303. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-030, ART-034 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0326 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-049 (artefacto): Nueva aprobación de ART-031, ART-032 y ART-033 regenerados con ART-030 v1.2.0 (§3c) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:43-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] AUD-CUR3C APROBADO CON OBSERVACIONES (INT-085) y AUD-DELTA Curation APROBADO (INT-088): la única diferencia es la bandera isSISBEN = true en cada evento curado, también en el registro vacío de último recurso (ART-031), su entrada en el fragmento del domain dictionary (ART-032) y su comprobación en el Spec, también en el registro ilegible (ART-033, AUD-CUR3C-05); flujo, valores curados, códigos y omisión D-C01 sin cambio. Riesgo por el criterio más alto, como APR-018: ART-031 alto (llave de identidad), ART-032 alto (dictionary compartido), ART-033 medio. Impacto en otras ingestas: solo el dictionary compartido (AUD-CUR3C-03); reversión: retirar los fragmentos aditivos o §3c. |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | alto |
+| **Artefactos** | ART-031, ART-032, ART-033 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0327 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-016 (alto, curation_flow): Evidencia diferida de curation_flow: aprobada sin ejecución de pipeline (observada null) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:32:43-05:00 |
+| **Por qué** | Re-aprobación de curation_flow por §3c (AJ-004, AUD-CUR3C, INT-085) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0328 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-050 (contexto): Re-aprobación de la etapa curation_flow con evidencia diferida (references/03 §3b, §3d paso 4) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:43-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Curation flow se re-aprueba con evidencia diferida: sin pipeline ni fork. Cumple §3b: ART-030 (APR-046), ART-034 (APR-047) y ART-031..033 (APR-049) aprobados; sin preguntas bloqueantes en curation_flow; AUD-CUR3C sin P0 y con su P1 aplicado (INT-085); AUD-DELTA Curation APROBADO (INT-088). Cambió la salida de la etapa (la bandera isSISBEN, AJ-004), por eso se repite su aprobación (§3d paso 4). Aprueba el Desarrollador con justificación (N3). |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | alto |
+| **Artefactos** | ART-030, ART-031, ART-032, ART-033, ART-034 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0329 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-051 (artefacto): Nueva aprobación de ART-040 (processor de ART-031 en runMode stock) por §3c |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:43-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Mismo cambio y mismo dictamen que APR-049 (AUD-CUR3C, INT-085): el processor que entra al Stock compartido publica isSISBEN = true en el mismo flujo, sin ninguna excepción nueva: no cambia nada que afecte a RG-020. Mismo riesgo que APR-021 y APR-045 (alto). N3: job compartido de todas las fuentes de Colombia (06 §2.1). |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | alto |
+| **Artefactos** | ART-040 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0330 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-052 (transicion): Re-aprobación de la transición acceptance → curation_stock (references/03 §3c paso 4) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:43-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado: c1 cumple (APR-012); c2 con esta aprobación, que por HF-124 rehabilita la arista hacia curation_stock (re-aprueba APR-022 tras BIT-0303); c3 cumple (ART-030 v1.2.0 aprobado, APR-046; ART-040 aprobado, APR-051); c4 cumple (curation_stock sin preguntas; PA-017 resuelta por decisión humana; PA-010/015/016 no bloqueantes); c5 por §3b (RG-014 abierto); c6: impacto en otras ingestas: Stock compartido, riesgo en RG-020; reversión: retirar el bloque y la entrada de lookup de SISBEN del inner; sin elevadores nuevos. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `acceptance` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-030, ART-040 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0331 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-053 (contexto): Re-aprobación de la etapa curation_stock con evidencia diferida (references/03 §3b, §3d paso 4) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:43-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Curation stock se re-aprueba con evidencia diferida: sin pipeline ni fork. Su único artefacto obligatorio, ART-040, está aprobado (APR-051) con el processor que publica isSISBEN; sin preguntas bloqueantes. Cambió la salida del processor (la bandera), por eso se repite la aprobación de la etapa (§3d paso 4). Como en APR-026, RG-021 y RG-020 son condición de integración, no de aprobación (curation.md §9). Riesgo alto con justificación escrita. |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | alto |
+| **Artefactos** | ART-040 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0332 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-054 (transicion): Re-aprobación de la transición curation_flow → pinning (§3c paso 4, regla 7a) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:44-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado: c1 cumple (curation_flow APR-050 y curation_stock APR-053, con evidencia diferida); c2 con esta aprobación y la de la otra arista (regla 7a, una por arista, HF-140); c3 cumple (ART-050 aprobado, APR-023/APR-038, sin cambios: hash d5bc1fe0… intacto); c4 cumple (pinning, curation_flow y curation_stock sin preguntas abiertas; PA-009 y PA-017 resueltas); c5 por §3b (RG-016 y RG-021 abiertos); c6: impacto en otras ingestas: job compartido de Pinning de Colombia sin configuración propia de SISBEN; isSISBEN no es clave del matcher (ART-034 v1.1.4, pendiente #5 [PM]); reversión: retirar a SISBEN de la entrada del job; no afectación pendiente en RG-003 y RG-004. Re-aprueba APR-028 tras BIT-0304; la arista curation_stock → pinning es APR-055. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_flow` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-050 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0333 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-055 (transicion): Re-aprobación de la transición curation_stock → pinning (§3c paso 4, regla 7a) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:44-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado: c1 cumple (curation_flow APR-050 y curation_stock APR-053, con evidencia diferida); c2 con esta aprobación y la de la otra arista (regla 7a, una por arista, HF-140); c3 cumple (ART-050 aprobado, APR-023/APR-038, sin cambios: hash d5bc1fe0… intacto); c4 cumple (pinning, curation_flow y curation_stock sin preguntas abiertas; PA-009 y PA-017 resueltas); c5 por §3b (RG-016 y RG-021 abiertos); c6: impacto en otras ingestas: job compartido de Pinning de Colombia sin configuración propia de SISBEN; isSISBEN no es clave del matcher (ART-034 v1.1.4, pendiente #5 [PM]); reversión: retirar a SISBEN de la entrada del job; no afectación pendiente en RG-003 y RG-004. Re-aprueba APR-027 tras BIT-0305; misma decisión que APR-054 (arista curation_flow → pinning). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `curation_stock` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-050 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0334 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-022 (alto, pinning): Evidencia diferida de pinning: SISBEN aprobado en el job compartido de Pinning de Colombia sin ejecución (observada null) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:32:44-05:00 |
+| **Por qué** | Re-aprobación de pinning tras §3c en cadena (AJ-004, INT-085) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0335 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-056 (contexto): Re-aprobación de la etapa pinning con evidencia diferida (references/03 §3b) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:44-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Pinning se re-aprueba con evidencia diferida: sin pipeline ni fork. ART-050 y ART-053 no cambian (hashes intactos, regla 7e: ART-050 d5bc1fe0…; ART-053 e473d34e…, el sha256 de su único archivo, receta de APR-040); sin preguntas bloqueantes en pinning. Se repite la aprobación porque §3c en cadena devolvió la etapa a no_iniciada (BIT-0306), no porque cambie su alcance: SISBEN sigue en el job compartido (PA-002) y isSISBEN no es clave del matcher (ART-034 v1.1.4, AUD-CUR3C-01). Aprueba el Desarrollador con justificación (N3, 06 §4). |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | alto |
+| **Artefactos** | ART-050, ART-053 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0336 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-057 (artefacto): Re-aprobación de ART-060 v1.4.0 (references/03 §3c paso 3) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:44-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] AUD-SYN3C APROBADO CON OBSERVACIONES (INT-086; siete P3, AUD-SYN3C-01..05 aplicados en 1.9.28) y AUD-DELTA Synthesis APROBADO (INT-088): GDD versión 1 con {name, fieldType, handler}, handler LFP explícito y sin description (decisión humana AJ-003, INT-082; HF-154) y 35 campos con isSISBEN Boolean LFP (AJ-004, HF-157); el fieldType de cada entrada coincide con el tipo_salida de Curation (verificar-claves, AUD-SYN3C-05). Cambia un valor desplegable (ART-061): §3c, con la transición pinning → synthesis suspendida (BIT-0306) y re-aprobada después. Mismo riesgo que APR-024 y APR-041 (alto); no es crítico. |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | alto |
+| **Artefactos** | ART-060 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0337 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-058 (transicion): Re-aprobación de la transición pinning → synthesis (references/03 §3c paso 4) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:44-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Checklist reevaluado: c1 cumple (APR-056); c2 con esta aprobación (re-aprueba APR-032 tras BIT-0306); c3 cumple (ART-060 v1.4.0 aprobado, APR-057); c4 cumple (pinning y synthesis sin preguntas; PA-010/012/013/015/016 no bloqueantes); c5 por §3b (RG-022 abierto); c6: impacto en otras ingestas: Synthesis compartida, SISBEN solo agrega 35 entradas LFP al GDD sin duplicar nombres; reversión: retirar las entradas de SISBEN o §3c; no afectación estática por verificar-claves, dinámica en RG-022 y RG-023. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `pinning` |
+| **Riesgo** | alto |
+| **Artefactos** | ART-060 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0338 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-059 (artefacto): Nueva aprobación de ART-061 y ART-062 regenerados con ART-060 v1.4.0 (§3c) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:45-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] AUD-SYN3C APROBADO CON OBSERVACIONES (INT-086) y AUD-DELTA Synthesis APROBADO (INT-088): ART-061 reproduce ART-060 v1.4.0 ("version": 1, 35 entradas {name, fieldType, handler}, LFP explícito, isSISBEN Boolean); verificar-artefactos-etapa synthesis --modo colombia OK; verificar-claves coherente, con el cruce del fieldType del GDD generado (AUD-SYN3C-05); ART-062 sigue sin líneas activas, con los pendientes [PM] nuevos solo en comentarios. Mismo riesgo que APR-033 y APR-042 (alto). N3: GDD y conf compartidos de Colombia. |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | alto |
+| **Artefactos** | ART-061, ART-062 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c |
+| **Corrige** | — |
+
+---
+
+## BIT-0339 · `riesgo`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | RG-023 (alto, synthesis): Evidencia diferida de synthesis: SISBEN aprobado en la Synthesis compartida de Colombia sin ejecución (observada null) |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:32:45-05:00 |
+| **Por qué** | Re-aprobación de synthesis por §3c (AJ-003, AJ-004; AUD-SYN3C, INT-086) |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | alto |
+| **Artefactos** | — |
+| **Trazabilidad** | R3.4 · riesgos |
+| **Corrige** | — |
+
+---
+
+## BIT-0340 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-060 (contexto): Re-aprobación de la etapa synthesis con evidencia diferida (references/03 §3b, §3d paso 4) |
+| **Quién** | Desarrollador (simulado) · `SIM-DEV-01` |
+| **Cuándo** | 2026-12-02T19:32:45-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-DEV-01] Synthesis se re-aprueba con evidencia diferida: sin pipeline ni fork. Cumple §3b: ART-060 (APR-057), ART-061 y ART-062 (APR-059) aprobados; sin preguntas bloqueantes en synthesis. Cambió el GDD (forma y versión por AJ-003; isSISBEN por AJ-004), por eso se repite la aprobación de la etapa (§3d paso 4). Aprueba el Desarrollador con justificación (N3). |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | alto |
+| **Artefactos** | ART-060, ART-061, ART-062 |
+| **Trazabilidad** | prompt 03 · R3.2 |
+| **Corrige** | — |
+
+---
+
+## BIT-0341 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-061 (artefacto): Re-aprobación de ART-070 v1.2.0 (references/03 §3c paso 3; N4) |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-12-02T19:32:45-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-PO-01] AUD-SC3C APROBADO CON CONDICIONES (INT-087): su P1 AUD-SC3C-01 se cerró al quitar plugin por la decisión humana del 2026-12-03 (INT-084) y AUD-SC3C-02..10 están aplicados; AUD-DELTA APROBADO CON OBSERVACIONES (INT-088): DELTA-02..05 aplicados y DELTA-01 cumplido (PA-019; corrección de PA-006, BIT-0294). El insumo expresa decisiones humanas reales (PA-019, AJ-004): where sobre isSISBEN, groupBy [tipoDocumento, numeroDocumento] en select, aggregate sin domain y sin plugin (orden asOfPeriod); verificador statecalc --modo colombia --foundation-compartido ARTEFACTOS OK; verificar-claves coherente. Insumo crítico: §3c sin excepción (transición synthesis → state_calculation suspendida en BIT-0307 y re-aprobada después). |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | critico |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c · escalamiento N4 (references/03 §6, evento 10) |
+| **Corrige** | — |
+
+---
+
+## BIT-0342 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-062 (transicion): Re-aprobación de la transición synthesis → state_calculation (§3c paso 4; N4) |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-12-02T19:32:45-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-PO-01] Checklist reevaluado: c1 cumple (APR-060); c2 con esta aprobación (re-aprueba APR-035 tras BIT-0307); c3 cumple (ART-070 v1.2.0 aprobado, APR-061); c4 cumple (synthesis y state_calculation sin preguntas abiertas; PA-019 resuelta por decisión humana; PA-004 y PA-005 resueltas como decisiones simuladas); c5 por §3b (RG-023 abierto; §3b admite la evidencia diferida de la etapa N y excluye aprobar state_calculation con ella); c6: riesgo crítico, actor PO; impacto en otras ingestas: foundation y calculation compartidos (RG-008); reversión: retirar las entradas de SISBEN; no afectación: ART-073 en el fork. |
+| **Resultado** | `aplicado` |
+| **Etapa** | `synthesis` |
+| **Riesgo** | critico |
+| **Artefactos** | ART-070 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c · escalamiento N4 (references/03 §6, evento 10) |
+| **Corrige** | — |
+
+---
+
+## BIT-0343 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-063 (artefacto): Nueva aprobación de ART-071 statecalc-foundation-sisben.json (§3c; N4) |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-12-02T19:32:45-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-PO-01] AUD-SC3C (INT-087) y AUD-DELTA (INT-088): reproduce ART-070 v1.2.0: ocho DERIVED (tipoDocumento, numeroDocumento y los seis de spec §13; dos con aliases), con description, sin defaultValue ni CALCULATED y con el domain del compartido; isSISBEN no se re-declara (existe en el compartido como BOOLEAN, HF-156); cruce con el foundation compartido de referencia sin choques, tampoco por mayúsculas (HF-159); verificador ARTEFACTOS OK; idéntico byte a byte tras AUD-DELTA-04 y -05. |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | critico |
+| **Artefactos** | ART-071 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c · escalamiento N4 (references/03 §6, evento 10) |
+| **Corrige** | — |
+
+---
+
+## BIT-0344 · `aprobacion`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | APR-064 (artefacto): Nueva aprobación de ART-072 statecalc-aggregate-sisben.json (§3c; N4) |
+| **Quién** | PO (simulado) · `SIM-PO-01` |
+| **Cuándo** | 2026-12-02T19:32:45-05:00 |
+| **Por qué** | [SIMULADO · aprobador SIM-PO-01] AUD-SC3C (INT-087) y AUD-DELTA (INT-088): reproduce ART-070 v1.2.0: sección sisben MOST_RECENT_VALUE con select de ocho campos, groupBy [tipoDocumento, numeroDocumento], where `return (field.containsKey('isSISBEN') && field.isSISBEN)` (forma exacta de HF-155) y sin plugin (orden asOfPeriod, que el motor pone en todo registro, FoundationStateCalculator.scala:50: sin NPE posible); raíz solo calculations; verificador ARTEFACTOS OK; idéntico byte a byte tras AUD-DELTA-04 y -05. |
+| **Resultado** | `aplicado` |
+| **Etapa** | — |
+| **Riesgo** | critico |
+| **Artefactos** | ART-072 |
+| **Trazabilidad** | prompt 03 · R3.2 · §3c · escalamiento N4 (references/03 §6, evento 10) |
+| **Corrige** | — |
+
+---
+
+## BIT-0345 · `regeneracion_vista`
+
+| Campo | Valor |
+|-------|-------|
+| **Qué** | Regeneración de estado-ingesta.md desde el JSON. |
+| **Quién** | Orquestador (emulado) · `ORQ-E2E` |
+| **Cuándo** | 2026-12-02T19:32:56-05:00 |
+| **Por qué** | La vista se regenera tras cada cambio de estado (R2.2). |
+| **Resultado** | `aplicado` |
+| **Etapa** | `state_calculation` |
+| **Riesgo** | — |
+| **Artefactos** | — |
+| **Trazabilidad** | R2.2 |
+| **Corrige** | — |
+
+---
