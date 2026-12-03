@@ -1,6 +1,6 @@
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Insumo de la etapa Acceptance · ingesta `sisben` · lo consume `edf-acceptance`
-# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.1.0 · fecha 2026-11-29
+# Producido por `edf-analisis` (modo 2, tipo T2) · versión 1.2.0 · fecha 2026-12-03 (v1.1.0: 2026-11-29)
 # Fuentes: fuentes/hu-sisben.md 1.0.3 (§2, R-02, R-16, R-19 a R-22, §5.1, §5.2, §6 fila Acceptance);
 #          fuentes/spec-sisben.md 1.0.3 (§1, §2, §5, §6, §7 RQ-01 a RQ-05, §8, §10.3, §15; Anexo A `handoff_acceptance`);
 #          insumos/source-spec-validation.yaml v1.2.0 (contrato de entrada IN-05; D-05).
@@ -35,6 +35,12 @@
 #              un marcador se rechaza con su nombre como motivo, sin reasonCode propio (spec RQ-05 no pide uno).
 # Supuestos de la skill declarados en `supuestos`: S-ACC-01, S-ACC-04, S-ACC-05.
 #
+# Cambios respecto a la versión 1.1.0 (AJ-005; framework 1.10.2, HF-169). Revisión §3d-bis candidata: no cambia ninguna
+#   regla, condición, umbral ni expresión; solo agrega `motor` (perfil colombia-java17) para que el generador escriba
+#   entrega/ hacia configs-colombia/acceptance-application.conf, el archivo que lee el Docker de la rama
+#   feature/colombia_java17 (pipeline.yaml, configFiles de acceptance; inventario-rama-integracion.yaml). Ese archivo no
+#   tiene la lista fileConditions: la entrega la crea dentro de oxygen.stage.acceptance (DatasetAcceptanceConfig.scala:3
+#   de la rama la lee).
 # Cambios respecto a la versión 1.0.0 (auditorias/acceptance.md, dictamen AJUSTES):
 #   - AUD-A-01: PA-014 resuelta (SUP-APR-03, opción a). SUP-T2-001 pasa de [A:PA-014] a [P] SUP-APR-03 y
 #     `rechazo_automatico.estado` pasa a cerrado. `aceptar_cuerpo_vacio` y `accept` no cambian (no hay desplegable nuevo).
@@ -461,3 +467,7 @@ fixture:
       descripcion: "solo menores: Validation descarta todas las filas (spec §5 RF-02) y emite errorInEmptyFileBody (SparkValidator.scala:615-627) => rechazo automático (SUP-APR-03)"
       eventos:
         - {eventId: SINT-S-01, eventType: -1005, asOfDate: 1770906600000, subscriberRelation: "", keys: "", validatedRecordJson: null, qualityScores: [], errorCodes: [], headerErrors: [], esperado_registro: true}
+
+motor:   # HF-169 (framework 1.10.2); inventario analisis/inventario-rama-integracion.yaml
+  perfil: colombia-java17
+  evidencia: "inventario de la rama feature/colombia_java17 (HF-165): Acceptance lee configs-colombia/acceptance-application.conf (pipeline.yaml del Docker); el motor de la rama soporta fileConditions (DatasetAcceptanceConfig.scala:3, SparkDatasetAcceptor.scala:284)"

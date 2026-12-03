@@ -1,0 +1,73 @@
+{
+  "formato": "edf-entrega/1",
+  "etapa": "acceptance",
+  "perfil": "colombia-java17",
+  "repo": "oxygen-acceptance",
+  "fuente": "sisben",
+  "copiar": [
+    {
+      "origen": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260205093000-0500.txt.910001/part-00000.json",
+      "destino": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260205093000-0500.txt.910001/part-00000.json"
+    },
+    {
+      "origen": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260206093000-0500.txt.910002/part-00000.json",
+      "destino": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260206093000-0500.txt.910002/part-00000.json"
+    },
+    {
+      "origen": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260207093000-0500.txt.910003/part-00000.json",
+      "destino": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260207093000-0500.txt.910003/part-00000.json"
+    },
+    {
+      "origen": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.txt.errorInFileName.910004/part-00000.json",
+      "destino": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.txt.errorInFileName.910004/part-00000.json"
+    },
+    {
+      "origen": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260208093000-0500.txt.errorInHeader.910005/part-00000.json",
+      "destino": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260208093000-0500.txt.errorInHeader.910005/part-00000.json"
+    },
+    {
+      "origen": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260209093000-0500.txt.errorInEmptyFileBody.910006/part-00000.json",
+      "destino": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260209093000-0500.txt.errorInEmptyFileBody.910006/part-00000.json"
+    },
+    {
+      "origen": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260210093000-0500.txt.910011/part-00000.json",
+      "destino": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260210093000-0500.txt.910011/part-00000.json"
+    },
+    {
+      "origen": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260211093000-0500.txt.910012/part-00000.json",
+      "destino": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260211093000-0500.txt.910012/part-00000.json"
+    },
+    {
+      "origen": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260212093000-0500.txt.errorInEmptyFileBody.910013/part-00000.json",
+      "destino": "src/test/resources/sisben/validated/SISBEN_EXPERIAN_202601.20260212093000-0500.txt.errorInEmptyFileBody.910013/part-00000.json"
+    },
+    {
+      "origen": "src/test/scala/com/experian/edf/oxygen/acceptance/source/sisben/SISBENAcceptanceExpressionsSpec.scala",
+      "destino": "src/test/scala/com/experian/edf/oxygen/acceptance/source/sisben/SISBENAcceptanceExpressionsSpec.scala"
+    }
+  ],
+  "config": [
+    {
+      "operacion": "hocon_insertar_elemento",
+      "archivo": "configs-colombia/acceptance-application.conf",
+      "lista": "configs",
+      "clave": "filePattern",
+      "bloque": "entrega/acceptance-configs.sisben.elemento.conf"
+    },
+    {
+      "operacion": "hocon_insertar_elemento",
+      "archivo": "configs-colombia/acceptance-application.conf",
+      "lista": "fileConditions",
+      "clave": "name",
+      "unico": [
+        "reasonCode"
+      ],
+      "crear_si_falta": "oxygen.stage.acceptance",
+      "bloque": "entrega/acceptance-fileConditions.FQS_BAJO_UMBRAL_SISBEN.elemento.conf"
+    }
+  ],
+  "verificar": [
+    "name y reasonCode de las condiciones únicos entre TODAS las ingestas del archivo (las condiciones son globales): name FQS_BAJO_UMBRAL_SISBEN; reasonCode SISBEN_ACC_001. La herramienta reemplaza una condición con el mismo name y se detiene si otra condición ya usa el mismo reasonCode",
+    "filePattern de SISBEN sin solaparse con el de otra ingesta en `configs` (el motor toma el primero que coincide)"
+  ]
+}
