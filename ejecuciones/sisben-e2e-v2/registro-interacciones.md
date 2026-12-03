@@ -746,3 +746,11 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Respuesta:** SIM-DEV-01 (alto): ART-030 y ART-034 (APR-046, APR-047); acceptance → curation_flow (APR-048); ART-031..033 (APR-049); etapa curation_flow con evidencia diferida (APR-050); ART-040 (APR-051); acceptance → curation_stock (APR-052); etapa curation_stock (APR-053); curation_flow → pinning y curation_stock → pinning, una por arista (APR-054, APR-055); etapa pinning sin cambios en ART-050/053 (APR-056); ART-060 (APR-057); pinning → synthesis (APR-058); ART-061 y ART-062 (APR-059); etapa synthesis (APR-060). SIM-PO-01 (crítico, N4 simulada): ART-070 (APR-061), synthesis → state_calculation (APR-062), ART-071 (APR-063) y ART-072 (APR-064). Todas las N4 con la condición «N4 simulada: no habilita integrar, certificar ni producción; ratifica el PO real».
 - **Decisión:** Registradas APR-046..APR-064 (BIT-0323..BIT-0344) después de la suspensión en cadena (BIT-0303..BIT-0308). state_calculation queda en_progreso: falta ART-073 en el fork. Expediente VÁLIDO.
 - **Bitácora:** BIT-0291..BIT-0344
+
+## INT-090 · Orquestador (entrega) · `state_calculation`
+
+- **Cuándo:** 2026-12-02T19:40:44-05:00
+- **Pedido:** Entregar AJ-003/AJ-004 a los repos oxygen-curation/synthesis/statecalculation-chief (rama sisben-corrida-v2)
+- **Respuesta:** curation 0815517 (isSISBEN, contrato v1.1.4, expected), synthesis 68747af (GDD v1 de 35 campos; 30 entradas del motor intactas), statecalculation 5b7e364 (statecalc-foundation/aggregate-sisben.json, sin plugin; conf apunta al aggregate; se retiró statecalc-calculation-sisben.json). LEEME con sección de actualización
+- **Decisión:** Falta el cherry-pick a feature/sisben_agentico en Bitbucket y la confirmación en Experian
+- **Bitácora:** —

@@ -29,10 +29,10 @@ Aquí va solo el resumen. El detalle de cada paso está en `registro-interaccion
 |---|---|---|---|
 | validation | e66e4db | 4c0b9be1 | pendiente: recompilar con AJ-002 |
 | acceptance | 84d587b | c1da2e4 | pendiente |
-| curation | 152fc47 | 5bbad62 | pendiente: recompilar con AJ-002. AJ-004 (bandera `isSISBEN`) pendiente de entregar |
+| curation | 0815517 | 5bbad62 (falta cherry-pick de AJ-004) | pendiente: recompilar con AJ-002 y AJ-004 (bandera `isSISBEN`) |
 | pinning | 0729eeb | 8bcd2aa | no aplica: solo documentación. ART-050 y ART-053 no cambian con AJ-003/AJ-004 |
-| synthesis | 1cc77eb | e86f2e0 | pendiente: carga de configuración. AJ-003/AJ-004 (GDD versión 1 con `isSISBEN`) pendiente de entregar |
-| statecalculation | e752f1c | 6cb68f7 | pendiente: carga de configuración. AJ-004 (`statecalc-*-sisben.json`) pendiente de entregar |
+| synthesis | 68747af | e86f2e0 (falta cherry-pick de AJ-003/AJ-004) | pendiente: carga del GDD versión 1 con `isSISBEN` |
+| statecalculation | 5b7e364 | 6cb68f7 (falta cherry-pick de AJ-004) | pendiente: carga de `statecalc-foundation-sisben.json` y `statecalc-aggregate-sisben.json` |
 
 Los commits de AJ-003 y AJ-004 en los repos `-chief` y en Bitbucket se hacen después de esta re-aprobación: hasta entonces la tabla conserva los últimos commits entregados.
 
@@ -98,9 +98,13 @@ Commits por repo:
 | Artefactos re-aprobados (§3c, simulado) | ART-060 v1.4.0 con APR-057; ART-061 y ART-062 con APR-059; etapa synthesis con APR-060 (evidencia diferida, RG-023 con los `[PM]` version-gdd-compartido, reglas-consistencia-tipos e `isSISBEN` Boolean); transición pinning → synthesis con APR-058 |
 | Trazabilidad | INT-082, INT-086, INT-088, INT-089; BIT-0301 (corrección de ART-060, cita APR-024 y APR-041), BIT-0307 (suspensión), BIT-0318, BIT-0336 a BIT-0340. Commits de la corrida: 552a48c (regeneración), 8fee022 |
 
-Commits por repo: pendiente de entregar (synthesis).
+Commits por repo:
 
-- **Estado:** re-aprobado en la corrida, pendiente de entregar a los repos y de confirmar en Experian (carga del GDD versión 1).
+| Repo | GitHub `-chief` | Bitbucket |
+|---|---|---|
+| synthesis | 68747af | pendiente del cherry-pick |
+
+- **Estado:** re-aprobado en la corrida y entregado a GitHub. Pendiente: cherry-pick a Bitbucket y confirmación en Experian (carga del GDD versión 1).
 
 ### AJ-004 · State Calculation con la forma de MURIC: where, groupBy, sin domain y sin plugin
 
@@ -118,9 +122,15 @@ Commits por repo: pendiente de entregar (synthesis).
 | Artefactos re-aprobados (§3c, simulado) | Curation: ART-030 v1.2.0 (APR-046), ART-034 v1.1.4 (APR-047), ART-031 a ART-033 (APR-049), ART-040 (APR-051); etapas curation_flow (APR-050) y curation_stock (APR-053). Pinning sin cambios en sus artefactos; etapa re-aprobada (APR-056). State Calculation, N4 con el PO simulado: ART-070 v1.2.0 (APR-061), ART-071 (APR-063), ART-072 (APR-064). Transiciones: APR-048, APR-052, APR-054, APR-055, APR-058 y APR-062. ART-073 sigue ausente: es la prueba en el fork |
 | Trazabilidad | INT-083 a INT-089; BIT-0291 a BIT-0345 |
 
-Commits por repo: pendiente de entregar (curation, synthesis y statecalculation).
+Commits por repo:
 
-- **Estado:** re-aprobado en la corrida (aprobaciones simuladas; las N4 las ratifica el PO real), pendiente de entregar a los repos y de confirmar en Experian. State Calculation sigue `en_progreso`: falta ART-073 en el fork.
+| Repo | GitHub `-chief` | Bitbucket |
+|---|---|---|
+| curation | 0815517 | pendiente del cherry-pick |
+| synthesis | 68747af | pendiente del cherry-pick |
+| statecalculation | 5b7e364 | pendiente del cherry-pick |
+
+- **Estado:** re-aprobado en la corrida (aprobaciones simuladas; las N4 las ratifica el PO real), entregado a GitHub; pendiente: cherry-pick a Bitbucket y confirmación en Experian. State Calculation sigue `en_progreso`: falta ART-073 en el fork.
 
 <!-- Plantilla para el próximo ajuste:
 
