@@ -225,6 +225,7 @@ catalogos:   # D-06 a D-09 (AJ-005): columnas reales del ambiente; filas_sinteti
     columnas: [name, code/text, abbreviation, type id homologated, file type, description]
     keys: [code/text]
     nombre_pm: true
+    contenido_para_ambiente: {evidencia: "PA-020: el contenido de esta tabla es el real que se publica en el ambiente (spec §9.4), no sintético; HF-172"}
     cabecera_de:
       tabla: 202_SISBEN_PROCESS_ID_TYPE_HO
       cabecera_real: [name, code/text, abbreviation, type id homologated, file type, description]

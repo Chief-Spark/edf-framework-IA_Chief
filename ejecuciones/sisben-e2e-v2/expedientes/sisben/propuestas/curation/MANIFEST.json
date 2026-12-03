@@ -26,7 +26,7 @@
       "plantilla": "CUR-TPL-03",
       "archivo": "src/main/scala/com/experian/edf/oxygen/curation/common/event/sisbeniv/config/SisbenIvCurationSpec.scala",
       "fusionar": false,
-      "sha256": "cc8f11d7ef22dc88f5baf6a31fadeef3ccb1f632db27156ce181d44d0541e902"
+      "sha256": "ae0056a5339501483bcf97a53f14d0957918d901441812100041c5231a686ad3"
     },
     {
       "plantilla": "CUR-TPL-04",
@@ -56,7 +56,7 @@
       "plantilla": "CUR-TPL-06",
       "archivo": "src/main/scala/com/experian/edf/oxygen/curation/extension/processor/sisbeniv/SisbenIvCurationProcessor.scala",
       "fusionar": false,
-      "sha256": "41dd0da0cf7e877ec4da627eda5ad8795ce9ca7d3a6ea4545dc8f4362d719776"
+      "sha256": "dcbbea7b15be0aa558863fad34328a60412f3d12e794ed7457ec92bb33fa9e73"
     },
     {
       "plantilla": "CUR-TPL-11",
@@ -68,25 +68,25 @@
       "plantilla": "CUR-TPL-07",
       "archivo": "fragmentos/curation-common-application-inner.sisbeniv.conf",
       "fusionar": true,
-      "sha256": "7162fc936e0a224ce5cd9cb6da945a97d31b01c293071cc31feeee3f595a5bff"
+      "sha256": "2d7995e262c012ad4baf834ad95cc4c8101ef6d698c2391d1aad3d50aa804b69"
     },
     {
       "plantilla": "CUR-TPL-09",
       "archivo": "fragmentos/oxygen-lookup-inner.sisbeniv.conf",
       "fusionar": true,
-      "sha256": "7cd9eb2493fdc4298ee23511ba5bb3006e253a3d48f6709af6a9f4fbe3ecada3"
+      "sha256": "fa5fe7de37f473558d74c60f83668ec4239e46170b4d6a7d333218bb58d1129f"
     }
   ],
   "marcas_sintetico": [
     {
       "ruta": "src/test/resources/sisbeniv/lookups/LEEME.md",
-      "sha256": "1c6e1a94c279892509b40245957cc8fc748e112e51e365ce60bc5d40d08c3bc2"
+      "sha256": "722a37d18a52ac95f6efc3faf336aec99215308ebc20b7c1db788ea2dcd0277e"
     }
   ],
   "otros_archivos": [
     {
       "ruta": "src/test/resources/sisbeniv/lookups/SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
-      "sha256": "5b6f7212ae640cb7498a28b4a886f88dacee4a8ee91fb4665e65358a776dbad3"
+      "sha256": "d30a385c0348948379cb1141691c4bca3bd4bc85a87c21a0d643a42515e15911"
     },
     {
       "ruta": "expected/curated-events.json",
@@ -159,6 +159,7 @@
       "estado": "[PM] nombre provisional"
     }
   ],
+  "fragmentos_referencia": "fragmentos/ es solo referencia: no integrar desde ahí; integrar con entrega/ (HF-163)",
   "entrega": [
     {
       "ruta": "entrega/curation-configs.sisbeniv.elemento.conf",
@@ -169,8 +170,12 @@
       "sha256": "ee71ec299bfa23945b375e1208099b06d30623931f7d7c8f8dc65ad71bd81812"
     },
     {
+      "ruta": "entrega/catalogos/SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "sha256": "d30a385c0348948379cb1141691c4bca3bd4bc85a87c21a0d643a42515e15911"
+    },
+    {
       "ruta": "entrega/entrega.json",
-      "sha256": "a8d5975d62a7172eb0e6696f1f0d4dd1d5fac5b1cc888759d9fa791724e693b9"
+      "sha256": "dc5aa23d088b273f77ac1128dfac9c338cb693981889fbe9224929c43153986e"
     }
   ],
   "supuestos_resueltos": [
@@ -208,7 +213,7 @@
     },
     {
       "id": "F-12",
-      "fuente": "spec-sisben.md §9.4 (cod_sisben;cod_experian;descripcion, llave cod_sisben, delimitador ;)"
+      "fuente": "spec-sisben.md §9.4 (contenido) y PA-020: tabla propia SISBEN_IV_PROCESS_ID_TYPE_HO con la cabecera de la 202 real, llave code/text, valor type id homologated, delimitador ; (AUD-C5-07)"
     }
   ]
 }

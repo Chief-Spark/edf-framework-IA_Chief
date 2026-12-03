@@ -35,11 +35,11 @@
     },
     {
       "ruta": "src/test/scala/com/experian/edf/oxygen/validation/source/sisbeniv/SisbenIvValidationProcessorSpec.scala",
-      "sha256": "025e6c77df125dc9ae39270b86023cf8be29d450e1a0c14148eacc7496caae56"
+      "sha256": "0c3712fc11c27026f40e37722c3b53d31181f570d128b5a41511cd2c1856e261"
     },
     {
       "ruta": "src/test/resources/sisbeniv/SISBEN_EXPERIAN_202601.20260205093000-0500.txt",
-      "sha256": "681a6470f12f3865d288cffa6082313e3861f0a299d56e27f04ba22b17f26417"
+      "sha256": "14c8af8fee1211db9fea96fdd9776c88680f97097aecd57eada8b32440ea1744"
     },
     {
       "ruta": "env/application-conf/innersource/propuesta/validation-configs-sisbeniv.conf",
@@ -82,8 +82,12 @@
       "sha256": "d2f801372d529ec9c9df11e187aa7727bf58d93752b280d0d0bccd23e9032398"
     },
     {
+      "ruta": "entrega/catalogos/SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "sha256": "d30a385c0348948379cb1141691c4bca3bd4bc85a87c21a0d643a42515e15911"
+    },
+    {
       "ruta": "entrega/entrega.json",
-      "sha256": "3492b26d3c4680919745323a9481f2803bb22c62c50fa84f7d50ee89ab89649c"
+      "sha256": "468b66a336d11d472128ca8339084b3aa1306f20a1f07072182aea2413c6ddf8"
     }
   ],
   "requisitos_de_ambiente": {
@@ -184,6 +188,6 @@
   ],
   "insumo": {
     "ruta": "insumos/source-spec-validation.yaml",
-    "sha256": "a407dbe8d0add0dca43044f165a9a29f545e4f1665f41c5c3ef58ba269ef13e7"
+    "sha256": "284a42f1bf2970825fdc618e8a9378f004ef197c03411e001b182c347acc2017"
   }
 }

@@ -68,8 +68,8 @@ object SisbenIvCurationSpec {
 
   // --- Homologación del tipo de documento (RF-CUR-07): Validation la consulta, Curation la persiste.
   val TablaHomologacion: String = "SISBEN_IV_PROCESS_ID_TYPE_HO"
-  val ColumnaClaveHomologacion: String = "code/text"   // RESUELTO F-12 (spec-sisben.md §9.4 (cod_sisben;cod_experian;descripcion, llave cod_sisben, delimitador ;))
-  val ColumnaValorHomologacion: String = "type id homologated"   // RESUELTO F-12 (spec-sisben.md §9.4 (cod_sisben;cod_experian;descripcion, llave cod_sisben, delimitador ;))
+  val ColumnaClaveHomologacion: String = "code/text"   // RESUELTO F-12 (spec-sisben.md §9.4 (contenido) y PA-020: tabla propia SISBEN_IV_PROCESS_ID_TYPE_HO con la cabecera de la 202 real, llave code/text, valor type id homologated, delimitador ; (AUD-C5-07))
+  val ColumnaValorHomologacion: String = "type id homologated"   // RESUELTO F-12 (spec-sisben.md §9.4 (contenido) y PA-020: tabla propia SISBEN_IV_PROCESS_ID_TYPE_HO con la cabecera de la 202 real, llave code/text, valor type id homologated, delimitador ; (AUD-C5-07))
   /** Tabla embebida: respaldo si el lookup no responde y base de los tests. */
   val Homologacion: Map[String, String] = Map("1" -> "10", "2" -> "7", "3" -> "1", "4" -> "4", "5" -> "8", "6" -> "5", "8" -> "9", "PPT" -> "11")
   /** Códigos sin equivalente Experian todavía: nunca se les asigna un valor arbitrario. */

@@ -117,7 +117,18 @@
     "ID_ESTADO",
     "FECHA_ACTUALIZACION_CNS"
   ],
+  "datos": [
+    {
+      "tipo": "lookup_csv",
+      "tabla": "SISBEN_IV_PROCESS_ID_TYPE_HO",
+      "origen": "entrega/catalogos/SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "archivo": "SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "destino_relativo": "SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "evidencia": "PA-020: el contenido de esta tabla es el real que se publica en el ambiente (spec §9.4), no sintético; HF-172"
+    }
+  ],
   "verificar": [
-    "lookups del perfil del Docker: las tablas reutilizadas deben estar en el perfil de lookups (parity o uno propio); el perfil certification-vital no las trae"
+    "lookupHome del ambiente (oxygen.application.paths.lookupHome; en el Docker, la carpeta de lookups del data plane): deben estar los CSV de las tablas reutilizadas: 102_DANE_DIVIPOLA_STATES_CODES_NH, 2_DANE_DIVIPOLA_CITIES_CODES_NH, 201_SISBEN_ZONES_NH, 234_SISBEN_GROUP_SUBGROUP_NH (HF-172)",
+    "tablas nuevas de la ingesta: copiar sus CSV de datos/ al lookupHome ANTES de aplicar el bloque de lookups (si falta el archivo, el job de Validation puede caer para todas las fuentes): SISBEN_IV_PROCESS_ID_TYPE_HO.csv (HF-172)"
   ]
 }

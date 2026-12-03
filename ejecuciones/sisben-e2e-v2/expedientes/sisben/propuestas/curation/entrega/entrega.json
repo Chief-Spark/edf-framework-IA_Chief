@@ -76,7 +76,18 @@
       "estado": "[PM] nombre provisional"
     }
   ],
+  "datos": [
+    {
+      "tipo": "lookup_csv",
+      "tabla": "SISBEN_IV_PROCESS_ID_TYPE_HO",
+      "origen": "entrega/catalogos/SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "archivo": "SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "destino_relativo": "SISBEN_IV_PROCESS_ID_TYPE_HO.csv",
+      "evidencia": "PA-020: el contenido de esta tabla es el real que se publica en el ambiente (spec §9.4), no sintético; HF-172"
+    }
+  ],
   "verificar": [
-    "Curation del Docker está en `main` genérico: compilar desde la rama de integración (colombia-java17); el inner nombra processors de Colombia que el `main` no trae"
+    "Curation del Docker está en `main` genérico: compilar desde la rama de integración (colombia-java17); el inner nombra processors de Colombia que el `main` no trae",
+    "tablas nuevas de la ingesta: copiar sus CSV de datos/ al lookupHome ANTES de aplicar el bloque de lookups: SISBEN_IV_PROCESS_ID_TYPE_HO.csv (HF-172)"
   ]
 }

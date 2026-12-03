@@ -18,6 +18,7 @@ import scala.util.Try
 import scala.util.control.NonFatal
 import com.experian.edf.oxygen.curation.common.util.constants.Constants
 import com.experian.edf.oxygen.curation.domain.CuratedEvent
+import com.experian.edf.oxygen.curation.domain.ValidatedEvent
 import com.experian.edf.oxygen.curation.engines.CurationProcessor
 import com.experian.edf.oxygen.domain.TaggedValidatedEvent
 import com.experian.edf.oxygen.domain.internal.Payload
@@ -52,6 +53,15 @@ class SisbenIvCurationProcessor(context: CurationProcessorContext) extends Curat
   // outputEventType: @deprecated en CurationProcessor pero el motor lo usa. RESUELTO CUR-PA04 (spec-sisben.md §1 (event type 30)).
   // HF-160 (perfil colombia-java17): la constante de la rama Constants.EVENT_TYPE.SISBEN (= 30, fuente.output_event_type).
   override val outputEventType: Int = Constants.EVENT_TYPE.SISBEN
+
+  // HF-170 (perfil colombia-java17): el motor no lo llama (la lectura va por curateEvent); se
+  // sobrescribe para compilar aunque la rama lo declare abstracto, como el processor existente.
+  override def readAcceptedEvent(acceptedRecord: String): ValidatedEvent =
+    throw new UnsupportedOperationException(s"${getClass.getName}: readAcceptedEvent no se usa; la lectura va por curateEvent")
+
+  // HF-170 (perfil colombia-java17): sin servicio de curation propio (misma forma que el processor
+  // existente de la rama; sin tipo para no depender del FQCN del servicio).
+  override val curationService = (None: Option[Null]).orNull
 
   /** El default Payload.empty pierde el payload de etapas anteriores (CUR-AP08). */
   override def enrichEventWithPayload(event: TaggedValidatedEvent): Payload = event.payload

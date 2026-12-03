@@ -18,7 +18,34 @@
       "por_defecto": {
         "handler": "LFP"
       },
-      "origen": "domaindictionary.json"
+      "origen": "domaindictionary.json",
+      "requiere_existentes": [
+        {
+          "name": "standardizedIdType",
+          "fieldType": "Int",
+          "handler": "LFP"
+        },
+        {
+          "name": "standardizedIdNumber",
+          "fieldType": "String",
+          "handler": "LFP"
+        },
+        {
+          "name": "standardizedIdName",
+          "fieldType": "String",
+          "handler": "LFP"
+        },
+        {
+          "name": "subscriberBlockStatus",
+          "fieldType": "String",
+          "handler": "LFP"
+        },
+        {
+          "name": "isSISBEN",
+          "fieldType": "Boolean",
+          "handler": "LFP"
+        }
+      ]
     }
   ],
   "verificar": [

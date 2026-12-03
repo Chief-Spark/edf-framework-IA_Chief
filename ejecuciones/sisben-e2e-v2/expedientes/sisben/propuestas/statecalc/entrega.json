@@ -19,7 +19,17 @@
       "comparar": [
         "dataType"
       ],
-      "origen": "statecalc-foundation-sisben.json"
+      "comparar_si_existe": [
+        "type"
+      ],
+      "aliases": "aliases",
+      "origen": "statecalc-foundation-sisben.json",
+      "requiere_existentes": [
+        {
+          "name": "isSISBEN",
+          "dataType": "BOOLEAN"
+        }
+      ]
     },
     {
       "operacion": "hocon_insertar_cadena",

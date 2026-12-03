@@ -1,7 +1,7 @@
 {
   "generador": "edf-statecalc/scripts/render_statecalc_colombia.py",
-  "generador_sha256": "b262e4818f7b82043f27d9c43c5a82c1ebce6cbe5284af2393d6e259bb8fc99d",
-  "framework": "1.10.1",
+  "generador_sha256": "c37f479453c1799ad7fffe908a5b1a74b2ad80fb737fe9de062b2ad94e2201ce",
+  "framework": "1.10.3",
   "insumo": "yaml-skill-statecalc.yaml",
   "insumo_sha256": "93aad54d7a2ef1cea5848df3e4b902962160f45bd4f1e3b9c408e1e59932920d",
   "plantillas": [
@@ -30,7 +30,7 @@
     },
     {
       "archivo": "entrega.json",
-      "sha256": "ff3ba569cb42fe06019f01704222aad10eb79f5df102b9f2bce728ae5a1b43bd"
+      "sha256": "19ac5a8211ad5f651e745d1f388f8b53733f299df993d104c38c5fbb70e8a693"
     }
   ]
 }
