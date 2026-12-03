@@ -754,3 +754,83 @@ Cada mensaje enviado a un agente (analista, generador, auditor, aprobador simula
 - **Respuesta:** curation 0815517 (isSISBEN, contrato v1.1.4, expected), synthesis 68747af (GDD v1 de 35 campos; 30 entradas del motor intactas), statecalculation 5b7e364 (statecalc-foundation/aggregate-sisben.json, sin plugin; conf apunta al aggregate; se retiró statecalc-calculation-sisben.json). LEEME con sección de actualización
 - **Decisión:** Falta el cherry-pick a feature/sisben_agentico en Bitbucket y la confirmación en Experian
 - **Bitácora:** —
+
+## INT-091 · Usuario (cabeceras reales de los catálogos, AJ-005) · `validation`
+
+- **Cuándo:** 2026-12-03T00:14:30-05:00
+- **Pedido:** Cruzar los catálogos de spec §9 contra los CSV reales del ambiente: el usuario entregó las cabeceras (102, 2_, 201, 202, 203, 234; copia de pruebas del innersource) para la etapa 0
+- **Respuesta:** Spec §9 declara columnas que el ambiente no tiene (las reales son name, code/text, description, type id homologated…); la 202 trae la codificación del SISBEN anterior y la 203 no tiene los estados 40, 41, 69, 70 ni la marca 20. Se abren PA-020 y PA-021 (bloqueantes, validation); la cabecera de 2_ queda inferida [PM] (AUD-V5-06). Sin transcribir filas reales (AUD-C5-09)
+- **Decisión:** Inventario de la rama con cabecera_real y codigos_comparados (HF-167, framework 1.10.1); PA-020 y PA-021 al usuario
+- **Bitácora:** BIT-0346, BIT-0347
+
+## INT-092 · Usuario (decisión humana real, PA-020 y PA-021) · `validation`
+
+- **Cuándo:** 2026-12-03T00:14:31-05:00
+- **Pedido:** Decidir cómo se resuelven PA-020 (tipo de documento contra la 202) y PA-021 (estado y marca contra la 203)
+- **Respuesta:** PA-021: validar ID_ESTADO e ID_MARCA solo con el dominio de spec §3, sin la 203 (D-08). PA-020, primera elección: agregar filas SISBEN_IV a la 202
+- **Decisión:** PA-021 cerrada (BIT-0351). La primera elección de PA-020 no se aplica (queda citada en BIT-0350): el orquestador revisa el efecto sobre el SISBEN anterior antes de aplicarla
+- **Bitácora:** BIT-0351
+
+## INT-093 · Usuario (decisión humana real tras la corrección de la recomendación, PA-020) · `validation`
+
+- **Cuándo:** 2026-12-03T00:14:31-05:00
+- **Pedido:** El orquestador corrige su recomendación: el SISBEN anterior consulta la 202 solo por code/text y toma la primera coincidencia (IdType.scala:22, SISBENValidator.scala:98; LookupUtil.getLookup devuelve todas las filas): agregar filas cambiaría su resultado según el orden del archivo y le haría aceptar códigos que hoy rechaza. ¿Tabla propia?
+- **Respuesta:** Tabla PROPIA de SISBEN IV con la cabecera de la 202 y las 9 filas de spec §9.4; nombre provisional SISBEN_IV_PROCESS_ID_TYPE_HO [PM] (lo asigna el dueño de catálogos / Collibra); registrada en validation-lookup.conf y en el inner de Curation; el SISBEN anterior no cambia
+- **Decisión:** PA-020 cerrada con la decisión humana (BIT-0350, D-09 / D-C02); regla nueva del framework: nunca agregar filas a un catálogo compartido consultado por llave parcial (HF-167). Riesgo RG-025 por la tabla sin dar de alta
+- **Bitácora:** BIT-0350, BIT-0352
+
+## INT-094 · Agente de framework (1.10.1) · `validation`
+
+- **Cuándo:** 2026-12-03T00:14:31-05:00
+- **Pedido:** Llevar al framework el cruce de catálogos contra el CSV real y la regla de RV-SIS-03 sin columna de departamento en la 2_
+- **Respuesta:** 1.10.1 (df52a55): HF-167 (cabecera_real, cabecera_de, nombre_pm, codigos_comparados en el inventario y verificar-inventario-integracion) y HF-168 (regla prefijo_de_codigo en Validation). La corrida regeneró insumos y etapas con el perfil colombia-java17 (b1e22d0)
+- **Decisión:** Insumos v1.3.0 / v1.3.0 / v1.5.0 / v1.3.0 y propuestas regeneradas; se piden las auditorías independientes AUD-V5, AUD-C5 y AUD-SS5
+- **Bitácora:** —
+
+## INT-095 · Agente de framework (1.10.2) · `acceptance`
+
+- **Cuándo:** 2026-12-03T00:14:31-05:00
+- **Pedido:** La configuración de Acceptance no llega al archivo que lee el Docker (configs-colombia/acceptance-application.conf, sin lista fileConditions)
+- **Respuesta:** 1.10.2 (e018725): HF-169: motor en el insumo de Acceptance, entrega/ con crear_si_falta y reasonCode único en hocon_textual.py; re-entrega sin duplicar comentarios. La corrida generó ART-020 v1.2.0 (solo motor) y entrega/ (b3b849b); HOCON idéntico
+- **Decisión:** ART-020 v1.2.0 se dictamina §3c, no §3d-bis (BIT-0356, APR-069); entrega/ registrada como ART-024
+- **Bitácora:** BIT-0356, BIT-0403
+
+## INT-096 · Auditor independiente (edf-validation, AUD-V5) · `validation`
+
+- **Cuándo:** 2026-12-03T00:14:31-05:00
+- **Pedido:** Auditar Validation tras AJ-005: ART-010 v1.3.0 (D-06..D-09, prefijo_de_codigo) y propuestas/validation/ regenerada con entrega/
+- **Respuesta:** APROBADO CON CONDICIONES (auditorias/validation-aj005.md): P1 AUD-V5-01 (PA-020/021 con respuesta None); P2 AUD-V5-02 (§3c sin registrar), -03 (el validador no compara el hash aprobado), -04 (CSV de la tabla nueva fuera de la entrega); P3 AUD-V5-05..12
+- **Decisión:** Corregidos AUD-V5-01 (HC-11, BIT-0350/0351), -02 (§3c BIT-0355), -03 (regla 7h, HF-175), -04 (HF-172), -05..08 en el insumo. Abiertos: AUD-V5-06 [PM] cabecera de 2_, -10, -11 y -12 (RG-027). Re-aprobados ART-010, ART-011..016 y la etapa (APR-065, APR-067, APR-068)
+- **Bitácora:** BIT-0397, BIT-0400, BIT-0402
+
+## INT-097 · Auditor independiente (edf-curation, AUD-C5) · `curation_flow`
+
+- **Cuándo:** 2026-12-03T00:14:31-05:00
+- **Pedido:** Auditar Curation tras AJ-005: ART-030 v1.3.0 (paquete sisbeniv, tabla propia, contrato V→C) y propuestas/curation/ con entrega/
+- **Respuesta:** APROBADO CON CONDICIONES (auditorias/curation-aj005.md): 16 eventos esperados idénticos; homologación = spec §9.4. P1 AUD-C5-01 (decisión humana sin registrar); P2 -02 (registro), -03 (miembros abstractos), -04 (fragmentos con destinos genéricos), -09 (filas reales de la 202 en el expediente); P3 -05..08
+- **Decisión:** Corregidos AUD-C5-01, -02 (§3c BIT-0357, BIT-0381), -03 (HF-170), -04 (HF-171), -06 (HF-172), -07 (insumo y contrato 1.1.5, §3d) y -09. Abiertos: -05 y -08 (P3). Re-aprobados ART-030, ART-034, ART-031..033, ART-035, ART-040 y las etapas curation_flow y curation_stock (APR-073..APR-080)
+- **Bitácora:** BIT-0408, BIT-0411, BIT-0413
+
+## INT-098 · Auditor independiente (edf-synthesis y edf-statecalc, AUD-SS5) · `synthesis`
+
+- **Cuándo:** 2026-12-03T00:14:31-05:00
+- **Pedido:** Auditar Synthesis y State Calculation tras AJ-005: ART-060 v1.5.0 (GDD contra el destino, 30 entradas), ART-070 v1.3.0 (solo motor) y las dos entrega.json
+- **Respuesta:** Synthesis APROBADO CON CONDICIONES, State Calculation APROBADO CON OBSERVACIONES (auditorias/synthesis-statecalc-aj005.md): P2 AUD-SS5-01 (verificar-claves en falso rojo), -02 (omisiones decididas contra una copia), -03 (registro); P3 -04..07
+- **Decisión:** Corregidos -01 (HF-173), -02 en el framework (HF-174) y como condición en RG-026, -03 con el §3c (BIT-0359, BIT-0360), -05 y -06 en insumo y lista del fork, -07 (HF-175). Pendiente: -04 (AJ-005 en la traza). Re-aprobados ART-060..063, synthesis, ART-070, synthesis → state_calculation y ART-071, ART-072, ART-074 (APR-084..APR-090)
+- **Bitácora:** BIT-0421, BIT-0423, BIT-0425, BIT-0426..BIT-0428
+
+## INT-099 · Agente de framework (1.10.3) · `validation`
+
+- **Cuándo:** 2026-12-03T00:14:31-05:00
+- **Pedido:** Llevar al framework los hallazgos de framework de AUD-V5, AUD-C5 y AUD-SS5
+- **Respuesta:** 1.10.3 (d342f91): HF-170 (sobrescrituras de Curation), HF-171 (fragmentos como referencia), HF-172 (CSV de la tabla nueva en entrega/ y -Lookups), HF-173 (verificar-claves lee omitidos_por_existir), HF-174 (requiere_existentes y gdd_destino_sha256), HF-175 (alias y type en la entrega; regla 7h del validador). No hecho: AUD-C5-05. La corrida aplicó las correcciones (28bb9dd) y regeneró las etapas (dba817b); expected/ de Curation sin cambio
+- **Decisión:** Regeneración comprobada por el orquestador (idéntica byte a byte en validation, acceptance y curation); la regla 7h exige al final todos los hashes al día
+- **Bitácora:** —
+
+## INT-100 · Aprobador simulado SIM-DEV-01 / SIM-PO-01 (v2) · `state_calculation`
+
+- **Cuándo:** 2026-12-03T00:14:31-05:00
+- **Pedido:** Re-aprobar por §3c en cadena desde Validation lo que cambió AJ-005, con AUD-V5, AUD-C5 y AUD-SS5 y las correcciones de 1.10.3
+- **Respuesta:** SIM-DEV-01: ART-010 (APR-065, medio); analisis → validation (APR-066); ART-011..016 (APR-067); validation con evidencia diferida (APR-068); ART-020 por §3c, no §3d-bis (APR-069); validation → acceptance (APR-070); ART-021..024 (APR-071); acceptance (APR-072); ART-030 (APR-073); ART-034 por §3d (APR-074); acceptance → curation_flow (APR-075); ART-031..033 y ART-035 (APR-076); curation_flow (APR-077); ART-040 (APR-078); acceptance → curation_stock (APR-079); curation_stock (APR-080); curation_flow → pinning y curation_stock → pinning (APR-081, APR-082); pinning sin cambios en ART-050/053 (APR-083); ART-060 (APR-084); pinning → synthesis (APR-085); ART-061..063 (APR-086); synthesis (APR-087). SIM-PO-01 (crítico, N4 simulada): ART-070 (APR-088), synthesis → state_calculation (APR-089), ART-071, ART-072 y ART-074 (APR-090)
+- **Decisión:** Registradas APR-065..APR-090 después de la suspensión en cadena (BIT-0361..BIT-0368); RG-025, RG-026 y RG-027 nuevos. state_calculation queda en_progreso: falta ART-073 en el fork. Expediente VÁLIDO, sin hallazgos 7h
+- **Bitácora:** BIT-0352..BIT-0429

@@ -21,7 +21,7 @@ Aquí va solo el resumen. El detalle de cada paso está en `registro-interaccion
 **Ramas:**
 - Framework: `claude/busy-hawking-imdf99`.
 - GitHub: `sisben-corrida-v2`.
-- Bitbucket: `feature/sisben_agentico`, creada desde `main`.
+- Bitbucket: `feature/sisben_agentico`, creada desde `main` (AJ-001 a AJ-004). **Desde AJ-005:** `feature/sisben_agentico_java17`, creada desde `origin/feature/colombia_java17` (Alpha), y la entrega va con `entregar-sisben.ps1` a las carpetas de etapa del Docker.
 
 ## Estado de las ramas por repo
 
@@ -131,6 +131,30 @@ Commits por repo:
 | statecalculation | 5b7e364 | pendiente del cherry-pick |
 
 - **Estado:** re-aprobado en la corrida (aprobaciones simuladas; las N4 las ratifica el PO real), entregado a GitHub; pendiente: cherry-pick a Bitbucket y confirmación en Experian. State Calculation sigue `en_progreso`: falta ART-073 en el fork.
+
+### AJ-005 · Integración con la rama Alpha de Colombia: base `feature/colombia_java17`, perfil del motor y catálogos reales
+
+| Campo | Valor |
+|---|---|
+| Fecha | 2026-12-03 |
+| Reporte | En el Docker local (Porygon-Z), Validation falla con `ClassNotFoundException` de un processor de Colombia: la rama `feature/sisben_agentico` salió de `main` (2024), que no trae las fuentes de Colombia que nombran las configuraciones del Docker |
+| Causa | La rama base se eligió sin verificar y la etapa 0 no inventariaba la rama de integración. Al compararla: imports y clases base del motor genérico, choque de FQCN con el SISBEN existente, catálogos ya registrados con otras columnas, configuración escrita a archivos que el Docker no lee, nombres comunes distintos y Acceptance sin destino |
+| Decisiones del usuario | Rama base `feature/colombia_java17` (Alpha, no IFR); rama de trabajo `feature/sisben_agentico_java17`. La verdad del piloto es la HU/spec 1.0.3; paquete propio `sisbeniv` para convivir con el SISBEN existente; reutilizar los catálogos registrados. Al cruzar los CSV reales: **PA-020** tabla propia de SISBEN IV para el tipo de documento (la 202 trae la codificación del SISBEN anterior y ese SISBEN la consulta por llave parcial); **PA-021** estado y marca solo con el dominio de la spec (la 203 no tiene todos los códigos y algunos significan otra cosa) |
+| Hallazgos | HF-160 a HF-169 (P1: 160, 161, 163, 165, 167, 169) y HF-170 a HF-175 de las auditorías; HC-11 en la herramienta de la corrida |
+| Corrección en la skill | 1.10.0 perfil `colombia-java17`, catálogos reutilizados, contrato V→C, entrega al destino real, nombres comunes, inventario y `entrega_docker_colombia.py`. 1.10.1 cabecera real de catálogos y regla `prefijo_de_codigo`. 1.10.2 entrega de Acceptance. 1.10.3 processor de Curation robusto ante miembros abstractos, CSV de tablas nuevas en la entrega, `requiere_existentes`, choques de alias y regla 7h de `validar-expediente` |
+| Framework | 5f54f19 (1.10.0), df52a55 (1.10.1), e018725 (1.10.2), d342f91 (1.10.3) |
+| Re-auditoría | `auditorias/validation-aj005.md` y `curation-aj005.md`: APROBADO CON CONDICIONES; `synthesis-statecalc-aj005.md`: Synthesis CON CONDICIONES, State Calculation CON OBSERVACIONES. Ningún dictamen objeta el código generado. Los dos P1 (PA-020/021 sin respuesta) se corrigieron (HC-11) |
+| Gobierno | §3c en cadena desde Validation: insumos ART-010 v1.3.0, ART-020 v1.2.0 (§3c, no §3d-bis: crea la lista `fileConditions` en el destino), ART-030 v1.3.0, ART-034 1.1.5 (§3d), ART-060 v1.5.0, ART-070 v1.3.0. Artefactos nuevos de entrega: ART-016, ART-024, ART-035, ART-063, ART-074. Riesgos nuevos: RG-025 (alta de la tabla propia en el ambiente), RG-026 (la entrega depende del destino), RG-027 (pruebas como las primeras de la rama) |
+| Artefactos re-aprobados (§3c, simulado) | APR-065 a APR-090. Todas las etapas aprobadas salvo State Calculation, que sigue `en_progreso` (ART-073 es la prueba en el fork). Las N4 las ratifica el PO real |
+| Trazabilidad | INT-090 a INT-100; BIT-0346 a BIT-0429 |
+
+Entrega al Docker (sin pasar por los repos `-chief`, cuyo layout es el del motor genérico): paquete `entregar-sisben.ps1` + `plan.md` + `datos/lookups/` generado con `tools/entrega_docker_colombia.py` contra la copia del Docker. Contiene configuración interna: se entrega al usuario, no va al repositorio.
+
+| Repo | Rama | Commit |
+|---|---|---|
+| oxygen-validation, -acceptance, -curation, -synthesis, -statecalculation | `feature/sisben_agentico_java17` (desde `origin/feature/colombia_java17`) | pendiente: lo crea el script (un commit por repo, sin push) |
+
+- **Estado:** re-aprobado en la corrida (simulado), paquete entregado al usuario; pendiente: `-Simular` y aplicación en el Docker, compilación y ejecución de las etapas, alta de `SISBEN_IV_PROCESS_ID_TYPE_HO` (RG-025). Sustituye la entrega por cherry-pick a `feature/sisben_agentico` (base `main`) de AJ-001 a AJ-004, que queda sin objeto.
 
 <!-- Plantilla para el próximo ajuste:
 
