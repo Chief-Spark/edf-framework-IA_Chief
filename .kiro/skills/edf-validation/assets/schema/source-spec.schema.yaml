@@ -315,6 +315,25 @@ properties:
         - type: object
           additionalProperties: false
           description: >-
+            HF-168 (1.10.1). El código (p. ej. municipio DIVIPOLA de 5) empieza por el prefijo (p. ej. departamento de
+            2). Si campo_codigo o campo_prefijo tienen error de campo o están vacíos, no aplica. Si no, rellena con
+            ceros a la izquierda el código a longitud_codigo y el prefijo a longitud_prefijo (valores sin espacios
+            extremos); si los primeros longitud_prefijo caracteres del código no son el prefijo, emite `codigo` en
+            campo_prefijo (causa PREFIJO).
+          required: [id, tipo, campo_codigo, longitud_codigo, campo_prefijo, longitud_prefijo, codigo, severidad]
+          properties:
+            id: {type: string}
+            tipo: {const: prefijo_de_codigo}
+            campo_codigo: {$ref: "#/$defs/nombre_campo"}
+            longitud_codigo: {type: integer, minimum: 1}
+            campo_prefijo: {$ref: "#/$defs/nombre_campo"}
+            longitud_prefijo: {type: integer, minimum: 1}
+            codigo: {$ref: "#/$defs/codigo"}
+            severidad: {$ref: "#/$defs/nivel"}
+            supuestos: {$ref: "#/$defs/supuestos"}
+        - type: object
+          additionalProperties: false
+          description: >-
             1.9.2 (AUD-V-03). Emite `codigo` si el valor del campo, tras quitar todos los espacios (extremos e
             internos), no está vacío y está formado solo por ceros ("0", "0000000000000000", "00 00"). No depende de
             una lista literal ni de la normalización del campo.
@@ -442,6 +461,33 @@ properties:
             indices: {type: array, items: {type: string}, minItems: 1}
             evidencia: {type: string, minLength: 1}
             columnas_pm: {type: array, items: {type: string}}
+            cabecera_real:
+              type: array
+              items: {type: string, minLength: 1}
+              minItems: 1
+              description: >-
+                Opcional (HF-167, 1.10.1). Cabecera LITERAL del CSV real, en orden (p. ej. ["name", "code/text",
+                "description"]). Con ella el generador exige `columnas == cabecera_real` y que toda columna consultada
+                (keys, campos[].catalogo.columna, columna_clave y columna_nombre de las reglas) exista en el CSV
+                real. Si la spec declara otras columnas, el insumo usa las reales y declara la desviación.
+        cabecera_de:
+          type: object
+          additionalProperties: false
+          required: [tabla, evidencia, cabecera_real]
+          description: >-
+            Opcional (HF-167, 1.10.1). Tabla NUEVA que copia la forma (columnas, en orden) de una tabla existente del
+            ambiente, p. ej. una tabla propia de la fuente en lugar de agregar filas a un catálogo compartido que
+            otra fuente consulta por una llave parcial. Exige `columnas == cabecera_real`. Incompatible con
+            `tabla_existente`.
+          properties:
+            tabla: {type: string, minLength: 1}
+            evidencia: {type: string, minLength: 1}
+            cabecera_real: {type: array, items: {type: string, minLength: 1}, minItems: 1}
+        nombre_pm:
+          type: boolean
+          description: >-
+            Opcional (HF-167, 1.10.1). El nombre de la tabla NUEVA es provisional: lo fija el dueño de los catálogos.
+            manifest.json y entrega.json la listan en `catalogos_nombre_pm` [PM]. Incompatible con `tabla_existente`.
 
   handoff_acceptance:
     type: object

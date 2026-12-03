@@ -87,6 +87,19 @@ object ReglaEntreCampos {
     causa: String
   ) extends ReglaEntreCampos
 
+  /** El código empieza por el prefijo (HF-168; p. ej. municipio DIVIPOLA de 5 y departamento de 2). Si algún campo
+    * tiene error o está vacío, no aplica. Si no, rellena con ceros a la izquierda (valores sin espacios extremos) el
+    * código a longitudCodigo y el prefijo a longitudPrefijo y compara los primeros longitudPrefijo caracteres. */
+  final case class PrefijoDeCodigo(
+    id: String,
+    campoCodigo: String,
+    longitudCodigo: Int,
+    campoPrefijo: String,
+    longitudPrefijo: Int,
+    codigo: String,
+    severidad: Severidad
+  ) extends ReglaEntreCampos
+
   /** El valor del campo, sin ningún espacio (extremos ni internos), no está vacío y es solo ceros: "0",
     * "0000000000000000", "00 00". Se evalúa sobre ese valor normalizado, no sobre una lista literal (AUD-V-03). */
   final case class SoloCeros(

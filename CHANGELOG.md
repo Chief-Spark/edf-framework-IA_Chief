@@ -1,5 +1,41 @@
 # Changelog
 
+## [1.10.1] — HF-167 y HF-168: catálogos contra el CSV real y regla `prefijo_de_codigo`
+
+Origen: piloto SISBEN, decisiones humanas reales del usuario (2026-12-03, PA-020 y PA-021 de la corrida). La spec 1.0.3 §9 declaraba columnas que los catálogos reales del ambiente no tienen (`cod_dpto`, `cod_sisben`...; las reales son `name`, `code/text`, `type id homologated`...). Además, dos tablas reales usan otra codificación que la spec: mismo código con otro significado y códigos que la tabla no tiene. La etapa 0 solo verificaba que el nombre de la tabla estuviera registrado. Decisiones: la tabla de tipo de documento pasa a una **tabla propia** de la fuente, con la forma de la existente (la otra fuente la consulta solo por `code/text`, y agregar filas cambiaría lo que lee); estado y marca se validan solo con el dominio de la spec. CONFIDENCIALIDAD: al framework solo llegan nombres de columna; ninguna fila de un catálogo real. Sin las claves nuevas, la salida de los generadores no cambia, salvo el aviso HF-167 cuando una `tabla_existente` no declara `cabecera_real`.
+
+### HF-167 (P1) · Catálogos cruzados contra el CSV real
+- edf-validation y edf-curation, `catalogos[]`:
+  - `tabla_existente.cabecera_real: [..]` es la cabecera literal del CSV real, en orden. Exige que `columnas == cabecera_real` y que toda columna consultada exista en ella. En Validation, las consultadas son `keys`, `campos[].catalogo.columna`, `columna_clave` y `columna_nombre`. En Curation, `claves`, `columna_clave` y `columna_valor` de la homologación y `campos_curados[].catalogo.columna`. Sin `cabecera_real`, aviso.
+  - `cabecera_de: {tabla, evidencia, cabecera_real}` declara una tabla **nueva** con la forma de una existente (p. ej. una tabla propia de la fuente).
+  - `nombre_pm: true` marca un nombre de tabla provisional, que lo fija el dueño de los catálogos. Sale en `catalogos_nombre_pm` de `manifest.json` / `MANIFEST.json` y de `entrega.json` [PM], con aviso. Las dos claves son incompatibles con `tabla_existente`.
+- edf-curation: los nombres de columna de la homologación se escriben en `CurationSpec.scala` como literal escapado. Admiten espacios y `/` (`code/text`, `type id homologated`). En Validation (`CatalogoRef`, el CSV y los `keys[].index` del lookup) ya se escribían entre comillas; ahora hay prueba.
+- edf-analisis, etapa 0 (SKILL.md paso 5, `inventario-rama-integracion.yaml.tpl`): cada catálogo registrado lleva `cabecera_real`, `evidencia_cabecera` y `codigos_comparados` (`igual` | `difiere` | `no_verificado`: cruce de los códigos de la spec contra el contenido real, sin copiar filas). Si difieren, lleva `pregunta` y `decision` (`tabla_propia` | `solo_dominio` | `reutilizar` | `agregar_filas`), además de `otras_fuentes_llave_parcial`.
+- Reglas nuevas:
+  - Nunca agregar filas a un catálogo compartido que otra fuente consulta por una llave parcial. El lookup devuelve todas las coincidencias, el código toma la primera y la otra fuente empieza a aceptar códigos ajenos.
+  - Si la spec declara columnas que el CSV no tiene, el insumo usa las reales y declara la desviación.
+- `tools/verificar-inventario-integracion.py`:
+  - **Forma.** `codigos_comparados` es obligatorio. Con `igual` o `difiere` también lo son la cabecera y su evidencia. Con `difiere`, la pregunta y la decisión. `agregar_filas` con llave parcial es hallazgo.
+  - **Coherencia con los insumos.** La `cabecera_real` del insumo debe ser igual a la del inventario. Con `tabla_propia`, el insumo no reutiliza la tabla y declara una nueva con `cabecera_de` igual a esa tabla. Con `solo_dominio`, el insumo no la consulta.
+
+### HF-168 (P2) · Regla entre campos `prefijo_de_codigo` (edf-validation)
+- `{id, tipo: prefijo_de_codigo, campo_codigo, longitud_codigo, campo_prefijo, longitud_prefijo, codigo, severidad, supuestos?}`. Sirve cuando el catálogo real no tiene la columna del prefijo: p. ej. el departamento son los 2 primeros dígitos del municipio DIVIPOLA de 5, como lo resuelve la implementación existente de la rama.
+- Semántica:
+  - Si un campo tiene error o está vacío, la regla no aplica.
+  - Si no, rellena con ceros a la izquierda (sin espacios extremos) el código a `longitud_codigo` y el prefijo a `longitud_prefijo`.
+  - Si el inicio del código no es el prefijo, el error va en `campo_prefijo` con causa `PREFIJO`.
+- Implementación:
+  - Esquema y `check_references`: campos existentes, `longitud_prefijo <= longitud_codigo` y campos distintos.
+  - `render_regla` (`PrefijoDeCodigo` en la spec Scala de la fuente).
+  - Capa A: `FieldSpec.scala.tpl` (case class), `FieldValidators.scala.tpl` (`Causa.Prefijo` y aplicación) y `FieldValidatorsSpec.scala.tpl` (prueba).
+  - El validador Python de referencia que calcula los esperados del fixture (`prevalidar_archivo.py`).
+  - `docs/codigos-error-*.csv`.
+- El ejemplo SISBEN de la skill se regeneró: solo cambian las tres clases de la Capa A y sus sha256 en `manifest.json`.
+
+### Pruebas
+- Nuevo `tests/test_regresion_hf167_hf168.py`, todo sintético; solo usa la forma de las cabeceras.
+- `test_regresion_hf160_hf166.py`: el inventario de prueba declara `codigos_comparados: no_verificado`.
+
 ## [1.10.0] — HF-160 a HF-166: integración con la rama de Colombia (perfil de motor, catálogos reutilizados, contrato V→C, destino real, nombres comunes, inventario y entrega)
 
 Decisiones humanas reales del usuario (2026-12-03, piloto SISBEN): (1) la verdad del piloto es la HU/spec 1.0.3 (las reglas no cambian; la rama `feature/colombia_java17` aporta convenciones de integración); (2) el código generado va en un paquete propio (`sisbeniv`, clases `SisbenIv*`) para convivir con el SISBEN existente de la rama (mismo FQCN `SISBENValidationProcessor`; en Windows `SisbenCurationProcessor` y `SISBENCurationProcessor` chocan); (3) los catálogos ya registrados en la rama se reutilizan con sus columnas llave reales. Evidencia: los tres informes de comparación de la corrida SISBEN v2 contra la rama y el Docker local del usuario. CONFIDENCIALIDAD: de la rama solo se trajeron identificadores (FQCN de paquetes y clases base, nombres de miembros, claves y archivos de configuración, nombres de tabla y columnas llave), en `assets/perfiles/colombia-java17.yaml` de cada skill; ningún cuerpo de método. Todas las pruebas usan datos sintéticos. Sin las claves nuevas, la salida de todos los generadores es la de siempre, salvo el aviso HF-164 en el `MANIFEST.json` de Curation.

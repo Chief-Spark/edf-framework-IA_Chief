@@ -24,6 +24,7 @@ object Causa {
   val FormatoFecha = "FORMATO_FECHA"
   val FechaFutura = "FECHA_FUTURA"
   val Correspondencia = "CORRESPONDENCIA"
+  val Prefijo = "PREFIJO"
   val Columnas = "COLUMNAS"
   val Interno = "INTERNO"
   val NombreArchivo = "NOMBRE_ARCHIVO"
@@ -247,6 +248,15 @@ object RecordValidator {
         if (r.valores.map(Texto.comparable).contains(Texto.comparable(v(r.campo))))
           Some(FieldError(r.campo, r.codigo, r.severidad.nivel, r.causa))
         else None
+      case r: ReglaEntreCampos.PrefijoDeCodigo =>
+        val codigo = v(r.campoCodigo).trim
+        val prefijo = v(r.campoPrefijo).trim
+        if (conError.contains(r.campoCodigo) || conError.contains(r.campoPrefijo) || codigo.isEmpty || prefijo.isEmpty) None
+        else {
+          def rellenar(s: String, n: Int): String = if (s.length >= n) s else ("0" * (n - s.length)) + s
+          if (rellenar(codigo, r.longitudCodigo).take(r.longitudPrefijo) == rellenar(prefijo, r.longitudPrefijo)) None
+          else Some(FieldError(r.campoPrefijo, r.codigo, r.severidad.nivel, Causa.Prefijo))
+        }
       case r: ReglaEntreCampos.SoloCeros =>
         val sinEspacios = FieldValidators.normalizar(v(r.campo), Seq(Normalizacion.QuitarEspacios))
         if (sinEspacios.nonEmpty && sinEspacios.forall(_ == '0'))

@@ -160,6 +160,15 @@ def validate_record(spec: dict, row: str, catalog: Catalog, today: date) -> list
             if expected is not None and comparable(expected) != comparable(v(rule["campo_nombre"])):
                 errors.append({"campo": rule["campo_nombre"], "codigo": rule["codigo"], "nivel": rule["severidad"],
                                "causa": "CORRESPONDENCIA"})
+        elif rule["tipo"] == "prefijo_de_codigo":  # HF-168: mismo orden y semántica que la Capa A Scala
+            codigo, prefijo = v(rule["campo_codigo"]).strip(), v(rule["campo_prefijo"]).strip()
+            if rule["campo_codigo"] in with_error or rule["campo_prefijo"] in with_error or not codigo or not prefijo:
+                continue
+            codigo = codigo.rjust(rule["longitud_codigo"], "0")
+            prefijo = prefijo.rjust(rule["longitud_prefijo"], "0")
+            if codigo[:rule["longitud_prefijo"]] != prefijo:
+                errors.append({"campo": rule["campo_prefijo"], "codigo": rule["codigo"], "nivel": rule["severidad"],
+                               "causa": "PREFIJO"})
         elif rule["tipo"] == "solo_ceros":  # AUD-V-03: sobre el valor sin espacios, no sobre una lista
             sin_espacios = normalize(v(rule["campo"]), ["quitar_espacios"])
             if sin_espacios and set(sin_espacios) == {"0"}:

@@ -26,6 +26,8 @@ ATENCIÓN: --out se borra y se vuelve a crear.
 --lookups-destino (HF-161), contrato Validation -> Curation derivado con contrato_entrada (HF-162), carpeta entrega/
 con los bloques para el inner del ambiente (HF-163) y avisos de nombres comunes de Colombia (HF-164). Sin esas claves
 la salida no cambia (salvo el aviso HF-164 en MANIFEST.json cuando un nombre no existe en Colombia).
+1.10.1: cabecera real de los catálogos (`tabla_existente.cabecera_real`, `cabecera_de`, `nombre_pm`; HF-167); los
+nombres de columna de la homologación se escriben como literal escapado (admiten espacios y '/').
 
 Requiere Python 3.9+ con PyYAML y jsonschema. Salida: 0 bien; 1 spec inválida o error de generación;
 2 error de uso.
@@ -217,12 +219,15 @@ def validar_coherencia(spec: dict[str, Any]) -> None:
         raise RenderError(f"homologacion_tipo_documento.tabla: códigos sin valor que no están en pendientes: {sin_pendiente}")
     if not ref.tabla_homologacion(spec):
         raise RenderError("homologacion_tipo_documento.tabla: ningún código con valor Experian")
-    # HF-161: una tabla reutilizada se consulta solo por un índice real.
+    # HF-161: una tabla reutilizada se consulta solo por un índice real. HF-167: cabecera real del CSV.
     for c in spec["catalogos"]:
         existente = c.get("tabla_existente")
         if existente and "+".join(c["claves"]) not in existente["indices"]:
             raise RenderError(f"{c['tabla']}: claves {c['claves']} no son un índice del registro real "
                               f"{existente['indices']} (HF-161)")
+        errores_cabecera = check_cabecera_catalogo(spec, c)
+        if errores_cabecera:
+            raise RenderError("; ".join(errores_cabecera))
     # HF-36 (AUD-C-06): supuestos_resueltos sin IDs repetidos; C-CUR-02 se cierra con campos_curados[].estado.
     ids = [r["id"] for r in spec.get("supuestos_resueltos") or []]
     repetidos = sorted({i for i in ids if ids.count(i) > 1})
@@ -1151,8 +1156,9 @@ def huecos(spec: dict[str, Any], fixture: dict[str, Any], eventos: list[dict],
         "campos_entrada_scala": lambda: lista_scala(spec["campos_entrada"]),
         "codigos_error_scala": lambda: mapa_scala(spec["codigos_error"], "    ", por_linea=True),
         "tabla_homologacion": lambda: hom["catalogo"]["tabla"],
-        "columna_clave_homologacion": lambda: hom["catalogo"]["columna_clave"],
-        "columna_valor_homologacion": lambda: hom["catalogo"]["columna_valor"],
+        # HF-167: los nombres reales llevan espacios y '/' ("code/text", "type id homologated"): literal escapado.
+        "columna_clave_homologacion": lambda: q(hom["catalogo"]["columna_clave"])[1:-1],
+        "columna_valor_homologacion": lambda: q(hom["catalogo"]["columna_valor"])[1:-1],
         # HF-38: los códigos sin valor (pendientes) no entran a la tabla embebida ni se consultan en el lookup.
         "homologacion_scala": lambda: mapa_scala(ref.tabla_homologacion(spec)),
         "claves_homologacion_scala": lambda: lista_scala(list(ref.tabla_homologacion(spec).keys())),
@@ -1300,6 +1306,48 @@ def catalogos_de_curation(spec: dict[str, Any]) -> list[dict[str, Any]]:
     tabla_hom = spec["homologacion_tipo_documento"]["catalogo"]["tabla"]
     return [c for c in spec["catalogos"]
             if c["tabla"] == tabla_hom or (c.get("uso_curation") != "solo_validation" and c.get("registrar_en_curation"))]
+
+
+def columnas_consultadas(spec: dict[str, Any], tabla: str) -> list[str]:
+    """HF-167: columnas de `tabla` que consulta el código generado (claves, homologación y catálogo de campos)."""
+    cat = next((c for c in spec["catalogos"] if c["tabla"] == tabla), None)
+    usadas = [str(x) for x in (cat or {}).get("claves") or []]
+    hom = spec["homologacion_tipo_documento"]["catalogo"]
+    if hom.get("tabla") == tabla:
+        usadas += [hom["columna_clave"], hom["columna_valor"]]
+    for m in spec.get("campos_curados") or []:
+        if (m.get("catalogo") or {}).get("tabla") == tabla and m["catalogo"].get("columna"):
+            usadas.append(m["catalogo"]["columna"])
+    return list(dict.fromkeys(usadas))
+
+
+def check_cabecera_catalogo(spec: dict[str, Any], c: dict[str, Any]) -> list[str]:
+    """HF-167: `columnas` es la cabecera literal del CSV real (tabla_existente.cabecera_real o cabecera_de de una
+    tabla nueva que copia la forma de otra) y toda columna consultada existe en ella."""
+    existente, copia = c.get("tabla_existente"), c.get("cabecera_de")
+    errores = []
+    if existente and (copia or c.get("nombre_pm")):
+        errores.append(f"{c['tabla']}: tabla_existente es incompatible con cabecera_de y nombre_pm (son de una tabla "
+                       "nueva) (HF-167)")
+    for cabecera, origen in (((existente or {}).get("cabecera_real"), "tabla_existente.cabecera_real"),
+                             ((copia or {}).get("cabecera_real"), f"cabecera_de {(copia or {}).get('tabla')}")):
+        if not cabecera:
+            continue
+        if list(c["columnas"]) != list(cabecera):
+            errores.append(f"{c['tabla']}: `columnas` {list(c['columnas'])} no es la cabecera real {list(cabecera)} "
+                           f"({origen}). Usa las columnas reales, en su orden, y declara la desviación si la spec dice "
+                           "otras (HF-167)")
+        faltan = [x for x in columnas_consultadas(spec, c["tabla"]) if x not in cabecera]
+        if faltan:
+            errores.append(f"{c['tabla']}: el código consulta columnas que no existen en el CSV real {faltan}; "
+                           f"cabecera real {list(cabecera)} (HF-167)")
+    return errores
+
+
+def catalogos_nombre_pm(spec: dict[str, Any]) -> list[dict[str, Any]]:
+    """HF-167: tablas nuevas con nombre provisional [PM] (lo fija el dueño de los catálogos)."""
+    return [{"tabla": c["tabla"], "archivo": c["archivo"], "cabecera_de": (c.get("cabecera_de") or {}).get("tabla"),
+             "estado": "[PM] nombre provisional"} for c in spec["catalogos"] if c.get("nombre_pm")]
 
 
 def csv_homologacion(spec: dict[str, Any]) -> str:
@@ -1453,6 +1501,8 @@ def render(spec_path: Path, out: Path, templates: Path, schema_path: Path,
             {"tabla": c["tabla"], "archivo_registro": c["tabla_existente"]["archivo_registro"],
              "consulta": "+".join(c["claves"]), "columnas_pm": list(c["tabla_existente"].get("columnas_pm") or [])}
             for c in reutilizados]
+    if catalogos_nombre_pm(spec):   # HF-167
+        manifest["catalogos_nombre_pm"] = catalogos_nombre_pm(spec)
     entrega = escribir_entrega(original, spec, out, manifest)   # HF-163
     if entrega:
         manifest["entrega"] = entrega
@@ -1499,6 +1549,7 @@ def escribir_entrega(original: dict[str, Any], spec: dict[str, Any], out: Path, 
         "copiar": [{"origen": r, "destino": r} for r in codigo],
         "config": operaciones,
         "catalogos_reutilizados": [c["tabla"] for c in spec["catalogos"] if c.get("tabla_existente")],
+        **({"catalogos_nombre_pm": catalogos_nombre_pm(spec)} if catalogos_nombre_pm(spec) else {}),
         "verificar": [f"Curation del Docker está en `main` genérico: compilar desde la rama de integración "
                       f"({datos['perfil']}); el inner nombra processors de Colombia que el `main` no trae"],
     }

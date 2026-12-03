@@ -12,6 +12,8 @@ duplicados y nombres inválidos en el fixture, códigos de error en docs/ y nomb
 constante, paquete y prefijo propios), catálogos reutilizados `catalogos[].tabla_existente` y --lookups-destino
 (HF-161), claves publicadas del evento validado para el contrato con Curation (HF-162) y carpeta entrega/ con los
 bloques para los archivos que lee el ambiente (HF-163). Sin `motor` ni `tabla_existente` la salida no cambia.
+1.10.1: cabecera real de los catálogos (`tabla_existente.cabecera_real`, `cabecera_de`, `nombre_pm`; HF-167) y
+regla entre campos `prefijo_de_codigo` (HF-168).
 
 Uso:
     python render_templates.py --spec source-spec.yaml --out carpeta_salida
@@ -129,6 +131,13 @@ def spec_efectivo(spec: dict) -> dict:
     fuente["fuente"] = motor.get("paquete") or fuente["fuente"]
     fuente["Fuente"] = motor.get("prefijo_clases") or fuente["Fuente"]
     return {**spec, "fuente": fuente}
+
+
+def catalogos_nombre_pm(spec: dict) -> list[dict]:
+    """HF-167: tablas nuevas con nombre provisional [PM] (lo fija el dueño de los catálogos)."""
+    return [{"tabla": c["tabla"], "archivo": c["archivo"],
+             "cabecera_de": (c.get("cabecera_de") or {}).get("tabla"), "estado": "[PM] nombre provisional"}
+            for c in spec["catalogos"] if c.get("nombre_pm")]
 
 
 def catalogos_nuevos(spec: dict) -> list[dict]:
@@ -500,6 +509,14 @@ def check_references(spec: dict) -> list[str]:
             need_field(r["campo_nombre"], r["id"])
             need_column(r["tabla"], r["columna_clave"], r["id"], key=True)
             need_column(r["tabla"], r["columna_nombre"], r["id"], key=False)
+        elif r["tipo"] == "prefijo_de_codigo":  # HF-168
+            need_field(r["campo_codigo"], r["id"])
+            need_field(r["campo_prefijo"], r["id"])
+            if r["longitud_prefijo"] > r["longitud_codigo"]:
+                errors.append(f"{r['id']}: longitud_prefijo ({r['longitud_prefijo']}) mayor que longitud_codigo "
+                              f"({r['longitud_codigo']})")
+            if r["campo_codigo"] == r["campo_prefijo"]:
+                errors.append(f"{r['id']}: campo_codigo y campo_prefijo deben ser campos distintos")
         else:
             need_field(r.get("campo"), r["id"])
     for cat in spec["catalogos"]:
@@ -700,17 +717,54 @@ def check_motor(spec: dict) -> list[str]:
     return errors
 
 
+def columnas_consultadas(spec: dict, tabla: str) -> list[str]:
+    """HF-167: columnas de `tabla` que consulta el código generado (keys, catálogo de campos y reglas)."""
+    cat = next((c for c in spec["catalogos"] if c["tabla"] == tabla), None)
+    usadas = list(cat["keys"]) if cat else []
+    for c in spec["campos"]:
+        if (c.get("catalogo") or {}).get("tabla") == tabla:
+            usadas.append(c["catalogo"]["columna"])
+    for r in spec["reglas_entre_campos"]:
+        if r.get("tipo") == "correspondencia_catalogo" and r["tabla"] == tabla:
+            usadas += [r["columna_clave"], r["columna_nombre"]]
+    return list(dict.fromkeys(usadas))
+
+
+def check_cabecera(tabla: str, columnas: list[str], cabecera: list[str], consultadas: list[str],
+                   origen: str) -> list[str]:
+    """HF-167: las columnas del insumo son la cabecera literal del CSV real y toda columna consultada existe en ella."""
+    errors = []
+    if list(columnas) != list(cabecera):
+        errors.append(f"{tabla}: `columnas` {list(columnas)} no es la cabecera real {list(cabecera)} ({origen}). "
+                      "Usa las columnas reales, en su orden, y declara la desviación si la spec dice otras (HF-167)")
+    faltan = [c for c in consultadas if c not in cabecera]
+    if faltan:
+        errors.append(f"{tabla}: el código consulta columnas que no existen en el CSV real {faltan}; cabecera real "
+                      f"{list(cabecera)} (HF-167)")
+    return errors
+
+
 def check_catalogos_existentes(spec: dict) -> list[str]:
-    """HF-161: una tabla reutilizada solo se consulta por sus índices reales."""
+    """HF-161: una tabla reutilizada solo se consulta por sus índices reales. HF-167: cabecera real del CSV."""
     errors = []
     for cat in spec["catalogos"]:
         existente = cat.get("tabla_existente")
+        copia = cat.get("cabecera_de")
+        if existente and (copia or cat.get("nombre_pm")):
+            errors.append(f"{cat['tabla']}: tabla_existente es incompatible con cabecera_de y nombre_pm (son de una "
+                          "tabla nueva) (HF-167)")
+        if copia:
+            errors += check_cabecera(cat["tabla"], cat["columnas"], copia["cabecera_real"],
+                                     columnas_consultadas(spec, cat["tabla"]), f"cabecera_de {copia['tabla']}")
         if not existente:
             continue
         for key in cat["keys"]:
             if key not in existente["indices"]:
                 errors.append(f"{cat['tabla']}: la columna de consulta {key!r} no es un índice del registro real "
                               f"{existente['indices']} (HF-161)")
+        if existente.get("cabecera_real"):
+            errors += check_cabecera(cat["tabla"], cat["columnas"], existente["cabecera_real"],
+                                     columnas_consultadas(spec, cat["tabla"]), "tabla_existente.cabecera_real")
     return errors
 
 
@@ -801,6 +855,12 @@ def render_regla(r: dict) -> str:
                 f"      tabla = \"{scala_str(r['tabla'])}\", columnaClave = \"{scala_str(r['columna_clave'])}\", "
                 f"columnaNombre = \"{scala_str(r['columna_nombre'])}\",\n"
                 f"      codigo = \"{scala_str(r['codigo'])}\", severidad = {sev})")
+    if r["tipo"] == "prefijo_de_codigo":  # HF-168
+        return (marcas
+                + f"    PrefijoDeCodigo(id = \"{scala_str(r['id'])}\", campoCodigo = {r['campo_codigo']}, "
+                f"longitudCodigo = {r['longitud_codigo']},\n"
+                f"      campoPrefijo = {r['campo_prefijo']}, longitudPrefijo = {r['longitud_prefijo']}, "
+                f"codigo = \"{scala_str(r['codigo'])}\", severidad = {sev})")
     if r["tipo"] == "solo_ceros":
         return (marcas
                 + f"    SoloCeros(id = \"{scala_str(r['id'])}\", campo = {r['campo']}, "
@@ -1056,7 +1116,7 @@ def render_catalog_scala(spec: dict) -> str:
 
 def render_error_codes(spec: dict) -> str:
     rows = [f"{c['codigo']};{c['severidad']};{c['nombre']};Campo {c['nombre']} inválido" for c in spec["campos"]]
-    rows += [f"{r['codigo']};{r['severidad']};{r.get('campo') or r.get('campo_nombre')};Regla {r['id']}"
+    rows += [f"{r['codigo']};{r['severidad']};{r.get('campo') or r.get('campo_nombre') or r.get('campo_prefijo')};Regla {r['id']}"
              for r in spec["reglas_entre_campos"]]
     especiales = spec["codigos_especiales"]
     rows += [f"{especiales['nombre_archivo']};1;FILENAME;Nombre de archivo inválido",
@@ -1460,6 +1520,8 @@ def render_all(spec: dict, out: Path, templates_dir: Path = TEMPLATES_DIR, insum
             {"tabla": c["tabla"], "archivo_registro": c["tabla_existente"]["archivo_registro"],
              "consulta": list(c["keys"]), "columnas_pm": list(c["tabla_existente"].get("columnas_pm") or [])}
             for c in spec["catalogos"] if c.get("tabla_existente")]
+    if catalogos_nombre_pm(spec):  # HF-167
+        manifest["catalogos_nombre_pm"] = catalogos_nombre_pm(spec)
     if insumo is not None:
         manifest["insumo"] = {"ruta": _ruta_portable_insumo(Path(insumo)),
                               "sha256": hashlib.sha256(Path(insumo).read_bytes()).hexdigest()}
@@ -1518,6 +1580,7 @@ def archivos_entrega(original: dict, spec: dict, out: Path, files: dict[Path, st
         "copiar": [{"origen": r, "destino": r} for r in codigo],
         "config": operaciones,
         "catalogos_reutilizados": [c["tabla"] for c in spec["catalogos"] if c.get("tabla_existente")],
+        **({"catalogos_nombre_pm": catalogos_nombre_pm(spec)} if catalogos_nombre_pm(spec) else {}),
         "claves_validated_record_json": claves_evento_validado(spec),
         "verificar": ["lookups del perfil del Docker: las tablas reutilizadas deben estar en el perfil de lookups "
                       "(parity o uno propio); el perfil certification-vital no las trae"],
@@ -1563,6 +1626,12 @@ def avisos_spec(spec: dict) -> list[str]:
         pm = (cat.get("tabla_existente") or {}).get("columnas_pm") or []
         if pm:
             out.append(f"AVISO {cat['tabla']}: columnas de contenido sin verificar contra el CSV real {pm} [PM] (HF-161)")
+        if cat.get("tabla_existente") and not cat["tabla_existente"].get("cabecera_real"):
+            out.append(f"AVISO {cat['tabla']}: tabla_existente sin cabecera_real; las columnas no se cruzaron contra "
+                       "el CSV real (HF-167)")
+        if cat.get("nombre_pm"):
+            out.append(f"AVISO {cat['tabla']}: nombre de tabla provisional [PM]; lo fija el dueño de los catálogos y "
+                       "hay que darla de alta en el ambiente (HF-167)")
     out += avisos_nombres_invalidos(spec)
     out += contrastar_fixture(spec)
     return out

@@ -192,6 +192,24 @@ class FieldValidatorsSpec extends AnyFunSuite {
     for (v <- Seq("", "   ", "0001", "10", "0O")) assert(RecordValidator.validarRegistro(s, v, CatalogoVacio, hoy).errores.isEmpty, v)
   }
 
+  test("PrefijoDeCodigo: el código rellenado empieza por el prefijo rellenado; vacío o con error no aplica (HF-168)") {
+    val codigo = campo(obligatorio = false)
+    val prefijo = campo(obligatorio = false).copy(nombre = "CAMPO_N", posicion = 2, aliasHeader = Seq("CAMPO_N"),
+      codigoError = "TEST_ERR_0002")
+    val regla = ReglaEntreCampos.PrefijoDeCodigo("RV-02", "CAMPO_X", 5, "CAMPO_N", 2, "TEST_ERR_0028", Severidad.Error)
+    val s = fuente(Seq(codigo, prefijo), Seq(regla))
+    val error = Seq(FieldError("CAMPO_N", "TEST_ERR_0028", "1", Causa.Prefijo))
+    for (fila <- Seq("05001;05", "5001;5", "5001;05", " 11001 ;11", "99001;99")) {
+      assert(RecordValidator.validarRegistro(s, fila, CatalogoVacio, hoy).errores.isEmpty, fila)
+    }
+    for (fila <- Seq("05001;08", "11001;1", "5001;50")) {
+      assert(RecordValidator.validarRegistro(s, fila, CatalogoVacio, hoy).errores == error, fila)
+    }
+    for (fila <- Seq(";05", "05001;", ";")) {
+      assert(RecordValidator.validarRegistro(s, fila, CatalogoVacio, hoy).errores.isEmpty, fila)
+    }
+  }
+
   test("ValorConCodigoPropio sigue comparando contra la lista literal (sin la normalización del campo)") {
     val regla = ReglaEntreCampos.ValorConCodigoPropio("RV-01", "CAMPO_X", Set("0000"), "TEST_ERR_0029", Severidad.Error, "DOCUMENTO_CERO")
     val s = fuente(Seq(campo(obligatorio = false)), Seq(regla))

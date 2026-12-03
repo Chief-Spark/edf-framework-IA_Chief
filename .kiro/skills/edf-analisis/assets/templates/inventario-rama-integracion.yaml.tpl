@@ -1,5 +1,5 @@
 # analisis/inventario-rama-integracion.yaml — inventario de la rama de integración de la ingesta {{ingesta-id}}
-# HF-165 (framework 1.10.0). OBLIGATORIO antes de emitir insumos cuando el código va a una rama de integración existente
+# HF-165 (framework 1.10.0; HF-167 en 1.10.1). OBLIGATORIO antes de emitir insumos cuando el código va a una rama de integración existente
 # (p. ej. Alpha de Colombia, feature/colombia_java17) y en todo insumo con `motor.perfil: colombia-java17`.
 # Lo verifica `python3 tools/verificar-inventario-integracion.py --expediente expedientes/<id>` (salida 0).
 #
@@ -27,7 +27,20 @@ inventario_rama_integracion:
     validation: {processor: "", contexto: "", evento: "", validator: "", object_error: "", evidencia: ""}
     curation: {processor: "", contexto: "", curated_event: "", event_type: "", utilidades_compartidas: [], evidencia: ""}
   catalogos_registrados:          # tablas que el ambiente ya registra: los insumos las declaran tabla_existente
-    - {tabla: "", etapa: "", archivo_registro: "", indices: [], columnas_contenido_pm: [], evidencia: ""}
+    # HF-167 (1.10.1): por tabla, la cabecera LITERAL del CSV real y el cruce de los códigos de la spec contra su
+    # contenido. Nunca se copian filas del catálogo real al expediente: solo la cabecera y el resultado del cruce.
+    #   codigos_comparados: igual | difiere | no_verificado
+    #   difiere ⇒ `pregunta` (ID de la pregunta abierta, p. ej. PA-020) y `decision`:
+    #     tabla_propia  (tabla nueva con la forma de esta; el insumo la declara con cabecera_de)
+    #     solo_dominio  (el campo se valida con el dominio de la spec, sin el catálogo)
+    #     reutilizar    (la spec se ajusta al catálogo; decisión humana)
+    #     agregar_filas (filas nuevas en el catálogo compartido; PROHIBIDO si otra fuente lo consulta por una llave
+    #                    parcial: el lookup devuelve varias filas y su código toma la primera)
+    #   otras_fuentes_llave_parcial: true si otra fuente consulta la tabla por una llave que no distingue la fuente
+    #     (p. ej. solo code/text en una tabla con file type)
+    - {tabla: "", etapa: "", archivo_registro: "", indices: [], columnas_contenido_pm: [], evidencia: "",
+       cabecera_real: [], evidencia_cabecera: "", codigos_comparados: "", otras_fuentes_llave_parcial: null,
+       pregunta: "", decision: ""}
   archivos_configuracion:         # lo que lee el ambiente (pipeline.yaml configFiles y montajes), por etapa
     validation: []                # p. ej. configs/validation-application.conf, configs/validation-lookup.conf
     curation: []

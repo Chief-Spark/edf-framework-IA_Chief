@@ -483,7 +483,8 @@ def inventario_completo():
     i["clases_base"]["validation"].update(processor="a.B", contexto="a.C", evidencia="sintética")
     i["clases_base"]["curation"].update(processor="a.D", curated_event="a.E", evidencia="sintética")
     i["catalogos_registrados"] = [{"tabla": "T1", "etapa": "validation", "archivo_registro": "x.conf",
-                                   "indices": ["code/text", "name"], "evidencia": "sintética"}]
+                                   "indices": ["code/text", "name"], "evidencia": "sintética",
+                                   "codigos_comparados": "no_verificado"}]  # HF-167 (1.10.1)
     i["archivos_configuracion"] = {e: [f"{e}.conf"] for e in ("validation", "curation", "synthesis", "statecalc")}
     i["runtime_por_etapa"] = {e: {"java": 17, "spark": "3.5.3", "scala": "2.12"}
                               for e in ("validation", "acceptance", "curation", "pinning", "synthesis", "statecalc")}

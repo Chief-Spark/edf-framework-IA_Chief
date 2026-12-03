@@ -16,6 +16,14 @@ Reglas:
     catálogo con tabla_existente está en catalogos_registrados de su etapa y sus índices están entre los registrados;
     con implementacion_existente.decision = convivir, todo insumo con código (Validation, Curation) declara
     motor.paquete.
+  - HF-167 (1.10.1): cada catálogo registrado declara `codigos_comparados` (igual | difiere | no_verificado: el cruce
+    de los códigos de la spec contra el contenido del CSV real). Salvo no_verificado lleva `cabecera_real` (literal) y
+    `evidencia_cabecera`. Con difiere: `pregunta` (la pregunta abierta) y `decision` (tabla_propia | solo_dominio |
+    reutilizar | agregar_filas); agregar_filas con `otras_fuentes_llave_parcial: true` es hallazgo (otra fuente
+    consulta por una llave parcial, el lookup devuelve varias filas y su código toma la primera: tabla propia).
+    Coherencia: una tabla_existente del insumo con cabecera_real igual a la del inventario; tabla_propia ⇒ el insumo
+    de esa etapa no la reutiliza y declara una tabla nueva con cabecera_de = la tabla; solo_dominio ⇒ el insumo no la
+    consulta.
 Salida: 0 bien (o no aplica); 1 hallazgos; 2 error de uso. Requiere PyYAML.
 """
 from __future__ import annotations
@@ -29,6 +37,8 @@ ETAPAS_CONFIG = ("validation", "curation", "synthesis", "statecalc")
 INSUMOS = {"validation": "source-spec-validation.yaml", "curation": "source-spec-curation.yaml",
            "synthesis": "yaml-skill-synthesis.yaml", "statecalc": "yaml-skill-statecalc.yaml"}
 PERFIL_RAMA = "colombia-java17"
+COMPARACIONES = ("igual", "difiere", "no_verificado")
+DECISIONES = ("tabla_propia", "solo_dominio", "reutilizar", "agregar_filas")
 
 
 def vacio(v) -> bool:
@@ -60,6 +70,7 @@ def forma(inv: dict) -> list[str]:
         for k in ("tabla", "etapa", "archivo_registro", "indices", "evidencia"):
             if vacio((c or {}).get(k)):
                 out.append(f"catalogos_registrados[{i}].{k} vacío")
+        out += forma_cabecera(i, c or {})
     archivos = inv.get("archivos_configuracion") or {}
     for e in ETAPAS_CONFIG:
         if vacio(archivos.get(e)):
@@ -74,12 +85,39 @@ def forma(inv: dict) -> list[str]:
     return out
 
 
+def forma_cabecera(i: int, c: dict) -> list[str]:
+    """HF-167: cabecera real del CSV y cruce de códigos de la spec contra el contenido real."""
+    out = []
+    nombre = f"catalogos_registrados[{i}] ({c.get('tabla')})"
+    comparados = c.get("codigos_comparados")
+    if comparados not in COMPARACIONES:
+        return [f"{nombre}.codigos_comparados: {' | '.join(COMPARACIONES)} (cruce de los códigos de la spec contra el "
+                "CSV real, HF-167)"]
+    if comparados != "no_verificado":
+        for k in ("cabecera_real", "evidencia_cabecera"):
+            if vacio(c.get(k)):
+                out.append(f"{nombre}.{k}: obligatorio si los códigos se compararon contra el CSV real (HF-167)")
+    if comparados == "difiere":
+        if vacio(c.get("pregunta")):
+            out.append(f"{nombre}: los códigos de la spec difieren del CSV real; registra la pregunta abierta en "
+                       "`pregunta` (HF-167)")
+        if c.get("decision") not in DECISIONES:
+            out.append(f"{nombre}.decision: {' | '.join(DECISIONES)} (HF-167)")
+    if c.get("decision") == "agregar_filas" and c.get("otras_fuentes_llave_parcial") is True:
+        out.append(f"{nombre}: agregar filas a un catálogo que otra fuente consulta por una llave parcial cambia lo que "
+                   "esa fuente lee (el lookup devuelve varias filas y su código toma la primera); usa una tabla propia "
+                   "(decision: tabla_propia) (HF-167)")
+    return out
+
+
 def coherencia(inv: dict, insumos: dict[str, dict]) -> list[str]:
     out = []
     impl = inv.get("implementacion_existente") or {}
     registrados: dict[tuple[str, str], set[str]] = {}
+    por_tabla: dict[tuple[str, str], dict] = {}
     for c in inv.get("catalogos_registrados") or []:
         registrados.setdefault((str(c.get("etapa")), str(c.get("tabla"))), set()).update(c.get("indices") or [])
+        por_tabla[(str(c.get("etapa")), str(c.get("tabla")))] = c
     for etapa, datos in insumos.items():
         motor = datos.get("motor") or {}
         if etapa in ("validation", "curation"):
@@ -90,6 +128,7 @@ def coherencia(inv: dict, insumos: dict[str, dict]) -> list[str]:
                 if motor.get(clave) and impl.get(inv_clave) and motor[clave] != impl[inv_clave]:
                     out.append(f"{INSUMOS[etapa]}: motor.{clave} {motor[clave]!r} distinto del inventario "
                                f"{impl[inv_clave]!r}")
+            out += coherencia_cabecera(etapa, datos, por_tabla)
             for cat in datos.get("catalogos") or []:
                 existente = cat.get("tabla_existente")
                 if not existente:
@@ -103,6 +142,46 @@ def coherencia(inv: dict, insumos: dict[str, dict]) -> list[str]:
                 if faltan:
                     out.append(f"{INSUMOS[etapa]}: {cat.get('tabla')} declara índices {faltan} que el inventario no "
                                "registra")
+    return out
+
+
+def tablas_consultadas(etapa: str, datos: dict) -> set[str]:
+    """Tablas que el insumo consulta (catálogos de campos, reglas y homologación)."""
+    usadas = {str((c.get("catalogo") or {}).get("tabla")) for c in (datos.get("campos") or []) + (
+        datos.get("campos_curados") or []) if isinstance(c, dict) and c.get("catalogo")}
+    usadas |= {str(r.get("tabla")) for r in datos.get("reglas_entre_campos") or [] if isinstance(r, dict) and r.get("tabla")}
+    hom = ((datos.get("homologacion_tipo_documento") or {}).get("catalogo") or {}).get("tabla")
+    if hom:
+        usadas.add(str(hom))
+    return usadas
+
+
+def coherencia_cabecera(etapa: str, datos: dict, por_tabla: dict[tuple[str, str], dict]) -> list[str]:
+    """HF-167: el insumo respeta la cabecera real y la decisión del inventario."""
+    out = []
+    catalogos = [c for c in datos.get("catalogos") or [] if isinstance(c, dict)]
+    usadas = tablas_consultadas(etapa, datos)
+    for cat in catalogos:
+        reg = por_tabla.get((etapa, str(cat.get("tabla"))))
+        cab_insumo = (cat.get("tabla_existente") or {}).get("cabecera_real")
+        if reg and cab_insumo and reg.get("cabecera_real") and list(cab_insumo) != list(reg["cabecera_real"]):
+            out.append(f"{INSUMOS[etapa]}: {cat.get('tabla')} declara cabecera_real {list(cab_insumo)} distinta del "
+                       f"inventario {list(reg['cabecera_real'])} (HF-167)")
+    for (e, tabla), reg in por_tabla.items():
+        if e != etapa:
+            continue
+        decision = reg.get("decision")
+        reutiliza = any(c.get("tabla") == tabla and c.get("tabla_existente") for c in catalogos)
+        if decision == "tabla_propia":
+            if reutiliza:
+                out.append(f"{INSUMOS[etapa]}: {tabla} se decidió reemplazar por una tabla propia (decision: "
+                           "tabla_propia) y el insumo la sigue reutilizando (HF-167)")
+            if not any((c.get("cabecera_de") or {}).get("tabla") == tabla for c in catalogos):
+                out.append(f"{INSUMOS[etapa]}: decision tabla_propia para {tabla} y ningún catálogo nuevo declara "
+                           f"cabecera_de.tabla = {tabla} (HF-167)")
+        elif decision == "solo_dominio" and (reutiliza or tabla in usadas):
+            out.append(f"{INSUMOS[etapa]}: {tabla} se decidió no consultar (decision: solo_dominio) y el insumo la "
+                       "sigue usando (HF-167)")
     return out
 
 
@@ -141,9 +220,9 @@ def main(argv: list[str] | None = None) -> int:
     for h in hallazgos:
         print(f"  {h}")
     if hallazgos:
-        print(f"RESULTADO: inventario de la rama con {len(hallazgos)} hallazgo(s) (HF-165).")
+        print(f"RESULTADO: inventario de la rama con {len(hallazgos)} hallazgo(s) (HF-165, HF-167).")
         return 1
-    print(f"RESULTADO: inventario de la rama OK ({len(insumos)} insumo(s) cruzados; HF-165).")
+    print(f"RESULTADO: inventario de la rama OK ({len(insumos)} insumo(s) cruzados; HF-165, HF-167).")
     return 0
 
 

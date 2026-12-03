@@ -261,6 +261,31 @@ properties:
             indices: {type: array, minItems: 1, items: {type: string}}
             evidencia: {type: string, minLength: 1}
             columnas_pm: {type: array, items: {type: string}}
+            cabecera_real:
+              type: array
+              minItems: 1
+              items: {type: string, minLength: 1}
+              description: >-
+                Opcional (HF-167, 1.10.1). Cabecera LITERAL del CSV real, en orden. Con ella `columnas` debe ser
+                igual y toda columna consultada (claves, columna_clave y columna_valor de la homologación) debe
+                existir. Si la spec declara otras columnas, el insumo usa las reales y declara la desviación.
+        cabecera_de:
+          type: object
+          additionalProperties: false
+          required: [tabla, evidencia, cabecera_real]
+          description: >-
+            Opcional (HF-167, 1.10.1). Tabla NUEVA con la forma (columnas, en orden) de una tabla existente, p. ej. una
+            tabla propia de la fuente en lugar de agregar filas a un catálogo compartido que otra fuente consulta por
+            una llave parcial. Exige `columnas == cabecera_real`. Incompatible con `tabla_existente`.
+          properties:
+            tabla: {type: string, minLength: 1}
+            evidencia: {type: string, minLength: 1}
+            cabecera_real: {type: array, minItems: 1, items: {type: string, minLength: 1}}
+        nombre_pm:
+          type: boolean
+          description: >-
+            Opcional (HF-167, 1.10.1). Nombre provisional de una tabla NUEVA: lo fija el dueño de los catálogos.
+            MANIFEST.json y entrega.json la listan en `catalogos_nombre_pm` [PM].
   campos_curados:
     type: array
     minItems: 1
