@@ -205,6 +205,7 @@ def test_hf79_python3_en_las_skills():
     assert "`python3 tools/verificar-claves.py <ingesta>`" in leer(SYN / "SKILL.md")
 
 
+@pytest.mark.skipif(not (RAIZ / "Motor-Oxigen").is_dir(), reason="sin la copia del motor (Motor-Oxigen/), p. ej. en el paquete limpio")
 def test_hf79_cita_de_consistency_check_en_el_conf_por_defecto():
     plantilla = leer(SYN / "assets" / "consistency-application-block.conf.template")
     assert "oxygen-config-default-local.conf:459-468" in plantilla and ":465-468" in plantilla

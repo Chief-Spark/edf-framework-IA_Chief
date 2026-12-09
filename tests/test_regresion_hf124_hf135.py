@@ -73,6 +73,8 @@ def test_hf124_pregunta_de_etapa_hermana_no_dispara_cond4_de_la_otra_rama():
 @pytest.mark.parametrize("corrida", ["sisben-e2e"])
 def test_hf124_expedientes_de_las_corridas_siguen_validos(corrida):
     exp = RAIZ / "ejecuciones" / corrida / "expedientes" / "sisben"
+    if not exp.is_dir():
+        pytest.skip(f"sin la corrida {corrida} (p. ej. en el paquete limpio)")
     assert ve.main([str(exp / "estado-ingesta.json"), "--cruzado", str(exp / "bitacora.md")]) == 0
 
 
