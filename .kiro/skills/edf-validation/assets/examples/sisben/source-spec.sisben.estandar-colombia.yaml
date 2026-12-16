@@ -1,18 +1,22 @@
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Ejemplo del estilo `estandar-colombia` (HF-176, framework 1.11.0) para SISBEN IV.
-# Base: el insumo aprobado de la corrida e2e-v2 (ejecuciones/sisben-e2e-v2/expedientes/sisben/insumos/
-#   source-spec-validation.yaml v1.3.0, spec-sisben 1.0.3) SIN cambios de reglas. Solo agrega:
+# Base: el insumo de la corrida e2e-v2 (source-spec-validation.yaml v1.3.0, spec-sisben 1.0.3) ALINEADO A LA 1.0.4
+#   (HF-182, 2026-12-16): reglas tal como las tiene el Validation que revisó QA de Experian (oxygen-validation,
+#   feature/colombia_java17, commit d99f46a, SISBENIVSpec.scala): PA-01 fechas con hora, PA-02 estado contra el 203,
+#   PA-03 municipio con nombre distinto = inconsistencia (sev. 3), PA-04 PPT llega como 9 (catálogo 202),
+#   correspondencia DIVIPOLA con name o full name y nombre corto. Diferencia consciente: el grupo se valida en account_type
+#   del 234 (índice registrado en el Docker); QA usa la columna name, que no tiene índice en validation-lookup.conf.
+#   Además agrega:
 #   - motor.estilo: estandar-colombia y motor.prefijo_clases SISBENIV (mismo FQCN del processor que hoy está en la rama,
 #     para no tocar el registro del processor en validation-application.conf);
 #   - la sección estandar_colombia con los parámetros del estándar de Experian que la spec no trae.
 # NO reemplaza al insumo de la ingesta: la spec 2.1.0 cambia reglas (ide_hogar obligatorio con catálogo, códigos, etc.) y
 #   esos cambios entran por edf-analisis cuando el PO apruebe la 2.1.0.
-# PENDIENTES EXTERNOS (no se inventan; bloquean la entrega a QA):
-#   PEXT-PREFIJO    prefijo de SISBEN IV en el 199. `PEND` es un marcador provisional para probar en el Docker local
-#                   (SBEN ya es del SISBEN anterior). Lo asigna Experian (Julio Morales / Andrés Pérez).
-#   PEXT-EVENT-TYPE 41 propuesto: el 30 lo usan el SISBEN anterior y JUDICIAL_INFORMATION (EventType.scala de la rama).
-#   PEXT-ESTANDAR   documento del estándar de códigos que Experian quedó de compartir.
-# DATOS SINTÉTICOS: fixture, nombres_invalidos y filas_sinteticas (salvo la tabla propia del tipo de documento).
+# CONFIRMADO POR EXPERIAN (2026-12-16): prefijo SISB (Julio Morales), event type 41 (Julio Morales), filas del 199 a la
+#   rama qa del catálogo y mensajes con campo, razón y valor esperado (Andrés Pérez).
+# POR CONFIRMAR con los CSV reales del ambiente: columna «full name» en 102 y 2, cabecera completa del 203 y que el 203
+#   traiga los estados que agrega PA-02 (como los usa el Validation de QA).
+# DATOS SINTÉTICOS: fixture, nombres_invalidos y filas_sinteticas.
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # source-spec de Validation derivado de spec-sisben.md y hu-sisben.md. DATOS SINTÉTICOS.
 spec_version: "sisben-iv-1.0.0"
@@ -75,19 +79,19 @@ campos:
   - {posicion: 11, nombre: SEG_APELLIDO, alias: [seg_apellido], obligatorio: false, severidad: "3", tipo: alfanumerico, longitud_max: 30, codigo: SISBEN_INC_011, ejemplo_invalido: "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"}
   - {posicion: 12, nombre: PRI_NOMBRE, alias: [pri_nombre], obligatorio: true, severidad: "1", tipo: alfanumerico, longitud_max: 30, codigo: SISBEN_ERR_012, ejemplo_invalido: ""}
   - {posicion: 13, nombre: SEG_NOMBRE, alias: [seg_nombre], obligatorio: false, severidad: "3", tipo: alfanumerico, longitud_max: 30, codigo: SISBEN_INC_013, ejemplo_invalido: "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"}
-  - {posicion: 14, nombre: TIP_DOCUMENTO, alias: [tip_documento], obligatorio: true, severidad: "1", tipo: alfanumerico, longitud_max: 3, dominio: ["1", "2", "3", "4", "5", "6", "7", "8", "PPT"], catalogo: {tabla: SISBEN_IV_PROCESS_ID_TYPE_HO, columna: code/text}, codigo: SISBEN_ERR_014, ejemplo_invalido: "9"}
+  - {posicion: 14, nombre: TIP_DOCUMENTO, alias: [tip_documento], obligatorio: true, severidad: "1", tipo: numerico, longitud_max: 1, dominio: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], catalogo: {tabla: 202_SISBEN_PROCESS_ID_TYPE_HO, columna: code/text}, codigo: SISBEN_ERR_014, ejemplo_invalido: "0"}   # 1.0.4 PA-04: PPT llega como 9
   - {posicion: 15, nombre: NUM_DOCUMENTO, alias: [num_documento], obligatorio: true, severidad: "1", tipo: alfanumerico, longitud_max: 15, normalizacion: [quitar_espacios, quitar_ceros_izquierda], codigo: SISBEN_ERR_015, ejemplo_invalido: ""}
   - {posicion: 16, nombre: ID_GRUPO, alias: [grupo], obligatorio: true, severidad: "1", tipo: alfanumerico, longitud_max: 1, dominio: [A, B, C, D], catalogo: {tabla: 234_SISBEN_GROUP_SUBGROUP_NH, columna: account_type}, codigo: SISBEN_ERR_016, ejemplo_invalido: "E"}
   - {posicion: 17, nombre: ID_NIVEL, alias: [nivel], obligatorio: true, severidad: "1", tipo: numerico, longitud_max: 2, rango: [1, 21], codigo: SISBEN_ERR_017, ejemplo_invalido: "22"}
-  - {posicion: 18, nombre: FECHA_DIGITACION, alias: [fec_digitacion], obligatorio: false, severidad: "3", tipo: fecha, formatos_fecha: ["yyyy-MM-dd", "dd/MM/yyyy"], no_futura: true, codigo: SISBEN_INC_018, ejemplo_invalido: "2099-01-01"}
-  - {posicion: 19, nombre: FECHA_ACTUALIZACION_PERSONA, alias: [fec_actualizacion_persona], obligatorio: false, severidad: "3", tipo: fecha, formatos_fecha: ["yyyy-MM-dd", "dd/MM/yyyy"], codigo: SISBEN_INC_019, ejemplo_invalido: "31/02/2025"}
+  - {posicion: 18, nombre: FECHA_DIGITACION, alias: [fec_digitacion], obligatorio: false, severidad: "3", tipo: fecha, formatos_fecha: ["yyyy-MM-dd", "dd/MM/yyyy"], hora_opcional: true, no_futura: true, codigo: SISBEN_INC_018, ejemplo_invalido: "2099-01-01"}
+  - {posicion: 19, nombre: FECHA_ACTUALIZACION_PERSONA, alias: [fec_actualizacion_persona], obligatorio: false, severidad: "3", tipo: fecha, formatos_fecha: ["yyyy-MM-dd", "dd/MM/yyyy"], hora_opcional: true, codigo: SISBEN_INC_019, ejemplo_invalido: "31/02/2025"}
   - {posicion: 20, nombre: ID_MARCA, alias: [marca], obligatorio: false, severidad: "3", tipo: numerico, dominio: ["0", "1", "10", "20"], codigo: SISBEN_INC_020, ejemplo_invalido: "5"}
-  - {posicion: 21, nombre: ID_ESTADO, alias: [estado], obligatorio: true, severidad: "1", tipo: numerico, dominio: ["0", "10", "40", "41", "42", "43", "60", "61", "69", "70", "90", "91"], codigo: SISBEN_ERR_021, ejemplo_invalido: "50"}
-  - {posicion: 22, nombre: FECHA_ACTUALIZACION_CNS, alias: [fec_actualizacion_cns], obligatorio: true, severidad: "1", tipo: fecha, formatos_fecha: ["yyyy-MM-dd", "dd/MM/yyyy"], no_futura: true, codigo: SISBEN_ERR_022, ejemplo_invalido: "31/02/2025"}
+  - {posicion: 21, nombre: ID_ESTADO, alias: [estado], obligatorio: true, severidad: "1", tipo: numerico, catalogo: {tabla: 203_SISBEN_RECORD_STATUS_AND_MARK_NH, columna: code/text}, codigo: SISBEN_ERR_021, ejemplo_invalido: "50"}   # 1.0.4 PA-02: contra el 203
+  - {posicion: 22, nombre: FECHA_ACTUALIZACION_CNS, alias: [fec_actualizacion_cns], obligatorio: true, severidad: "1", tipo: fecha, formatos_fecha: ["yyyy-MM-dd", "dd/MM/yyyy"], hora_opcional: true, no_futura: true, codigo: SISBEN_ERR_022, ejemplo_invalido: "31/02/2025"}
 
 reglas_entre_campos:
-  - {id: RV-SIS-01, tipo: correspondencia_catalogo, campo_codigo: COD_DPTO, campo_nombre: NOM_DPTO, tabla: 102_DANE_DIVIPOLA_STATES_CODES_NH, columna_clave: code/text, columna_nombre: name, codigo: SISBEN_ERR_004, severidad: "1"}
-  - {id: RV-SIS-02, tipo: correspondencia_catalogo, campo_codigo: COD_MPIO, campo_nombre: NOM_MPIO, tabla: 2_DANE_DIVIPOLA_CITIES_CODES_NH, columna_clave: code/text, columna_nombre: name, codigo: SISBEN_ERR_006, severidad: "1"}
+  - {id: RV-SIS-01, tipo: correspondencia_catalogo, campo_codigo: COD_DPTO, campo_nombre: NOM_DPTO, tabla: 102_DANE_DIVIPOLA_STATES_CODES_NH, columna_clave: code/text, columna_nombre: name, columnas_nombre_alternas: [full name], comparacion: divipola, nombre_corto: true, codigo: SISBEN_ERR_004, severidad: "1"}   # 1.0.4 §4.1
+  - {id: RV-SIS-02, tipo: correspondencia_catalogo, campo_codigo: COD_MPIO, campo_nombre: NOM_MPIO, tabla: 2_DANE_DIVIPOLA_CITIES_CODES_NH, columna_clave: code/text, columna_nombre: name, columnas_nombre_alternas: [full name], comparacion: divipola, nombre_corto: true, codigo: SISBEN_INC_006, severidad: "3"}   # 1.0.4 PA-03: inconsistencia
   - {id: RV-SIS-03, tipo: prefijo_de_codigo, campo_codigo: COD_MPIO, longitud_codigo: 5, campo_prefijo: COD_DPTO, longitud_prefijo: 2, codigo: SISBEN_ERR_028, severidad: "1"}   # D-07
   - {id: RV-SIS-04, tipo: valor_con_codigo_propio, campo: TIP_DOCUMENTO, valores: ["7"], codigo: SISBEN_ERR_023, severidad: "1", causa: TIPO_PENDIENTE_CREACION}
   - {id: RV-SIS-05, tipo: solo_ceros, campo: NUM_DOCUMENTO, codigo: SISBEN_ERR_029, severidad: "1", causa: DOCUMENTO_CERO}   # D-02
@@ -160,18 +164,28 @@ catalogos:   # D-06 a D-09 (AJ-005): columnas reales del ambiente; filas_sinteti
       indices: [code/text]
       cabecera_real: [name, code/text, description]
       evidencia: "inventario-rama-integracion.yaml (Docker, rama feature/colombia_java17, validation-lookup.conf:1373-1379); cabecera: CSV real (usuario, 2026-12-03, traza AJ-005)"
-  - tabla: SISBEN_IV_PROCESS_ID_TYPE_HO   # D-09 · PA-020 · nombre provisional [PM] (dueño de catálogos / Collibra)
-    archivo: SISBEN_IV_PROCESS_ID_TYPE_HO.csv
+  - tabla: 202_SISBEN_PROCESS_ID_TYPE_HO   # 1.0.4 PA-04 (reemplaza la tabla propia de PA-020)
+    archivo: 202_SISBEN_PROCESS_ID_TYPE_HO.csv
     delimitador: ";"
     columnas: [name, code/text, abbreviation, type id homologated, file type, description]
     keys: [code/text]
-    nombre_pm: true
-    contenido_para_ambiente: {evidencia: "PA-020: el contenido de esta tabla es el real que se publica en el ambiente (spec §9.4), no sintético; HF-172"}
-    cabecera_de:
-      tabla: 202_SISBEN_PROCESS_ID_TYPE_HO
+    filas_sinteticas: [["REGISTRO CIVIL","1","RC","10","SISBEN",""],["TARJETA DE IDENTIDAD","2","TI","7","SISBEN",""],["CEDULA DE CIUDADANIA","3","CC","1","SISBEN",""],["CEDULA DE EXTRANJERIA","4","CE","4","SISBEN",""],["DNI PAIS DE ORIGEN","5","","8","SISBEN",""],["PASAPORTE","6","","5","SISBEN",""],["SALVOCONDUCTO PARA REFUGIADO","7","","","SISBEN",""],["PERMISO ESPECIAL DE PERMANENCIA","8","PEP","9","SISBEN",""],["PERMISO POR PROTECCION TEMPORAL","9","PPT","6","SISBEN",""]]
+    tabla_existente:
+      archivo_registro: configs/validation-lookup.conf
+      indices: [file type+code/text, code/text]
       cabecera_real: [name, code/text, abbreviation, type id homologated, file type, description]
-      evidencia: "PA-020 (decisión humana del usuario, 2026-12-03); contenido spec §9.4; cabecera de la 202 real (inventario-rama-integracion.yaml, traza AJ-005). abbreviation [PM] donde la spec no la da"
-    filas_sinteticas: [["REGISTRO CIVIL","1","RC","10","SISBEN_IV",""],["TARJETA DE IDENTIDAD","2","TI","7","SISBEN_IV",""],["CEDULA DE CIUDADANIA","3","CC","1","SISBEN_IV",""],["CEDULA DE EXTRANJERIA","4","CE","4","SISBEN_IV",""],["DNI PAIS DE ORIGEN","5","","8","SISBEN_IV",""],["PASAPORTE","6","","5","SISBEN_IV",""],["SALVOCONDUCTO PARA REFUGIADO","7","","","SISBEN_IV",""],["PERMISO ESPECIAL DE PERMANENCIA","8","PEP","9","SISBEN_IV",""],["PERMISO DE PROTECCION TEMPORAL","PPT","PPT","11","SISBEN_IV",""]]
+      evidencia: "Docker (porygon_z_local, validation-lookup.conf); SISBENIVSpec.scala de QA (d99f46a): T_TIPO_DOC, PPT = 9 -> 6"
+  - tabla: 203_SISBEN_RECORD_STATUS_AND_MARK_NH   # 1.0.4 PA-02
+    archivo: 203_SISBEN_RECORD_STATUS_AND_MARK_NH.csv
+    delimitador: ";"
+    columnas: [name, code/text, code mark, description]
+    keys: [code/text]
+    filas_sinteticas: [["VALIDADO","0","",""],["VALIDADO","10","",""],["SUSPENDIDO","40","",""],["SUSPENDIDO","41","",""],["SUSPENDIDO","42","",""],["SUSPENDIDO","43","",""],["EXCLUIDO","60","",""],["EXCLUIDO","61","",""],["EXCLUIDO","69","",""],["EXCLUIDO","70","",""],["RETIRADO","90","",""],["RETIRADO","91","",""]]
+    tabla_existente:
+      archivo_registro: configs/validation-lookup.conf
+      indices: [code/text, code mark]
+      cabecera_real: [name, code/text, code mark, description]
+      evidencia: "Docker (porygon_z_local, validation-lookup.conf: índices code/text y code mark); SISBENIVSpec.scala de QA (d99f46a): T_ESTADO. Cabecera completa POR CONFIRMAR con el CSV real; PA-02 agrega estados (spec 1.0.4)"
   - tabla: 234_SISBEN_GROUP_SUBGROUP_NH
     archivo: 234_SISBEN_GROUP_SUBGROUP_NH.csv
     delimitador: ";"
@@ -206,16 +220,20 @@ fixture:
     - {id: LINEA_VACIA, descripcion: "línea vacía: se filtra", linea: "", esperado: {filtrado: true}}
     - {id: CE_ADULTO, descripcion: "cédula de extranjería es válida", cambios: {TIP_DOCUMENTO: "4", NUM_DOCUMENTO: "1000000105"}, esperado: {codigos: []}}
     - {id: PASAPORTE_ALFA, descripcion: "pasaporte alfanumérico válido", cambios: {TIP_DOCUMENTO: "6", NUM_DOCUMENTO: "PA1000106"}, esperado: {codigos: []}}
-    - {id: PPT, descripcion: "PPT válido", cambios: {TIP_DOCUMENTO: "PPT", NUM_DOCUMENTO: "1000000107"}, esperado: {codigos: []}}
+    - {id: PPT, descripcion: "PPT llega como 9 (1.0.4 PA-04)", cambios: {TIP_DOCUMENTO: "9", NUM_DOCUMENTO: "1000000107"}, esperado: {codigos: []}}
     - {id: DNI_TIPO_5, descripcion: "tipo 5 (DNI país de origen) es válido", cambios: {TIP_DOCUMENTO: "5", NUM_DOCUMENTO: "1000000123"}, esperado: {codigos: []}}   # AUD-V5-08
     - {id: PEP_TIPO_8, descripcion: "tipo 8 (PEP) es válido", cambios: {TIP_DOCUMENTO: "8", NUM_DOCUMENTO: "1000000124"}, esperado: {codigos: []}}   # AUD-V5-08
     - {id: SALVOCONDUCTO, descripcion: "tipo 7 sin homologación", cambios: {TIP_DOCUMENTO: "7", NUM_DOCUMENTO: "1000000108"}, esperado: {codigos: [SISBEN_ERR_023]}}
-    - {id: TIPO_INEXISTENTE, descripcion: "tipo 9", cambios: {TIP_DOCUMENTO: "9", NUM_DOCUMENTO: "1000000109"}, esperado: {codigos: [SISBEN_ERR_014]}}
+    - {id: TIPO_INEXISTENTE, descripcion: "tipo 0", cambios: {TIP_DOCUMENTO: "0", NUM_DOCUMENTO: "1000000109"}, esperado: {codigos: [SISBEN_ERR_014]}}
     - {id: DOC_CERO, descripcion: "número de documento en ceros", cambios: {NUM_DOCUMENTO: "0000"}, esperado: {codigos: [SISBEN_ERR_029]}}
     - {id: GRUPO_INVALIDO, descripcion: "grupo Z", cambios: {ID_GRUPO: "Z", NUM_DOCUMENTO: "1000000110"}, esperado: {codigos: [SISBEN_ERR_016]}}
     - {id: NIVEL_FUERA, descripcion: "nivel 22", cambios: {ID_NIVEL: "22", NUM_DOCUMENTO: "1000000111"}, esperado: {codigos: [SISBEN_ERR_017]}}
     - {id: MPIO_OTRO_DPTO, descripcion: "municipio de otro departamento", cambios: {COD_DPTO: "11", NOM_DPTO: "BOGOTA D.C.", NUM_DOCUMENTO: "1000000112"}, esperado: {codigos: [SISBEN_ERR_028]}}
     - {id: NOM_DPTO_NO_CORRESPONDE, descripcion: "nombre de departamento no corresponde", cambios: {NOM_DPTO: "BOLIVAR", NUM_DOCUMENTO: "1000000113"}, esperado: {codigos: [SISBEN_ERR_004]}}
+    - {id: FECHA_CON_HORA, descripcion: "fecha con hora (1.0.4 PA-01)", cambios: {FECHA_ACTUALIZACION_CNS: "2026-01-10 13:47:28.337", NUM_DOCUMENTO: "1000000125"}, esperado: {codigos: []}}
+    - {id: HORA_INVALIDA, descripcion: "hora inválida hace inválida la fecha", cambios: {FECHA_ACTUALIZACION_CNS: "2026-01-10 25:00:00", NUM_DOCUMENTO: "1000000126"}, esperado: {codigos: [SISBEN_ERR_022]}}
+    - {id: NOM_MPIO_DISTINTO, descripcion: "municipio con nombre distinto: inconsistencia (1.0.4 PA-03)", cambios: {NOM_MPIO: "ENVIGADO", NUM_DOCUMENTO: "1000000127"}, esperado: {codigos: [SISBEN_INC_006]}}
+    - {id: NOM_DPTO_DIVIPOLA, descripcion: "nombre con puntuación y minúsculas (comparación DIVIPOLA)", cambios: {COD_DPTO: "11", NOM_DPTO: "Bogotá, D.C.", COD_MPIO: "11001", NOM_MPIO: "BOGOTA D.C.", NUM_DOCUMENTO: "1000000128"}, esperado: {codigos: []}}
     - {id: CNS_VACIA, descripcion: "fecha de actualización CNS vacía", cambios: {FECHA_ACTUALIZACION_CNS: "", NUM_DOCUMENTO: "1000000114"}, esperado: {codigos: [SISBEN_ERR_022]}}
     - {id: DIGITACION_VACIA, descripcion: "fecha de digitación vacía es válida", cambios: {FECHA_DIGITACION: "", NUM_DOCUMENTO: "1000000115"}, esperado: {codigos: []}}
     - {id: FECHA_FUTURA, descripcion: "fecha de digitación futura", cambios: {FECHA_DIGITACION: "01/01/2099", NUM_DOCUMENTO: "1000000116"}, esperado: {codigos: [SISBEN_INC_018]}}

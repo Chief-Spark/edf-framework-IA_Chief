@@ -27,10 +27,10 @@
 #         detenga el job compartido de Pinning de Colombia (edf-pinning/references/comportamiento-colombia-matcher.md
 #         §5). Las demás claves de §10.1 siguen saliendo con null (spec §10.4; niveles_anular: []).
 #
-#   D-C02 (PA-020, decisión humana del usuario 2026-12-03; AJ-005) homologación de TIP_DOCUMENTO contra la tabla
-#         PROPIA SISBEN_IV_PROCESS_ID_TYPE_HO (nombre provisional [PM]) con la cabecera de la 202 real: llave code/text,
-#         valor type id homologated. Spec §9.4 la llama 202 con columnas cod_sisben;cod_experian: la 202 real tiene la
-#         codificación del SISBEN anterior. Mismo contenido (spec §9.4) y mismos valores homologados.
+#   D-C02 (HF-182, 2026-12-16: alineado a la spec 1.0.4, como la Curation que revisó QA, oxygen-curation commit
+#         5b77f61) homologación de TIP_DOCUMENTO contra la 202 real (llave code/text, valor type id homologated);
+#         PPT llega como 9 y se homologa a 6 (PA-04). Reemplaza PA-020 (tabla propia SISBEN_IV_PROCESS_ID_TYPE_HO).
+#         Fechas con hora opcional (PA-01). Event type de salida 41 (Experian, 2026-12-16).
 #
 # Advertencia HF-86 [P]: un evento con HOMOLOGACION_PENDIENTE sale sin standardizedIdType; ColombiaIdentityMatcher
 #   lo descarta por la regla 0 y recibe un PIN NUEVO duplicado (comportamiento-colombia-matcher.md §2, §4 punto 3).
@@ -40,7 +40,7 @@
 # Notas:
 #   - Carga delta (contexto-ingesta.md §1; spec §10.3): Curation no infiere ni cura borrados; Stock recura todos los
 #     deltas aceptados (RG-009).
-#   - Catálogos: Curation solo registra la tabla propia SISBEN_IV_PROCESS_ID_TYPE_HO (homologación; PA-020), en
+#   - Catálogos: Curation solo registra la 202 (homologación; spec 1.0.4 PA-04), en
 #     oxygen.lookups del inner de Curation (configs-colombia/curation-common-application-inner.conf). Validation la
 #     registra en su propio configs/validation-lookup.conf: son dos registros, uno por etapa, del mismo CSV.
 #   - filePattern: el de spec §2. Curation elige el processor con lineage.fileName (SparkCurator.scala:275) y, para el
@@ -86,7 +86,7 @@ supuestos_resueltos:
   - {id: C-CUR-08, fuente: "spec-sisben.md §10.1 y hu-sisben.md R-18 (misma regla de documento para todos los tipos)"}
   - {id: CUR-PT05, fuente: "spec-sisben.md §10.1 (advertenciasCuracion)"}
   - {id: F-07, fuente: "spec-sisben.md §2 (solo REGULAR; RT y EP fuera de alcance)"}
-  - {id: F-12, fuente: "spec-sisben.md §9.4 (contenido) y PA-020: tabla propia SISBEN_IV_PROCESS_ID_TYPE_HO con la cabecera de la 202 real, llave code/text, valor type id homologated, delimitador ; (AUD-C5-07)"}
+  - {id: F-12, fuente: "spec-sisben 1.0.4 PA-04: catálogo 202 real (llave code/text, valor type id homologated, delimitador ;), PPT = 9 -> 6, como la Curation de QA (5b77f61)"}
   - {id: D8, fuente: "spec-sisben.md §2 (nombre con marca de tiempo, sin prefijos)"}
 
 meta:
@@ -101,7 +101,7 @@ fuente:                               # [C] spec §1
   descripcion: SISBEN IV (DNP), archivo mensual delta
   datasource: DNP
   subscriber: "999722"
-  output_event_type: 30
+  output_event_type: 41                # HF-182: confirmado por Experian (Julio Morales, 2026-12-16)
   output_event_type_estado: cerrado
 
 paquetes:                             # [C] perfil colombia-java17 (HF-160): paquete propio sisbeniv, fuera de los de la rama
@@ -132,6 +132,7 @@ parametros:
   zona_horaria_fechas_origen: requisito
   zona_asofdate_etapa_anterior: America/Bogota # [C] spec §3 guard-rails (asOfDate del inicio del día en Bogotá)
   formatos_fecha: ["dd/MM/uuuu", "uuuu-MM-dd"] # [C] HU R-05; spec §3
+  hora_opcional: true                          # HF-182 · spec 1.0.4 PA-01 (Curation de QA: Transformaciones.ConHora)
   conservar_enie: true                         # [C] spec §10.2 paso 2
   niveles_no_almacenar: []                     # [C] spec §10.4
   niveles_anular: []                           # [C] spec §10.4
@@ -176,7 +177,7 @@ homologacion_tipo_documento:                   # [C] spec §9.4 (contenido compl
   campo_origen: TIP_DOCUMENTO
   estado: cerrado
   catalogo:
-    tabla: SISBEN_IV_PROCESS_ID_TYPE_HO   # PA-020 (D-C02)
+    tabla: 202_SISBEN_PROCESS_ID_TYPE_HO   # HF-182 · spec 1.0.4 PA-04 (reemplaza la tabla propia de PA-020)
     columna_clave: code/text
     columna_valor: type id homologated
   tabla:
@@ -188,7 +189,7 @@ homologacion_tipo_documento:                   # [C] spec §9.4 (contenido compl
     "6": "5"
     "7": null                                  # sin código Experian (spec §9.4; HU R-17)
     "8": "9"
-    "PPT": "11"
+    "9": "6"                                   # spec 1.0.4 PA-04: PPT llega como 9 y se homologa a 6
   pendientes: ["7"]
   descripciones:                               # AUD-C-06 · spec §9.4 (columna descripcion)
     "1": REGISTRO CIVIL
@@ -199,7 +200,7 @@ homologacion_tipo_documento:                   # [C] spec §9.4 (contenido compl
     "6": PASAPORTE
     "7": SALVOCONDUCTO PARA REFUGIADO
     "8": PERMISO ESPECIAL DE PERMANENCIA
-    "PPT": PERMISO DE PROTECCION TEMPORAL
+    "9": PERMISO POR PROTECCION TEMPORAL
 
 reglas_documento:                              # [C] spec §10.1 numeroDocumento; HU R-18: igual para todos los tipos
   campo_tipo: TIP_DOCUMENTO
@@ -208,27 +209,21 @@ reglas_documento:                              # [C] spec §10.1 numeroDocumento
   por_tipo: {}
 
 catalogos:                                     # [C] spec §9.4 (contenido) + PA-020 (tabla propia, cabecera de la 202 real)
-  - tabla: SISBEN_IV_PROCESS_ID_TYPE_HO   # nombre provisional [PM] (dueño de catálogos / Collibra)
-    archivo: SISBEN_IV_PROCESS_ID_TYPE_HO.csv
+  - tabla: 202_SISBEN_PROCESS_ID_TYPE_HO   # HF-182 · spec 1.0.4 PA-04; la registra Validation, Curation la registra aquí
+    archivo: 202_SISBEN_PROCESS_ID_TYPE_HO.csv
     delimitador: ";"
     columnas: [name, code/text, abbreviation, type id homologated, file type, description]
     claves: [code/text]
-    nombre_pm: true
-    contenido_para_ambiente: {evidencia: "PA-020: el contenido de esta tabla es el real que se publica en el ambiente (spec §9.4), no sintético; HF-172"}
-    filas:   # idénticas a las de source-spec-validation.yaml (mismo CSV para las dos etapas; HF-172, AUD-C5-06)
-      - ["REGISTRO CIVIL", "1", "RC", "10", "SISBEN_IV", ""]
-      - ["TARJETA DE IDENTIDAD", "2", "TI", "7", "SISBEN_IV", ""]
-      - ["CEDULA DE CIUDADANIA", "3", "CC", "1", "SISBEN_IV", ""]
-      - ["CEDULA DE EXTRANJERIA", "4", "CE", "4", "SISBEN_IV", ""]
-      - ["DNI PAIS DE ORIGEN", "5", "", "8", "SISBEN_IV", ""]
-      - ["PASAPORTE", "6", "", "5", "SISBEN_IV", ""]
-      - ["SALVOCONDUCTO PARA REFUGIADO", "7", "", "", "SISBEN_IV", ""]
-      - ["PERMISO ESPECIAL DE PERMANENCIA", "8", "PEP", "9", "SISBEN_IV", ""]
-      - ["PERMISO DE PROTECCION TEMPORAL", "PPT", "PPT", "11", "SISBEN_IV", ""]
-    cabecera_de:
-      tabla: 202_SISBEN_PROCESS_ID_TYPE_HO
-      cabecera_real: [name, code/text, abbreviation, type id homologated, file type, description]
-      evidencia: "PA-020 (decisión humana del usuario, 2026-12-03); cabecera de la 202 real (inventario-rama-integracion.yaml, traza AJ-005)"
+    filas:   # SINTÉTICAS, mismas de source-spec.sisben.estandar-colombia.yaml (Validation)
+      - ["REGISTRO CIVIL", "1", "RC", "10", "SISBEN", ""]
+      - ["TARJETA DE IDENTIDAD", "2", "TI", "7", "SISBEN", ""]
+      - ["CEDULA DE CIUDADANIA", "3", "CC", "1", "SISBEN", ""]
+      - ["CEDULA DE EXTRANJERIA", "4", "CE", "4", "SISBEN", ""]
+      - ["DNI PAIS DE ORIGEN", "5", "", "8", "SISBEN", ""]
+      - ["PASAPORTE", "6", "", "5", "SISBEN", ""]
+      - ["SALVOCONDUCTO PARA REFUGIADO", "7", "", "", "SISBEN", ""]
+      - ["PERMISO ESPECIAL DE PERMANENCIA", "8", "PEP", "9", "SISBEN", ""]
+      - ["PERMISO POR PROTECCION TEMPORAL", "9", "PPT", "6", "SISBEN", ""]
     uso_curation: homologar
     registrar_en_curation: true
 
@@ -247,7 +242,7 @@ campos_curados:
   - {destino: segundoApellido, origen: SEG_APELLIDO, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
   - {destino: primerNombre, origen: PRI_NOMBRE, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
   - {destino: segundoNombre, origen: SEG_NOMBRE, transformacion: {tipo: nombre}, tipo_salida: texto, estado: cerrado}
-  - {destino: tipoDocumento, origen: TIP_DOCUMENTO, transformacion: {tipo: homologacion}, tipo_salida: entero, catalogo: {tabla: SISBEN_IV_PROCESS_ID_TYPE_HO, columna: type id homologated}, estado: cerrado}
+  - {destino: tipoDocumento, origen: TIP_DOCUMENTO, transformacion: {tipo: homologacion}, tipo_salida: entero, catalogo: {tabla: 202_SISBEN_PROCESS_ID_TYPE_HO, columna: type id homologated}, estado: cerrado}
   - {destino: tipoDocumentoSisben, origen: TIP_DOCUMENTO, transformacion: {tipo: original}, tipo_salida: texto, estado: cerrado}
   - {destino: numeroDocumento, origen: NUM_DOCUMENTO, transformacion: {tipo: documento}, tipo_salida: texto, estado: cerrado}
   - {destino: numeroDocumentoOriginal, origen: NUM_DOCUMENTO, transformacion: {tipo: original}, tipo_salida: texto, estado: cerrado}
@@ -297,7 +292,6 @@ motor:   # HF-160 a HF-166 (framework 1.10.0); inventario analisis/inventario-ra
   evidencia: "decisión humana del usuario 2026-12-03 (rama base feature/colombia_java17, Alpha; paquete propio sisbeniv); inventario de la rama (HF-165)"
   paquete: sisbeniv
   prefijo_clases: SisbenIv
-  event_type_constante: SISBEN
   utilidades_compartidas:
     - {transformacion: nombre, decision: no_reutilizar, motivo: "spec-sisben.md 1.0.3 §10.2 define su propia normalización de nombres (ColombiaCurator.getStandardizedName es otra)"}
     - {transformacion: documento, decision: no_reutilizar, motivo: "spec-sisben.md 1.0.3 §10.1 y HU R-18: numeroDocumento sin truncar por tipo"}

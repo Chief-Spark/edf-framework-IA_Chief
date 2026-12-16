@@ -743,6 +743,7 @@ public final class RenderTemplates {
         v.put("archivo_base", () -> list(a.get("ejemplos_sinteticos")).get(0));
         v.put("zona_fechas", () -> p.get("zona_horaria_fechas"));
         v.put("formatos_fecha_scala", () -> listaScala(list(p.get("formatos_fecha"))));
+        v.put("hora_opcional", () -> Boolean.TRUE.equals(p.get("hora_opcional")) ? "true" : "false");
         v.put("conservar_enie", () -> Py.str(p.get("conservar_enie")).toLowerCase());
         v.put("niveles_no_almacenar_scala", () -> listaScala(list(p.get("niveles_no_almacenar"))));
         v.put("niveles_anular_scala", () -> listaScala(list(p.get("niveles_anular"))));

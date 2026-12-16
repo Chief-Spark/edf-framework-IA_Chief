@@ -371,6 +371,11 @@ properties:
           required: [tabla, columna]
           properties: {tabla: {type: string}, columna: {type: string}}
         formatos_fecha: {type: array, items: {type: string}}
+        hora_opcional:
+          type: boolean
+          description: >-
+            HF-182. La fecha puede traer una hora después de un espacio («fecha HH:mm:ss» o «fecha HH:mm:ss.SSS»); se
+            valida y se usa solo la fecha. Una hora inválida hace inválida la fecha.
         no_futura: {type: boolean}
         normalizacion: {type: array, items: {type: string, enum: [quitar_espacios, quitar_ceros_izquierda]}}
         codigo: {$ref: "#/$defs/codigo"}
@@ -395,6 +400,18 @@ properties:
             tabla: {type: string}
             columna_clave: {type: string}
             columna_nombre: {type: string}
+            columnas_nombre_alternas:
+              type: array
+              items: {type: string}
+              description: HF-182. Otras columnas del catálogo con las que el nombre también es válido (p. ej. full name).
+            comparacion:
+              enum: [comparable, divipola]
+              description: >-
+                HF-182. comparable (defecto): sin mayúsculas, tildes ni espacios extremos. divipola: además, todo lo
+                que no sea A-Z o 0-9 a espacio y espacios colapsados («BOGOTÁ, D.C.» = «BOGOTA D C»).
+            nombre_corto:
+              type: boolean
+              description: HF-182. También vale el nombre corto del catálogo (antes del primer «_» y luego del primer «.» o «,»).
             codigo: {$ref: "#/$defs/codigo"}
             severidad: {$ref: "#/$defs/nivel"}
             supuestos: {$ref: "#/$defs/supuestos"}

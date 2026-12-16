@@ -53,11 +53,20 @@ object Transformaciones {
     case Some(s) => Resultado.ok(("0" * (longitud - s.length)) + s)
   }
 
-  /** RF-CUR-06: fecha → epoch en milisegundos (Long) en la zona indicada. */
-  def fechaEpoch(v: Option[String], formatos: Seq[DateTimeFormatter], zona: ZoneId): Resultado[Long] =
-    limpio(v) match {
+  /** HF-182: «fecha HH:mm:ss[.SSS]» separada por un espacio. */
+  private val FechaConHora: Regex = "^(\\S+) ([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,3})?$".r
+
+  /** RF-CUR-06: fecha → epoch en milisegundos (Long) en la zona indicada. Con horaOpcional (HF-182) una hora válida
+    * se descarta y se usa solo la fecha; una hora inválida deja la fecha inválida. */
+  def fechaEpoch(v: Option[String], formatos: Seq[DateTimeFormatter], zona: ZoneId,
+                 horaOpcional: Boolean = false): Resultado[Long] =
+    limpio(v).map { s =>
+      if (!horaOpcional || !s.contains(" ")) Some(s)
+      else s match { case FechaConHora(f, _, _) => Some(f); case _ => None }
+    } match {
       case None => Resultado.nulo
-      case Some(s) =>
+      case Some(None) => Resultado.advertir(Motivos.FormatoInvalido)
+      case Some(Some(s)) =>
         val ms = formatos.iterator
           .map(f => Try(LocalDateTime.parse(s, f).atZone(zona)).orElse(Try(LocalDate.parse(s, f).atStartOfDay(zona))))
           .collectFirst { case scala.util.Success(z) => z.toInstant.toEpochMilli }

@@ -62,6 +62,8 @@ object {{Fuente}}CurationSpec {
   val FormatosFecha: Seq[String] = Seq({{formatos_fecha_scala}})
   lazy val Formateadores: Seq[DateTimeFormatter] = Transformaciones.formateadores(FormatosFecha)
   val ZonaFechas: ZoneId = ZoneId.of("{{zona_fechas}}")
+  /** HF-182: true acepta «fecha HH:mm:ss[.SSS]» y usa solo la fecha. */
+  val HoraOpcional: Boolean = {{hora_opcional}}
 
   /** RF-CUR-04: true conserva la Ñ; false la translitera a N. ASSUMPTION C-CUR-03; confirmar si la spec de la ingesta no lo fija. */
   val ConservarEnie: Boolean = {{conservar_enie}}

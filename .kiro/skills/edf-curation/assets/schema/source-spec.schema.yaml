@@ -175,6 +175,9 @@ properties:
         minItems: 1
         # "uuuu-MM-dd" (ISO, solo fecha) se agregó por F-FW-10 (E2E sisben-e2e, PA-006).
         items: {enum: ["dd/MM/uuuu", "uuuu-MM-dd HH:mm:ss", "uuuu-MM-dd"]}
+      # HF-182: la fecha puede traer hora después de un espacio («fecha HH:mm:ss[.SSS]»); se usa solo la fecha
+      # (epoch del inicio del día). Una hora inválida deja la fecha inválida. Por defecto false.
+      hora_opcional: {type: boolean, default: false}
       conservar_enie: {type: boolean}
       # RF-CUR-10. Política para los campos con un error de Validation (por nivel de severidad):
       #   niveles_no_almacenar: el campo NO se publica (la clave se omite del evento curado);
@@ -392,6 +395,7 @@ x-placeholders:
   archivo_base: {origen: "derivado: archivo.ejemplos_sinteticos[0]"}
   zona_fechas: {origen: parametros.zona_horaria_fechas}
   formatos_fecha_scala: {origen: "derivado: parametros.formatos_fecha"}
+  hora_opcional: {origen: "derivado: parametros.hora_opcional (defecto false)"}
   conservar_enie: {origen: parametros.conservar_enie}
   niveles_no_almacenar_scala: {origen: "derivado: parametros.niveles_no_almacenar"}
   niveles_anular_scala: {origen: "derivado: parametros.niveles_anular"}

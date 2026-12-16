@@ -197,13 +197,14 @@ def test_hf178_entrega_elimina_inserta_seccion_y_filas_199(generado, tmp_path):
     assert acciones["src/main/resources/config.json"] == "modificar"
     # HF-180: el registro de la fuente en los archivos que lee el ambiente (elemento y lookups nuevos)
     assert acciones["configs/validation-application.conf"] == "modificar"
-    assert acciones["configs/validation-lookup.conf"] == "modificar"
+    # HF-182 (spec 1.0.4): todas las tablas ya existen en el ambiente; no hay lookup nuevo que registrar
+    assert "configs/validation-lookup.conf" not in acciones
     app = (salida / "archivos" / "oxygen-validation" / "configs" / "validation-application.conf").read_text(encoding="utf-8")
     assert "source.sisbeniv.processor.SISBENIVValidationProcessor" in app
     config = json.loads((salida / "archivos" / "oxygen-validation" / "src" / "main" / "resources" / "config.json")
                         .read_text(encoding="utf-8"))
     assert list(config) == ["Otra", "SisbenIv"] and len(config["SisbenIv"]) == 22
-    assert {d["tipo"] for d in plan["datos"]} == {"lookup_csv", "catalogo_199_filas"}
+    assert {d["tipo"] for d in plan["datos"]} == {"catalogo_199_filas"}
     ps1 = (salida / "entregar-sisben.ps1").read_text(encoding="utf-8-sig")
     assert "catalogo_199_filas" in ps1 and "'rm'" in ps1
 
@@ -240,3 +241,21 @@ def test_hf176_curation_exige_los_codigos_nuevos(generado, tmp_path):
     (tmp_path / "nuevo.yaml").write_text(nuevo, encoding="utf-8")
     r = correr(CURATION, "--spec", tmp_path / "nuevo.yaml", "--solo-verificar")
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_hf182_capacidades_genericas_de_la_spec_104(generado):
+    """HF-182: fecha con hora opcional y correspondencia DIVIPOLA con columnas alternas y nombre corto."""
+    consts = (generado / PAQUETE / "SISBENIVConstants.scala").read_text(encoding="utf-8")
+    assert "FECHA_ACTUALIZACION_CNS_OPTIONAL_TIME: Boolean = true" in consts
+    assert "ID_NIVEL_OPTIONAL_TIME" not in consts
+    val = (generado / PAQUETE / "validator" / "SISBENIVValidator.scala").read_text(encoding="utf-8")
+    assert "DATE_WITH_TIME_PATTERN.r" in val and "shortName(n)" in val and ".map(divipola)" in val
+    codigo = (
+        "import prevalidar_archivo as pv\n"
+        "assert pv.parse_date('2026-01-10 13:47:28.337', ['yyyy-MM-dd'], True) is not None\n"
+        "assert pv.parse_date('2026-01-10 25:00:00', ['yyyy-MM-dd'], True) is None\n"
+        "assert pv.parse_date('2026-01-10 13:47:28', ['yyyy-MM-dd']) is None\n"
+        "assert pv.divipola('Bogotá, D.C.') == 'BOGOTA D C'\n"
+        "assert pv.nombre_corto('CARTAGENA DE INDIAS. DISTRITO TURISTICO Y CULTURAL_13001') == 'CARTAGENA DE INDIAS'\n")
+    r = subprocess.run([sys.executable, "-c", codigo], cwd=SCRIPTS, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

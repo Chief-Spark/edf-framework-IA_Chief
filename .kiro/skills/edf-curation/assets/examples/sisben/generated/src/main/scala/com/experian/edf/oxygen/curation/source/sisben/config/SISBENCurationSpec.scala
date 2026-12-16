@@ -144,6 +144,8 @@ object SISBENCurationSpec {
   val FormatosFecha: Seq[String] = Seq("dd/MM/uuuu", "uuuu-MM-dd HH:mm:ss")
   lazy val Formateadores: Seq[DateTimeFormatter] = Transformaciones.formateadores(FormatosFecha)
   val ZonaFechas: ZoneId = ZoneId.of("UTC")
+  /** HF-182: true acepta «fecha HH:mm:ss[.SSS]» y usa solo la fecha. */
+  val HoraOpcional: Boolean = false
 
   /** RF-CUR-04: true conserva la Ñ; false la translitera a N. ASSUMPTION C-CUR-03; confirmar si la spec de la ingesta no lo fija. */
   val ConservarEnie: Boolean = false

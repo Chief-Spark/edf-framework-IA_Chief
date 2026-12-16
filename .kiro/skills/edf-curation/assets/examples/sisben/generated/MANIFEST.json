@@ -14,7 +14,7 @@
       "plantilla": "CUR-TPL-02",
       "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/common/Transformaciones.scala",
       "fusionar": false,
-      "sha256": "103cd1dddb827c3d8094454a00092d204d41b062455a9522dd2498d9dcd04b37"
+      "sha256": "19916adb8142c7504bf8cb1340d8eb3e811a13e922d8f758bfd122bfbabe4b96"
     },
     {
       "plantilla": "CUR-TPL-10",
@@ -26,7 +26,7 @@
       "plantilla": "CUR-TPL-03",
       "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/config/SISBENCurationSpec.scala",
       "fusionar": false,
-      "sha256": "692ab85d6e4d1dc3913be0aff39e97e74570b65c0aea05793c19a24d15a623a4"
+      "sha256": "c1f2c8481ae1dd0198f2d0bb6bf699ddf2466a3de0381f954e9c35420ce09af6"
     },
     {
       "plantilla": "CUR-TPL-04",
@@ -56,7 +56,7 @@
       "plantilla": "CUR-TPL-06",
       "archivo": "src/main/scala/com/experian/edf/oxygen/curation/source/sisben/processor/SISBENCurationProcessor.scala",
       "fusionar": false,
-      "sha256": "01cae001dbf02db5f717129572018879977a24c2d5d9192914c320620b8dc313"
+      "sha256": "fd26f1411ed9c18289971b0496e91201e5f3c5a808bd7014843d8a6f19c76128"
     },
     {
       "plantilla": "CUR-TPL-11",

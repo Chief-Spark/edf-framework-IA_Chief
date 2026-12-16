@@ -1,10 +1,19 @@
 # Changelog
 
-## [1.11.0] — HF-176 a HF-181: hallazgos de QA de Experian sobre SISBEN IV (estándar de código de Colombia)
+## [1.11.0] — HF-176 a HF-182: hallazgos de QA de Experian sobre SISBEN IV (estándar de código de Colombia)
 
 Origen: revisión de QA de Experian del paquete de SISBEN IV. El código generado con el motor genérico no sigue el
 estándar de las ingestas de Colombia (RSH, MURIC, FNG). Todo es aditivo: sin `motor.estilo: estandar-colombia` la salida
 de los generadores no cambia.
+
+### HF-182 · Alineación a la spec 1.0.4 de SISBEN IV (la versión que revisó QA)
+- Causa: la corrida e2e-v2 usó la spec 1.0.3 (PA-020 tabla propia, PA-021 lista fija); el código que fue a QA se
+  ajustó a mano a la 1.0.4 (oxygen-validation d99f46a, oxygen-curation 5b77f61) y eso no volvió al framework.
+- Capacidades genéricas: `hora_opcional` en fechas (Validation y Curation: «fecha HH:mm:ss[.SSS]», se usa solo la
+  fecha); `correspondencia_catalogo` con `columnas_nombre_alternas`, `comparacion: divipola` y `nombre_corto`.
+- Ejemplo de SISBEN e insumo de Curation alineados a la 1.0.4: PPT = 9 con la 202 (9 -> 6), estado contra el 203,
+  municipio con nombre distinto = inconsistencia, fechas con hora, event type 41. Sin tabla nueva.
+- Pendiente de confirmar con los CSV reales: estados del 203 (PA-02) y la columna del grupo en el 234.
 
 ### HF-181 · Mensajes del 199 con campo, razón y valor esperado (Experian, Andrés Pérez, 2026-12-16)
 - Cada descripción (es y en) dice el nombre del campo, la razón del error (con el nombre del catálogo si es por

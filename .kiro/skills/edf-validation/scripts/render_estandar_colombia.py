@@ -208,7 +208,8 @@ def textos_campo(campo: dict, tipo: str, spec: dict) -> tuple[str, str]:
     if tipo == "formato_fecha":
         f = " o ".join(campo.get("formatos_fecha") or [])
         return _mensaje(xx, (f"el campo {a} no es una fecha válida", f"the {a} field is not a valid date"),
-                        (f"Debe traer una fecha en formato {f}", f"It must contain a date in format {f.replace(' o ', ' or ')}"))
+                        (f"Debe traer una fecha en formato {f}" + (", con o sin hora HH:mm:ss" if campo.get("hora_opcional") else ""),
+                         f"It must contain a date in format {f.replace(' o ', ' or ')}" + (", with or without time HH:mm:ss" if campo.get("hora_opcional") else "")))
     if tipo == "longitud":
         n = campo["longitud_max"]
         c = _caracteres(n)
@@ -598,7 +599,8 @@ def render_constants(spec: dict, plan: dict) -> str:
     L.append("    val FILE_TAG_BY_PREFIX: Map[String, String] = Map(" + ", ".join(f"{s(k)} -> {s(v)}" for k, v in tags.items()) + ")")
     L.append(f"    val FILE_AS_OF_DATE_LAST_DAY: Boolean = {str(archivo['nombre'].get('file_as_of_date') != 'primer_dia_periodo').lower()}")
     L += ["  }", "", "  /** Reglas de cada campo (longitudes, dominios, rangos, formatos). */", f"  object {PU}_FIELD_RULES {{",
-          '    val NUMERIC_PATTERN: String = "^[0-9]+$"']
+          '    val NUMERIC_PATTERN: String = "^[0-9]+$"',
+          '    val DATE_WITH_TIME_PATTERN: String = "^(\\\\S+) ([01]\\\\d|2[0-3]):[0-5]\\\\d:[0-5]\\\\d(\\\\.\\\\d{1,3})?$"']
     for x in campos:
         n = x["nombre"]
         if x.get("longitud_max") and x["tipo"] != "fecha":
@@ -610,6 +612,7 @@ def render_constants(spec: dict, plan: dict) -> str:
             L.append(f"    val {n}_DOMAIN: Set[String] = {scala_set(x['dominio'])}")
         if x["tipo"] == "fecha":
             L.append(f"    val {n}_DATE_FORMATS: Seq[String] = Seq(" + ", ".join(s(java_fecha(f)) for f in x["formatos_fecha"]) + ")")
+            L.append(f"    val {n}_OPTIONAL_TIME: Boolean = {str(bool(x.get('hora_opcional'))).lower()}")
     filtro = spec["filtro_filas"]
     L.append(f"    val FILTER_EMPTY_LINES: Boolean = {str(bool(filtro.get('lineas_vacias'))).lower()}")
     if filtro.get("campo"):
@@ -631,7 +634,7 @@ def render_constants(spec: dict, plan: dict) -> str:
     for r in spec["reglas_entre_campos"]:
         if r["tipo"] == "correspondencia_catalogo":
             tablas[r["tabla"]] = None
-            columnas.update([r["columna_clave"], r["columna_nombre"]])
+            columnas.update([r["columna_clave"], *columnas_nombre(r)])
     for t in tablas:
         L.append(f"    val {nombre_tabla(t)}: String = {s(t)}")
     for col in sorted(columnas):
@@ -645,6 +648,12 @@ def render_constants(spec: dict, plan: dict) -> str:
           '    val DUPLICATE_ERROR_CODE: String = "OxygenDuplicate"',
           '    val NO_KEY: String = "SIN_CLAVE"', "  }", "}", ""]
     return "\n".join(L)
+
+
+def columnas_nombre(regla: dict) -> list[str]:
+    """correspondencia_catalogo (HF-182): `columna_nombre` más `columnas_nombre_alternas` (el nombre puede coincidir
+    con cualquiera, p. ej. name y full name)."""
+    return [regla["columna_nombre"], *(regla.get("columnas_nombre_alternas") or [])]
 
 
 def nombre_tabla(tabla: str) -> str:
@@ -713,11 +722,11 @@ def condicion(tipo: str, campo: dict, P: str, PU: str) -> str:
     if tipo == "tipo":
         return f"!normalized.matches({PU}_FIELD_RULES.NUMERIC_PATTERN)"
     if tipo == "formato_fecha":
-        return f"{P}Validator.parseDate(normalized, {PU}_FIELD_RULES.{n}_DATE_FORMATS).isEmpty"
+        return f"{P}Validator.parseDate(normalized, {PU}_FIELD_RULES.{n}_DATE_FORMATS, {PU}_FIELD_RULES.{n}_OPTIONAL_TIME).isEmpty"
     if tipo == "longitud":
         return f"normalized.length > {PU}_FIELD_RULES.{n}_MAX_LENGTH"
     if tipo == "fecha_futura":
-        return f"{P}Validator.parseDate(normalized, {PU}_FIELD_RULES.{n}_DATE_FORMATS).exists({P}Validator.isFuture)"
+        return f"{P}Validator.parseDate(normalized, {PU}_FIELD_RULES.{n}_DATE_FORMATS, {PU}_FIELD_RULES.{n}_OPTIONAL_TIME).exists({P}Validator.isFuture)"
     if tipo == "rango":
         return (f"!{P}Validator.inRange(normalized, {PU}_FIELD_RULES.{n}_MIN_VALUE, {PU}_FIELD_RULES.{n}_MAX_VALUE)")
     if tipo == "dominio":
@@ -798,8 +807,22 @@ def render_validator(spec: dict, plan: dict) -> str:
          "      .replace(\"\\uFEFF\", \"\").toUpperCase(java.util.Locale.ROOT)", "",
          "  def inRange(value: String, min: Long, max: Long): Boolean =",
          "    Try(value.toLong).toOption.exists(v => v >= min && v <= max)", "",
-         "  def parseDate(value: String, formats: Seq[String]): Option[LocalDate] =",
-         "    formats.view.flatMap(f => Try(LocalDate.parse(value, DateTimeFormatter.ofPattern(f).withResolverStyle(ResolverStyle.STRICT))).toOption).headOption", "",
+         "  /** Fecha con hora opcional (hora_opcional en la spec): «fecha HH:mm:ss[.SSS]» separada por un espacio; se usa solo",
+         "    * la fecha. Una hora inválida hace inválida la fecha. */",
+         f"  private val dateWithTime = {PU}_FIELD_RULES.DATE_WITH_TIME_PATTERN.r", "",
+         "  def parseDate(value: String, formats: Seq[String], optionalTime: Boolean = false): Option[LocalDate] = {",
+         "    val v = Option(value).getOrElse(\"\")",
+         "    val dateOnly: Option[String] =",
+         "      if (!optionalTime || !v.contains(\" \")) Some(v)",
+         "      else v match { case dateWithTime(d, _, _) => Some(d); case _ => None }",
+         "    dateOnly.flatMap(d => formats.view.flatMap(f => Try(LocalDate.parse(d, DateTimeFormatter.ofPattern(f).withResolverStyle(ResolverStyle.STRICT))).toOption).headOption)",
+         "  }", "",
+         "  /** Comparación DIVIPOLA: mayúsculas, sin tildes, todo lo que no sea A-Z o 0-9 a espacio, espacios colapsados. */",
+         "  def divipola(value: String): String =",
+         "    Normalizer.normalize(Option(value).getOrElse(\"\"), Normalizer.Form.NFD).replaceAll(\"\\\\p{M}\", \"\").toUpperCase(java.util.Locale.ROOT)",
+         "      .replaceAll(\"[^A-Z0-9]\", \" \").replaceAll(\"\\\\s+\", \" \").trim", "",
+         "  /** Nombre corto de un nombre largo de catálogo: antes del primer «_» y, de ese, antes del primer «.» o «,». */",
+         "  def shortName(value: String): String = Option(value).getOrElse(\"\").split(\"_\", 2)(0).split(\"[.,]\", 2)(0)", "",
          "  def today: LocalDate = LocalDate.now(zone)", "",
          "  def isFuture(date: LocalDate): Boolean = date.isAfter(today)", "",
          "  /** Valores de la fila tal como llegaron (split con -1: conserva columnas vacías al final). */",
@@ -887,9 +910,13 @@ def render_validator(spec: dict, plan: dict) -> str:
         L.append(f"    // {r['id']} ({r['tipo']})")
         if r["tipo"] == "correspondencia_catalogo":
             cc, cn = r["campo_codigo"], r["campo_nombre"]
+            cols = ", ".join(f"{PU}_LOOKUP_CONSTANTS.{nombre_columna(x)}" for x in columnas_nombre(r))
+            norm = "divipola" if r.get("comparacion") == "divipola" else "comparable"
+            corto = ".flatMap(n => Seq(n, shortName(n)))" if r.get("nombre_corto") else ""
             L += [f"    if (!hasError({o(cc)}) && !hasError({o(cn)}) && v({o(cc)}).nonEmpty && v({o(cn)}).nonEmpty) {{",
-                  f"      val expected = lookupValue({PU}_LOOKUP_CONSTANTS.{nombre_tabla(r['tabla'])}, {PU}_LOOKUP_CONSTANTS.{nombre_columna(r['columna_clave'])}, v({o(cc)}), {PU}_LOOKUP_CONSTANTS.{nombre_columna(r['columna_nombre'])})",
-                  f"      if (expected.exists(e => comparable(e) != comparable(v({o(cn)})))) errors += code({o(cn)}, {err})",
+                  f"      val expected = Seq({cols}).flatMap(col => lookupValue({PU}_LOOKUP_CONSTANTS.{nombre_tabla(r['tabla'])}, {PU}_LOOKUP_CONSTANTS.{nombre_columna(r['columna_clave'])}, v({o(cc)}), col)){corto}",
+                  "      // Sin fila para el código no se reporta aquí: lo diagnostica el catálogo del campo código.",
+                  f"      if (expected.nonEmpty && !expected.map({norm}).contains({norm}(v({o(cn)})))) errors += code({o(cn)}, {err})",
                   "    }"]
         elif r["tipo"] == "prefijo_de_codigo":
             cc, cp = r["campo_codigo"], r["campo_prefijo"]
@@ -919,7 +946,7 @@ def render_validator(spec: dict, plan: dict) -> str:
     if asof["tipo"] == "fecha":
         L += ["  /** asOfDate del registro (inicio del día en la zona de la fuente); None si la fecha no es válida. */",
               "  def asOfDate(values: Array[String]): Option[Long] =",
-              f"    parseDate(value(values, {PU}_FIELD_ORDER.{asof['nombre']}), {PU}_FIELD_RULES.{asof['nombre']}_DATE_FORMATS).map(_.atStartOfDay(zone).toInstant.toEpochMilli)", ""]
+              f"    parseDate(value(values, {PU}_FIELD_ORDER.{asof['nombre']}), {PU}_FIELD_RULES.{asof['nombre']}_DATE_FORMATS, {PU}_FIELD_RULES.{asof['nombre']}_OPTIONAL_TIME).map(_.atStartOfDay(zone).toInstant.toEpochMilli)", ""]
     else:
         L += ["  def asOfDate(values: Array[String]): Option[Long] = None", ""]
     L += [f"  def subscriberRelation(values: Array[String]): String = value(values, {PU}_FIELD_ORDER.{gr['subscriber_relation']})", "",

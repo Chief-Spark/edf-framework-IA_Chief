@@ -141,10 +141,18 @@ def padding_izquierda(valor: str | None, longitud: int):
     return s.rjust(longitud, "0"), None
 
 
-def fecha_epoch(valor: str | None, formatos: list[str], nombre_zona: str):
+_FECHA_CON_HORA = re.compile(r"^(\S+) ([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{1,3})?$")
+
+
+def fecha_epoch(valor: str | None, formatos: list[str], nombre_zona: str, hora_opcional: bool = False):
     s = _limpio(valor)
     if s is None:
         return None, None
+    if hora_opcional and " " in s:   # HF-182: se usa solo la fecha
+        m = _FECHA_CON_HORA.match(s)
+        if not m:
+            return None, FORMATO_INVALIDO
+        s = m.group(1)
     for fmt in formatos:
         patron = _FORMATOS.get(fmt)
         if patron is None:
@@ -461,7 +469,8 @@ def curar(validated_record_json: str | None, file_name: str | None, errores: lis
         elif tipo == "padding_izquierda":
             valor, motivo = padding_izquierda(crudo, int(t["longitud"]))
         elif tipo == "fecha_epoch":
-            valor, motivo = fecha_epoch(crudo, params["formatos_fecha"], params["zona_horaria_fechas"])
+            valor, motivo = fecha_epoch(crudo, params["formatos_fecha"], params["zona_horaria_fechas"],
+                                        bool(params.get("hora_opcional")))
         elif tipo == "homologacion":
             valor, motivo = homologar(crudo, tabla_hom, pendientes)
         elif tipo == "documento":

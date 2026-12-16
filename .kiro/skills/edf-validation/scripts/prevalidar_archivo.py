@@ -42,6 +42,18 @@ def comparable(value: str | None) -> str:
     return "".join(ch for ch in text if unicodedata.category(ch) != "Mn").upper()
 
 
+def divipola(value: str | None) -> str:
+    """HF-182: mayúsculas, sin tildes, todo lo que no sea A-Z o 0-9 a espacio, espacios colapsados."""
+    s = unicodedata.normalize("NFD", value or "")
+    s = "".join(ch for ch in s if not unicodedata.combining(ch)).upper()
+    return " ".join(re.sub(r"[^A-Z0-9]", " ", s).split())
+
+
+def nombre_corto(value: str | None) -> str:
+    """HF-182: antes del primer «_» y, de ese, antes del primer «.» o «,»."""
+    return re.split(r"[.,]", (value or "").split("_", 1)[0], maxsplit=1)[0]
+
+
 def split_row(row: str | None, delimiter: str) -> list[str]:
     """Réplica de Campos.separar: split(Pattern.quote(d), -1), quitando antes SOLO el \\r final de una línea CRLF
     (AUD-V-29); los demás espacios se conservan."""
@@ -62,7 +74,16 @@ def normalize(value: str, steps: list[str]) -> str:
     return out
 
 
-def parse_date(value: str, patterns: list[str]) -> datetime | None:
+_CON_HORA = re.compile(r"^(\S+) ([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{1,3})?$")
+
+
+def parse_date(value: str, patterns: list[str], hora_opcional: bool = False) -> datetime | None:
+    """HF-182: con hora_opcional, una hora válida después de un espacio se separa y se valida solo la fecha."""
+    if hora_opcional and " " in value:
+        m = _CON_HORA.match(value)
+        if not m:
+            return None
+        value = m.group(1)
     for pattern in patterns:
         fmt = java_to_py_date(pattern)
         try:
@@ -112,7 +133,7 @@ def validate_field(field: dict, raw: str, catalog: Catalog, today: date) -> str 
         return "OBLIGATORIO" if field["obligatorio"] else None
     if field["tipo"] == "numerico" and not re.fullmatch(r"[0-9]+", value):
         return "TIPO"
-    if field["tipo"] == "fecha" and parse_date(value, field.get("formatos_fecha", [])) is None:
+    if field["tipo"] == "fecha" and parse_date(value, field.get("formatos_fecha", []), bool(field.get("hora_opcional"))) is None:
         return "FORMATO_FECHA"
     if field.get("longitud_max") and len(value) > field["longitud_max"]:
         return "LONGITUD"
@@ -126,7 +147,7 @@ def validate_field(field: dict, raw: str, catalog: Catalog, today: date) -> str 
     if field.get("dominio") and comparable(value) not in {comparable(d) for d in field["dominio"]}:
         return "DOMINIO"
     if field.get("no_futura"):
-        parsed = parse_date(value, field.get("formatos_fecha", []))
+        parsed = parse_date(value, field.get("formatos_fecha", []), bool(field.get("hora_opcional")))
         if parsed and parsed.date() > today:
             return "FECHA_FUTURA"
     if field.get("catalogo") and not catalog.exists(field["catalogo"]["tabla"], field["catalogo"]["columna"], value):
@@ -156,8 +177,14 @@ def validate_record(spec: dict, row: str, catalog: Catalog, today: date) -> list
         if rule["tipo"] == "correspondencia_catalogo":
             if rule["campo_codigo"] in with_error or rule["campo_nombre"] in with_error or not v(rule["campo_codigo"]):
                 continue
-            expected = catalog.find(rule["tabla"], rule["columna_clave"], v(rule["campo_codigo"]), rule["columna_nombre"])
-            if expected is not None and comparable(expected) != comparable(v(rule["campo_nombre"])):
+            # HF-182: columnas alternas, nombre corto y comparación DIVIPOLA (misma semántica que el Scala generado)
+            norm = divipola if rule.get("comparacion") == "divipola" else comparable
+            candidatos = []
+            for col in [rule["columna_nombre"], *(rule.get("columnas_nombre_alternas") or [])]:
+                n = catalog.find(rule["tabla"], rule["columna_clave"], v(rule["campo_codigo"]), col)
+                if n is not None:
+                    candidatos += [n, nombre_corto(n)] if rule.get("nombre_corto") else [n]
+            if candidatos and norm(v(rule["campo_nombre"])) not in {norm(x) for x in candidatos}:
                 errors.append({"campo": rule["campo_nombre"], "codigo": rule["codigo"], "nivel": rule["severidad"],
                                "causa": "CORRESPONDENCIA"})
         elif rule["tipo"] == "prefijo_de_codigo":  # HF-168: mismo orden y semántica que la Capa A Scala
@@ -245,7 +272,7 @@ def duplicate_key(spec: dict, row: str, unico: object | None = None) -> tuple:
 def as_of_date(spec: dict, row: str) -> date:
     field = field_by_name(spec)[spec["guard_rails"]["as_of_date"]]
     parsed = parse_date(value_at(split_row(row, spec["archivo"]["delimitador"]), field["posicion"]),
-                        field.get("formatos_fecha", []))
+                        field.get("formatos_fecha", []), bool(field.get("hora_opcional")))
     return parsed.date() if parsed else date.min
 
 

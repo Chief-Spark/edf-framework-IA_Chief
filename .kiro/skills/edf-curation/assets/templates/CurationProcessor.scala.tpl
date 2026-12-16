@@ -145,7 +145,7 @@ object {{processor_clase}} {
       case Transformacion.Original => Transformaciones.original(crudo)
       case Transformacion.Nombre => Transformaciones.nombre(crudo, ConservarEnie)
       case Transformacion.PaddingIzquierda(n) => Transformaciones.paddingIzquierda(crudo, n)
-      case Transformacion.FechaEpoch => Transformaciones.fechaEpoch(crudo, Formateadores, ZonaFechas)
+      case Transformacion.FechaEpoch => Transformaciones.fechaEpoch(crudo, Formateadores, ZonaFechas, HoraOpcional)
       case Transformacion.Homologacion => Transformaciones.homologar(crudo, homologacion, Pendientes)
       case Transformacion.Documento => Transformaciones.documento(crudo, reglaDocumento(registro.get(CampoTipoDocumento)))
       case Transformacion.DesdeArchivo(atributo) =>
