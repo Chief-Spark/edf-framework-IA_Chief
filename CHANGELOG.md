@@ -14,6 +14,8 @@ de los generadores no cambia.
   los chequeos propios siguen desde 05. Header, registro y aceptación: `000` + consecutivo.
 - `estandar_estado` pasa a `confirmado` por defecto (la convención existe). Ejemplo de SISBEN con `SISB` (tabla oficial).
 - `MAX_ERRORES_CAMPO` corregido a 29 (FieldError.E_01..E_29 de la rama).
+- `fuente.event_type` y `estandar_colombia.event_type` deben coincidir. Ejemplo de SISBEN con event type 41,
+  confirmado por Experian.
 
 ### HF-180 · El estilo estándar también registra la fuente en el ambiente
 - `render_estandar_colombia.py` agrega a `entrega.json` lo que el generador genérico con perfil ya producía y que el

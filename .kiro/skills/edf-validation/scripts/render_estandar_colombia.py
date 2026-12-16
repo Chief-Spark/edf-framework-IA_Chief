@@ -142,6 +142,10 @@ def verificar_entrada(spec: dict) -> list[str]:
     if spec["archivo"].get("formato") != "text" or spec["archivo"].get("filas_footer"):
         errores.append("estandar-colombia genera archivos de texto delimitado sin footer (como RSH); para otro formato "
                        "use el modelo genérico")
+    if int(spec["fuente"]["event_type"]) != int(est["event_type"]):
+        errores.append(f"fuente.event_type ({spec['fuente']['event_type']}) y estandar_colombia.event_type "
+                       f"({est['event_type']}) deben ser iguales: el primero va al registro del ambiente, el segundo "
+                       "a <P>Constants.scala")
     condiciones = [c["condicion"] for c in est.get("codigos_aceptacion") or []]
     if len(set(condiciones)) != len(condiciones):
         errores.append("estandar_colombia.codigos_aceptacion: condición repetida")

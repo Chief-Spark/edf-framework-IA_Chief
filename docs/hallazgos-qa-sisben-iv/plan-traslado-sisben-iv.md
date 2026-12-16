@@ -4,8 +4,16 @@ Fecha: 2026-12-16 · Estado: **esperando aprobación de Francisco. No se ha tras
 
 El framework 1.11.0 genera SISBEN IV con la convención oficial de códigos de Experian (prefijo `SISB`, 67 códigos).
 Este plan dice qué se traslada a cada repo y cómo. La simulación sobre los configs del Docker aplica sin choques, pero
-la ingesta todavía no corre de punta a punta: falta definir el event type y el diccionario de Synthesis, y hacer una
-corrida real.
+la ingesta todavía no corre de punta a punta: falta aclarar el prefijo con Experian, decidir el diccionario de
+Synthesis y hacer una corrida real.
+
+## Respuestas de Experian (Julio Morales, 2026-12-16, 2:17 p. m.)
+
+| Pregunta | Respuesta | Efecto en el plan |
+| --- | --- | --- |
+| Prefijo `SISB` | «Deja el que traía» | **Por aclarar.** Si se refiere a `SISB` (el de la pregunta), no cambia nada. Si se refiere a `SBEN` (el del SISBEN anterior), 24 de los 67 códigos chocan con códigos que ya existen en el 199 con otro significado (p. ej. `SBENVB00303`), y el generador lo rechaza |
+| Event type | 41 | Confirmado. El insumo queda con 41 y estado `confirmado`; la entrega ya no se bloquea por esto. Validation ya sale con 41; en Curation se cambia `outputEventType` de 30 a 41 (fragmento abajo). Pinning, Synthesis y State Calculation no usan el event type de SISBEN en su código ni en sus configs |
+| Filas del 199 | En la rama (`qa` del catálogo), pendiente de que Andrés Pérez lo confirme | Se mantiene el paso 3; se ejecuta cuando Andrés confirme |
 
 ## Dónde va cada cosa
 
@@ -55,6 +63,8 @@ Se recomienda tocar solo lo necesario: Curation ya pasó por QA y su estándar q
 | --- | --- | --- |
 | `source/sisbeniv/config/SISBENIVCurationSpec.scala` | Fragmento | Reemplazar el bloque `val CodigosError ... = Map( ... )` (líneas 91 a 119 en `feature/colombia_java17`) por el mapa de 58 códigos SISB que genera Validation |
 | `src/test/.../sisbeniv/SISBENIVCurationTest.scala` | Fragmento | Líneas 93 y 99: códigos SISB en lugar de `SISBEN_INC_020`, `SISBEN_INC_011` y `SISBEN_INC_006` |
+| `source/sisbeniv/processor/SISBENIVCurationProcessor.scala` | Fragmento | Línea 54: `override val outputEventType: Int = 30` pasa a `41`, y el comentario de la línea 53 cita la confirmación de Experian |
+| `common/util/constants/EventType.scala` | Fragmento (opcional) | `val SISBEN_IV = 41` después de `QPMURIC_FILE = 40`, para dejar registrado el número. El mismo fragmento aplica en `validation/util/constants/EventType.scala` |
 
 Alternativa: trasladar la Curation que genera el framework (nueva, en `common/event/sisbeniv` y
 `extension/processor/sisbeniv`) y borrar la actual. No se recomienda ahora porque cambia todo lo que QA ya revisó.
@@ -101,21 +111,21 @@ si cambió desde que se preparó la entrega, se detiene.
 3. **Catálogo de errores.** En `a_ctlg_err_chief`, la misma rama desde `qa`, se agregan las 67 filas al final del 199,
    un commit.
 4. **Bitbucket.** Desde la máquina de Francisco se trae cada rama del espejo y se abre el pull request: código a
-   `feature/colombia_java17`, Docker a `qa` de `porygon_z_local` y catálogo a `qa` del repo del 199. Solo cuando se
-   cierre el event type. Con el 199 en `qa`, Experian lo sube a S3 en dev y demo.
+   `feature/colombia_java17`, Docker a `qa` de `porygon_z_local` y catálogo a `qa` del repo del 199, cuando se aclare
+   el prefijo. Con el 199 en `qa`, Experian lo sube a S3 en dev y demo.
 5. **Corrida local.** Se traen las ramas a `PoryectoDocker` y se corre el pipeline. `entregar-sisben.ps1 -Simular`
    sirve antes para confirmar que los archivos locales no cambiaron.
 
 ## Verificación de punta a punta
 
 Se simuló el traslado completo sobre los configs del Docker: todas las inserciones encuentran su lista y su punto de
-anclaje. Hay dos bloqueos que impiden afirmar que la ingesta corre hasta el XPM, y nada se ha ejecutado en Spark.
+anclaje. Con el event type resuelto queda un bloqueo probable (el diccionario de Synthesis) y nada se ha ejecutado en Spark.
 
 | Etapa | Asegurado | No asegurado | Bloqueo |
 | --- | --- | --- | --- |
-| Validation | Compila contra clases sustitutas y pasan 25 pruebas; la compuerta da 0 errores; el elemento, el lookup nuevo y `config.json` se insertan; las tablas 102, 2, 201, 234 y 199 están registradas y en el perfil de lookups `vital` | Compilación contra el artifactory de Experian; corrida en Spark | Event type: Validation sale con 41 (propuesto) |
+| Validation | Compila contra clases sustitutas y pasan 25 pruebas; la compuerta da 0 errores; el elemento, el lookup nuevo y `config.json` se insertan; las tablas 102, 2, 201, 234 y 199 están registradas y en el perfil de lookups `vital`; event type 41 confirmado | Compilación contra el artifactory de Experian; corrida en Spark | Aclarar el prefijo |
 | Acceptance | El elemento y la condición `FQS_BAJO_UMBRAL_SISBEN` se insertan; `SISBFA00001` está en las filas del 199 | Decisión real con el FQS de un archivo | Ninguno |
-| Curation | El insumo con los códigos SISB pasa el contrato con Validation; con los códigos viejos el framework falla | El elemento generado apunta a la clase de la Curation generada; con la opción recomendada hay que apuntarlo a la clase actual | Curation publica con event type 30 (`EventType.SISBEN`) y Validation con 41 |
+| Curation | El insumo con los códigos SISB pasa el contrato con Validation; con los códigos viejos el framework falla | El elemento generado apunta a la clase de la Curation generada; con la opción recomendada hay que apuntarlo a la clase actual | Ninguno, si se aplica el fragmento de `outputEventType` (41) |
 | Pinning | No escribe claves: lee todas las fuentes de `curatedDir/*/*` con la configuración compartida | Que la lista compartida de atributos de identificación traiga `standardizedIdType`, `standardizedIdNumber` y `standardizedIdName` | Ninguno visto |
 | Synthesis | No escribe claves de `consistencyCheck` | Qué hace el motor con nombres que no están en el diccionario | Probable: los 30 nombres curados de SISBEN IV no están en el diccionario de Synthesis, ni en el de Pinning ni en el de State Calculation. El framework genera esas 30 entradas (`domaindictionary.json`) |
 | State Calculation | Se aplican las tres operaciones (agregado, 8 campos de foundation, registro en `calculationConfigurations`) | Que el agregado llegue al XPM (`statecalcAlpha-xpm-version.json`) | Depende de Synthesis |
@@ -133,6 +143,6 @@ provisional `PEND` y la numeración anterior.
 | --- | --- | --- | --- |
 | 1 | Commits con `PEND` | a) Rehacer la rama desde `feature/colombia_java17` y aplicar este plan. b) Dejarlos y agregar un commit encima con SISB | a): la rama no se ha fusionado y el historial queda limpio |
 | 2 | Curation | a) Solo el mapa de códigos y la prueba. b) La Curation generada completa y borrar la actual | a): QA ya revisó la actual |
-| 3 | Event type para la corrida local | a) 41 en toda la cadena (Validation, Curation, `EventType.scala` en los 5 repos). b) 30 en Validation mientras Experian confirma | Lo define Experian; para probar en local, b) no toca los otros repos |
+| 3 | Event type | Resuelto por Experian: 41. Solo cambian Validation (ya generado) y Curation (fragmento) | — |
 | 4 | Diccionario de Synthesis | a) Incluir las 30 entradas generadas en los diccionarios del Docker. b) No incluirlas y probar si el motor las necesita | a), si se busca llegar al XPM en la primera corrida |
 | 5 | Pruebas de Acceptance en el espejo | a) Incluirlas. b) Dejarlas fuera | a): son solo pruebas |

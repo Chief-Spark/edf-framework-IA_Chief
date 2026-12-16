@@ -29,7 +29,7 @@ supuestos_resueltos:   # D-03
 fuente:
   Fuente: SISBEN
   fuente: sisben
-  event_type: 30
+  event_type: 41                # igual a estandar_colombia.event_type (confirmado por Experian, 2026-12-16)
   datasource: DNP
   subscriber: "999722"
   zona_horaria: America/Bogota
@@ -238,9 +238,9 @@ motor:   # HF-160 a HF-166 (framework 1.10.0); inventario analisis/inventario-ra
 estandar_colombia:   # HF-176 · hallazgos de la certificación de QA de Experian (revisión 2026-12)
   prefijo: SISB                 # [C] tabla oficial de la convención (fila SISBEN = SISB); no aparece en el 199 real
   prefijo_estado: confirmado
-  evidencia: "Convención oficial «Error Codes Convention - Bureau Colombia» (Confluence CCBR 251208659): SISBEN = SISB; aprobado por Francisco (2026-12-16). SBEN, del SISBEN anterior en el 199, no se reutiliza. Event type 41 propuesto porque 30 lo usan SISBEN anterior y JUDICIAL_INFORMATION (util/constants/EventType.scala)"
-  event_type: 41                # [A:PEXT-EVENT-TYPE]
-  event_type_estado: propuesto
+  evidencia: "Convención oficial «Error Codes Convention - Bureau Colombia» (Confluence CCBR 251208659): SISBEN = SISB; aprobado por Francisco (2026-12-16). SBEN, del SISBEN anterior en el 199, no se reutiliza. Event type 41 confirmado por Julio Morales (Experian) el 2026-12-16; 30 lo usan el SISBEN anterior y JUDICIAL_INFORMATION (util/constants/EventType.scala)"
+  event_type: 41                # [C] confirmado por Julio Morales (Experian), 2026-12-16
+  event_type_estado: confirmado
   estandar_estado: confirmado   # convención oficial en Confluence CCBR 251208659
   componentes_nombre_archivo: {periodo: 3, recepcion: 4}   # SISBEN(1)_EXPERIAN(2)_AAAAMM(3).marca(4).txt(5)
   seccion_config: SisbenIv

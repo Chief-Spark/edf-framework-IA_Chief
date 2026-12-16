@@ -87,7 +87,7 @@ El prefijo es `SISB`, el de la tabla oficial de la convención para SISBEN; no a
 | Id | Qué falta | Quién | Bloquea |
 |---|---|---|---|
 | Prefijo | Resuelto: `SISB`, de la tabla oficial de la convención (aprobado por Francisco el 2026-12-16) | — | — |
-| PEXT-EVENT-TYPE | Confirmar el event type (propuesto 41) | Arquitectura de Experian | Entrega a QA |
+| Event type | Resuelto: 41, confirmado por Julio Morales (Experian) el 2026-12-16 | — | — |
 | Estándar de códigos | Resuelto: convención oficial en Confluence CCBR 251208659 | — | — |
 | P-55 | La decisión de adoptar `SISBEN_ERR_xxx` queda contradicha por QA: revisarla | PO | Spec |
 | P-58, P-59, P-04, sustituciones, duplicados, lote | Decisiones de la spec que siguen abiertas | PO | No cambian con estos ajustes |

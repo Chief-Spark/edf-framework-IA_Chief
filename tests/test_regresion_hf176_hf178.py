@@ -45,7 +45,26 @@ def test_hf176_solo_verificar_pasa_con_prefijo_de_la_convencion():
     r = correr(GENERADOR, "--spec", EJEMPLO, "--solo-verificar", "--catalogo-199", MUESTRA_199)
     assert r.returncode == 0, r.stdout + r.stderr
     salida = r.stdout + r.stderr
-    assert "prefijo SISB" in salida and "PEXT-EVENT-TYPE" in salida and "PEXT-PREFIJO" not in salida
+    assert "prefijo SISB" in salida and "PENDIENTE" not in salida
+
+
+def test_hf176_event_type_propuesto_bloquea_qa(tmp_path):
+    texto = EJEMPLO.read_text(encoding="utf-8").replace("event_type_estado: confirmado", "event_type_estado: propuesto", 1)
+    spec = tmp_path / "spec.yaml"
+    spec.write_text(texto, encoding="utf-8")
+    out = tmp_path / "gen"
+    r = correr(GENERADOR, "--spec", spec, "--out", out)
+    assert r.returncode == 0, r.stdout + r.stderr
+    entrega = json.loads((out / "entrega" / "entrega.json").read_text(encoding="utf-8"))
+    assert entrega["bloquea_entrega_qa"] and entrega["pendientes_externos"][0]["id"] == "PEXT-EVENT-TYPE"
+
+
+def test_hf176_event_type_debe_coincidir(tmp_path):
+    texto = EJEMPLO.read_text(encoding="utf-8").replace("  event_type: 41                # igual", "  event_type: 30                # igual", 1)
+    spec = tmp_path / "spec.yaml"
+    spec.write_text(texto, encoding="utf-8")
+    r = correr(GENERADOR, "--spec", spec, "--solo-verificar")
+    assert r.returncode != 0 and "deben ser iguales" in r.stdout + r.stderr
 
 
 def test_hf176_rechaza_prefijo_de_otra_fuente(tmp_path):
@@ -167,7 +186,6 @@ def test_hf178_entrega_elimina_inserta_seccion_y_filas_199(generado, tmp_path):
     assert {d["tipo"] for d in plan["datos"]} == {"lookup_csv", "catalogo_199_filas"}
     ps1 = (salida / "entregar-sisben.ps1").read_text(encoding="utf-8-sig")
     assert "catalogo_199_filas" in ps1 and "'rm'" in ps1
-    assert "No subir a QA" in (salida / "plan.md").read_text(encoding="utf-8")
 
 
 def test_hf178_seccion_distinta_es_error():
