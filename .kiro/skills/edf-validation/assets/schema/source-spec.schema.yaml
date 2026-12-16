@@ -581,6 +581,13 @@ properties:
           properties:
             archivo_registro: {type: string, minLength: 1}
             indices: {type: array, items: {type: string}, minItems: 1}
+            indices_nuevos:
+              type: array
+              items: {type: string}
+              description: >-
+                HF-182. Índices que la ingesta AGREGA al registro existente (p. ej. consultar por una columna que hoy no
+                es índice). La entrega emite `hocon_agregar_indice_lookup`: se suman al final de `keys`, los demás no
+                cambian. Avise a Experian: en dev, demo y producción el registro lo mantienen ellos.
             evidencia: {type: string, minLength: 1}
             columnas_pm: {type: array, items: {type: string}}
             cabecera_real:

@@ -201,6 +201,8 @@ def aplicar_config(texto: str, op: dict, base: Path) -> tuple[str, str]:
         return nuevo, (f"{len(info['insertados'])} entradas insertadas en {op.get('arreglo', 'fields')}; "
                        f"{len(info['omitidos'])} omitidas por existir iguales"
                        + (f" ({', '.join(info['omitidos'])})" if info["omitidos"] else ""))
+    if tipo == "hocon_agregar_indice_lookup":   # HF-182
+        return ht.agregar_indice_lookup(texto, op["tabla"], op["indice"], op.get("lista", "lookups"))
     if tipo == "json_insertar_seccion":   # HF-178
         bloque = json.loads((base / op["bloque"]).read_text(encoding="utf-8"))
         valor = bloque.get(op["seccion"], bloque)

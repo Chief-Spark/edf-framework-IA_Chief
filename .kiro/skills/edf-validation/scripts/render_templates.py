@@ -762,7 +762,7 @@ def check_catalogos_existentes(spec: dict) -> list[str]:
         if not existente:
             continue
         for key in cat["keys"]:
-            if key not in existente["indices"]:
+            if key not in existente["indices"] and key not in (existente.get("indices_nuevos") or []):
                 errors.append(f"{cat['tabla']}: la columna de consulta {key!r} no es un índice del registro real "
                               f"{existente['indices']} (HF-161)")
         if existente.get("cabecera_real"):
@@ -791,8 +791,9 @@ def verificar_lookups_destino(spec: dict, texto: str) -> list[str]:
                               "destino (HF-161)")
                 continue
             indices = {i for d in definiciones for i in d}
+            nuevos = set(existente.get("indices_nuevos") or [])   # HF-182: los agrega la entrega
             for i in list(existente["indices"]) + list(cat["keys"]):
-                if i not in indices:
+                if i not in indices and i not in nuevos:
                     errors.append(f"{tabla}: el índice {i!r} no está en el registro real {sorted(indices)} (HF-161)")
         elif definiciones:
             errors.append(f"{tabla}: ya está registrada en el destino con índices {definiciones[0]}; declárala "
@@ -1573,6 +1574,10 @@ def archivos_entrega(original: dict, spec: dict, out: Path, files: dict[Path, st
             cat, cfg["lookups"].get("processor")).split("\n")) + "\n"
         operaciones.append({"operacion": "hocon_insertar_elemento", "archivo": cfg["lookups"]["archivo"],
                             "lista": cfg["lookups"]["lista"], "clave": cfg["lookups"]["clave"], "bloque": rel})
+    for cat in spec["catalogos"]:   # HF-182: índices que la ingesta agrega a una tabla ya registrada (aditivo)
+        for indice in (cat.get("tabla_existente") or {}).get("indices_nuevos") or []:
+            operaciones.append({"operacion": "hocon_agregar_indice_lookup", "archivo": cfg["lookups"]["archivo"],
+                                "lista": cfg["lookups"]["lista"], "tabla": cat["tabla"], "indice": indice})
     codigo = sorted(_rel(out, path) for path in files if _rel(out, path).startswith("src/"))
     datos_lookup = []
     for cat in spec["catalogos"]:   # HF-172: contenido real de las tablas nuevas para el lookupHome del ambiente

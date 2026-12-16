@@ -184,7 +184,9 @@ def test_hf178_entrega_elimina_inserta_seccion_y_filas_199(generado, tmp_path):
         'oxygen {\n  stage {\n    validation {\n      configs = [\n        {\n          filePattern = ".*muric/x.json"\n'
         '          processor = "a.muric.Processor"\n        }\n      ]\n    }\n  }\n}\n', encoding="utf-8")
     (repo / "configs" / "validation-lookup.conf").write_text(
-        'oxygen {\n  lookups = [\n    {\n      tableName = "T1"\n      file = "t1.csv"\n    }\n  ]\n}\n', encoding="utf-8")
+        'oxygen {\n  lookups = [\n    {\n      tableName = "T1"\n      file = "t1.csv"\n    },\n    {\n'
+        '      tableName = "234_SISBEN_GROUP_SUBGROUP_NH"\n      keys = [{index = "account_type"},{index = "subtype+account_type"}]\n'
+        '    }\n  ]\n}\n', encoding="utf-8")
     viejo = repo / PAQUETE / "config" / "SISBENIVSpec.scala"
     viejo.parent.mkdir(parents=True)
     viejo.write_text("object SISBENIVSpec\n", encoding="utf-8")
@@ -197,8 +199,10 @@ def test_hf178_entrega_elimina_inserta_seccion_y_filas_199(generado, tmp_path):
     assert acciones["src/main/resources/config.json"] == "modificar"
     # HF-180: el registro de la fuente en los archivos que lee el ambiente (elemento y lookups nuevos)
     assert acciones["configs/validation-application.conf"] == "modificar"
-    # HF-182 (spec 1.0.4): todas las tablas ya existen en el ambiente; no hay lookup nuevo que registrar
-    assert "configs/validation-lookup.conf" not in acciones
+    # HF-182 (spec 1.0.4): todas las tablas ya existen; solo se agrega el índice name al 234 (aditivo)
+    assert acciones["configs/validation-lookup.conf"] == "modificar"
+    lk = (salida / "archivos" / "oxygen-validation" / "configs" / "validation-lookup.conf").read_text(encoding="utf-8")
+    assert '{index = "subtype+account_type"},{index = "name"}]' in lk and lk.count("tableName") == 2
     app = (salida / "archivos" / "oxygen-validation" / "configs" / "validation-application.conf").read_text(encoding="utf-8")
     assert "source.sisbeniv.processor.SISBENIVValidationProcessor" in app
     config = json.loads((salida / "archivos" / "oxygen-validation" / "src" / "main" / "resources" / "config.json")

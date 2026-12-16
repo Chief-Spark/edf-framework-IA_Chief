@@ -4,8 +4,8 @@
 #   (HF-182, 2026-12-16): reglas tal como las tiene el Validation que revisó QA de Experian (oxygen-validation,
 #   feature/colombia_java17, commit d99f46a, SISBENIVSpec.scala): PA-01 fechas con hora, PA-02 estado contra el 203,
 #   PA-03 municipio con nombre distinto = inconsistencia (sev. 3), PA-04 PPT llega como 9 (catálogo 202),
-#   correspondencia DIVIPOLA con name o full name y nombre corto. Diferencia consciente: el grupo se valida en account_type
-#   del 234 (índice registrado en el Docker); QA usa la columna name, que no tiene índice en validation-lookup.conf.
+#   correspondencia DIVIPOLA con name o full name y nombre corto, grupo en la columna name del 234 (la entrega agrega
+#   ese índice al registro del 234; account_type es el subgrupo 1-21).
 #   Además agrega:
 #   - motor.estilo: estandar-colombia y motor.prefijo_clases SISBENIV (mismo FQCN del processor que hoy está en la rama,
 #     para no tocar el registro del processor en validation-application.conf);
@@ -14,8 +14,8 @@
 #   esos cambios entran por edf-analisis cuando el PO apruebe la 2.1.0.
 # CONFIRMADO POR EXPERIAN (2026-12-16): prefijo SISB (Julio Morales), event type 41 (Julio Morales), filas del 199 a la
 #   rama qa del catálogo y mensajes con campo, razón y valor esperado (Andrés Pérez).
-# POR CONFIRMAR con los CSV reales del ambiente: columna «full name» en 102 y 2, cabecera completa del 203 y que el 203
-#   traiga los estados que agrega PA-02 (como los usa el Validation de QA).
+# CSV reales revisados (2026-12-16): 102, 2, 202, 203 y 234 con la cabecera de Collibra (name, full name, code/text...).
+#   POR CONFIRMAR con Experian: el estado 69 de la spec no está en el 203 (con el 203 sale rechazado).
 # DATOS SINTÉTICOS: fixture, nombres_invalidos y filas_sinteticas.
 # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # source-spec de Validation derivado de spec-sisben.md y hu-sisben.md. DATOS SINTÉTICOS.
@@ -81,7 +81,7 @@ campos:
   - {posicion: 13, nombre: SEG_NOMBRE, alias: [seg_nombre], obligatorio: false, severidad: "3", tipo: alfanumerico, longitud_max: 30, codigo: SISBEN_INC_013, ejemplo_invalido: "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"}
   - {posicion: 14, nombre: TIP_DOCUMENTO, alias: [tip_documento], obligatorio: true, severidad: "1", tipo: numerico, longitud_max: 1, dominio: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], catalogo: {tabla: 202_SISBEN_PROCESS_ID_TYPE_HO, columna: code/text}, codigo: SISBEN_ERR_014, ejemplo_invalido: "0"}   # 1.0.4 PA-04: PPT llega como 9
   - {posicion: 15, nombre: NUM_DOCUMENTO, alias: [num_documento], obligatorio: true, severidad: "1", tipo: alfanumerico, longitud_max: 15, normalizacion: [quitar_espacios, quitar_ceros_izquierda], codigo: SISBEN_ERR_015, ejemplo_invalido: ""}
-  - {posicion: 16, nombre: ID_GRUPO, alias: [grupo], obligatorio: true, severidad: "1", tipo: alfanumerico, longitud_max: 1, dominio: [A, B, C, D], catalogo: {tabla: 234_SISBEN_GROUP_SUBGROUP_NH, columna: account_type}, codigo: SISBEN_ERR_016, ejemplo_invalido: "E"}
+  - {posicion: 16, nombre: ID_GRUPO, alias: [grupo], obligatorio: true, severidad: "1", tipo: alfanumerico, longitud_max: 1, dominio: [A, B, C, D], catalogo: {tabla: 234_SISBEN_GROUP_SUBGROUP_NH, columna: name}, codigo: SISBEN_ERR_016, ejemplo_invalido: "E"}
   - {posicion: 17, nombre: ID_NIVEL, alias: [nivel], obligatorio: true, severidad: "1", tipo: numerico, longitud_max: 2, rango: [1, 21], codigo: SISBEN_ERR_017, ejemplo_invalido: "22"}
   - {posicion: 18, nombre: FECHA_DIGITACION, alias: [fec_digitacion], obligatorio: false, severidad: "3", tipo: fecha, formatos_fecha: ["yyyy-MM-dd", "dd/MM/yyyy"], hora_opcional: true, no_futura: true, codigo: SISBEN_INC_018, ejemplo_invalido: "2099-01-01"}
   - {posicion: 19, nombre: FECHA_ACTUALIZACION_PERSONA, alias: [fec_actualizacion_persona], obligatorio: false, severidad: "3", tipo: fecha, formatos_fecha: ["yyyy-MM-dd", "dd/MM/yyyy"], hora_opcional: true, codigo: SISBEN_INC_019, ejemplo_invalido: "31/02/2025"}
@@ -134,25 +134,25 @@ catalogos:   # D-06 a D-09 (AJ-005): columnas reales del ambiente; filas_sinteti
   - tabla: 102_DANE_DIVIPOLA_STATES_CODES_NH
     archivo: 102_DANE_DIVIPOLA_STATES_CODES_NH.csv
     delimitador: ";"
-    columnas: [name, code/text, description]
+    columnas: [status, assettype, name, full name, description, security clasification, data source, final position, code, size, initial position, mandatory, pii, data type, code/text]
     keys: [code/text]
-    filas_sinteticas: [["ANTIOQUIA","05",""],["ATLANTICO","08",""],["BOGOTA D.C.","11",""],["BOLIVAR","13",""],["SANTANDER","68",""],["VALLE DEL CAUCA","76",""]]
+    filas_sinteticas: [["Cargado","Code Value","Antioquia","Antioquia","","","","","","","","","","","05"],["Cargado","Code Value","Atlántico","Atlántico","","","","","","","","","","","08"],["Cargado","Code Value","Bogotá D.C.","Bogotá D.C.","","","","","","","","","","","11"],["Cargado","Code Value","Bolívar","Bolívar","","","","","","","","","","","13"],["Cargado","Code Value","Santander","Santander","","","","","","","","","","","68"],["Cargado","Code Value","Valle del Cauca","Valle del Cauca","","","","","","","","","","","76"]]
     tabla_existente:
       archivo_registro: configs/validation-lookup.conf
       indices: [name, code/text, code/text+name]
-      cabecera_real: [name, code/text, description]
-      evidencia: "inventario-rama-integracion.yaml (Docker, rama feature/colombia_java17, validation-lookup.conf:1122-1128); cabecera: CSV real (usuario, 2026-12-03, traza AJ-005)"
+      cabecera_real: [status, assettype, name, full name, description, security clasification, data source, final position, code, size, initial position, mandatory, pii, data type, code/text]
+      evidencia: "Registro: validation-lookup.conf del Docker. Cabecera: CSV real de s3bucket/colombia-lookup (revisado con Francisco, 2026-12-16). Filas sintéticas en el orden real"
   - tabla: 2_DANE_DIVIPOLA_CITIES_CODES_NH
     archivo: 2_DANE_DIVIPOLA_CITIES_CODES_NH.csv
     delimitador: ";"
-    columnas: [name, code/text, description]
+    columnas: [status, assettype, name, full name, security clasification, description, data source, size, code, code/text, mandatory, final position, initial position, data type, pii]
     keys: [code/text]
-    filas_sinteticas: [["MEDELLIN","05001",""],["BARRANQUILLA","08001",""],["BOGOTA D.C.","11001",""],["CARTAGENA","13001",""],["BUCARAMANGA","68001",""],["CALI","76001",""]]
+    filas_sinteticas: [["Cargado","Code Value","MEDELLIN","MEDELLIN_05001","","","","","","05001","","","","",""],["Cargado","Code Value","BARRANQUILLA","BARRANQUILLA_08001","","","","","","08001","","","","",""],["Cargado","Code Value","BOGOTA D.C.","BOGOTA D.C._11001","","","","","","11001","","","","",""],["Cargado","Code Value","CARTAGENA","CARTAGENA_13001","","","","","","13001","","","","",""],["Cargado","Code Value","BUCARAMANGA","BUCARAMANGA_68001","","","","","","68001","","","","",""],["Cargado","Code Value","CALI","CALI_76001","","","","","","76001","","","","",""]]
     tabla_existente:
       archivo_registro: configs/validation-lookup.conf
       indices: [name, code/text, code/text+name]
-      cabecera_real: [name, code/text, description]
-      evidencia: "inventario-rama-integracion.yaml (Docker, rama feature/colombia_java17, validation-lookup.conf:1115-1121); cabecera: CSV real (usuario, 2026-12-03, traza AJ-005); code/text como lo consulta el SISBEN existente (MunicipalityCode.scala:33, :50)"
+      cabecera_real: [status, assettype, name, full name, security clasification, description, data source, size, code, code/text, mandatory, final position, initial position, data type, pii]
+      evidencia: "Registro: validation-lookup.conf del Docker. Cabecera: CSV real de s3bucket/colombia-lookup (revisado con Francisco, 2026-12-16). Filas sintéticas en el orden real"
   - tabla: 201_SISBEN_ZONES_NH
     archivo: 201_SISBEN_ZONES_NH.csv
     delimitador: ";"
@@ -167,14 +167,14 @@ catalogos:   # D-06 a D-09 (AJ-005): columnas reales del ambiente; filas_sinteti
   - tabla: 202_SISBEN_PROCESS_ID_TYPE_HO   # 1.0.4 PA-04 (reemplaza la tabla propia de PA-020)
     archivo: 202_SISBEN_PROCESS_ID_TYPE_HO.csv
     delimitador: ";"
-    columnas: [name, code/text, abbreviation, type id homologated, file type, description]
+    columnas: [status, assettype, name, full name, description, data source, security clasification, type id homologated, data type, file type, mandatory, final position, code, size, initial position, code/text, pii]
     keys: [code/text]
-    filas_sinteticas: [["REGISTRO CIVIL","1","RC","10","SISBEN",""],["TARJETA DE IDENTIDAD","2","TI","7","SISBEN",""],["CEDULA DE CIUDADANIA","3","CC","1","SISBEN",""],["CEDULA DE EXTRANJERIA","4","CE","4","SISBEN",""],["DNI PAIS DE ORIGEN","5","","8","SISBEN",""],["PASAPORTE","6","","5","SISBEN",""],["SALVOCONDUCTO PARA REFUGIADO","7","","","SISBEN",""],["PERMISO ESPECIAL DE PERMANENCIA","8","PEP","9","SISBEN",""],["PERMISO POR PROTECCION TEMPORAL","9","PPT","6","SISBEN",""]]
+    filas_sinteticas: [["Cargado","Code Value","REGISTRO CIVIL","REGISTRO CIVIL","","","","10","","SISBEN","","","","","","1",""],["Cargado","Code Value","TARJETA DE IDENTIDAD","TARJETA DE IDENTIDAD","","","","7","","SISBEN","","","","","","2",""],["Cargado","Code Value","CEDULA DE CIUDADANIA","CEDULA DE CIUDADANIA","","","","1","","SISBEN","","","","","","3",""],["Cargado","Code Value","CEDULA DE EXTRANJERIA","CEDULA DE EXTRANJERIA","","","","4","","SISBEN","","","","","","4",""],["Cargado","Code Value","DNI PAIS DE ORIGEN","DNI PAIS DE ORIGEN","","","","8","","SISBEN","","","","","","5",""],["Cargado","Code Value","PASAPORTE","PASAPORTE","","","","5","","SISBEN","","","","","","6",""],["Cargado","Code Value","SALVOCONDUCTO PARA REFUGIADO","SALVOCONDUCTO PARA REFUGIADO","","","","","","SISBEN","","","","","","7",""],["Cargado","Code Value","PERMISO ESPECIAL DE PERMANENCIA","PERMISO ESPECIAL DE PERMANENCIA","","","","9","","SISBEN","","","","","","8",""],["Cargado","Code Value","PERMISO POR PROTECCION TEMPORAL","PERMISO POR PROTECCION TEMPORAL","","","","6","","SISBEN","","","","","","9",""]]
     tabla_existente:
       archivo_registro: configs/validation-lookup.conf
       indices: [file type+code/text, code/text]
-      cabecera_real: [name, code/text, abbreviation, type id homologated, file type, description]
-      evidencia: "Docker (porygon_z_local, validation-lookup.conf); SISBENIVSpec.scala de QA (d99f46a): T_TIPO_DOC, PPT = 9 -> 6"
+      cabecera_real: [status, assettype, name, full name, description, data source, security clasification, type id homologated, data type, file type, mandatory, final position, code, size, initial position, code/text, pii]
+      evidencia: "Registro: validation-lookup.conf del Docker. Cabecera: CSV real (revisado con Francisco, 2026-12-16). SISBENIVSpec.scala de QA (d99f46a): PPT = 9 -> 6"
   - tabla: 203_SISBEN_RECORD_STATUS_AND_MARK_NH   # 1.0.4 PA-02 (como el Validation de QA)
     archivo: 203_SISBEN_RECORD_STATUS_AND_MARK_NH.csv
     delimitador: ";"
@@ -189,14 +189,15 @@ catalogos:   # D-06 a D-09 (AJ-005): columnas reales del ambiente; filas_sinteti
   - tabla: 234_SISBEN_GROUP_SUBGROUP_NH
     archivo: 234_SISBEN_GROUP_SUBGROUP_NH.csv
     delimitador: ";"
-    columnas: [code/text, name, full_name, account_type, subtype, description]
-    keys: [account_type]
-    filas_sinteticas: [["1","1","1","A","5","POBREZA EXTREMA"],["2","2","2","B","7","POBREZA MODERADA"],["3","3","3","C","18","VULNERABLE"],["4","4","4","D","21","NO POBRE NO VULNERABLE"]]
+    columnas: [status, assettype, name, full name, security clasification, mandatory, data type, final position, initial position, size, data source, description, subtype, code/text, code, account_type, pii]
+    keys: [name]
+    filas_sinteticas: [["Cargado","Code Value","A","1","","","","","","","","","1","1","","1",""],["Cargado","Code Value","A","2","","","","","","","","","2","2","","2",""],["Cargado","Code Value","A","3","","","","","","","","","3","3","","3",""],["Cargado","Code Value","B","6","","","","","","","","","1","6","","1",""],["Cargado","Code Value","C","13","","","","","","","","","1","13","","1",""],["Cargado","Code Value","D","31","","","","","","","","","1","31","","1",""]]
     tabla_existente:
       archivo_registro: configs/validation-lookup.conf
       indices: [account_type, subtype+account_type]
-      cabecera_real: [code/text, name, full_name, account_type, subtype, description]
-      evidencia: "inventario-rama-integracion.yaml (Docker, rama feature/colombia_java17, validation-lookup.conf:1129-1135); cabecera: CSV real (usuario, 2026-12-03, traza AJ-005); account_type = grupo, subtype = nivel (1 a nivel_max de spec §9.5)"
+      indices_nuevos: [name]   # HF-182: la letra del grupo está en name (account_type es el subgrupo 1-21)
+      cabecera_real: [status, assettype, name, full name, security clasification, mandatory, data type, final position, initial position, size, data source, description, subtype, code/text, code, account_type, pii]
+      evidencia: "Registro: validation-lookup.conf del Docker. Cabecera: CSV real de s3bucket/colombia-lookup (revisado con Francisco, 2026-12-16). Filas sintéticas en el orden real"
 
 handoff_acceptance:
   umbral_rqs: 0.90

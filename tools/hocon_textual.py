@@ -190,6 +190,36 @@ def lookups_registrados(texto: str, lista: str = "lookups") -> dict[str, list[li
     return out
 
 
+def agregar_indice_lookup(texto: str, tabla: str, indice: str, lista: str = "lookups") -> tuple[str, str]:
+    """HF-182: agrega `{index = "<indice>"}` al final de `keys = [...]` del registro `tableName = <tabla>` (aditivo:
+    los índices que ya tiene no cambian). Sin cambios si ya lo tiene. ErrorEdicion si la tabla no está registrada,
+    está registrada más de una vez o su registro no tiene `keys = [`."""
+    bom, cuerpo = separar_bom(texto)
+    tokens, a, b = _lista_hocon(cuerpo, lista)
+    candidatos = []
+    for k1, k2 in _elementos(tokens, a, b):
+        frag = _sin_comentarios(cuerpo[tokens[k1].ini:tokens[k2].fin])
+        if _valor_clave(frag, "tableName") == tabla:
+            candidatos.append((k1, k2))
+    if len(candidatos) != 1:
+        raise ErrorEdicion(f"la tabla {tabla} aparece {len(candidatos)} veces en `{lista}`; se espera una")
+    k1, k2 = candidatos[0]
+    frag = _sin_comentarios(cuerpo[tokens[k1].ini:tokens[k2].fin])
+    actuales = [json.loads(m) for m in re.findall(r"index\s*[=:]\s*(\"(?:[^\"\\]|\\.)*\")", frag)]
+    if indice in actuales:
+        return texto, "sin cambios (ya tiene el índice)"
+    rx = re.compile(r"keys\s*[=:]?\s*$")
+    for k in range(k1 + 1, k2):
+        if tokens[k].tipo == "[" and rx.search(cuerpo[max(0, tokens[k].ini - 30):tokens[k].ini]):
+            c = _cierre(tokens, k)
+            pos = tokens[c].ini
+            previo = cuerpo[tokens[k].fin:pos].strip()
+            sep = "," if previo else ""
+            nuevo = cuerpo[:pos].rstrip() + sep + "{index = " + json.dumps(indice) + "}" + cuerpo[pos:]
+            return bom + nuevo, f"índice {indice!r} agregado a {tabla}"
+    raise ErrorEdicion(f"el registro de {tabla} no tiene `keys = [`")
+
+
 # ------------------------------------------------------------------------------------------- inserción HOCON
 def _objeto_hocon(texto: str, tokens: list[_Token], ruta: str) -> int:
     """Índice del token `{` del objeto `ruta` (`a.b.c`): `a { b { c {` anidados o claves con punto (`a.b { c {`), siempre

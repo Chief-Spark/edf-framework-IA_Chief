@@ -13,7 +13,10 @@ de los generadores no cambia.
   fecha); `correspondencia_catalogo` con `columnas_nombre_alternas`, `comparacion: divipola` y `nombre_corto`.
 - Ejemplo de SISBEN e insumo de Curation alineados a la 1.0.4: PPT = 9 con la 202 (9 -> 6), estado contra el 203,
   municipio con nombre distinto = inconsistencia, fechas con hora, event type 41. Sin tabla nueva.
-- Pendiente de confirmar con los CSV reales: estados del 203 (PA-02) y la columna del grupo en el 234.
+- Cabeceras reales de 102, 2, 202, 203 y 234 (CSV del Docker, revisados el 2026-12-16). El grupo se valida en `name`
+  del 234 (`account_type` es el subgrupo 1-21): `tabla_existente.indices_nuevos` y la operación de entrega
+  `hocon_agregar_indice_lookup` agregan el índice al registro existente sin tocar los demás.
+- Por confirmar con Experian: el estado 69 de la spec no está en el 203.
 
 ### HF-181 · Mensajes del 199 con campo, razón y valor esperado (Experian, Andrés Pérez, 2026-12-16)
 - Cada descripción (es y en) dice el nombre del campo, la razón del error (con el nombre del catálogo si es por
