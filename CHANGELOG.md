@@ -16,7 +16,7 @@ de los generadores no cambia.
 - Cabeceras reales de 102, 2, 202, 203 y 234 (CSV del Docker, revisados el 2026-12-16). El grupo se valida en `name`
   del 234 (`account_type` es el subgrupo 1-21): `tabla_existente.indices_nuevos` y la operación de entrega
   `hocon_agregar_indice_lookup` agregan el índice al registro existente sin tocar los demás.
-- Por confirmar con Experian: el estado 69 de la spec no está en el 203.
+- El 203 vigente (S3 de QA) trae todos los estados de la spec, incluido el 69.
 
 ### HF-181 · Mensajes del 199 con campo, razón y valor esperado (Experian, Andrés Pérez, 2026-12-16)
 - Cada descripción (es y en) dice el nombre del campo, la razón del error (con el nombre del catálogo si es por
