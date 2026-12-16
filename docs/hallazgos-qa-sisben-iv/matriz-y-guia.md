@@ -1,7 +1,7 @@
 # Hallazgos de QA de SISBEN IV: matriz de ajustes y guía de inclusión en los repos
 
-Framework EDF 1.11.0 (HF-176 a HF-178). Rama de trabajo en GitHub: `claude/project-thread-g8kwgq` en
-`edf-framework-IA_Chief`, `oxygen-validation_chief` y `oxygen-curation_chief`.
+Framework EDF 1.11.0 (HF-176 a HF-180), rama `claude/project-thread-g8kwgq` de `edf-framework-IA_Chief`. Qué se
+traslada a cada repo y cómo está en `plan-traslado-sisben-iv.md` (esperando aprobación).
 
 ## Resumen
 
@@ -28,27 +28,26 @@ Medición con la compuerta nueva (`tools/verificar-estandar-colombia.py`):
 | # | Hallazgo de QA | Causa | Cambio en el framework | Artefacto y repo | Depende de pendientes |
 |---|---|---|---|---|---|
 | H1 | Códigos de error quemados en el código (`SISBEN_ERR_0xx`) | El generador genérico escribe los códigos del spec como literales en `SISBENIVSpec` | HF-176: los códigos se arman con prefijo + etapa + consecutivo desde `SISBENIVConstants`; el validador por campo devuelve el código del error | oxygen-validation: `SISBENIVConstants.scala`, `field/*Validator.scala` | No |
-| H2 | Los códigos no están en el catálogo 199 | El framework no producía filas del 199 y ponía la severidad en el código | HF-176: bloque de filas con las 21 columnas del 199 real; el processor lee severidad y descripción con `addErrorSeverity`. HF-177: la compuerta falla si un código no está en el 199 | Catálogo 199 (lo mantiene Experian): `199_ERROR_CODES_NH.sisben.filas.csv` (70 filas). oxygen-validation: `processor/SISBENIVValidationProcessor.scala` | Sí: no cargar hasta confirmar el prefijo |
-| H3 | Estructura del código: `<PREFIJO><etapa><campo 3><error 2>`; FN y VH con consecutivo de 5 | No había regla de estructura | HF-176: `VB` = campo de 3 + error de 2 (p. ej. `PENDVB00601`); `FN`, `VH` y `FA` = 5 dígitos (`PENDFN00001`). El generador rechaza un prefijo que ya usa otra fuente | Todos los artefactos de Validation y las filas del 199 | Sí: PEXT-PREFIJO (`SBEN` ya es del SISBEN anterior, 49 códigos) y PEXT-ESTANDAR (documento de Julio) |
+| H2 | Los códigos no están en el catálogo 199 | El framework no producía filas del 199 y ponía la severidad en el código | HF-176: bloque de filas con las 21 columnas del 199 real; el processor lee severidad y descripción con `addErrorSeverity`. HF-177: la compuerta falla si un código no está en el 199 | Catálogo 199 (lo mantiene Experian): `199_ERROR_CODES_NH.sisben.filas.csv` (67 filas). oxygen-validation: `processor/SISBENIVValidationProcessor.scala` | Sí: no cargar hasta confirmar el prefijo |
+| H3 | Estructura del código según la convención de Experian | No había regla de estructura | HF-179: convención oficial `AAAABBNNNXX` (Confluence CCBR 251208659). AAAA = `SISB` (tabla oficial); NNN = campo, `000` registro o archivo, en FN el componente del nombre; XX 01 tipo de dato, 02 lookup, 03 obligatorio, 04 longitud, propios desde 05. El generador rechaza un prefijo que ya usa otra fuente | Validation y filas del 199 | No: resuelto con la convención |
 | H4 | Severidad por campo y por error; un validador por campo; orden en la configuración | Capa A genérica con severidad única por código | HF-176: 22 validadores en `field/`, cada uno con sus errores en orden (vacío, tipo, fecha, longitud, rango, dominio, catálogo, reglas cruzadas); severidad por código en el 199 | oxygen-validation: `field/*Validator.scala`, `config/SISBENIVDelimitedConfig.scala`, sección `SisbenIv` del `config.json` | No |
 | H5 | Mensajes claros | Un solo texto por código, sin nombrar el campo | HF-176: texto en español e inglés por campo y tipo de error | Columnas `description` y `description english` del 199; `docs/plan-codigos-sisben.md` | No |
 | H6 | Constantes dentro del objeto de la spec, no en `<Fuente>Constants.scala` | Plantilla genérica | HF-176: todo en `SISBENIVConstants.scala`; se eliminan `SISBENIVSpec.scala`, `common/FieldSpec.scala`, `common/FieldValidators.scala` y su prueba | oxygen-validation (eliminar 4 archivos) | No |
 | H7 | Se debió detectar en desarrollo o en el Docker local | No había compuerta del estándar | HF-177: `verificar-estandar-colombia.py` (sale con 1 si falla); pruebas por campo generadas; la entrega carga las filas del 199 en el lookupHome local con `-Lookups` | Framework y Docker local | No |
-| C1 | (Consecuencia) Curation limpia campos según el código de Validation | Curation tenía el mapa `SISBEN_ERR/INC → campo` | HF-176: Validation genera `entrega/curation/codigos_error.sisben.yaml`; el generador de Curation falla si el insumo conserva códigos que Validation ya no emite | oxygen-curation: `config/SISBENIVCurationSpec.scala` (mapa de 61 códigos) y su prueba | Sí: prefijo |
+| C1 | (Consecuencia) Curation limpia campos según el código de Validation | Curation tenía el mapa `SISBEN_ERR/INC → campo` | HF-176: Validation genera `entrega/curation/codigos_error.sisben.yaml`; el generador de Curation falla si el insumo conserva códigos que Validation ya no emite | oxygen-curation: `config/SISBENIVCurationSpec.scala` (mapa de 58 códigos) y su prueba | Sí: prefijo |
 | C2 | (Consecuencia) Event type | 30 choca con Jurad (`JUDICIAL_INFORMATION = 30`) | El spec lo declara (`event_type: 41`, `propuesto`) y la entrega queda bloqueada para QA mientras no se confirme | oxygen-validation: `SISBENIVConstants.EVENT_TYPE`. Al confirmar: `EventType.scala` en los 5 repos y `outputEventType` de Curation | Sí: PEXT-EVENT-TYPE |
 
 ## Qué cambia en cada repo
 
 | Repo | Cambio | Estado en GitHub |
 |---|---|---|
-| oxygen-validation | 31 archivos nuevos (constantes, 22 validadores, config, validator, métricas, prueba), 3 reemplazados (processor, evento validado, metadata), 4 eliminados, sección `SisbenIv` agregada al `config.json` | Commit en `claude/project-thread-g8kwgq` |
-| oxygen-curation | Mapa `CodigosError` con los códigos nuevos y prueba ajustada | Commit en `claude/project-thread-g8kwgq` |
-| oxygen-acceptance | Hoy no tiene código de SISBEN IV. La fila `PENDFA00001` (FQS bajo umbral) queda en el 199 para cuando se integre | Sin cambios |
+| oxygen-validation | 31 archivos nuevos (constantes, 22 validadores, config, validator, métricas, prueba), 3 reemplazados (processor, evento validado, metadata), 4 eliminados, sección `SisbenIv` agregada al `config.json` | Pendiente de aprobación (ver el plan de traslado) |
+| oxygen-curation | Mapa `CodigosError` con los códigos nuevos y prueba ajustada | Pendiente de aprobación (ver el plan de traslado) |
+| oxygen-acceptance | Hoy no tiene código de SISBEN IV. La condición FQS bajo umbral usa `SISBFA00001`, que está en las filas del 199 | Solo pruebas, opcional |
 | oxygen-pinning, oxygen-synthesis, oxygen-statecalculation | Solo cambian si se confirma un event type distinto de 30 (`EventType.scala`) | Sin cambios |
-| Catálogo 199 (Experian) | 70 filas nuevas | Archivo entregado; no se carga hasta confirmar el prefijo |
+| Catálogo 199 (Experian) | 67 filas nuevas | Archivo entregado; no se carga hasta confirmar el prefijo |
 
-El prefijo `PEND` es un marcador provisional para que nadie lo confunda con un valor real. Cuando Experian confirme el
-prefijo, se cambia una línea del spec (`estandar_colombia.prefijo`), se regenera y se vuelve a entregar.
+El prefijo es `SISB`, el de la tabla oficial de la convención para SISBEN; no aparece en el 199 (el SISBEN anterior usa `SBEN`). El framework no lo escribe: sale de `estandar_colombia.prefijo` del insumo de cada ingesta.
 
 ## Cómo se incluyen los artefactos en cada repo
 
@@ -74,7 +73,7 @@ prefijo, se cambia una línea del spec (`estandar_colombia.prefijo`), se regener
    un commit por repo. No hace push.
    - Alternativa: traer el commit del espejo de GitHub (`git fetch github claude/project-thread-g8kwgq` y
      `git cherry-pick <commit>`) sobre la rama de Bitbucket. Es el mismo contenido.
-7. **Probar en el Docker local** con el set sintético: un registro con error debe salir con el código `PENDVB…` y la
+7. **Probar en el Docker local** con el set sintético: un registro con error debe salir con el código `SISBVB…` y la
    severidad del 199. Compilar con Maven contra el artifactory de Experian (aquí solo se compiló contra stubs).
 8. **Subir a Bitbucket** (`code.experian.local/scm/eeo/<repo>`): push de la rama de trabajo y pull request a
    `feature/colombia_java17`, **solo cuando se cierren los pendientes** (el `plan.md` dice «No subir a QA todavía»).
@@ -87,9 +86,9 @@ prefijo, se cambia una línea del spec (`estandar_colombia.prefijo`), se regener
 
 | Id | Qué falta | Quién | Bloquea |
 |---|---|---|---|
-| PEXT-PREFIJO | Prefijo de SISBEN IV en el 199 (`SBEN` es del SISBEN anterior) | Experian (Julio) | Carga del 199 y entrega a QA |
+| Prefijo | Resuelto: `SISB`, de la tabla oficial de la convención (aprobado por Francisco el 2026-12-16) | — | — |
 | PEXT-EVENT-TYPE | Confirmar el event type (propuesto 41) | Arquitectura de Experian | Entrega a QA |
-| PEXT-ESTANDAR | Documento del estándar de códigos. Mientras tanto la estructura sale de RSH, FNG y MURIC; los códigos de registro (campo 000) son propuesta | Experian (Julio) | Entrega a QA |
+| Estándar de códigos | Resuelto: convención oficial en Confluence CCBR 251208659 | — | — |
 | P-55 | La decisión de adoptar `SISBEN_ERR_xxx` queda contradicha por QA: revisarla | PO | Spec |
 | P-58, P-59, P-04, sustituciones, duplicados, lote | Decisiones de la spec que siguen abiertas | PO | No cambian con estos ajustes |
 
