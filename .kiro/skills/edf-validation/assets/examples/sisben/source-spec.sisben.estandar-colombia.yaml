@@ -189,15 +189,15 @@ catalogos:   # D-06 a D-09 (AJ-005): columnas reales del ambiente; filas_sinteti
   - tabla: 234_SISBEN_GROUP_SUBGROUP_NH
     archivo: 234_SISBEN_GROUP_SUBGROUP_NH.csv
     delimitador: ";"
-    columnas: [status, assettype, name, full name, security clasification, mandatory, data type, final position, initial position, size, data source, description, subtype, code/text, code, account_type, pii]
+    columnas: [status, assettype, name, full name, description, initial position, technical data type, subtype, code/text, code, account_type]
     keys: [name]
-    filas_sinteticas: [["Cargado","Code Value","A","1","","","","","","","","","1","1","","1",""],["Cargado","Code Value","A","2","","","","","","","","","2","2","","2",""],["Cargado","Code Value","A","3","","","","","","","","","3","3","","3",""],["Cargado","Code Value","B","6","","","","","","","","","1","6","","1",""],["Cargado","Code Value","C","13","","","","","","","","","1","13","","1",""],["Cargado","Code Value","D","31","","","","","","","","","1","31","","1",""]]
+    filas_sinteticas: [["Cargado","Code Value","A","1","","","Text","1","1","","1"],["Cargado","Code Value","A","2","","","Text","2","2","","2"],["Cargado","Code Value","A","3","","","Text","3","3","","3"],["Cargado","Code Value","B","6","","","Text","1","6","","1"],["Cargado","Code Value","C","13","","","Text","1","13","","1"],["Cargado","Code Value","D","31","","","Text","1","31","","1"]]
     tabla_existente:
       archivo_registro: configs/validation-lookup.conf
       indices: [account_type, subtype+account_type]
       indices_nuevos: [name]   # HF-182: la letra del grupo está en name (account_type es el subgrupo 1-21)
-      cabecera_real: [status, assettype, name, full name, security clasification, mandatory, data type, final position, initial position, size, data source, description, subtype, code/text, code, account_type, pii]
-      evidencia: "Registro: validation-lookup.conf del Docker. Cabecera: CSV real de s3bucket/colombia-lookup (revisado con Francisco, 2026-12-16). Filas sintéticas en el orden real"
+      cabecera_real: [status, assettype, name, full name, description, initial position, technical data type, subtype, code/text, code, account_type]
+      evidencia: "Registro: validation-lookup.conf del Docker. CSV vigente del S3 de QA (2026-12-16): la letra del grupo (A a D) está en name; account_type y subtype son el subgrupo. Filas sintéticas en el orden real"
 
 handoff_acceptance:
   umbral_rqs: 0.90
