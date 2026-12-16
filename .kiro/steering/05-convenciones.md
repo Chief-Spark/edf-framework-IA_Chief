@@ -81,6 +81,28 @@ Convención obligatoria desde esta versión: **prefijo de sub-grupo**.
 - `OQ-TR-<N>` — Transformes
 - Sin prefijo (`OQ-NN`, `OQ-T-NN`, `PT-NN`, `FINDING-NN`, `CQ-NNN`, `GAP-NN`) — reservado al registro global `Product-Definition/open-questions.md`, cuya numeración histórica **no se renumera**.
 
+### 4.4 Códigos de error del catálogo 199 (1.11.0, HF-179)
+
+Convención oficial de Experian «Error Codes Convention - Bureau Colombia» (Confluence CCBR 251208659; errores
+comunes en la página 251233014). Aplica a toda ingesta de Colombia; el framework no escribe valores de una ingesta.
+
+- Formato `AAAABBNNNXX`.
+  - `AAAA`: tipo de archivo, 4 caracteres (CRED, CHSK, SUPR, SISB…). Sale de la spec o de la HU de cada ingesta,
+    con la tabla oficial de la convención como referencia; se verifica contra el 199 real que no sea de otra fuente.
+    Si no está en la spec, la HU ni la tabla, es pregunta abierta: no se inventa.
+  - `BB`: VH header, VF footer, VB cuerpo, FA aceptación de archivo, RA aceptación de registro, CC consistencia,
+    FN nombre de archivo, DS almacén de datos.
+  - `NNN`: posición del campo; `000` si el error es del registro o del archivo; en FN, el componente del nombre del
+    archivo (se cuentan separando por «_» y «.»).
+  - `XX`: chequeo. Comunes y obligatorios con su texto: `01` tipo de dato («Data type error»), `02` lookup («Lookup
+    error»), `03` obligatorio vacío («Mandatory field is empty»), `04` longitud («Incorrect field length error»).
+    Los chequeos propios de la ingesta siguen desde `05`.
+- Severidad (columna `severity` del 199): `0` deja el campo nulo y acepta el registro; `1` rechaza el archivo o el
+  registro según la etapa; `2` revisión manual; `3` advertencia sin impacto. Si un campo tiene 0 y 3, prevalece 0.
+- El código, su severidad y su descripción viven en el catálogo `199_ERROR_CODES_NH`; el código Scala no los escribe
+  (los arma con el prefijo de `<Fuente>Constants.scala` y la posición del campo). Compuerta:
+  `tools/verificar-estandar-colombia.py`.
+
 ## 5. Versionado y estado del documento
 
 - Versión semántica `MAYOR.MENOR.PARCHE`: MAYOR cambia el perímetro o una restricción dura; MENOR agrega secciones o afirmaciones; PARCHE corrige redacción o referencias.

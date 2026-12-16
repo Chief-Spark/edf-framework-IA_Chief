@@ -121,10 +121,12 @@ properties:
     properties:
       prefijo:
         type: string
-        pattern: "^[A-Z][A-Z0-9]{1,7}$"
+        pattern: "^[A-Z][A-Z0-9]{3}$"
         description: >-
-          Prefijo de la fuente en el catálogo 199 (p. ej. RSH, FNG, MURIC). Lo asigna Experian. No puede ser el de otra
-          fuente (se verifica contra el 199 real con --catalogo-199).
+          AAAA de la convención oficial de Experian «Error Codes Convention - Bureau Colombia» (Confluence CCBR
+          251208659): código de 4 caracteres del tipo de archivo (p. ej. CRED, CHSK, SUPR, SISB). Sale de la spec o de la
+          HU de la ingesta, con la tabla oficial como referencia; nunca se escribe en el framework. No puede ser el de
+          otra fuente (se verifica contra el 199 real con --catalogo-199).
       prefijo_estado: {type: string, enum: [confirmado, pendiente]}
       evidencia: {type: string, minLength: 1, description: Quién confirmó el prefijo y el event type, o el pendiente que los sigue.}
       event_type: {type: integer, minimum: 1}
@@ -137,8 +139,19 @@ properties:
         type: string
         enum: [confirmado, pendiente]
         description: >-
-          Estado del documento del estándar de códigos de Experian. Con `pendiente` (por defecto) la estructura sale de
-          las ingestas de referencia del 199 (RSH, FNG, MURIC) y se declara como pendiente externo.
+          Estado de la convención de códigos. Desde 1.11.0 la convención oficial (AAAABBNNNXX) está en Confluence CCBR
+          251208659; `pendiente` solo si la ingesta espera una excepción de Experian.
+      componentes_nombre_archivo:
+        type: object
+        additionalProperties: false
+        description: >-
+          NNN de los códigos FN: componente del nombre del archivo que falla (convención oficial, p. ej. SUPRFN00101 =
+          error en el 1.er componente). Los componentes se cuentan separando el nombre por «_» y «.» (SISBEN_EXPERIAN_
+          AAAAMM.yyyyMMddHHmmss±ZZZZ.txt: 1 SISBEN, 2 EXPERIAN, 3 AAAAMM, 4 marca de tiempo, 5 txt). El nombre que no
+          cumple el formato completo va con 000. Obligatorio el que use una regla activa de archivo.nombre.
+        properties:
+          periodo: {type: integer, minimum: 1, maximum: 999}
+          recepcion: {type: integer, minimum: 1, maximum: 999}
       catalogo_199:
         type: object
         additionalProperties: false
@@ -167,12 +180,14 @@ properties:
           required: [es, en]
           properties: {es: {type: string, minLength: 1}, en: {type: string, minLength: 1}}
         description: >-
-          Descripciones propias para el 199, por `<CAMPO>.<tipo>` (tipos: vacio, tipo, formato_fecha, longitud,
-          fecha_futura, rango, dominio, catalogo) o por id de regla. Sin ellas se usan los textos estándar, que nombran
-          el campo (hallazgo de QA: mensajes claros).
+          Descripciones propias para el 199, por `<CAMPO>.<tipo>` o por id de regla. Solo para los chequeos fuera de los
+          cuatro estándar (fecha_futura, rango, reglas entre campos: XX 05 en adelante). Los chequeos 01 tipo de dato
+          (tipo, formato_fecha), 02 lookup (dominio, catalogo), 03 obligatorio (vacio) y 04 longitud usan SIEMPRE los
+          textos de la convención («Data type error», «Lookup error», «Mandatory field is empty», «Incorrect field
+          length error»).
       codigos_aceptacion:
         type: array
-        description: Códigos de archivo de Acceptance (<PREFIJO>FA<5 dígitos>), uno por condición de rechazo.
+        description: Códigos de archivo de Acceptance (<PREFIJO>FA000<XX>), uno por condición de rechazo.
         items:
           type: object
           additionalProperties: false

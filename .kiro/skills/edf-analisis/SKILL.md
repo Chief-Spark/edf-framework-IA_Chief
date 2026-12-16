@@ -116,6 +116,14 @@ Flujo:
    - Rama de integración (1.10.0): con inventario (HF-165), los insumos declaran el bloque `motor` (`perfil: colombia-java17`, `evidencia`, y en Validation y Curation `paquete`, `prefijo_clases`, `event_type_constante`; en Curation `utilidades_compartidas`), `catalogos[].tabla_existente` con los índices reales (HF-161), `contrato_entrada` en Curation (HF-162), `motor.gdd_destino` en Synthesis, `motor` en State Calculation (HF-163) y `motor` (`perfil`, `evidencia`, `destino` opcional) en Acceptance (HF-169: el Docker lee `configs-colombia/acceptance-application.conf`). Ver la sección «Perfil» de cada skill. Con el expediente generado, `python3 tools/entrega_docker_colombia.py` prepara la entrega a los repos (HF-166).
 5. Clasifica el riesgo del insumo con `06` §2 (State Calculation es siempre N4) y entrégalo: ruta, secciones con `[A:*]`/`[PM]`, preguntas abiertas nuevas, resultado de verificaciones. Termina con: *"Pide a `edf-orquestador` que registre y someta a aprobación el insumo de <etapa>."*
 
+## Códigos de error de la ingesta (1.11.0, HF-179)
+
+Al armar el insumo de Validation de una ingesta de Colombia, el análisis toma el `AAAA` (prefijo de 4 caracteres) de
+la spec o de la HU, con la tabla oficial de la convención como referencia (steering 05 §4.4), lo verifica contra el 199
+real y lo registra en `estandar_colombia.prefijo` con su evidencia. Si la spec, la HU y la tabla no lo dan, es pregunta
+abierta para Experian y el insumo lo marca `prefijo_estado: pendiente`: no se inventa. Los códigos del spec que no
+sigan `AAAABBNNNXX` (p. ej. `SISBEN_ERR_0xx`) se reportan como desviación de la convención.
+
 ## Referencias
 
 | Archivo | Contenido |

@@ -236,12 +236,13 @@ motor:   # HF-160 a HF-166 (framework 1.10.0); inventario analisis/inventario-ra
   estilo: estandar-colombia
 
 estandar_colombia:   # HF-176 · hallazgos de la certificación de QA de Experian (revisión 2026-12)
-  prefijo: PEND                 # [A:PEXT-PREFIJO] marcador provisional; no es el prefijo real
-  prefijo_estado: pendiente
-  evidencia: "Revisión de hallazgos de QA con Experian (2026-12): el prefijo y el estándar de códigos los entrega Experian; SBEN es del SISBEN anterior. Event type 41 propuesto porque 30 lo usan SISBEN anterior y JUDICIAL_INFORMATION (util/constants/EventType.scala)"
+  prefijo: SISB                 # [C] tabla oficial de la convención (fila SISBEN = SISB); no aparece en el 199 real
+  prefijo_estado: confirmado
+  evidencia: "Convención oficial «Error Codes Convention - Bureau Colombia» (Confluence CCBR 251208659): SISBEN = SISB; aprobado por Francisco (2026-12-16). SBEN, del SISBEN anterior en el 199, no se reutiliza. Event type 41 propuesto porque 30 lo usan SISBEN anterior y JUDICIAL_INFORMATION (util/constants/EventType.scala)"
   event_type: 41                # [A:PEXT-EVENT-TYPE]
   event_type_estado: propuesto
-  estandar_estado: pendiente    # [A:PEXT-ESTANDAR]
+  estandar_estado: confirmado   # convención oficial en Confluence CCBR 251208659
+  componentes_nombre_archivo: {periodo: 3, recepcion: 4}   # SISBEN(1)_EXPERIAN(2)_AAAAMM(3).marca(4).txt(5)
   seccion_config: SisbenIv
   catalogo_199: {data_source: SISBEN IV, file_type_es: SISBEN IV, file_type_en: SISBEN IV}   # [P] como RSH/Muric
   codigos_aceptacion:

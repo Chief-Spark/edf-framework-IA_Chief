@@ -244,6 +244,13 @@ por condición de ACC-TPL-02 y `entrega/entrega.json` (edf-entrega/1, repo `oxyg
 byte a byte igual. Sin `motor` la salida no cambia. Con `motor`, `severidades.habilitado: true` es error (la entrega no
 registra el lookup de ACC-TPL-03) y `name`/`reasonCode` repetidos también.
 
+## Códigos de rechazo de archivo (1.11.0, HF-179)
+
+Para ingestas de Colombia, el `reasonCode` de cada condición de rechazo es un código `AAAAFA000XX` de la convención
+oficial (steering 05 §4.4), registrado en el 199 con su severidad. Lo genera edf-validation desde
+`estandar_colombia.codigos_aceptacion` (filas del 199 y plan de códigos); el insumo de Acceptance usa ese código, no
+uno propio como `<FUENTE>_ACC_001`.
+
 ## Contratos de hand-off
 
 ### Desde Validation (entrada)

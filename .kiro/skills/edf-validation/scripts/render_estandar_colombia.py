@@ -63,7 +63,17 @@ CABECERA_199 = ["status", "assettype", "name", "full name", "data source", "secu
 # Las ingestas de referencia recientes (RSH, MURIC, FNG) registran FN, VH y VB con stage "Validation".
 STAGE_199 = {"FN": "Validation", "VH": "Validation", "VB": "Validation", "FA": "File Acceptance"}
 TIPOS_CAMPO = ("vacio", "tipo", "formato_fecha", "longitud", "fecha_futura", "rango", "dominio", "catalogo")
-MAX_ERRORES_CAMPO = 40          # FieldError.E_01..E_40 en common/FieldError.scala
+MAX_ERRORES_CAMPO = 29          # FieldError.E_01..E_29 en common/FieldError.scala de la rama
+
+# Convención oficial de Experian «Error Codes Convention - Bureau Colombia» (Confluence CCBR 251208659):
+# código AAAABBNNNXX; XX de los chequeos comunes con su descripción obligatoria. Los demás chequeos de un campo
+# (fecha futura, rango, reglas entre campos) siguen desde 05 en el orden de evaluación.
+CONVENCION = "Error Codes Convention - Bureau Colombia (Confluence CCBR 251208659)"
+XX_ESTANDAR = {"tipo": 1, "formato_fecha": 1, "catalogo": 2, "dominio": 2, "vacio": 3, "longitud": 4}
+TEXTO_ESTANDAR = {1: ("Error de tipo de dato", "Data type error"), 2: ("Error de lookup", "Lookup error"),
+                  3: ("Campo obligatorio vacio", "Mandatory field is empty"),
+                  4: ("Error de longitud del campo", "Incorrect field length error")}
+PRIMER_XX_PROPIO = 5
 CODIGO_RE = re.compile(r"^[A-Z][A-Z0-9]*(FN|VH|VF|FA)\d{5}$|^[A-Z][A-Z0-9]*VB\d{5}$")
 
 
@@ -151,6 +161,8 @@ def campo_error_de_regla(regla: dict) -> str:
 def textos_campo(campo: dict, tipo: str, spec: dict) -> tuple[str, str]:
     a = alias_de(campo)
     est = spec["estandar_colombia"]
+    if tipo in XX_ESTANDAR:   # convención oficial: texto común obligatorio
+        return TEXTO_ESTANDAR[XX_ESTANDAR[tipo]]
     propio = (est.get("textos") or {}).get(f"{campo['nombre']}.{tipo}")
     if propio:
         return propio["es"], propio["en"]
@@ -237,10 +249,21 @@ def errores_de_campo(campo: dict, spec: dict) -> list[dict]:
             es, en = textos_regla(regla, campos, spec)
             lista.append({"tipo": "regla", "regla": regla, "severidad": regla["severidad"], "es": es, "en": en,
                           "codigo_anterior": regla["codigo"]})
-    if len(lista) > MAX_ERRORES_CAMPO:
-        raise ErrorEstandar(f"{campo['nombre']}: {len(lista)} errores; FieldError llega a E_{MAX_ERRORES_CAMPO}")
-    for i, e in enumerate(lista, start=1):
-        e["n"] = i
+    # XX según la convención: 01 tipo de dato, 02 lookup, 03 obligatorio, 04 longitud; el resto desde 05.
+    propio = PRIMER_XX_PROPIO
+    por_xx: dict[int, dict] = {}
+    for e in lista:
+        if e["tipo"] in XX_ESTANDAR:
+            e["n"] = XX_ESTANDAR[e["tipo"]]
+        else:
+            e["n"] = propio
+            propio += 1
+        previo = por_xx.setdefault(e["n"], e)
+        if previo is not e and previo["severidad"] != e["severidad"]:
+            raise ErrorEstandar(f"{campo['nombre']}: {previo['tipo']} y {e['tipo']} comparten el chequeo "
+                                f"{e['n']:02d} con severidades distintas; la convención da un código por chequeo")
+    if propio - 1 > MAX_ERRORES_CAMPO:
+        raise ErrorEstandar(f"{campo['nombre']}: chequeo {propio - 1:02d}; FieldError llega a E_{MAX_ERRORES_CAMPO}")
     return lista
 
 
@@ -268,14 +291,24 @@ def plan_codigos(spec: dict) -> dict:
     if nombre.get("recepcion_desde_inicio_periodo"):
         fn.append(("RECEIVED_BEFORE_PERIOD", "La fecha de recepcion del nombre del archivo es anterior al inicio del periodo",
                    "The file name received date is earlier than the start of the period"))
-    for i, (clave, es, en) in enumerate(fn, start=1):
-        fila(f"{pref}FN{i:05d}", "FN", "1", es, en, "Nombre Archivo", "fileName", especiales["nombre_archivo"],
-             "nombre_archivo", {"clave": clave, "consecutivo": f"{i:05d}"})
-    vh = [("INCORRECT", "Estructura de encabezado incorrecta", "Incorrect header structure"),
-          ("EMPTY", "Encabezado vacio", "Empty header")]
+    comp = est.get("componentes_nombre_archivo") or {}
+    componente = {"FORMAT": 0, "FUTURE_PERIOD": comp.get("periodo"), "FUTURE_RECEIVED_DATE": comp.get("recepcion"),
+                  "RECEIVED_BEFORE_PERIOD": comp.get("recepcion")}
+    usados: dict[int, int] = {}
+    for clave, es, en in fn:
+        c = componente[clave]
+        if c is None:
+            raise ErrorEstandar(f"archivo.nombre activa {clave}: declare estandar_colombia.componentes_nombre_archivo "
+                                "(NNN del código FN = componente del nombre del archivo, convención oficial)")
+        usados[c] = usados.get(c, 0) + 1
+        cons = f"{c:03d}{usados[c]:02d}"
+        fila(f"{pref}FN{cons}", "FN", "1", es, en, "Nombre Archivo", "fileName", especiales["nombre_archivo"],
+             "nombre_archivo", {"clave": clave, "consecutivo": cons})
+    vh = [("EMPTY", "Encabezado vacio o ausente", "Header missing"),
+          ("INCORRECT", "Estructura de encabezado incorrecta", "Incorrect header structure")]
     for i, (clave, es, en) in enumerate(vh, start=1):
-        fila(f"{pref}VH{i:05d}", "VH", "1", es, en, "Encabezado", "header", especiales["header"], "header",
-             {"clave": clave, "consecutivo": f"{i:05d}"})
+        fila(f"{pref}VH000{i:02d}", "VH", "1", es, en, "Encabezado", "header", especiales["header"], "header",
+             {"clave": clave, "consecutivo": f"000{i:02d}"})
     n_campos = len(spec["campos"])
     reg = [("STRUCTURE", f"El registro no tiene {n_campos} columnas", f"The record does not have {n_campos} columns",
             especiales["estructura"]),
@@ -290,11 +323,13 @@ def plan_codigos(spec: dict) -> dict:
         por_campo[campo["nombre"]] = {"orden": orden, "errores": errores}
         for e in errores:
             e["codigo"] = f"{pref}VB{orden:03d}{e['n']:02d}"
+            if any(f["codigo"] == e["codigo"] for f in filas):
+                continue   # dos chequeos del mismo tipo (p. ej. dominio y catálogo = 02 lookup): un solo código
             fila(e["codigo"], "VB", e["severidad"], e["es"], e["en"], alias_de(campo),
                  (est.get("nombres_en") or {}).get(campo["nombre"], clave_salida(spec, campo)), e["codigo_anterior"],
                  e["tipo"] if e["tipo"] != "regla" else "regla:" + e["regla"]["id"])
     for i, c in enumerate(est.get("codigos_aceptacion") or [], start=1):
-        fila(f"{pref}FA{i:05d}", "FA", c["severidad"], c["es"], c["en"], "Archivo", "file", "", "aceptacion:" + c["condicion"],
+        fila(f"{pref}FA000{i:02d}", "FA", c["severidad"], c["es"], c["en"], "Archivo", "file", "", "aceptacion:" + c["condicion"],
              {"condicion": c["condicion"]})
     return {"prefijo": pref, "filas": filas, "por_campo": por_campo}
 
@@ -304,10 +339,14 @@ def codigos_error_curation(spec: dict, plan: dict) -> str:
     campo según la severidad del código; con los códigos nuevos cada error de un campo apunta a ese campo."""
     lineas = ["# Generado por render_estandar_colombia.py (HF-176). Reemplaza el bloque codigos_error del insumo de",
               "# Curation (source-spec-curation.yaml) y vuelve a generar Curation: sin esto Curation deja de limpiar",
-              "# campos, porque Validation ya no emite los códigos SISBEN_ERR / SISBEN_INC.",
+              "# campos, porque Validation ya no emite los códigos anteriores del spec.",
               f"# Prefijo: {plan['prefijo']} ({spec['estandar_colombia']['prefijo_estado']}).", "codigos_error:"]
+    vistos = set()
     for nombre, datos in plan["por_campo"].items():
         for e in datos["errores"]:
+            if e["codigo"] in vistos:
+                continue
+            vistos.add(e["codigo"])
             lineas.append(f"  {e['codigo']}: {nombre}" + (f"   # antes {e['codigo_anterior']}" if e.get("codigo_anterior") else ""))
     return "\n".join(lineas) + "\n"
 
@@ -325,10 +364,9 @@ def pendientes_externos(spec: dict) -> list[dict]:
     if est["event_type_estado"] != "confirmado":
         p.append({"id": "PEXT-EVENT-TYPE", "que": f"event type de la fuente (propuesto: {est['event_type']})",
                   "bloquea": "entrega a QA"})
-    if est.get("estandar_estado", "pendiente") != "confirmado":
-        p.append({"id": "PEXT-ESTANDAR", "que": "documento del estándar de códigos de Experian; la estructura sale de "
-                  "las ingestas de referencia del 199 (RSH, FNG, MURIC). Los códigos de registro (campo 000) son "
-                  "propuesta", "bloquea": "entrega a QA"})
+    if est.get("estandar_estado", "confirmado") != "confirmado":
+        p.append({"id": "PEXT-ESTANDAR", "que": f"excepción a la convención oficial ({CONVENCION}) que la ingesta "
+                  "espera de Experian", "bloquea": "entrega a QA"})
     return p
 
 
@@ -380,8 +418,11 @@ def plan_md(plan: dict, spec: dict) -> str:
     lineas = [f"# Plan de códigos de {spec['fuente']['Fuente']} (estándar de Colombia, HF-176)", "",
               f"Prefijo en el 199: `{est['prefijo']}` ({est['prefijo_estado']}). Event type: {est['event_type']} "
               f"({est['event_type_estado']}). Evidencia: {est['evidencia']}", "",
-              "Estructura: `<PREFIJO>FN<5>` nombre de archivo, `<PREFIJO>VH<5>` header, `<PREFIJO>VB<campo 3><error 2>` "
-              "campo por campo (campo 000 = registro), `<PREFIJO>FA<5>` aceptación de archivo. La severidad y la "
+              f"Convención oficial: {CONVENCION}. Código `AAAABBNNNXX`: AAAA tipo de archivo (`{plan['prefijo']}`), BB "
+              "etapa (FN nombre de archivo, VH header, VB cuerpo, FA aceptación de archivo), NNN posición del campo "
+              "(000 = registro o archivo; en FN, el componente del nombre), XX chequeo: 01 tipo de dato, 02 lookup, 03 "
+              "obligatorio vacío, 04 longitud y, desde 05, los chequeos propios de la ingesta. Los XX de header, "
+              "registro y aceptación (NNN 000) no los fija la convención: son consecutivos. La severidad y la "
               "descripción las lee el motor del 199 (`ErrorSeverityUtil.addErrorSeverity`); el código Scala solo arma el "
               "código con `FieldError.E_nn` y el orden del campo.", ""]
     for p in pendientes_externos(spec):
@@ -1052,6 +1093,24 @@ def render_config_json(spec: dict) -> str:
 
 
 # --------------------------------------------------------------------------------------------- generación
+def entrega_ambiente(spec: dict) -> tuple[dict[str, str], dict]:
+    """HF-180: lo que la fuente necesita en los archivos que lee el ambiente (no en el código): el elemento de
+    configs/validation-application.conf (filePattern, processor, validate, metrics), los lookups nuevos de
+    configs/validation-lookup.conf y el CSV de las tablas nuevas. Se toman del generador genérico con el perfil de rama
+    (archivos_entrega, HF-163), que es el que ya conoce esos archivos: el código cambia de estilo, el registro no."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        rt.render_all(spec, base)
+        entrega = json.loads((base / "entrega" / "entrega.json").read_text(encoding="utf-8"))
+        archivos = {}
+        for ruta in (base / "entrega").rglob("*"):
+            rel = ruta.relative_to(base).as_posix()
+            if ruta.is_file() and rel != "entrega/entrega.json":
+                archivos[rel] = ruta.read_text(encoding="utf-8")
+    return archivos, entrega
+
+
 def generar(spec: dict, out: Path, insumo: Path | None = None, catalogo_199: Path | None = None) -> dict:
     errores = rt.verify_spec(spec) + verificar_entrada(spec)
     if errores:
@@ -1094,15 +1153,23 @@ def generar(spec: dict, out: Path, insumo: Path | None = None, catalogo_199: Pat
         raise ErrorEstandar("; ".join(problemas))
     pendientes = pendientes_externos(spec)
     codigo = sorted(r for r in archivos if r.startswith("src/"))
+    amb_archivos, amb = entrega_ambiente(spec)
+    archivos.update(amb_archivos)
+    clase = f"{c['pkg']}.processor.{P}ValidationProcessor"
+    for rel, texto in amb_archivos.items():
+        if "validation-application." in rel and clase and clase not in texto:
+            raise ErrorEstandar(f"{rel}: el elemento no registra {clase}")
     entrega = {
         "formato": "edf-entrega/1", "etapa": "validation", "estilo": ESTILO, "perfil": "colombia-java17",
         "repo": "oxygen-validation", "fuente": spec["fuente"]["fuente"],
         "copiar": [{"origen": r, "destino": r} for r in codigo],
         "eliminar": list(est.get("reemplaza_implementacion") or []),
-        "config": [{"operacion": "json_insertar_seccion", "archivo": "src/main/resources/config.json",
-                    "seccion": est["seccion_config"], "bloque": rel_cfg}],
+        "config": list(amb.get("config") or []) + [
+            {"operacion": "json_insertar_seccion", "archivo": "src/main/resources/config.json",
+             "seccion": est["seccion_config"], "bloque": rel_cfg}],
+        "catalogos_reutilizados": amb.get("catalogos_reutilizados") or [],
         "claves_validated_record_json": [clave_salida(spec, x) for x in sorted(spec["campos"], key=lambda x: x["posicion"])],
-        "datos": [{"tipo": "catalogo_199_filas", "tabla": ARCHIVO_199, "origen": rel_199,
+        "datos": list(amb.get("datos") or []) + [{"tipo": "catalogo_199_filas", "tabla": ARCHIVO_199, "origen": rel_199,
                    "archivo": f"{ARCHIVO_199}.csv", "destino_relativo": f"{ARCHIVO_199}.csv",
                    "evidencia": "HF-176: filas nuevas del 199 para el lookupHome local (Docker). En los ambientes de "
                                 "Experian las carga el equipo de Experian (dev y demo manual a S3; producción por ticket)"}],
@@ -1114,6 +1181,7 @@ def generar(spec: dict, out: Path, insumo: Path | None = None, catalogo_199: Pat
                       "addErrorSeverity no encuentra la severidad y el registro no se rechaza (HF-176)",
                       f"Curation va en la misma entrega: reemplazar codigos_error del insumo de Curation por {rel_cur} "
                       "y regenerar Curation; si no, Curation deja de limpiar campos (sus códigos ya no llegan)"]
+                     + list(amb.get("verificar") or [])
                      + [f"PENDIENTE {p['id']}: {p['que']}" for p in pendientes],
     }
     archivos["entrega/entrega.json"] = json.dumps(entrega, ensure_ascii=False, indent=2) + "\n"

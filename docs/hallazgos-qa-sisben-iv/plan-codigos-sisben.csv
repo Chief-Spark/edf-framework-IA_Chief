@@ -1,71 +1,68 @@
 codigo;etapa;severidad;campo;tipo;descripcion;description;codigo_anterior
-PENDFN00001;FN;1;Nombre Archivo;nombre_archivo;El nombre del archivo no cumple el formato SISBEN_EXPERIAN_AAAAMM.yyyyMMddHHmmss±ZZZZ.txt;The file name does not match the format SISBEN_EXPERIAN_AAAAMM.yyyyMMddHHmmss±ZZZZ.txt;SISBEN_ERR_024
-PENDFN00002;FN;1;Nombre Archivo;nombre_archivo;El periodo del nombre del archivo es posterior al mes actual;The file name period is later than the current month;SISBEN_ERR_024
-PENDFN00003;FN;1;Nombre Archivo;nombre_archivo;La fecha de recepcion del nombre del archivo es posterior a la fecha del sistema;The file name received date is later than the system date;SISBEN_ERR_024
-PENDFN00004;FN;1;Nombre Archivo;nombre_archivo;La fecha de recepcion del nombre del archivo es anterior al inicio del periodo;The file name received date is earlier than the start of the period;SISBEN_ERR_024
-PENDVH00001;VH;1;Encabezado;header;Estructura de encabezado incorrecta;Incorrect header structure;SISBEN_ERR_025
-PENDVH00002;VH;1;Encabezado;header;Encabezado vacio;Empty header;SISBEN_ERR_025
-PENDVB00001;VB;1;Registro;registro;El registro no tiene 22 columnas;The record does not have 22 columns;SISBEN_ERR_026
-PENDVB00002;VB;1;Registro;registro;Error interno al validar el registro;Internal error while validating the record;SISBEN_ERR_027
-PENDVB00101;VB;3;ide_ficha_origen;tipo;El campo ide_ficha_origen debe ser numerico;The ide_ficha_origen field must be numeric;SISBEN_INC_001
-PENDVB00102;VB;3;ide_ficha_origen;longitud;Longitud maxima (20) incumplida en el campo ide_ficha_origen;Maximum length (20) exceeded in the ide_ficha_origen field;SISBEN_INC_001
-PENDVB00201;VB;3;ide_hogar;tipo;El campo ide_hogar debe ser numerico;The ide_hogar field must be numeric;SISBEN_INC_002
-PENDVB00202;VB;3;ide_hogar;longitud;Longitud maxima (20) incumplida en el campo ide_hogar;Maximum length (20) exceeded in the ide_hogar field;SISBEN_INC_002
-PENDVB00301;VB;1;cod_dpto;vacio;El campo cod_dpto esta vacio;The cod_dpto field is empty;SISBEN_ERR_003
-PENDVB00302;VB;1;cod_dpto;tipo;El campo cod_dpto debe ser numerico;The cod_dpto field must be numeric;SISBEN_ERR_003
-PENDVB00303;VB;1;cod_dpto;longitud;Longitud maxima (2) incumplida en el campo cod_dpto;Maximum length (2) exceeded in the cod_dpto field;SISBEN_ERR_003
-PENDVB00304;VB;1;cod_dpto;catalogo;El valor del campo cod_dpto no existe en el catalogo 102_DANE_DIVIPOLA_STATES_CODES_NH;The cod_dpto field value does not exist in the 102_DANE_DIVIPOLA_STATES_CODES_NH lookup;SISBEN_ERR_003
-PENDVB00305;VB;1;cod_dpto;regla:RV-SIS-03;El campo cod_mpio no pertenece al cod_dpto reportado (los 2 primeros digitos no coinciden);The cod_mpio field does not belong to the reported cod_dpto (the first 2 digits do not match);SISBEN_ERR_028
-PENDVB00401;VB;1;nom_dpto;vacio;El campo nom_dpto esta vacio;The nom_dpto field is empty;SISBEN_ERR_004
-PENDVB00402;VB;1;nom_dpto;longitud;Longitud maxima (60) incumplida en el campo nom_dpto;Maximum length (60) exceeded in the nom_dpto field;SISBEN_ERR_004
-PENDVB00403;VB;1;nom_dpto;regla:RV-SIS-01;El campo nom_dpto no corresponde al cod_dpto reportado segun el catalogo 102_DANE_DIVIPOLA_STATES_CODES_NH;The nom_dpto field does not match the reported cod_dpto according to the 102_DANE_DIVIPOLA_STATES_CODES_NH lookup;SISBEN_ERR_004
-PENDVB00501;VB;1;cod_mpio;vacio;El campo cod_mpio esta vacio;The cod_mpio field is empty;SISBEN_ERR_005
-PENDVB00502;VB;1;cod_mpio;tipo;El campo cod_mpio debe ser numerico;The cod_mpio field must be numeric;SISBEN_ERR_005
-PENDVB00503;VB;1;cod_mpio;longitud;Longitud maxima (5) incumplida en el campo cod_mpio;Maximum length (5) exceeded in the cod_mpio field;SISBEN_ERR_005
-PENDVB00504;VB;1;cod_mpio;catalogo;El valor del campo cod_mpio no existe en el catalogo 2_DANE_DIVIPOLA_CITIES_CODES_NH;The cod_mpio field value does not exist in the 2_DANE_DIVIPOLA_CITIES_CODES_NH lookup;SISBEN_ERR_005
-PENDVB00601;VB;1;nom_mpio;vacio;El campo nom_mpio esta vacio;The nom_mpio field is empty;SISBEN_ERR_006
-PENDVB00602;VB;1;nom_mpio;longitud;Longitud maxima (60) incumplida en el campo nom_mpio;Maximum length (60) exceeded in the nom_mpio field;SISBEN_ERR_006
-PENDVB00603;VB;1;nom_mpio;regla:RV-SIS-02;El campo nom_mpio no corresponde al cod_mpio reportado segun el catalogo 2_DANE_DIVIPOLA_CITIES_CODES_NH;The nom_mpio field does not match the reported cod_mpio according to the 2_DANE_DIVIPOLA_CITIES_CODES_NH lookup;SISBEN_ERR_006
-PENDVB00701;VB;1;cod_clase;vacio;El campo cod_clase esta vacio;The cod_clase field is empty;SISBEN_ERR_007
-PENDVB00702;VB;1;cod_clase;tipo;El campo cod_clase debe ser numerico;The cod_clase field must be numeric;SISBEN_ERR_007
-PENDVB00703;VB;1;cod_clase;longitud;Longitud maxima (1) incumplida en el campo cod_clase;Maximum length (1) exceeded in the cod_clase field;SISBEN_ERR_007
-PENDVB00704;VB;1;cod_clase;dominio;El valor del campo cod_clase no esta entre los permitidos (1, 2, 3);The cod_clase field value is not one of the allowed values (1, 2, 3);SISBEN_ERR_007
-PENDVB00705;VB;1;cod_clase;catalogo;El valor del campo cod_clase no existe en el catalogo 201_SISBEN_ZONES_NH;The cod_clase field value does not exist in the 201_SISBEN_ZONES_NH lookup;SISBEN_ERR_007
-PENDVB00801;VB;3;ide_persona;tipo;El campo ide_persona debe ser numerico;The ide_persona field must be numeric;SISBEN_INC_008
-PENDVB00802;VB;3;ide_persona;longitud;Longitud maxima (20) incumplida en el campo ide_persona;Maximum length (20) exceeded in the ide_persona field;SISBEN_INC_008
-PENDVB00901;VB;3;ide_nacional;tipo;El campo ide_nacional debe ser numerico;The ide_nacional field must be numeric;SISBEN_INC_009
-PENDVB00902;VB;3;ide_nacional;longitud;Longitud maxima (20) incumplida en el campo ide_nacional;Maximum length (20) exceeded in the ide_nacional field;SISBEN_INC_009
-PENDVB01001;VB;1;pri_apellido;vacio;El campo pri_apellido esta vacio;The pri_apellido field is empty;SISBEN_ERR_010
-PENDVB01002;VB;1;pri_apellido;longitud;Longitud maxima (30) incumplida en el campo pri_apellido;Maximum length (30) exceeded in the pri_apellido field;SISBEN_ERR_010
-PENDVB01101;VB;3;seg_apellido;longitud;Longitud maxima (30) incumplida en el campo seg_apellido;Maximum length (30) exceeded in the seg_apellido field;SISBEN_INC_011
-PENDVB01201;VB;1;pri_nombre;vacio;El campo pri_nombre esta vacio;The pri_nombre field is empty;SISBEN_ERR_012
-PENDVB01202;VB;1;pri_nombre;longitud;Longitud maxima (30) incumplida en el campo pri_nombre;Maximum length (30) exceeded in the pri_nombre field;SISBEN_ERR_012
-PENDVB01301;VB;3;seg_nombre;longitud;Longitud maxima (30) incumplida en el campo seg_nombre;Maximum length (30) exceeded in the seg_nombre field;SISBEN_INC_013
-PENDVB01401;VB;1;tip_documento;vacio;El campo tip_documento esta vacio;The tip_documento field is empty;SISBEN_ERR_014
-PENDVB01402;VB;1;tip_documento;longitud;Longitud maxima (3) incumplida en el campo tip_documento;Maximum length (3) exceeded in the tip_documento field;SISBEN_ERR_014
-PENDVB01403;VB;1;tip_documento;dominio;El valor del campo tip_documento no esta entre los permitidos (1, 2, 3, 4, 5, 6, 7, 8, PPT);The tip_documento field value is not one of the allowed values (1, 2, 3, 4, 5, 6, 7, 8, PPT);SISBEN_ERR_014
-PENDVB01404;VB;1;tip_documento;catalogo;El valor del campo tip_documento no existe en el catalogo SISBEN_IV_PROCESS_ID_TYPE_HO;The tip_documento field value does not exist in the SISBEN_IV_PROCESS_ID_TYPE_HO lookup;SISBEN_ERR_014
-PENDVB01405;VB;1;tip_documento;regla:RV-SIS-04;El campo tip_documento trae un valor sin homologacion vigente (7);The tip_documento field has a value without a current homologation (7);SISBEN_ERR_023
-PENDVB01501;VB;1;num_documento;vacio;El campo num_documento esta vacio;The num_documento field is empty;SISBEN_ERR_015
-PENDVB01502;VB;1;num_documento;longitud;Longitud maxima (15) incumplida en el campo num_documento;Maximum length (15) exceeded in the num_documento field;SISBEN_ERR_015
-PENDVB01503;VB;1;num_documento;regla:RV-SIS-05;El campo num_documento viene en ceros;The num_documento field is all zeros;SISBEN_ERR_029
-PENDVB01601;VB;1;grupo;vacio;El campo grupo esta vacio;The grupo field is empty;SISBEN_ERR_016
-PENDVB01602;VB;1;grupo;longitud;Longitud maxima (1) incumplida en el campo grupo;Maximum length (1) exceeded in the grupo field;SISBEN_ERR_016
-PENDVB01603;VB;1;grupo;dominio;El valor del campo grupo no esta entre los permitidos (A, B, C, D);The grupo field value is not one of the allowed values (A, B, C, D);SISBEN_ERR_016
-PENDVB01604;VB;1;grupo;catalogo;El valor del campo grupo no existe en el catalogo 234_SISBEN_GROUP_SUBGROUP_NH;The grupo field value does not exist in the 234_SISBEN_GROUP_SUBGROUP_NH lookup;SISBEN_ERR_016
-PENDVB01701;VB;1;nivel;vacio;El campo nivel esta vacio;The nivel field is empty;SISBEN_ERR_017
-PENDVB01702;VB;1;nivel;tipo;El campo nivel debe ser numerico;The nivel field must be numeric;SISBEN_ERR_017
-PENDVB01703;VB;1;nivel;longitud;Longitud maxima (2) incumplida en el campo nivel;Maximum length (2) exceeded in the nivel field;SISBEN_ERR_017
-PENDVB01704;VB;1;nivel;rango;El valor del campo nivel esta fuera del rango 1 a 21;The nivel field value is out of the range 1 to 21;SISBEN_ERR_017
-PENDVB01801;VB;3;fec_digitacion;formato_fecha;Formato de fecha invalido en el campo fec_digitacion (se espera yyyy-MM-dd o dd/MM/yyyy);Invalid date format in the fec_digitacion field (expected yyyy-MM-dd or dd/MM/yyyy);SISBEN_INC_018
-PENDVB01802;VB;3;fec_digitacion;fecha_futura;La fecha del campo fec_digitacion es posterior a la fecha del sistema;The fec_digitacion field date is later than the system date;SISBEN_INC_018
-PENDVB01901;VB;3;fec_actualizacion_persona;formato_fecha;Formato de fecha invalido en el campo fec_actualizacion_persona (se espera yyyy-MM-dd o dd/MM/yyyy);Invalid date format in the fec_actualizacion_persona field (expected yyyy-MM-dd or dd/MM/yyyy);SISBEN_INC_019
-PENDVB02001;VB;3;marca;tipo;El campo marca debe ser numerico;The marca field must be numeric;SISBEN_INC_020
-PENDVB02002;VB;3;marca;dominio;El valor del campo marca no esta entre los permitidos (0, 1, 10, 20);The marca field value is not one of the allowed values (0, 1, 10, 20);SISBEN_INC_020
-PENDVB02101;VB;1;estado;vacio;El campo estado esta vacio;The estado field is empty;SISBEN_ERR_021
-PENDVB02102;VB;1;estado;tipo;El campo estado debe ser numerico;The estado field must be numeric;SISBEN_ERR_021
-PENDVB02103;VB;1;estado;dominio;El valor del campo estado no esta entre los permitidos (0, 10, 40, 41, 42, 43, 60, 61, 69, 70, 90, 91);The estado field value is not one of the allowed values (0, 10, 40, 41, 42, 43, 60, 61, 69, 70, 90, 91);SISBEN_ERR_021
-PENDVB02201;VB;1;fec_actualizacion_cns;vacio;El campo fec_actualizacion_cns esta vacio;The fec_actualizacion_cns field is empty;SISBEN_ERR_022
-PENDVB02202;VB;1;fec_actualizacion_cns;formato_fecha;Formato de fecha invalido en el campo fec_actualizacion_cns (se espera yyyy-MM-dd o dd/MM/yyyy);Invalid date format in the fec_actualizacion_cns field (expected yyyy-MM-dd or dd/MM/yyyy);SISBEN_ERR_022
-PENDVB02203;VB;1;fec_actualizacion_cns;fecha_futura;La fecha del campo fec_actualizacion_cns es posterior a la fecha del sistema;The fec_actualizacion_cns field date is later than the system date;SISBEN_ERR_022
-PENDFA00001;FA;1;Archivo;aceptacion:FQS_BAJO_UMBRAL;El puntaje de calidad del archivo (FQS) es menor al umbral de 0.90;The file quality score (FQS) is lower than the 0.90 threshold;
+SISBFN00001;FN;1;Nombre Archivo;nombre_archivo;El nombre del archivo no cumple el formato SISBEN_EXPERIAN_AAAAMM.yyyyMMddHHmmss±ZZZZ.txt;The file name does not match the format SISBEN_EXPERIAN_AAAAMM.yyyyMMddHHmmss±ZZZZ.txt;SISBEN_ERR_024
+SISBFN00301;FN;1;Nombre Archivo;nombre_archivo;El periodo del nombre del archivo es posterior al mes actual;The file name period is later than the current month;SISBEN_ERR_024
+SISBFN00401;FN;1;Nombre Archivo;nombre_archivo;La fecha de recepcion del nombre del archivo es posterior a la fecha del sistema;The file name received date is later than the system date;SISBEN_ERR_024
+SISBFN00402;FN;1;Nombre Archivo;nombre_archivo;La fecha de recepcion del nombre del archivo es anterior al inicio del periodo;The file name received date is earlier than the start of the period;SISBEN_ERR_024
+SISBVH00001;VH;1;Encabezado;header;Encabezado vacio o ausente;Header missing;SISBEN_ERR_025
+SISBVH00002;VH;1;Encabezado;header;Estructura de encabezado incorrecta;Incorrect header structure;SISBEN_ERR_025
+SISBVB00001;VB;1;Registro;registro;El registro no tiene 22 columnas;The record does not have 22 columns;SISBEN_ERR_026
+SISBVB00002;VB;1;Registro;registro;Error interno al validar el registro;Internal error while validating the record;SISBEN_ERR_027
+SISBVB00101;VB;3;ide_ficha_origen;tipo;Error de tipo de dato;Data type error;SISBEN_INC_001
+SISBVB00104;VB;3;ide_ficha_origen;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_INC_001
+SISBVB00201;VB;3;ide_hogar;tipo;Error de tipo de dato;Data type error;SISBEN_INC_002
+SISBVB00204;VB;3;ide_hogar;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_INC_002
+SISBVB00303;VB;1;cod_dpto;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_003
+SISBVB00301;VB;1;cod_dpto;tipo;Error de tipo de dato;Data type error;SISBEN_ERR_003
+SISBVB00304;VB;1;cod_dpto;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_003
+SISBVB00302;VB;1;cod_dpto;catalogo;Error de lookup;Lookup error;SISBEN_ERR_003
+SISBVB00305;VB;1;cod_dpto;regla:RV-SIS-03;El campo cod_mpio no pertenece al cod_dpto reportado (los 2 primeros digitos no coinciden);The cod_mpio field does not belong to the reported cod_dpto (the first 2 digits do not match);SISBEN_ERR_028
+SISBVB00403;VB;1;nom_dpto;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_004
+SISBVB00404;VB;1;nom_dpto;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_004
+SISBVB00405;VB;1;nom_dpto;regla:RV-SIS-01;El campo nom_dpto no corresponde al cod_dpto reportado segun el catalogo 102_DANE_DIVIPOLA_STATES_CODES_NH;The nom_dpto field does not match the reported cod_dpto according to the 102_DANE_DIVIPOLA_STATES_CODES_NH lookup;SISBEN_ERR_004
+SISBVB00503;VB;1;cod_mpio;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_005
+SISBVB00501;VB;1;cod_mpio;tipo;Error de tipo de dato;Data type error;SISBEN_ERR_005
+SISBVB00504;VB;1;cod_mpio;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_005
+SISBVB00502;VB;1;cod_mpio;catalogo;Error de lookup;Lookup error;SISBEN_ERR_005
+SISBVB00603;VB;1;nom_mpio;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_006
+SISBVB00604;VB;1;nom_mpio;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_006
+SISBVB00605;VB;1;nom_mpio;regla:RV-SIS-02;El campo nom_mpio no corresponde al cod_mpio reportado segun el catalogo 2_DANE_DIVIPOLA_CITIES_CODES_NH;The nom_mpio field does not match the reported cod_mpio according to the 2_DANE_DIVIPOLA_CITIES_CODES_NH lookup;SISBEN_ERR_006
+SISBVB00703;VB;1;cod_clase;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_007
+SISBVB00701;VB;1;cod_clase;tipo;Error de tipo de dato;Data type error;SISBEN_ERR_007
+SISBVB00704;VB;1;cod_clase;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_007
+SISBVB00702;VB;1;cod_clase;dominio;Error de lookup;Lookup error;SISBEN_ERR_007
+SISBVB00801;VB;3;ide_persona;tipo;Error de tipo de dato;Data type error;SISBEN_INC_008
+SISBVB00804;VB;3;ide_persona;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_INC_008
+SISBVB00901;VB;3;ide_nacional;tipo;Error de tipo de dato;Data type error;SISBEN_INC_009
+SISBVB00904;VB;3;ide_nacional;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_INC_009
+SISBVB01003;VB;1;pri_apellido;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_010
+SISBVB01004;VB;1;pri_apellido;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_010
+SISBVB01104;VB;3;seg_apellido;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_INC_011
+SISBVB01203;VB;1;pri_nombre;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_012
+SISBVB01204;VB;1;pri_nombre;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_012
+SISBVB01304;VB;3;seg_nombre;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_INC_013
+SISBVB01403;VB;1;tip_documento;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_014
+SISBVB01404;VB;1;tip_documento;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_014
+SISBVB01402;VB;1;tip_documento;dominio;Error de lookup;Lookup error;SISBEN_ERR_014
+SISBVB01405;VB;1;tip_documento;regla:RV-SIS-04;El campo tip_documento trae un valor sin homologacion vigente (7);The tip_documento field has a value without a current homologation (7);SISBEN_ERR_023
+SISBVB01503;VB;1;num_documento;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_015
+SISBVB01504;VB;1;num_documento;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_015
+SISBVB01505;VB;1;num_documento;regla:RV-SIS-05;El campo num_documento viene en ceros;The num_documento field is all zeros;SISBEN_ERR_029
+SISBVB01603;VB;1;grupo;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_016
+SISBVB01604;VB;1;grupo;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_016
+SISBVB01602;VB;1;grupo;dominio;Error de lookup;Lookup error;SISBEN_ERR_016
+SISBVB01703;VB;1;nivel;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_017
+SISBVB01701;VB;1;nivel;tipo;Error de tipo de dato;Data type error;SISBEN_ERR_017
+SISBVB01704;VB;1;nivel;longitud;Error de longitud del campo;Incorrect field length error;SISBEN_ERR_017
+SISBVB01705;VB;1;nivel;rango;El valor del campo nivel esta fuera del rango 1 a 21;The nivel field value is out of the range 1 to 21;SISBEN_ERR_017
+SISBVB01801;VB;3;fec_digitacion;formato_fecha;Error de tipo de dato;Data type error;SISBEN_INC_018
+SISBVB01805;VB;3;fec_digitacion;fecha_futura;La fecha del campo fec_digitacion es posterior a la fecha del sistema;The fec_digitacion field date is later than the system date;SISBEN_INC_018
+SISBVB01901;VB;3;fec_actualizacion_persona;formato_fecha;Error de tipo de dato;Data type error;SISBEN_INC_019
+SISBVB02001;VB;3;marca;tipo;Error de tipo de dato;Data type error;SISBEN_INC_020
+SISBVB02002;VB;3;marca;dominio;Error de lookup;Lookup error;SISBEN_INC_020
+SISBVB02103;VB;1;estado;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_021
+SISBVB02101;VB;1;estado;tipo;Error de tipo de dato;Data type error;SISBEN_ERR_021
+SISBVB02102;VB;1;estado;dominio;Error de lookup;Lookup error;SISBEN_ERR_021
+SISBVB02203;VB;1;fec_actualizacion_cns;vacio;Campo obligatorio vacio;Mandatory field is empty;SISBEN_ERR_022
+SISBVB02201;VB;1;fec_actualizacion_cns;formato_fecha;Error de tipo de dato;Data type error;SISBEN_ERR_022
+SISBVB02205;VB;1;fec_actualizacion_cns;fecha_futura;La fecha del campo fec_actualizacion_cns es posterior a la fecha del sistema;The fec_actualizacion_cns field date is later than the system date;SISBEN_ERR_022
+SISBFA00001;FA;1;Archivo;aceptacion:FQS_BAJO_UMBRAL;El puntaje de calidad del archivo (FQS) es menor al umbral de 0.90;The file quality score (FQS) is lower than the 0.90 threshold;

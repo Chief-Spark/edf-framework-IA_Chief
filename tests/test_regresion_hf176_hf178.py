@@ -41,14 +41,15 @@ def generado(tmp_path_factory) -> Path:
     return out
 
 
-def test_hf176_solo_verificar_pasa_con_prefijo_provisional():
+def test_hf176_solo_verificar_pasa_con_prefijo_de_la_convencion():
     r = correr(GENERADOR, "--spec", EJEMPLO, "--solo-verificar", "--catalogo-199", MUESTRA_199)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "PEXT-PREFIJO" in r.stdout + r.stderr
+    salida = r.stdout + r.stderr
+    assert "prefijo SISB" in salida and "PEXT-EVENT-TYPE" in salida and "PEXT-PREFIJO" not in salida
 
 
 def test_hf176_rechaza_prefijo_de_otra_fuente(tmp_path):
-    texto = EJEMPLO.read_text(encoding="utf-8").replace("prefijo: PEND", "prefijo: SBEN", 1)
+    texto = EJEMPLO.read_text(encoding="utf-8").replace("prefijo: SISB", "prefijo: SBEN", 1)
     assert "prefijo: SBEN" in texto
     spec = tmp_path / "spec.yaml"
     spec.write_text(texto, encoding="utf-8")
@@ -63,9 +64,20 @@ def test_hf176_estructura_de_codigos(generado):
     assert filas
     codigos = [next(v for k, v in f.items() if "nuevo" in k.lower() or k.lower() == "codigo") for f in filas]
     assert len(codigos) == len(set(codigos)), "códigos repetidos"
-    patron = re.compile(r"^PEND(VB\d{5}|FN\d{5}|VH\d{5}|FA\d{5})$")
+    patron = re.compile(r"^SISB(VB\d{5}|FN\d{5}|VH000\d{2}|FA000\d{2})$")
     malos = [c for c in codigos if not patron.match(c)]
     assert not malos, malos
+    # Convención oficial (Confluence CCBR 251208659): XX 01 tipo, 02 lookup, 03 obligatorio, 04 longitud, con su texto.
+    esperado = {"tipo": ("01", "Data type error"), "formato_fecha": ("01", "Data type error"),
+                "catalogo": ("02", "Lookup error"), "dominio": ("02", "Lookup error"),
+                "vacio": ("03", "Mandatory field is empty"), "longitud": ("04", "Incorrect field length error")}
+    for f in filas:
+        if f["tipo"] in esperado:
+            assert (f["codigo"][-2:], f["description"]) == esperado[f["tipo"]], f
+        elif f["etapa"] == "VB" and f["codigo"][6:9] != "000":
+            assert int(f["codigo"][-2:]) >= 5, f
+    fn = {f["codigo"] for f in filas if f["etapa"] == "FN"}
+    assert fn == {"SISBFN00001", "SISBFN00301", "SISBFN00401", "SISBFN00402"}   # NNN = componente del nombre
 
 
 def test_hf176_bloque_199_con_cabecera_real(generado):
@@ -128,6 +140,12 @@ def test_hf178_entrega_elimina_inserta_seccion_y_filas_199(generado, tmp_path):
     (repo / "src" / "main" / "resources").mkdir(parents=True)
     (repo / "src" / "main" / "resources" / "config.json").write_text('{\n  "Otra": {\n    "A": "a"\n  }\n}\n',
                                                                      encoding="utf-8")
+    (repo / "configs").mkdir()
+    (repo / "configs" / "validation-application.conf").write_text(
+        'oxygen {\n  stage {\n    validation {\n      configs = [\n        {\n          filePattern = ".*muric/x.json"\n'
+        '          processor = "a.muric.Processor"\n        }\n      ]\n    }\n  }\n}\n', encoding="utf-8")
+    (repo / "configs" / "validation-lookup.conf").write_text(
+        'oxygen {\n  lookups = [\n    {\n      tableName = "T1"\n      file = "t1.csv"\n    }\n  ]\n}\n', encoding="utf-8")
     viejo = repo / PAQUETE / "config" / "SISBENIVSpec.scala"
     viejo.parent.mkdir(parents=True)
     viejo.write_text("object SISBENIVSpec\n", encoding="utf-8")
@@ -138,10 +156,15 @@ def test_hf178_entrega_elimina_inserta_seccion_y_filas_199(generado, tmp_path):
     acciones = {a["ruta"]: a["accion"] for a in plan["repos"][0]["archivos"]}
     assert acciones[f"{PAQUETE}/config/SISBENIVSpec.scala"] == "eliminar"
     assert acciones["src/main/resources/config.json"] == "modificar"
+    # HF-180: el registro de la fuente en los archivos que lee el ambiente (elemento y lookups nuevos)
+    assert acciones["configs/validation-application.conf"] == "modificar"
+    assert acciones["configs/validation-lookup.conf"] == "modificar"
+    app = (salida / "archivos" / "oxygen-validation" / "configs" / "validation-application.conf").read_text(encoding="utf-8")
+    assert "source.sisbeniv.processor.SISBENIVValidationProcessor" in app
     config = json.loads((salida / "archivos" / "oxygen-validation" / "src" / "main" / "resources" / "config.json")
                         .read_text(encoding="utf-8"))
     assert list(config) == ["Otra", "SisbenIv"] and len(config["SisbenIv"]) == 22
-    assert plan["datos"][0]["tipo"] == "catalogo_199_filas"
+    assert {d["tipo"] for d in plan["datos"]} == {"lookup_csv", "catalogo_199_filas"}
     ps1 = (salida / "entregar-sisben.ps1").read_text(encoding="utf-8-sig")
     assert "catalogo_199_filas" in ps1 and "'rm'" in ps1
     assert "No subir a QA" in (salida / "plan.md").read_text(encoding="utf-8")

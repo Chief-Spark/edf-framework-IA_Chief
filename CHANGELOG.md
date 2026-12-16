@@ -6,6 +6,21 @@ Origen: revisión de QA de Experian del paquete de SISBEN IV. El código generad
 estándar de las ingestas de Colombia (RSH, MURIC, FNG). Todo es aditivo: sin `motor.estilo: estandar-colombia` la salida
 de los generadores no cambia.
 
+### HF-179 · Convención oficial de códigos de Experian (Confluence CCBR 251208659)
+- Formato `AAAABBNNNXX` como regla general en el steering 05 §4.4 y en edf-validation, edf-analisis y edf-acceptance.
+- `estandar_colombia.prefijo` = AAAA de 4 caracteres, tomado de la spec o la HU de cada ingesta (tabla oficial como
+  referencia; nada escrito en el framework). `componentes_nombre_archivo` da el NNN de FN.
+- XX por chequeo: 01 tipo de dato, 02 lookup, 03 obligatorio vacío, 04 longitud, con el texto común de la convención;
+  los chequeos propios siguen desde 05. Header, registro y aceptación: `000` + consecutivo.
+- `estandar_estado` pasa a `confirmado` por defecto (la convención existe). Ejemplo de SISBEN con `SISB` (tabla oficial).
+- `MAX_ERRORES_CAMPO` corregido a 29 (FieldError.E_01..E_29 de la rama).
+
+### HF-180 · El estilo estándar también registra la fuente en el ambiente
+- `render_estandar_colombia.py` agrega a `entrega.json` lo que el generador genérico con perfil ya producía y que el
+  estilo estándar había dejado fuera: el elemento de `configs/validation-application.conf` (filePattern, processor,
+  validate, metrics), los lookups nuevos de `configs/validation-lookup.conf` y el CSV de las tablas nuevas. Sin esto la
+  fuente no corre en el Docker aunque el código esté. Verifica que el elemento registre el processor generado.
+
 ### HF-176 · Validation: generador del estándar Colombia
 - `source-spec.schema.yaml`: `motor.estilo` (`generico` | `estandar-colombia`) y la sección `estandar_colombia`
   (prefijo y su estado, event type y su estado, sección del `config.json`, datos de las filas del 199, textos, códigos

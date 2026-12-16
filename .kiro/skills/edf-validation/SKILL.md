@@ -244,12 +244,16 @@ seguir el patrón de RSH, MURIC y FNG. Con `motor.estilo: estandar-colombia` y l
 | `entrega/catalogo-199/199_ERROR_CODES_NH.<fuente>.filas.csv` (las 21 columnas del 199 real) | códigos que no estaban en el catálogo |
 | `docs/plan-codigos-<fuente>.md/.csv` (código nuevo ↔ código anterior, severidad, texto en español e inglés) | mensajes claros; trazabilidad con lo que fue a QA |
 | `src/test/.../<P>FieldValidatorsSpec.scala` | detectar en local, antes de QA |
+| `entrega/validation-application.<fuente>.elemento.conf`, `entrega/validation-lookup.<tabla>.elemento.conf`, `entrega/catalogos/` (HF-180) | registro de la fuente en los archivos que lee el ambiente (Docker); sin ellos el código no corre |
 
-Estructura del código: `<PREFIJO><etapa><campo 3><error 2>` en `VB` (p. ej. `RSHVB00701`) y `<PREFIJO><etapa><5>` en
-`FN`, `VH` y `FA` (p. ej. `RSHFN00001`), como en las filas de RSH, MURIC y FNG del 199. Mientras el documento del
-estándar de Experian, el prefijo y el event type no estén confirmados, el spec los marca `pendiente`/`propuesto`, el
-generador avisa (`PEXT-*`) y `entrega.json` lleva `bloquea_entrega_qa: true`. Con `--catalogo-199 <199 real>` el
-generador rechaza un prefijo que ya usa otra fuente (p. ej. `SBEN`, del SISBEN anterior) o un código que ya existe.
+Estructura del código (HF-179): la convención oficial `AAAABBNNNXX` del steering 05 §4.4. `estandar_colombia.prefijo`
+es el AAAA de la ingesta (de su spec o su HU, con la tabla oficial como referencia); `componentes_nombre_archivo` da el
+NNN de los códigos FN. Cada error de campo toma su XX: 01 tipo de dato (tipo, formato de fecha), 02 lookup (dominio,
+catálogo), 03 obligatorio vacío, 04 longitud, con el texto común de la convención; fecha futura, rango y reglas entre
+campos siguen desde 05. Dos chequeos con el mismo XX en un campo dan un solo código (con severidades distintas es error).
+Header, registro y aceptación de archivo (NNN 000) llevan consecutivos. Lo que no esté confirmado (prefijo, event type)
+se marca `pendiente`/`propuesto`, el generador avisa (`PEXT-*`) y `entrega.json` lleva `bloquea_entrega_qa: true`. Con
+`--catalogo-199 <199 real>` rechaza un prefijo que ya usa otra fuente o un código que ya existe.
 
 Antes de subir: `python3 tools/verificar-estandar-colombia.py --fuente <paquete> --plan docs/plan-codigos-<fuente>.csv
 --catalogo-199 <199 real> --catalogo-199 entrega/catalogo-199/<filas>.csv` (HF-177). Sale con 1 si encuentra códigos
