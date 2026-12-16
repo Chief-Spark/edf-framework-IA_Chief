@@ -97,6 +97,11 @@ comunes en la página 251233014). Aplica a toda ingesta de Colombia; el framewor
   - `XX`: chequeo. Comunes y obligatorios con su texto: `01` tipo de dato («Data type error»), `02` lookup («Lookup
     error»), `03` obligatorio vacío («Mandatory field is empty»), `04` longitud («Incorrect field length error»).
     Los chequeos propios de la ingesta siguen desde `05`.
+- Mensaje del 199 (`description` en inglés y su par en español; pedido de Experian, Andrés Pérez, 2026-12-16): cada
+  mensaje lleva el nombre del campo, la razón del error (si es por catálogo, el nombre del catálogo) y qué debe traer
+  el campo para no generarlo. Para XX 01 a 04 el texto común va de prefijo: «Lookup error: el valor del campo COD_DPTO
+  no existe en el catálogo 102_... Debe traer un valor de la columna code/text del catálogo 102_...». Sin «;» (es el
+  separador del 199). Vale también para nombre de archivo, header, registro y aceptación (qué se espera del archivo).
 - Severidad (columna `severity` del 199): `0` deja el campo nulo y acepta el registro; `1` rechaza el archivo o el
   registro según la etapa; `2` revisión manual; `3` advertencia sin impacto. Si un campo tiene 0 y 3, prevalece 0.
 - El código, su severidad y su descripción viven en el catálogo `199_ERROR_CODES_NH`; el código Scala no los escribe

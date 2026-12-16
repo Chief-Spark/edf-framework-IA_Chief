@@ -182,9 +182,10 @@ properties:
         description: >-
           Descripciones propias para el 199, por `<CAMPO>.<tipo>` o por id de regla. Solo para los chequeos fuera de los
           cuatro estándar (fecha_futura, rango, reglas entre campos: XX 05 en adelante). Los chequeos 01 tipo de dato
-          (tipo, formato_fecha), 02 lookup (dominio, catalogo), 03 obligatorio (vacio) y 04 longitud usan SIEMPRE los
-          textos de la convención («Data type error», «Lookup error», «Mandatory field is empty», «Incorrect field
-          length error»).
+          (tipo, formato_fecha), 02 lookup (dominio, catalogo), 03 obligatorio (vacio) y 04 longitud los arma SIEMPRE
+          el generador: texto de la convención («Data type error», «Lookup error», «Mandatory field is empty»,
+          «Incorrect field length error») + campo, razón (con el catálogo) y qué debe traer (HF-181). Un texto propio
+          debe decir la razón y qué se espera («Debe ...» / «It must ...») y no puede llevar «;».
       codigos_aceptacion:
         type: array
         description: Códigos de archivo de Acceptance (<PREFIJO>FA000<XX>), uno por condición de rechazo.

@@ -4,16 +4,16 @@ Fecha: 2026-12-16 · Estado: **esperando aprobación de Francisco. No se ha tras
 
 El framework 1.11.0 genera SISBEN IV con la convención oficial de códigos de Experian (prefijo `SISB`, 67 códigos).
 Este plan dice qué se traslada a cada repo y cómo. La simulación sobre los configs del Docker aplica sin choques, pero
-la ingesta todavía no corre de punta a punta: falta aclarar el prefijo con Experian, decidir el diccionario de
-Synthesis y hacer una corrida real.
+la ingesta todavía no corre de punta a punta: falta decidir el diccionario de Synthesis y hacer una corrida real.
 
-## Respuestas de Experian (Julio Morales, 2026-12-16, 2:17 p. m.)
+## Respuestas de Experian (Julio Morales y Andrés Pérez, 2026-12-16)
 
 | Pregunta | Respuesta | Efecto en el plan |
 | --- | --- | --- |
-| Prefijo `SISB` | «Deja el que traía» | **Por aclarar.** Si se refiere a `SISB` (el de la pregunta), no cambia nada. Si se refiere a `SBEN` (el del SISBEN anterior), 24 de los 67 códigos chocan con códigos que ya existen en el 199 con otro significado (p. ej. `SBENVB00303`), y el generador lo rechaza |
+| Prefijo `SISB` | «Deja el que traía»; ante la aclaración «Usaríamos entonces SISB», Julio respondió «perfecto» | Confirmado: `SISB`. No cambia nada en los códigos |
 | Event type | 41 | Confirmado. El insumo queda con 41 y estado `confirmado`; la entrega ya no se bloquea por esto. Validation ya sale con 41; en Curation se cambia `outputEventType` de 30 a 41 (fragmento abajo). Pinning, Synthesis y State Calculation no usan el event type de SISBEN en su código ni en sus configs |
-| Filas del 199 | En la rama (`qa` del catálogo), pendiente de que Andrés Pérez lo confirme | Se mantiene el paso 3; se ejecuta cuando Andrés confirme |
+| Filas del 199 | Andrés: «sí van en la rama qa» | Confirmado: paso 3 a `qa` de `a_ctlg_err` |
+| Mensajes del 199 | Andrés: cada mensaje lleva el nombre del campo, la razón del error o inconsistencia (si es por catálogo, el nombre del catálogo) y qué debería tener el campo para no generarlo | Hecho en el framework (HF-181, genérico para cualquier ingesta). Las 67 filas se regeneraron. Ejemplo: «Error de lookup: el valor del campo COD_DPTO no existe en el catálogo 102_DANE_DIVIPOLA_STATES_CODES_NH. Debe traer un valor de la columna code/text del catálogo 102_DANE_DIVIPOLA_STATES_CODES_NH.» Para XX 01 a 04 el texto común de la convención queda al inicio. Ver `plan-codigos-sisben.md` |
 
 ## Dónde va cada cosa
 
@@ -111,8 +111,8 @@ si cambió desde que se preparó la entrega, se detiene.
 3. **Catálogo de errores.** En `a_ctlg_err_chief`, la misma rama desde `qa`, se agregan las 67 filas al final del 199,
    un commit.
 4. **Bitbucket.** Desde la máquina de Francisco se trae cada rama del espejo y se abre el pull request: código a
-   `feature/colombia_java17`, Docker a `qa` de `porygon_z_local` y catálogo a `qa` del repo del 199, cuando se aclare
-   el prefijo. Con el 199 en `qa`, Experian lo sube a S3 en dev y demo.
+   `feature/colombia_java17`, Docker a `qa` de `porygon_z_local` y catálogo a `qa` del repo del 199 (confirmado por
+   Andrés). Con el 199 en `qa`, Experian lo sube a S3 en dev y demo.
 5. **Corrida local.** Se traen las ramas a `PoryectoDocker` y se corre el pipeline. `entregar-sisben.ps1 -Simular`
    sirve antes para confirmar que los archivos locales no cambiaron.
 
@@ -123,7 +123,7 @@ anclaje. Con el event type resuelto queda un bloqueo probable (el diccionario de
 
 | Etapa | Asegurado | No asegurado | Bloqueo |
 | --- | --- | --- | --- |
-| Validation | Compila contra clases sustitutas y pasan 25 pruebas; la compuerta da 0 errores; el elemento, el lookup nuevo y `config.json` se insertan; las tablas 102, 2, 201, 234 y 199 están registradas y en el perfil de lookups `vital`; event type 41 confirmado | Compilación contra el artifactory de Experian; corrida en Spark | Aclarar el prefijo |
+| Validation | Compila contra clases sustitutas y pasan 25 pruebas; la compuerta da 0 errores; el elemento, el lookup nuevo y `config.json` se insertan; las tablas 102, 2, 201, 234 y 199 están registradas y en el perfil de lookups `vital`; event type 41 confirmado | Compilación contra el artifactory de Experian; corrida en Spark | Ninguno (prefijo `SISB` confirmado) |
 | Acceptance | El elemento y la condición `FQS_BAJO_UMBRAL_SISBEN` se insertan; `SISBFA00001` está en las filas del 199 | Decisión real con el FQS de un archivo | Ninguno |
 | Curation | El insumo con los códigos SISB pasa el contrato con Validation; con los códigos viejos el framework falla | El elemento generado apunta a la clase de la Curation generada; con la opción recomendada hay que apuntarlo a la clase actual | Ninguno, si se aplica el fragmento de `outputEventType` (41) |
 | Pinning | No escribe claves: lee todas las fuentes de `curatedDir/*/*` con la configuración compartida | Que la lista compartida de atributos de identificación traiga `standardizedIdType`, `standardizedIdNumber` y `standardizedIdName` | Ninguno visto |

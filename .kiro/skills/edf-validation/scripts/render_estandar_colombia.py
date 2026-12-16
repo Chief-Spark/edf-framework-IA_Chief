@@ -149,6 +149,16 @@ def verificar_entrada(spec: dict) -> list[str]:
     condiciones = [c["condicion"] for c in est.get("codigos_aceptacion") or []]
     if len(set(condiciones)) != len(condiciones):
         errores.append("estandar_colombia.codigos_aceptacion: condición repetida")
+    # HF-181: todo texto propio del 199 dice la razón y qué se espera (Experian, 2026-12-16), sin ";" (separador del 199).
+    propios = [(f"codigos_aceptacion.{c['condicion']}", c) for c in est.get("codigos_aceptacion") or []]
+    propios += [(f"textos.{k}", v) for k, v in (est.get("textos") or {}).items()]
+    for clave, v in propios:
+        es, en = str(v.get("es", "")), str(v.get("en", ""))
+        if ";" in es + en:
+            errores.append(f"estandar_colombia.{clave}: el texto no puede llevar ';' (es el separador del 199)")
+        if "debe" not in es.lower() or "must" not in en.lower():
+            errores.append(f"estandar_colombia.{clave}: el texto debe decir la razón del error y qué se espera "
+                           "('Debe ...' en es, 'It must ...' en en)")
     return errores
 
 
@@ -162,40 +172,74 @@ def campo_error_de_regla(regla: dict) -> str:
     return regla["campo"]
 
 
+# El 199 es un CSV separado por ";": la descripción nombra el delimitador en palabras para no romper la fila.
+NOMBRE_DELIMITADOR = {";": ("punto y coma", "semicolons"), ",": ("coma", "commas"), "|": ("barra vertical", "pipes"),
+                      "\t": ("tabulador", "tabs")}
+
+
+def _caracteres(n: int) -> tuple[str, str]:
+    return ("1 carácter", "1 character") if int(n) == 1 else (f"{n} caracteres", f"{n} characters")
+
+
+def _mensaje(xx: int | None, razon: tuple[str, str], debe: tuple[str, str]) -> tuple[str, str]:
+    """HF-181: descripción del 199 = [texto común de la convención para XX 01 a 04: ] razón del error con el nombre del
+    campo (y del catálogo si aplica) + qué debe traer el campo para no generarlo. Pedido de Experian (Andrés Pérez,
+    2026-12-16) compatible con la convención oficial (que fija el texto común de 01 a 04)."""
+    es = f"{razon[0]}. {debe[0]}."
+    en = f"{razon[1]}. {debe[1]}."
+    if xx in TEXTO_ESTANDAR:
+        es, en = f"{TEXTO_ESTANDAR[xx][0]}: {es}", f"{TEXTO_ESTANDAR[xx][1]}: {en}"
+    return es[0].upper() + es[1:], en[0].upper() + en[1:]
+
+
 def textos_campo(campo: dict, tipo: str, spec: dict) -> tuple[str, str]:
-    a = alias_de(campo)
+    a = campo["nombre"]
     est = spec["estandar_colombia"]
-    if tipo in XX_ESTANDAR:   # convención oficial: texto común obligatorio
-        return TEXTO_ESTANDAR[XX_ESTANDAR[tipo]]
+    xx = XX_ESTANDAR.get(tipo)
     propio = (est.get("textos") or {}).get(f"{campo['nombre']}.{tipo}")
-    if propio:
+    if propio and xx is None:
         return propio["es"], propio["en"]
     if tipo == "vacio":
-        return f"El campo {a} esta vacio", f"The {a} field is empty"
+        return _mensaje(xx, (f"el campo {a} es obligatorio y llegó vacío", f"the {a} field is mandatory and arrived empty"),
+                        ("Debe traer un valor", "It must contain a value"))
     if tipo == "tipo":
-        return f"El campo {a} debe ser numerico", f"The {a} field must be numeric"
+        return _mensaje(xx, (f"el campo {a} trae caracteres no numéricos", f"the {a} field contains non-numeric characters"),
+                        ("Debe traer solo dígitos", "It must contain digits only"))
     if tipo == "formato_fecha":
         f = " o ".join(campo.get("formatos_fecha") or [])
-        return (f"Formato de fecha invalido en el campo {a} (se espera {f})",
-                f"Invalid date format in the {a} field (expected {f.replace(' o ', ' or ')})")
+        return _mensaje(xx, (f"el campo {a} no es una fecha válida", f"the {a} field is not a valid date"),
+                        (f"Debe traer una fecha en formato {f}", f"It must contain a date in format {f.replace(' o ', ' or ')}"))
     if tipo == "longitud":
         n = campo["longitud_max"]
-        return (f"Longitud maxima ({n}) incumplida en el campo {a}", f"Maximum length ({n}) exceeded in the {a} field")
+        c = _caracteres(n)
+        return _mensaje(xx, (f"el campo {a} supera la longitud máxima de {c[0]}",
+                             f"the {a} field exceeds the maximum length of {c[1]}"),
+                        (f"Debe traer máximo {c[0]}", f"It must contain at most {c[1]}"))
     if tipo == "fecha_futura":
-        return (f"La fecha del campo {a} es posterior a la fecha del sistema",
-                f"The {a} field date is later than the system date")
+        return _mensaje(xx, (f"la fecha del campo {a} es posterior a la fecha del sistema",
+                             f"the {a} field date is later than the system date"),
+                        ("Debe traer una fecha igual o anterior a la fecha de proceso",
+                         "It must contain a date on or before the processing date"))
     if tipo == "rango":
         lo, hi = campo["rango"]
-        return (f"El valor del campo {a} esta fuera del rango {lo} a {hi}",
-                f"The {a} field value is out of the range {lo} to {hi}")
-    if tipo == "dominio":
-        vals = ", ".join(campo["dominio"])
-        return (f"El valor del campo {a} no esta entre los permitidos ({vals})",
-                f"The {a} field value is not one of the allowed values ({vals})")
-    if tipo == "catalogo":
-        t = campo["catalogo"]["tabla"]
-        return (f"El valor del campo {a} no existe en el catalogo {t}",
-                f"The {a} field value does not exist in the {t} lookup")
+        return _mensaje(xx, (f"el valor del campo {a} está fuera del rango permitido", f"the {a} field value is out of the allowed range"),
+                        (f"Debe traer un valor entre {lo} y {hi}", f"It must contain a value between {lo} and {hi}"))
+    if tipo in ("dominio", "catalogo"):
+        vals = ", ".join(campo.get("dominio") or [])
+        cat = campo.get("catalogo")
+        partes_es, partes_en, debe_es, debe_en = [], [], [], []
+        if vals:
+            partes_es.append(f"no está entre los valores permitidos ({vals})")
+            partes_en.append(f"is not one of the allowed values ({vals})")
+            debe_es.append(f"uno de estos valores: {vals}")
+            debe_en.append(f"one of these values: {vals}")
+        if cat:
+            partes_es.append(f"no existe en el catálogo {cat['tabla']}")
+            partes_en.append(f"does not exist in the {cat['tabla']} lookup")
+            debe_es.append(("presente en" if vals else "un valor de") + f" la columna {cat['columna']} del catálogo {cat['tabla']}")
+            debe_en.append(("present in" if vals else "a value from") + f" the {cat['columna']} column of the {cat['tabla']} lookup")
+        return _mensaje(xx, (f"el valor del campo {a} " + " o ".join(partes_es), f"the {a} field value " + " or ".join(partes_en)),
+                        ("Debe traer " + ", ".join(debe_es), "It must contain " + ", ".join(debe_en)))
     raise ErrorEstandar(f"tipo de error desconocido {tipo}")
 
 
@@ -205,20 +249,26 @@ def textos_regla(regla: dict, campos: dict, spec: dict) -> tuple[str, str]:
         return propio["es"], propio["en"]
     tipo = regla["tipo"]
     if tipo == "correspondencia_catalogo":
-        n, c = alias_de(campos[regla["campo_nombre"]]), alias_de(campos[regla["campo_codigo"]])
-        return (f"El campo {n} no corresponde al {c} reportado segun el catalogo {regla['tabla']}",
-                f"The {n} field does not match the reported {c} according to the {regla['tabla']} lookup")
+        n, c, t_ = regla["campo_nombre"], regla["campo_codigo"], regla["tabla"]
+        return _mensaje(None, (f"el campo {n} no corresponde al {c} reportado según el catálogo {t_}",
+                               f"the {n} field does not match the reported {c} according to the {t_} lookup"),
+                        (f"Debe traer el nombre que el catálogo {t_} asocia al valor del campo {c}",
+                         f"It must contain the name that the {t_} lookup associates with the {c} field value"))
     if tipo == "prefijo_de_codigo":
-        c, p = alias_de(campos[regla["campo_codigo"]]), alias_de(campos[regla["campo_prefijo"]])
-        return (f"El campo {c} no pertenece al {p} reportado (los {regla['longitud_prefijo']} primeros digitos no coinciden)",
-                f"The {c} field does not belong to the reported {p} (the first {regla['longitud_prefijo']} digits do not match)")
+        c, p_, k = regla["campo_codigo"], regla["campo_prefijo"], regla["longitud_prefijo"]
+        return _mensaje(None, (f"el campo {p_} no coincide con los primeros {k} dígitos del campo {c}",
+                               f"the {p_} field does not match the first {k} digits of the {c} field"),
+                        (f"Debe ser igual a los primeros {k} dígitos del campo {c}",
+                         f"It must equal the first {k} digits of the {c} field"))
     if tipo == "valor_con_codigo_propio":
-        a, v = alias_de(campos[regla["campo"]]), ", ".join(regla["valores"])
-        return (f"El campo {a} trae un valor sin homologacion vigente ({v})",
-                f"The {a} field has a value without a current homologation ({v})")
+        a, v = regla["campo"], ", ".join(regla["valores"])
+        return _mensaje(None, (f"el campo {a} trae un valor sin homologación vigente ({v})",
+                               f"the {a} field has a value without a current homologation ({v})"),
+                        ("Debe traer un valor con homologación vigente", "It must contain a value with a current homologation"))
     if tipo == "solo_ceros":
-        a = alias_de(campos[regla["campo"]])
-        return f"El campo {a} viene en ceros", f"The {a} field is all zeros"
+        a = regla["campo"]
+        return _mensaje(None, (f"el campo {a} viene en ceros", f"the {a} field is all zeros"),
+                        ("Debe traer un valor distinto de ceros", "It must contain a value other than zeros"))
     raise ErrorEstandar(f"regla {regla['id']}: tipo {tipo} no soportado por estandar-colombia")
 
 
@@ -284,17 +334,18 @@ def plan_codigos(spec: dict) -> dict:
                       "campo_es": campo_es, "campo_en": campo_en, "codigo_anterior": anterior or "", "tipo": tipo,
                       **(extra or {})})
 
-    fn = [("FORMAT", "El nombre del archivo no cumple el formato " + nombre["descripcion"],
-           "The file name does not match the format " + nombre["descripcion"])]
+    d = nombre["descripcion"]
+    fn = [("FORMAT", "El nombre del archivo no cumple el formato. Debe ser " + d,
+           "The file name does not match the format. It must be " + d)]
     if nombre.get("periodo_no_futuro"):
-        fn.append(("FUTURE_PERIOD", "El periodo del nombre del archivo es posterior al mes actual",
-                   "The file name period is later than the current month"))
+        fn.append(("FUTURE_PERIOD", "El periodo del nombre del archivo es posterior al mes actual. Debe ser el mes actual o uno anterior",
+                   "The file name period is later than the current month. It must be the current month or an earlier one"))
     if nombre.get("recepcion_no_futura"):
-        fn.append(("FUTURE_RECEIVED_DATE", "La fecha de recepcion del nombre del archivo es posterior a la fecha del sistema",
-                   "The file name received date is later than the system date"))
+        fn.append(("FUTURE_RECEIVED_DATE", "La fecha de recepción del nombre del archivo es posterior a la fecha del sistema. Debe ser igual o anterior a la fecha de proceso",
+                   "The file name received date is later than the system date. It must be on or before the processing date"))
     if nombre.get("recepcion_desde_inicio_periodo"):
-        fn.append(("RECEIVED_BEFORE_PERIOD", "La fecha de recepcion del nombre del archivo es anterior al inicio del periodo",
-                   "The file name received date is earlier than the start of the period"))
+        fn.append(("RECEIVED_BEFORE_PERIOD", "La fecha de recepción del nombre del archivo es anterior al inicio del periodo. Debe ser igual o posterior al primer día del periodo",
+                   "The file name received date is earlier than the start of the period. It must be on or after the first day of the period"))
     comp = est.get("componentes_nombre_archivo") or {}
     componente = {"FORMAT": 0, "FUTURE_PERIOD": comp.get("periodo"), "FUTURE_RECEIVED_DATE": comp.get("recepcion"),
                   "RECEIVED_BEFORE_PERIOD": comp.get("recepcion")}
@@ -308,15 +359,20 @@ def plan_codigos(spec: dict) -> dict:
         cons = f"{c:03d}{usados[c]:02d}"
         fila(f"{pref}FN{cons}", "FN", "1", es, en, "Nombre Archivo", "fileName", especiales["nombre_archivo"],
              "nombre_archivo", {"clave": clave, "consecutivo": cons})
-    vh = [("EMPTY", "Encabezado vacio o ausente", "Header missing"),
-          ("INCORRECT", "Estructura de encabezado incorrecta", "Incorrect header structure")]
+    n_campos = len(spec["campos"])
+    delim = NOMBRE_DELIMITADOR.get(spec["archivo"]["delimitador"], ("el delimitador de la especificación", "the specification delimiter"))
+    vh = [("EMPTY", f"El archivo no trae encabezado. La primera línea debe traer los {n_campos} nombres de columna separados por {delim[0]}",
+           f"Header missing. The first line must contain the {n_campos} column names separated by {delim[1]}"),
+          ("INCORRECT", f"El encabezado no trae las columnas esperadas. Debe traer los {n_campos} nombres de columna de la especificación, en su orden",
+           f"Incorrect header structure. It must contain the {n_campos} column names of the specification, in order")]
     for i, (clave, es, en) in enumerate(vh, start=1):
         fila(f"{pref}VH000{i:02d}", "VH", "1", es, en, "Encabezado", "header", especiales["header"], "header",
              {"clave": clave, "consecutivo": f"000{i:02d}"})
-    n_campos = len(spec["campos"])
-    reg = [("STRUCTURE", f"El registro no tiene {n_campos} columnas", f"The record does not have {n_campos} columns",
+    reg = [("STRUCTURE", f"El registro no tiene {n_campos} columnas. Debe traer {n_campos} columnas separadas por {delim[0]}",
+            f"The record does not have {n_campos} columns. It must contain {n_campos} columns separated by {delim[1]}",
             especiales["estructura"]),
-           ("INTERNAL", "Error interno al validar el registro", "Internal error while validating the record",
+           ("INTERNAL", "Error interno al validar el registro. Debe revisarse el log de Validation con el número de línea",
+            "Internal error while validating the record. The Validation log must be checked for the line number",
             especiales["interno"])]
     for i, (clave, es, en, anterior) in enumerate(reg, start=1):
         fila(f"{pref}VB000{i:02d}", "VB", "1", es, en, "Registro", "record", anterior, "registro",

@@ -92,11 +92,31 @@ def test_hf176_estructura_de_codigos(generado):
                 "vacio": ("03", "Mandatory field is empty"), "longitud": ("04", "Incorrect field length error")}
     for f in filas:
         if f["tipo"] in esperado:
-            assert (f["codigo"][-2:], f["description"]) == esperado[f["tipo"]], f
+            assert f["codigo"][-2:] == esperado[f["tipo"]][0], f
+            assert f["description"].startswith(esperado[f["tipo"]][1] + ": "), f   # texto común como prefijo (HF-181)
         elif f["etapa"] == "VB" and f["codigo"][6:9] != "000":
             assert int(f["codigo"][-2:]) >= 5, f
     fn = {f["codigo"] for f in filas if f["etapa"] == "FN"}
     assert fn == {"SISBFN00001", "SISBFN00301", "SISBFN00401", "SISBFN00402"}   # NNN = componente del nombre
+
+
+def test_hf181_mensajes_con_campo_razon_y_valor_esperado(generado):
+    """Pedido de Experian (Andrés Pérez, 2026-12-16): cada mensaje del 199 lleva el nombre del campo, la razón (con el
+    nombre del catálogo si es por catálogo) y qué debe traer el campo para no generar el error."""
+    import yaml
+    spec = yaml.safe_load(EJEMPLO.read_text(encoding="utf-8"))
+    campos = {a: c for c in spec["campos"] for a in c["alias"]}
+    filas = list(csv.DictReader(io.StringIO((generado / "docs" / "plan-codigos-sisben.csv")
+                                            .read_text(encoding="utf-8")), delimiter=";"))
+    for f in filas:
+        es, en = f["descripcion"], f["description"]
+        assert ";" not in es + en, f            # el 199 es un CSV separado por punto y coma
+        assert "debe" in es.lower() and "must" in en.lower(), f
+        c = campos.get(f["campo"])
+        if c and f["etapa"] == "VB":
+            assert c["nombre"] in es and c["nombre"] in en, f
+            if f["codigo"].endswith("02") and c.get("catalogo"):
+                assert c["catalogo"]["tabla"] in es and c["catalogo"]["tabla"] in en, f
 
 
 def test_hf176_bloque_199_con_cabecera_real(generado):

@@ -1,10 +1,17 @@
 # Changelog
 
-## [1.11.0] — HF-176 a HF-178: hallazgos de QA de Experian sobre SISBEN IV (estándar de código de Colombia)
+## [1.11.0] — HF-176 a HF-181: hallazgos de QA de Experian sobre SISBEN IV (estándar de código de Colombia)
 
 Origen: revisión de QA de Experian del paquete de SISBEN IV. El código generado con el motor genérico no sigue el
 estándar de las ingestas de Colombia (RSH, MURIC, FNG). Todo es aditivo: sin `motor.estilo: estandar-colombia` la salida
 de los generadores no cambia.
+
+### HF-181 · Mensajes del 199 con campo, razón y valor esperado (Experian, Andrés Pérez, 2026-12-16)
+- Cada descripción (es y en) dice el nombre del campo, la razón del error (con el nombre del catálogo si es por
+  catálogo) y qué debe traer el campo. Para XX 01 a 04 el texto común de la convención queda como prefijo.
+- Nombre de archivo, header, registro y aceptación dicen qué se espera (formato, columnas y delimitador en palabras).
+- La spec se rechaza si un texto propio (`textos`, `codigos_aceptacion`) no dice qué se espera o lleva «;».
+- Steering 05 §4.4, SKILL de edf-validation, esquema y prueba `test_hf181_*`.
 
 ### HF-179 · Convención oficial de códigos de Experian (Confluence CCBR 251208659)
 - Formato `AAAABBNNNXX` como regla general en el steering 05 §4.4 y en edf-validation, edf-analisis y edf-acceptance.

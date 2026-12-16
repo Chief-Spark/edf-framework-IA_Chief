@@ -246,7 +246,7 @@ estandar_colombia:   # HF-176 · hallazgos de la certificación de QA de Experia
   seccion_config: SisbenIv
   catalogo_199: {data_source: SISBEN IV, file_type_es: SISBEN IV, file_type_en: SISBEN IV}   # [P] como RSH/Muric
   codigos_aceptacion:
-    - {condicion: FQS_BAJO_UMBRAL, severidad: "1", es: "El puntaje de calidad del archivo (FQS) es menor al umbral de 0.90", en: "The file quality score (FQS) is lower than the 0.90 threshold"}
+    - {condicion: FQS_BAJO_UMBRAL, severidad: "1", es: "El puntaje de calidad del archivo (FQS) es menor al umbral de 0.90. Debe ser igual o mayor a 0.90: revisar los errores de campo del archivo", en: "The file quality score (FQS) is lower than the 0.90 threshold. It must be 0.90 or higher: check the field errors of the file"}
   reemplaza_implementacion:     # implementación que fue a QA (códigos quemados); el script verifica su sha256 antes de borrar
     - src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/config/SISBENIVSpec.scala
     - src/main/scala/com/experian/edf/oxygen/validation/source/common/FieldSpec.scala

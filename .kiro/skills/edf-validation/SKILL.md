@@ -249,7 +249,8 @@ seguir el patrón de RSH, MURIC y FNG. Con `motor.estilo: estandar-colombia` y l
 Estructura del código (HF-179): la convención oficial `AAAABBNNNXX` del steering 05 §4.4. `estandar_colombia.prefijo`
 es el AAAA de la ingesta (de su spec o su HU, con la tabla oficial como referencia); `componentes_nombre_archivo` da el
 NNN de los códigos FN. Cada error de campo toma su XX: 01 tipo de dato (tipo, formato de fecha), 02 lookup (dominio,
-catálogo), 03 obligatorio vacío, 04 longitud, con el texto común de la convención; fecha futura, rango y reglas entre
+catálogo), 03 obligatorio vacío, 04 longitud, con el texto común de la convención como prefijo del mensaje (HF-181:
+cada mensaje del 199 dice el campo, la razón con el catálogo si aplica y qué debe traer el campo); fecha futura, rango y reglas entre
 campos siguen desde 05. Dos chequeos con el mismo XX en un campo dan un solo código (con severidades distintas es error).
 Header, registro y aceptación de archivo (NNN 000) llevan consecutivos. Lo que no esté confirmado (prefijo, event type)
 se marca `pendiente`/`propuesto`, el generador avisa (`PEXT-*`) y `entrega.json` lleva `bloquea_entrega_qa: true`. Con
