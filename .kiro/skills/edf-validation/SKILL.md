@@ -227,6 +227,37 @@ hay uno con el mismo `filePattern`), un elemento por tabla nueva para `configs/v
 abstractos del JAR `oxygen-framework-hydrator-core` y el perfil de lookups del Docker (las tablas reutilizadas deben
 estar en el perfil `parity` o en uno propio).
 
+## Estilo `estandar-colombia` (1.11.0, HF-176 a HF-178): lo que pidió QA de Experian
+
+En QA de Experian (revisión de SISBEN IV) se rechazó el código generado con el motor genérico (`SISBENIVSpec` +
+`FieldSpec`): códigos `SISBEN_ERR_0xx` quemados, sin filas en el `199_ERROR_CODES_NH`, sin severidad por error, sin un
+validador por campo y con las constantes dentro del objeto de la spec. Para las fuentes de Colombia el código debe
+seguir el patrón de RSH, MURIC y FNG. Con `motor.estilo: estandar-colombia` y la sección `estandar_colombia` del spec,
+`render_templates.py` delega en `scripts/render_estandar_colombia.py`, que genera:
+
+| Artefacto | Hallazgo que atiende |
+|---|---|
+| `<paquete>/<P>Constants.scala` (prefijo + etapa `VH`/`FN`/`VB`/`FA`, consecutivos, nombres, reglas, lookups, event type) | constantes fuera del objeto de la spec; códigos armados, no quemados |
+| `<paquete>/field/<Campo>Validator.scala` (uno por campo, errores en el orden vacío, tipo, fecha, longitud, rango, dominio, catálogo) | validación y severidad por campo y por error |
+| `<paquete>/config/<P>DelimitedConfig.scala` + sección del `config.json` | configuración por campo como RSH |
+| `<paquete>/validator/<P>Validator.scala`, `processor/<P>ValidationProcessor.scala` (con `addErrorSeverity`) | severidad y descripción leídas del 199, no del código |
+| `entrega/catalogo-199/199_ERROR_CODES_NH.<fuente>.filas.csv` (las 21 columnas del 199 real) | códigos que no estaban en el catálogo |
+| `docs/plan-codigos-<fuente>.md/.csv` (código nuevo ↔ código anterior, severidad, texto en español e inglés) | mensajes claros; trazabilidad con lo que fue a QA |
+| `src/test/.../<P>FieldValidatorsSpec.scala` | detectar en local, antes de QA |
+
+Estructura del código: `<PREFIJO><etapa><campo 3><error 2>` en `VB` (p. ej. `RSHVB00701`) y `<PREFIJO><etapa><5>` en
+`FN`, `VH` y `FA` (p. ej. `RSHFN00001`), como en las filas de RSH, MURIC y FNG del 199. Mientras el documento del
+estándar de Experian, el prefijo y el event type no estén confirmados, el spec los marca `pendiente`/`propuesto`, el
+generador avisa (`PEXT-*`) y `entrega.json` lleva `bloquea_entrega_qa: true`. Con `--catalogo-199 <199 real>` el
+generador rechaza un prefijo que ya usa otra fuente (p. ej. `SBEN`, del SISBEN anterior) o un código que ya existe.
+
+Antes de subir: `python3 tools/verificar-estandar-colombia.py --fuente <paquete> --plan docs/plan-codigos-<fuente>.csv
+--catalogo-199 <199 real> --catalogo-199 entrega/catalogo-199/<filas>.csv` (HF-177). Sale con 1 si encuentra códigos
+quemados, severidad en el código, processor sin `addErrorSeverity`, constantes fuera de `<P>Constants.scala` o códigos
+que no están en el 199. La entrega (`tools/entrega_docker_colombia.py`, HF-178) borra los archivos que la
+implementación nueva reemplaza (`eliminar`), agrega la sección del `config.json` y, con `-Lookups`, agrega al 199 local
+solo las filas que faltan. Ejemplo: `assets/examples/sisben/source-spec.sisben.estandar-colombia.yaml`.
+
 ## Hechos del motor que el skill no debe olvidar
 
 - `filePattern` se compara contra la ruta completa: empieza con `.*`. Cada elemento de `validate[]` y de
@@ -257,7 +288,8 @@ assets/templates/   plantillas .scala.tpl, .conf.tpl, .csv.tpl, .txt.tpl (capa-a
 assets/schema/      source-spec.schema.yaml
 assets/examples/sisben/  source-spec, input/ (fixture sintético), esperado/, generated/ (salida de referencia)
 assets/checklist-entrega.md  (incluye la nota de verificación)
-scripts/  render_templates.py (generador) · prevalidar_archivo.py · spec_utils.py · verificar_hocon.py ·
+scripts/  render_templates.py (generador) · render_estandar_colombia.py (estilo estándar Colombia, HF-176) ·
+          prevalidar_archivo.py · spec_utils.py · verificar_hocon.py ·
           tests/ (pytest)
 scripts/java/  generador Java anterior: solo referencia histórica, no se usa (scripts/DEPRECADOS.md)
 ```

@@ -24,6 +24,15 @@ El script PowerShell, por cada repo y ANTES de tocar nada en ninguno:
   - Rollback: `git -C <repo> reset --hard <commit previo>` (queda escrito en rollback-<fecha>.txt). Si algo falla a
     mitad de la aplicación, el script deshace solo los repos que ya tocó.
 
+Estilo estándar Colombia (HF-178, framework 1.11.0; generador render_estandar_colombia.py):
+  - `eliminar`: archivos que la implementación nueva reemplaza (p. ej. SISBENIVSpec.scala). Se anota su sha256; el
+    script se detiene si cambiaron y los quita con `git rm` en el mismo commit.
+  - config `json_insertar_seccion`: agrega una sección de primer nivel al config.json del repo (texto, al final del
+    objeto raíz; si ya existe igual se omite; si existe distinta es error).
+  - datos `catalogo_199_filas`: filas nuevas para el 199_ERROR_CODES_NH.csv del lookupHome LOCAL. Con -Lookups el
+    script agrega al final del archivo solo las filas cuyo `code/text` no está (UTF-8 sin BOM). En los ambientes de
+    Experian el 199 lo carga el equipo de Experian (dev y demo a S3 a mano; producción por ticket).
+
 Uso:
     python tools/entrega_docker_colombia.py --expediente <expediente> --destino <raíz PoryectoDocker o repos> \\
         --salida <carpeta de entrega> [--rama feature/sisben_agentico_java17] [--rama-base origin/feature/colombia_java17]
@@ -83,7 +92,7 @@ def preparar_datos(expediente: Path) -> dict[str, dict]:
     datos: dict[str, dict] = {}
     for base, entrega in leer_entregas(expediente):
         for d in entrega.get("datos") or []:
-            if d.get("tipo") != "lookup_csv":
+            if d.get("tipo") not in ("lookup_csv", "catalogo_199_filas"):
                 raise ErrorEntrega(f"{entrega['etapa']}: dato de tipo desconocido {d.get('tipo')!r}")
             rel = ruta_segura(d["destino_relativo"])
             contenido = (base / d["origen"]).read_bytes()
@@ -94,7 +103,8 @@ def preparar_datos(expediente: Path) -> dict[str, dict]:
                                    "(HF-172)")
             if previo is None:
                 datos[rel] = {"archivo": rel, "tabla": d.get("tabla"), "contenido": contenido, "sha": sha(contenido),
-                              "etapas": [entrega["etapa"]], "evidencia": d.get("evidencia")}
+                              "etapas": [entrega["etapa"]], "evidencia": d.get("evidencia"),
+                              "tipo": d.get("tipo")}
             else:
                 previo["etapas"].append(entrega["etapa"])
     return datos
@@ -143,6 +153,31 @@ def rama_actual(repo: Path) -> str | None:
         return None
 
 
+def insertar_seccion_json(texto: str, seccion: str, valor) -> tuple[str, str]:
+    """HF-178: agrega `"<seccion>": {...}` al final del objeto raíz de un JSON, sin reformatear el resto."""
+    try:
+        actual = json.loads(texto.lstrip("\ufeff"))
+    except json.JSONDecodeError as exc:
+        raise ErrorEntrega(f"el archivo no es JSON válido: {exc}") from None
+    if not isinstance(actual, dict):
+        raise ErrorEntrega("el JSON no tiene un objeto en la raíz")
+    if seccion in actual:
+        if actual[seccion] == valor:
+            return texto, f"sección {seccion} ya existe igual: se omite"
+        raise ErrorEntrega(f"la sección {seccion} ya existe con otro contenido: revisarla a mano")
+    otra = next((k for k in actual if k.lower() == seccion.lower()), None)
+    if otra:
+        raise ErrorEntrega(f"existe la sección {otra!r}, que solo difiere de {seccion!r} en mayúsculas")
+    fin = "\r\n" if "\r\n" in texto else "\n"
+    cierre = texto.rstrip().rfind("}")
+    cuerpo = texto[:cierre].rstrip()
+    sep = "," if actual else ""
+    bloque = json.dumps({seccion: valor}, ensure_ascii=False, indent=2)[1:-1].strip("\n")
+    nuevo = cuerpo + sep + fin + bloque.replace("\n", fin) + fin + texto[cierre:]
+    json.loads(nuevo.lstrip("\ufeff"))
+    return nuevo, f"sección {seccion} agregada al final"
+
+
 def aplicar_config(texto: str, op: dict, base: Path) -> tuple[str, str]:
     """Aplica una operación de configuración a `texto` (contenido actual del archivo). Devuelve (texto, detalle)."""
     tipo = op["operacion"]
@@ -166,6 +201,10 @@ def aplicar_config(texto: str, op: dict, base: Path) -> tuple[str, str]:
         return nuevo, (f"{len(info['insertados'])} entradas insertadas en {op.get('arreglo', 'fields')}; "
                        f"{len(info['omitidos'])} omitidas por existir iguales"
                        + (f" ({', '.join(info['omitidos'])})" if info["omitidos"] else ""))
+    if tipo == "json_insertar_seccion":   # HF-178
+        bloque = json.loads((base / op["bloque"]).read_text(encoding="utf-8"))
+        valor = bloque.get(op["seccion"], bloque)
+        return insertar_seccion_json(texto, op["seccion"], valor)
     raise ErrorEntrega(f"operación desconocida {tipo!r}")
 
 
@@ -178,6 +217,8 @@ def preparar(expediente: Path, destino: Path) -> dict:
                                       "fuente": entrega.get("fuente")})
         r["etapas"].append(entrega["etapa"])
         r.setdefault("verificar", []).extend(f"[{entrega['etapa']}] {v}" for v in entrega.get("verificar") or [])
+        r.setdefault("pendientes", []).extend(entrega.get("pendientes_externos") or [])   # HF-178
+        r["bloquea_qa"] = r.get("bloquea_qa", False) or bool(entrega.get("bloquea_entrega_qa"))
         for item in entrega.get("copiar") or []:
             rel = ruta_segura(item["destino"])
             choque = choque_mayusculas(r["dir"], rel)
@@ -190,9 +231,24 @@ def preparar(expediente: Path, destino: Path) -> dict:
             r["archivos"][rel] = {"ruta": rel, "accion": accion, "etapa": entrega["etapa"], "contenido": datos,
                                   "sha_antes": sha(antes) if antes is not None else "", "sha_despues": sha(datos),
                                   "detalle": f"copia de propuestas/{entrega['etapa']}/{item['origen']}"}
+        for rel_el in entrega.get("eliminar") or []:   # HF-178
+            rel = ruta_segura(rel_el)
+            if rel in r["archivos"]:
+                raise ErrorEntrega(f"{nombre}: {rel} se copia y se elimina en la misma entrega")
+            ruta = r["dir"] / rel
+            if not ruta.is_file():
+                r["archivos"][rel] = {"ruta": rel, "accion": "sin_cambios", "etapa": entrega["etapa"], "contenido": b"",
+                                      "sha_antes": "", "sha_despues": "", "detalle": "ya no existe: nada que eliminar"}
+                continue
+            antes = ruta.read_bytes()
+            r["archivos"][rel] = {"ruta": rel, "accion": "eliminar", "etapa": entrega["etapa"], "contenido": b"",
+                                  "sha_antes": sha(antes), "sha_despues": "",
+                                  "detalle": "reemplazado por la implementación estándar Colombia (HF-178)"}
         for op in entrega.get("config") or []:
             rel = ruta_segura(op["archivo"])
             archivo = r["archivos"].get(rel)
+            if archivo is not None and archivo["accion"] == "eliminar":
+                raise ErrorEntrega(f"{nombre}: {rel} se modifica y se elimina en la misma entrega")
             if archivo is None:
                 ruta = r["dir"] / rel
                 if not ruta.is_file():
@@ -225,7 +281,8 @@ def guion_powershell(repos: dict, destino: Path, rama: str, rama_base: str, fuen
                      datos: dict | None = None) -> str:
     lookups = ",\r\n".join(
         "  @{ Origen = " + ps_cadena("datos\\lookups\\" + d["archivo"].replace("/", "\\")) + "; Archivo = "
-        + ps_cadena(d["archivo"].replace("/", "\\")) + "; Sha = " + ps_cadena(d["sha"]) + " }"
+        + ps_cadena(d["archivo"].replace("/", "\\")) + "; Sha = " + ps_cadena(d["sha"])
+        + "; Tipo = " + ps_cadena(d.get("tipo") or "lookup_csv") + " }"
         for d in (datos or {}).values())
     bloques = []
     for r in repos.values():
@@ -311,8 +368,10 @@ foreach ($r in $Repos) {
   $estado = (Invoke-Git $dir @('status', '--porcelain')).Salida
   if ($estado) { Stop-Entrega "$($r.Nombre) tiene cambios sin commit:`n$estado" }
   foreach ($a in $r.Archivos) {
-    $origen = Join-Path $Entrega $a.Origen
-    if ((Get-Sha $origen) -ne $a.ShaDespues) { Stop-Entrega "archivo de la entrega alterado o ausente: $($a.Origen)" }
+    if ($a.Accion -ne 'eliminar') {
+      $origen = Join-Path $Entrega $a.Origen
+      if ((Get-Sha $origen) -ne $a.ShaDespues) { Stop-Entrega "archivo de la entrega alterado o ausente: $($a.Origen)" }
+    }
     $destino = Join-Path $dir $a.Destino
     $actualSha = Get-Sha $destino
     if ($actualSha -ne $a.ShaAntes) {
@@ -331,6 +390,21 @@ foreach ($d in $Datos) {
     if (-not (Test-Path -LiteralPath $Lookups -PathType Container)) { Stop-Entrega "no existe la carpeta de lookups $Lookups" }
     $d.Destino = Join-Path $Lookups $d.Archivo
     $actualSha = Get-Sha $d.Destino
+    if ($d.Tipo -eq 'catalogo_199_filas') {
+      # HF-178: se agregan al 199 existente solo las filas cuyo code/text (columna 16) no está.
+      if (-not $actualSha) { Stop-Entrega "no existe $($d.Destino): el 199 del lookupHome debe existir antes de agregarle filas" }
+      $presentes = @{}
+      foreach ($l in [System.IO.File]::ReadAllLines($d.Destino)) { $c = $l.Split(';'); if ($c.Count -ge 16) { $presentes[$c[15].Trim()] = $true } }
+      $nuevas = @()
+      $lineas = [System.IO.File]::ReadAllLines($origen)
+      for ($i = 1; $i -lt $lineas.Count; $i++) {
+        $c = $lineas[$i].Split(';')
+        if ($c.Count -ge 16 -and -not $presentes.ContainsKey($c[15].Trim())) { $nuevas += $lineas[$i] }
+      }
+      $d.Filas = $nuevas
+      if ($nuevas.Count -eq 0) { $d.Accion = 'sin_cambios' } else { $d.Accion = "agregar $($nuevas.Count) filas" }
+      continue
+    }
     if (-not $actualSha) { $d.Accion = 'crear' }
     elseif ($actualSha -eq $d.Sha) { $d.Accion = 'sin_cambios' }
     elseif ($Forzar) { $d.Accion = 'reemplazar' }
@@ -365,6 +439,15 @@ try {
     Add-Content -LiteralPath $rollback -Value "git -C `"$($r.Dir)`" reset --hard $($r.Previo)   # $($r.Nombre)"
   }
   foreach ($d in $Datos) {
+    if ($d.Tipo -eq 'catalogo_199_filas' -and $d.Filas -and $d.Filas.Count -gt 0) {
+      Copy-Item -LiteralPath $d.Destino -Destination "$($d.Destino).antes-$fecha" -Force
+      $texto = [System.IO.File]::ReadAllText($d.Destino)
+      $fin = if ($texto.Contains("`r`n")) { "`r`n" } else { "`n" }
+      $prefijo = if ($texto.Length -gt 0 -and -not $texto.EndsWith("`n")) { $fin } else { '' }
+      [System.IO.File]::AppendAllText($d.Destino, $prefijo + (($d.Filas -join $fin) + $fin), (New-Object System.Text.UTF8Encoding($false)))
+      Add-Content -LiteralPath $rollback -Value "# 199: $($d.Filas.Count) filas agregadas a $($d.Destino) (copia previa: $($d.Destino).antes-$fecha)"
+      continue
+    }
     if ($d.Accion -eq 'crear' -or $d.Accion -eq 'reemplazar') {
       if ($d.Accion -eq 'reemplazar') { Copy-Item -LiteralPath $d.Destino -Destination "$($d.Destino).antes-$fecha" -Force }
       Copy-Item -LiteralPath (Join-Path $Entrega $d.Origen) -Destination $d.Destino -Force
@@ -376,6 +459,11 @@ try {
     $hechos += $r
     foreach ($a in $r.Archivos) {
       $destino = Join-Path $r.Dir $a.Destino
+      if ($a.Accion -eq 'eliminar') {   # HF-178
+        $g = Invoke-Git $r.Dir @('rm', '--quiet', '--', $a.Destino)
+        if ($g.Codigo -ne 0) { throw "git rm $($a.Destino): $($g.Salida)" }
+        continue
+      }
       $padre = Split-Path -Parent $destino
       if (-not (Test-Path -LiteralPath $padre)) { New-Item -ItemType Directory -Force -Path $padre | Out-Null }
       Copy-Item -LiteralPath (Join-Path $Entrega $a.Origen) -Destination $destino -Force
@@ -422,6 +510,10 @@ def plan_md(repos: dict, rama: str, rama_base: str, fuente: str, datos: dict | N
         lineas += ["| Acción | Archivo | Detalle |", "|---|---|---|"]
         lineas += [f"| {a['accion']} | `{a['ruta']}` | {a['detalle']} |" for a in r["archivos"].values()]
         lineas.append("")
+        if r.get("pendientes"):   # HF-178
+            lineas += [("> **No subir a QA todavía**: hay pendientes externos sin resolver." if r.get("bloquea_qa")
+                        else "> Pendientes externos:"), ""]
+            lineas += [f"- `{p['id']}`: {p['que']} (bloquea: {p.get('bloquea', '')})" for p in r["pendientes"]] + [""]
         if r.get("verificar"):
             lineas += ["Verificar antes de aplicar:", ""] + [f"- {v}" for v in r["verificar"]] + [""]
     return "\n".join(lineas)
@@ -443,7 +535,7 @@ def escribir(repos: dict, salida: Path, destino: Path, rama: str, rama_base: str
         for a in r["archivos"].values():
             entrada["archivos"].append({k: a[k] for k in ("ruta", "accion", "etapa", "sha_antes", "sha_despues",
                                                           "detalle")})
-            if a["accion"] != "sin_cambios":
+            if a["accion"] not in ("sin_cambios", "eliminar"):
                 ruta = salida / "archivos" / r["repo"] / a["ruta"]
                 ruta.parent.mkdir(parents=True, exist_ok=True)
                 ruta.write_bytes(a["contenido"])
@@ -453,7 +545,8 @@ def escribir(repos: dict, salida: Path, destino: Path, rama: str, rama_base: str
         ruta.parent.mkdir(parents=True, exist_ok=True)
         ruta.write_bytes(d["contenido"])
     if datos:
-        plan["datos"] = [{k: d[k] for k in ("archivo", "tabla", "sha", "etapas", "evidencia")} for d in datos.values()]
+        plan["datos"] = [{k: d.get(k) for k in ("archivo", "tabla", "sha", "etapas", "evidencia", "tipo")}
+                         for d in datos.values()]
     (salida / MARCA_SALIDA).write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (salida / "plan.md").write_text(plan_md(repos, rama, rama_base, fuente, datos), encoding="utf-8")
     ps1 = guion_powershell(repos, destino, rama, rama_base, fuente, version, datos)

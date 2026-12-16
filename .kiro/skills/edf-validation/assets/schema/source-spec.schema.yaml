@@ -99,6 +99,95 @@ properties:
       inventario:
         type: string
         description: Ruta del inventario de la rama de integración de la etapa 0 (HF-165), relativa al expediente.
+      estilo:
+        type: string
+        enum: [generico, estandar-colombia]
+        description: >-
+          Opcional (HF-176, 1.11.0). `estandar-colombia` genera con el estándar de las ingestas de Colombia (RSH, MURIC,
+          FNG) en lugar del modelo genérico: <Prefijo>Constants.scala, configuración DelimitedConfig con una entrada
+          FunctionalFieldMetaData por campo, un validador por campo en field/, códigos <PREFIJO><VB|VH|FN><campo><error>
+          que el processor resuelve contra el catálogo 199_ERROR_CODES_NH (severidad y descripción NO van en el código)
+          y el bloque de filas para el 199. Exige perfil colombia-java17 y la sección `estandar_colombia`. Lo genera
+          scripts/render_estandar_colombia.py.
+
+  estandar_colombia:
+    type: object
+    additionalProperties: false
+    required: [prefijo, prefijo_estado, evidencia, event_type, event_type_estado, seccion_config, catalogo_199]
+    description: >-
+      Opcional (HF-176, 1.11.0); obligatoria con motor.estilo = estandar-colombia. Parámetros del estándar de Experian
+      para Colombia que la spec de la ingesta no trae. Ningún valor se inventa: lo que no está confirmado se declara con
+      su estado y bloquea la entrega a QA (manifest.json y entrega.json lo listan en `pendientes_externos`).
+    properties:
+      prefijo:
+        type: string
+        pattern: "^[A-Z][A-Z0-9]{1,7}$"
+        description: >-
+          Prefijo de la fuente en el catálogo 199 (p. ej. RSH, FNG, MURIC). Lo asigna Experian. No puede ser el de otra
+          fuente (se verifica contra el 199 real con --catalogo-199).
+      prefijo_estado: {type: string, enum: [confirmado, pendiente]}
+      evidencia: {type: string, minLength: 1, description: Quién confirmó el prefijo y el event type, o el pendiente que los sigue.}
+      event_type: {type: integer, minimum: 1}
+      event_type_estado: {type: string, enum: [confirmado, propuesto]}
+      seccion_config:
+        type: string
+        pattern: "^[A-Za-z][A-Za-z0-9_]*$"
+        description: Nombre de la sección de src/main/resources/config.json (Config.fileType) con los nombres de salida.
+      estandar_estado:
+        type: string
+        enum: [confirmado, pendiente]
+        description: >-
+          Estado del documento del estándar de códigos de Experian. Con `pendiente` (por defecto) la estructura sale de
+          las ingestas de referencia del 199 (RSH, FNG, MURIC) y se declara como pendiente externo.
+      catalogo_199:
+        type: object
+        additionalProperties: false
+        required: [data_source, file_type_es, file_type_en]
+        properties:
+          data_source: {type: string, minLength: 1, description: Columna `data source` del 199 (p. ej. RSH, Muric).}
+          file_type_es: {type: string, minLength: 1}
+          file_type_en: {type: string, minLength: 1}
+          seguridad: {type: string, default: Confidential}
+          estado: {type: string, default: Cargado, description: Columna `status`; todas las filas del 199 real traen Cargado.}
+      nombres_en:
+        type: object
+        additionalProperties: {type: string, minLength: 1}
+        description: Nombre en inglés de cada campo para la columna `field name` del 199 (por defecto, el nombre de salida).
+      claves_salida:
+        type: object
+        additionalProperties: {type: string, pattern: "^[A-Za-z][A-Za-z0-9_]*$"}
+        description: >-
+          Clave de cada campo en validatedRecordJson (valor de la sección de config.json). Por defecto el nombre del
+          campo, que es el contrato que hoy lee Curation (HF-162): cambiarla obliga a regenerar Curation.
+      textos:
+        type: object
+        additionalProperties:
+          type: object
+          additionalProperties: false
+          required: [es, en]
+          properties: {es: {type: string, minLength: 1}, en: {type: string, minLength: 1}}
+        description: >-
+          Descripciones propias para el 199, por `<CAMPO>.<tipo>` (tipos: vacio, tipo, formato_fecha, longitud,
+          fecha_futura, rango, dominio, catalogo) o por id de regla. Sin ellas se usan los textos estándar, que nombran
+          el campo (hallazgo de QA: mensajes claros).
+      codigos_aceptacion:
+        type: array
+        description: Códigos de archivo de Acceptance (<PREFIJO>FA<5 dígitos>), uno por condición de rechazo.
+        items:
+          type: object
+          additionalProperties: false
+          required: [condicion, severidad, es, en]
+          properties:
+            condicion: {type: string, pattern: "^[A-Z][A-Z0-9_]*$"}
+            severidad: {type: string, enum: ["1", "2", "3"]}
+            es: {type: string, minLength: 1}
+            en: {type: string, minLength: 1}
+      reemplaza_implementacion:
+        type: array
+        items: {type: string, minLength: 1}
+        description: >-
+          Rutas (relativas al repo) de la implementación anterior que la entrega elimina (p. ej. el SISBENIVSpec.scala con
+          los códigos quemados). El script de entrega verifica su sha256 antes de borrarlas.
 
   paquetes:
     type: object

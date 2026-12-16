@@ -1,0 +1,181 @@
+"""Regresión HF-176 a HF-178 (framework 1.11.0): hallazgos de QA de SISBEN IV en Experian.
+
+HF-176  generador estándar Colombia (render_estandar_colombia.py): códigos <PREFIJO>[VH|FN|VB|FA], textos por campo,
+        bloque de filas del 199, constantes en <Fuente>Constants.scala, un validador por campo en field/.
+HF-177  verificador previo a QA (tools/verificar-estandar-colombia.py).
+HF-178  entrega: `eliminar`, config `json_insertar_seccion`, datos `catalogo_199_filas`.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parent.parent
+SCRIPTS = RAIZ / ".kiro" / "skills" / "edf-validation" / "scripts"
+GENERADOR = SCRIPTS / "render_estandar_colombia.py"
+EJEMPLO = RAIZ / ".kiro" / "skills" / "edf-validation" / "assets" / "examples" / "sisben" / \
+    "source-spec.sisben.estandar-colombia.yaml"
+VERIFICADOR = RAIZ / "tools" / "verificar-estandar-colombia.py"
+ENTREGA = RAIZ / "tools" / "entrega_docker_colombia.py"
+MUESTRA_199 = Path(__file__).resolve().parent / "fixtures" / "hf176" / "199_ERROR_CODES_NH.muestra.csv"
+PAQUETE = "src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv"
+
+
+def correr(*args: str | Path) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True, timeout=300)
+
+
+@pytest.fixture(scope="module")
+def generado(tmp_path_factory) -> Path:
+    out = tmp_path_factory.mktemp("gen")
+    r = correr(GENERADOR, "--spec", EJEMPLO, "--out", out, "--catalogo-199", MUESTRA_199)
+    assert r.returncode == 0, r.stdout + r.stderr
+    return out
+
+
+def test_hf176_solo_verificar_pasa_con_prefijo_provisional():
+    r = correr(GENERADOR, "--spec", EJEMPLO, "--solo-verificar", "--catalogo-199", MUESTRA_199)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "PEXT-PREFIJO" in r.stdout + r.stderr
+
+
+def test_hf176_rechaza_prefijo_de_otra_fuente(tmp_path):
+    texto = EJEMPLO.read_text(encoding="utf-8").replace("prefijo: PEND", "prefijo: SBEN", 1)
+    assert "prefijo: SBEN" in texto
+    spec = tmp_path / "spec.yaml"
+    spec.write_text(texto, encoding="utf-8")
+    r = correr(GENERADOR, "--spec", spec, "--solo-verificar", "--catalogo-199", MUESTRA_199)
+    assert r.returncode != 0
+    assert "SBEN" in r.stdout + r.stderr
+
+
+def test_hf176_estructura_de_codigos(generado):
+    filas = list(csv.DictReader(io.StringIO((generado / "docs" / "plan-codigos-sisben.csv")
+                                            .read_text(encoding="utf-8")), delimiter=";"))
+    assert filas
+    codigos = [next(v for k, v in f.items() if "nuevo" in k.lower() or k.lower() == "codigo") for f in filas]
+    assert len(codigos) == len(set(codigos)), "códigos repetidos"
+    patron = re.compile(r"^PEND(VB\d{5}|FN\d{5}|VH\d{5}|FA\d{5})$")
+    malos = [c for c in codigos if not patron.match(c)]
+    assert not malos, malos
+
+
+def test_hf176_bloque_199_con_cabecera_real(generado):
+    bloque = (generado / "entrega" / "catalogo-199" / "199_ERROR_CODES_NH.sisben.filas.csv").read_text(encoding="utf-8")
+    lineas = bloque.splitlines()
+    assert lineas[0] == MUESTRA_199.read_text(encoding="utf-8").splitlines()[0]
+    for linea in lineas[1:]:
+        c = linea.split(";")
+        assert len(c) == 21, linea
+        assert c[2] == c[3] == c[15], "name, full name y code/text deben ser el código"
+        assert c[9] in {"0", "1", "2", "3"}, "severidad por código (el 199 real usa 0 a 3)"
+        assert c[7] and c[14], "texto en español e inglés"
+
+
+def test_hf176_paquete_estandar(generado):
+    base = generado / PAQUETE
+    assert (base / "SISBENIVConstants.scala").is_file()
+    assert (base / "config" / "SISBENIVDelimitedConfig.scala").is_file()
+    assert len(list((base / "field").glob("*Validator.scala"))) == 22
+    assert not (base / "config" / "SISBENIVSpec.scala").exists()
+    proc = (base / "processor" / "SISBENIVValidationProcessor.scala").read_text(encoding="utf-8")
+    assert "addErrorSeverity" in proc
+    assert "SISBEN_ERR" not in "".join(p.read_text(encoding="utf-8") for p in base.rglob("*.scala"))
+
+
+def test_hf177_verificador_pasa_en_lo_generado(generado):
+    r = correr(VERIFICADOR, "--fuente", generado / PAQUETE, "--plan", generado / "docs" / "plan-codigos-sisben.csv",
+               "--catalogo-199", MUESTRA_199,
+               "--catalogo-199", generado / "entrega" / "catalogo-199" / "199_ERROR_CODES_NH.sisben.filas.csv")
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_hf177_verificador_detecta_lo_que_fue_a_qa(tmp_path):
+    fuente = tmp_path / "sisbeniv"
+    (fuente / "config").mkdir(parents=True)
+    (fuente / "config" / "SISBENIVSpec.scala").write_text(
+        'package x\nimport com.experian.edf.oxygen.validation.source.common.FieldSpec\n'
+        'object SISBENIVSpec {\n  val PrefijoError = "SISBEN_ERR"\n  def e = "SISBEN_ERR_001"\n}\n', encoding="utf-8")
+    r = correr(VERIFICADOR, "--fuente", fuente)
+    assert r.returncode == 1
+    for regla in ("E1", "E4", "E5", "A1", "A2"):
+        assert f"| {regla}" in r.stdout, regla
+
+
+def test_hf177_codigo_completo_en_constantes_es_aviso(tmp_path):
+    fuente = tmp_path / "rsh"
+    (fuente / "field").mkdir(parents=True)
+    (fuente / "RSHConstants.scala").write_text('package x\nobject RSH_CONSTANTS {\n  val X = "RSHVB00607"\n}\n',
+                                               encoding="utf-8")
+    r = correr(VERIFICADOR, "--fuente", fuente)
+    assert r.returncode == 0, r.stdout
+    assert "| A3" in r.stdout
+
+
+def test_hf178_entrega_elimina_inserta_seccion_y_filas_199(generado, tmp_path):
+    exp = tmp_path / "exp" / "propuestas"
+    exp.mkdir(parents=True)
+    shutil.copytree(generado, exp / "validation")
+    repo = tmp_path / "repos" / "oxygen-validation"
+    (repo / "src" / "main" / "resources").mkdir(parents=True)
+    (repo / "src" / "main" / "resources" / "config.json").write_text('{\n  "Otra": {\n    "A": "a"\n  }\n}\n',
+                                                                     encoding="utf-8")
+    viejo = repo / PAQUETE / "config" / "SISBENIVSpec.scala"
+    viejo.parent.mkdir(parents=True)
+    viejo.write_text("object SISBENIVSpec\n", encoding="utf-8")
+    salida = tmp_path / "salida"
+    r = correr(ENTREGA, "--expediente", tmp_path / "exp", "--destino", tmp_path / "repos", "--salida", salida)
+    assert r.returncode == 0, r.stdout + r.stderr
+    plan = json.loads((salida / "plan.json").read_text(encoding="utf-8"))
+    acciones = {a["ruta"]: a["accion"] for a in plan["repos"][0]["archivos"]}
+    assert acciones[f"{PAQUETE}/config/SISBENIVSpec.scala"] == "eliminar"
+    assert acciones["src/main/resources/config.json"] == "modificar"
+    config = json.loads((salida / "archivos" / "oxygen-validation" / "src" / "main" / "resources" / "config.json")
+                        .read_text(encoding="utf-8"))
+    assert list(config) == ["Otra", "SisbenIv"] and len(config["SisbenIv"]) == 22
+    assert plan["datos"][0]["tipo"] == "catalogo_199_filas"
+    ps1 = (salida / "entregar-sisben.ps1").read_text(encoding="utf-8-sig")
+    assert "catalogo_199_filas" in ps1 and "'rm'" in ps1
+    assert "No subir a QA" in (salida / "plan.md").read_text(encoding="utf-8")
+
+
+def test_hf178_seccion_distinta_es_error():
+    sys.path.insert(0, str(RAIZ / "tools"))
+    import entrega_docker_colombia as ed
+    texto = '{\n  "SisbenIv": {"A": "a"}\n}'
+    assert ed.insertar_seccion_json(texto, "SisbenIv", {"A": "a"})[0] == texto
+    with pytest.raises(ed.ErrorEntrega):
+        ed.insertar_seccion_json(texto, "SisbenIv", {"A": "b"})
+    with pytest.raises(ed.ErrorEntrega):
+        ed.insertar_seccion_json('{"sisbeniv": {}}', "SisbenIv", {})
+
+
+INSUMOS_E2E = RAIZ / "ejecuciones" / "sisben-e2e-v2" / "expedientes" / "sisben" / "insumos"
+CURATION = RAIZ / ".kiro" / "skills" / "edf-curation" / "scripts" / "render_templates.py"
+
+
+@pytest.mark.skipif(not (INSUMOS_E2E / "source-spec-curation.yaml").is_file(), reason="sin insumos de la corrida e2e-v2")
+def test_hf176_curation_exige_los_codigos_nuevos(generado, tmp_path):
+    """Validation estándar Colombia ya no emite SISBEN_ERR/INC: Curation con los códigos viejos debe fallar, y con el
+    bloque codigos_error que genera Validation debe pasar."""
+    shutil.copytree(INSUMOS_E2E / "fixture-curation", tmp_path / "fixture-curation")
+    shutil.copy(EJEMPLO, tmp_path / "source-spec-validation.yaml")
+    viejo = (INSUMOS_E2E / "source-spec-curation.yaml").read_text(encoding="utf-8")
+    (tmp_path / "viejo.yaml").write_text(viejo, encoding="utf-8")
+    r = correr(CURATION, "--spec", tmp_path / "viejo.yaml", "--solo-verificar")
+    assert r.returncode != 0 and "codigos_error que Validation no emite" in r.stdout + r.stderr
+    bloque = (generado / "entrega" / "curation" / "codigos_error.sisben.yaml").read_text(encoding="utf-8")
+    bloque = "\n".join(l for l in bloque.splitlines() if not l.startswith("#")) + "\n\n"
+    nuevo = re.sub(r"^codigos_error:.*?\n(?=\S)", lambda _: bloque, viejo, count=1, flags=re.S | re.M)
+    assert nuevo != viejo
+    (tmp_path / "nuevo.yaml").write_text(nuevo, encoding="utf-8")
+    r = correr(CURATION, "--spec", tmp_path / "nuevo.yaml", "--solo-verificar")
+    assert r.returncode == 0, r.stdout + r.stderr

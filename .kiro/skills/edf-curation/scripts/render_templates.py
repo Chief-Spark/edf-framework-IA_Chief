@@ -757,6 +757,27 @@ def _modulo_validation():
     return mod
 
 
+def _modulo_estandar_colombia(rv):
+    """HF-176: carga render_estandar_colombia.py de edf-validation con SU render_templates (no el de Curation)."""
+    import importlib.util
+
+    ruta = GENERADOR_VALIDATION.parent / "render_estandar_colombia.py"
+    if not ruta.is_file():
+        raise RenderError(f"contrato_entrada: falta {ruta} (estilo estandar-colombia, HF-176)")
+    previo = sys.modules.get("render_templates")
+    sys.modules["render_templates"] = rv
+    try:
+        spec_mod = importlib.util.spec_from_file_location("edf_validation_estandar_hf176", ruta)
+        mod = importlib.util.module_from_spec(spec_mod)
+        spec_mod.loader.exec_module(mod)
+    finally:
+        if previo is None:
+            sys.modules.pop("render_templates", None)
+        else:
+            sys.modules["render_templates"] = previo
+    return mod
+
+
 def contrato_entrada(spec: dict[str, Any], spec_path: Path, fixture: dict[str, Any] | None = None) -> str | None:
     """HF-162: claves del evento validado DERIVADAS del generador de Validation. Devuelve la fuente con que se resuelve
     C-CUR-07, o None sin contrato_entrada. Falla si campos_entrada, el fixture o los códigos no coinciden."""
@@ -779,7 +800,11 @@ def contrato_entrada(spec: dict[str, Any], spec_path: Path, fixture: dict[str, A
         sobran = [k for k in spec["campos_entrada"] if k not in claves]
         errores.append(f"campos_entrada no son las claves que publica el evento validado de edf-validation (faltan "
                        f"{faltan}, sobran {sobran}{', otro orden' if not faltan and not sobran else ''}) (HF-162)")
-    codigos_v = set(rv.all_codes(vspec))
+    if (vspec.get("motor") or {}).get("estilo") == "estandar-colombia":
+        # HF-176: Validation con el estándar de Colombia emite <PREFIJO>VB<campo><error>, no los códigos del spec.
+        codigos_v = {f["codigo"] for f in _modulo_estandar_colombia(rv).plan_codigos(vspec)["filas"]}
+    else:
+        codigos_v = set(rv.all_codes(vspec))
     ajenos = sorted(k for k in spec["codigos_error"] if k not in codigos_v)
     if ajenos:
         errores.append(f"codigos_error que Validation no emite: {ajenos} (HF-162)")

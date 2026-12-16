@@ -36,6 +36,7 @@ edf-framework-IA/
 │   ├── verificar-artefactos-etapa.py  reglas del motor para los artefactos de Synthesis y State Calculation
 │   ├── verificar-inventario-integracion.py  inventario de la rama de integración de la etapa 0 (HF-165)
 │   ├── entrega_docker_colombia.py  entrega a los repos de la rama de Colombia: plan + script PowerShell (HF-166)
+│   ├── verificar-estandar-colombia.py  compuerta previa a QA: códigos en el 199, constantes y validadores (HF-177)
 │   ├── hocon_textual.py         edición textual de HOCON/JSON ajenos (módulo de las herramientas y generadores)
 │   └── auditar-skills.py         auditoría repetible de las skills (silencios, referencias obsoletas)
 └── auditoria/                    informe de la auditoría 1.9.0 y prompt de la revisión con implementaciones manuales

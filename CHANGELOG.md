@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.11.0] — HF-176 a HF-178: hallazgos de QA de Experian sobre SISBEN IV (estándar de código de Colombia)
+
+Origen: revisión de QA de Experian del paquete de SISBEN IV. El código generado con el motor genérico no sigue el
+estándar de las ingestas de Colombia (RSH, MURIC, FNG). Todo es aditivo: sin `motor.estilo: estandar-colombia` la salida
+de los generadores no cambia.
+
+### HF-176 · Validation: generador del estándar Colombia
+- `source-spec.schema.yaml`: `motor.estilo` (`generico` | `estandar-colombia`) y la sección `estandar_colombia`
+  (prefijo y su estado, event type y su estado, sección del `config.json`, datos de las filas del 199, textos, códigos
+  de aceptación, archivos que reemplaza).
+- `scripts/render_estandar_colombia.py`: `<P>Constants.scala`, un validador por campo en `field/`, `<P>DelimitedConfig`,
+  `<P>Validator`, processor con `addErrorSeverity`, pruebas por campo, sección del `config.json`, filas del 199 con sus
+  21 columnas, plan de códigos nuevo ↔ anterior y `entrega.json` con `eliminar`, `pendientes_externos` y
+  `bloquea_entrega_qa`. `render_templates.py` delega en él cuando el estilo es `estandar-colombia`.
+- `--catalogo-199`: rechaza un prefijo que usa otra fuente o un código que ya existe en el 199 real.
+- Curation: Validation escribe `entrega/curation/codigos_error.<fuente>.yaml` (código nuevo → campo) y el contrato de
+  entrada de Curation (HF-162) toma los códigos del plan estándar: el insumo de Curation con `SISBEN_ERR/INC` falla.
+- Ejemplo: `assets/examples/sisben/source-spec.sisben.estandar-colombia.yaml` (prefijo provisional `PEND`, event type
+  41 propuesto; no se inventan valores pendientes).
+
+### HF-177 · Compuerta previa a QA
+- `tools/verificar-estandar-colombia.py`: códigos quemados (E1), severidad en el código (E2), processor sin
+  `addErrorSeverity` (E3), sin `<P>Constants.scala` (E4), constantes fuera de él (E5), códigos que no están en el 199
+  (E6); avisos sin `field/` (A1), uso de la Capa A genérica (A2) y código completo dentro del archivo de constantes (A3,
+  como `RSHVB00607` en `RSHConstants`).
+
+### HF-178 · Entrega a los repos
+- `tools/entrega_docker_colombia.py`: `eliminar` (con sha256 y `git rm` en el mismo commit), config
+  `json_insertar_seccion` (agrega la sección al final del objeto raíz sin reformatear el resto; sección distinta es
+  error) y datos `catalogo_199_filas` (con `-Lookups`, agrega al 199 local solo las filas cuyo `code/text` falta, UTF-8
+  sin BOM, con copia previa). `plan.md` muestra los pendientes externos y «No subir a QA todavía» si bloquean.
+- Pruebas: `tests/test_regresion_hf176_hf178.py`.
+
 ## [1.10.3] — HF-170 a HF-175: hallazgos de framework de las auditorías AJ-005 (SISBEN v2)
 
 Origen: las tres auditorías independientes de la corrida SISBEN v2 tras AJ-005 (Validation, Curation, Synthesis y State

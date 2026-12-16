@@ -1,0 +1,8 @@
+status;assettype;name;full name;data source;security clasification;mandatory;description;stage;severity;file type spanish;file type;field name spanish;field name;description english;code/text;final position;initial position;size;pii;data type
+Cargado;Code Value;RSHVB00101;RSHVB00101;RSH;Confidential;No;El campo PRIMER_NOMBRE esta vacio;Validation;0;RSH;RSH;PRIMER_NOMBRE;firstName;PRIMER_NOMBRE field is empty;RSHVB00101;;;;;
+Cargado;Code Value;RSHVB00102;RSHVB00102;RSH;Confidential;No;Longitud minima incumplida en el campo PRIMER_NOMBRE;Validation;0;RSH;RSH;PRIMER_NOMBRE;firstName;Minimum length not met in the PRIMER_NOMBRE field;RSHVB00102;;;;;
+Cargado;Code Value;RSHVB00103;RSHVB00103;RSH;Confidential;No;Longitud maxima incumplida en el campo PRIMER_NOMBRE;Validation;0;RSH;RSH;PRIMER_NOMBRE;firstName;Maximum length not met in the PRIMER_NOMBRE field;RSHVB00103;;;;;
+Cargado;Code Value;SBENFN01;SBENFN01;;;;Fecha de Corte invalida O mayor que Fecha del Sistema;File Name;1;SISBEN;SISBEN;Fecha de corte;Cut off date;Cut off date invalid date OR more than the system date;SBENFN01;;;;;
+Cargado;Code Value;SBENFN02;SBENFN02;;;;Fecha de Recibido invalida O mayor que Fecha del Sistema O menor que Fecha de Corte;File Name;1;SISBEN;SISBEN;Recibido fecha;Received date;Received date invalid date OR more than the system date OR less than the cut off date;SBENFN02;;;;;
+Cargado;Code Value;MURIC001VB00101;MURIC001VB00101;Muric;Confidential;Si;Campo obligatorio vacio;Validation;1;Muric;Muric;tipoEntidad;entityType;Mandatory field is empty;MURIC001VB00101;;;;;
+Cargado;Code Value;MURIC001VB00102;MURIC001VB00102;Muric;Confidential;Si;Longitud invalida;Validation;1;Muric;Muric;tipoEntidad;entityType;Invalid length;MURIC001VB00102;;;;;

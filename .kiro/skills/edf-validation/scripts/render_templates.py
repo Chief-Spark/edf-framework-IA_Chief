@@ -1745,6 +1745,13 @@ def main(argv: list[str] | None = None) -> int:
             pass
     try:
         spec = load_spec(args.spec)
+        if ((spec.get("motor") or {}).get("estilo")) == "estandar-colombia":
+            # HF-176: el estándar Colombia (código por campo, códigos en el 199) lo genera otro script.
+            import render_estandar_colombia as rec
+            if args.lookups_destino is not None:
+                print("AVISO: --lookups-destino no aplica al estilo estandar-colombia; se ignora", file=sys.stderr)
+            return rec.main(["--spec", str(args.spec)] + (["--out", str(args.out)] if args.out else [])
+                            + (["--solo-verificar"] if args.solo_verificar else []))
         errors = verify_spec(spec)
         if errors:
             print("El source-spec NO pasa la verificación:", file=sys.stderr)
