@@ -94,6 +94,9 @@ def test_hf176_estructura_de_codigos(generado):
         if f["tipo"] in esperado:
             assert f["codigo"][-2:] == esperado[f["tipo"]][0], f
             assert f["description"].startswith(esperado[f["tipo"]][1] + ": "), f   # texto común como prefijo (HF-181)
+        elif f["tipo"] == "regla:RV-SIS-06":   # HF-183: rango_por_tipo es error de lookup (XX 02)
+            assert f["codigo"][-2:] == "02", f
+            assert f["description"].startswith("Lookup error: "), f
         elif f["etapa"] == "VB" and f["codigo"][6:9] != "000":
             assert int(f["codigo"][-2:]) >= 5, f
     fn = {f["codigo"] for f in filas if f["etapa"] == "FN"}
@@ -263,3 +266,30 @@ def test_hf182_capacidades_genericas_de_la_spec_104(generado):
         "assert pv.nombre_corto('CARTAGENA DE INDIAS. DISTRITO TURISTICO Y CULTURAL_13001') == 'CARTAGENA DE INDIAS'\n")
     r = subprocess.run([sys.executable, "-c", codigo], cwd=SCRIPTS, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+def test_hf183_identificacion_rango_y_metadata(generado):
+    """HF-183 (QA de Experian, 2026-12-18): subscriberRelation estandarizado armado en Validation, rango del número por
+    tipo desde el 7_ID_TYPE_NH (XX 02) y metadata en event/metadata/<P>MetaData.scala para los reportadores de DOT."""
+    base = generado / "src" / "main" / "scala" / "com" / "experian" / "edf" / "oxygen" / "validation"
+    validador = (base / "source" / "sisbeniv" / "validator" / "SISBENIVValidator.scala").read_text(encoding="utf-8")
+    assert "def standardizedIdType(" in validador and "def standardizedIdNumber(" in validador
+    assert "def idNumberInRange(" in validador
+    assert "SISBENIV_SUBSCRIBER_RELATION.SEPARATOR" in validador
+    assert "FieldError.E_02.code" in validador
+    constantes = (base / "source" / "sisbeniv" / "SISBENIVConstants.scala").read_text(encoding="utf-8")
+    for txt in ('"7_ID_TYPE_NH"', '"type id homologated"', '"minimum value 2"', "object SISBENIV_METADATA",
+                '"FULLLOAD"'):
+        assert txt in constantes, txt
+    meta = base / "event" / "metadata" / "SISBENIVMetaData.scala"
+    assert meta.exists()
+    texto = meta.read_text(encoding="utf-8")
+    assert "package com.experian.edf.oxygen.validation.event.metadata" in texto
+    for txt in ("FILE_DATA_TYPE ->", "PROCESS_TYPE ->", "FILE_SPLIT_IND ->", "SUB_SUBSCRIBER_CODE ->",
+                "Frequency.onceEveryMonth", "fileLoadType"):
+        assert txt in texto, txt
+    assert not (base / "source" / "sisbeniv" / "validator" / "SISBENIVFileMetadata.scala").exists()
+    procesador = (base / "source" / "sisbeniv" / "processor" / "SISBENIVValidationProcessor.scala").read_text(encoding="utf-8")
+    assert "new SISBENIVMetaData(" in procesador
+    filas = (generado / "entrega" / "catalogo-199" / "199_ERROR_CODES_NH.sisben.filas.csv").read_text(encoding="utf-8")
+    assert ";SISBVB01502;SISBVB01502;" in filas and "7_ID_TYPE_NH" in filas

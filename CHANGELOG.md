@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.11.2] — HF-183: identificación estandarizada, rango por tipo y metadata para DOT (QA de Experian, 2026-12-18)
+
+Origen: correo de Julio Morales (QA de Experian) sobre SISBEN IV. Todo es genérico y solo aplica con
+`motor.estilo: estandar-colombia`; el motor genérico no cambia.
+
+- `estandar_colombia.identificacion` (obligatoria): campo de tipo y de número, homologación del tipo (tabla, columna
+  clave y columna con el tipo de Experian) y tabla de rangos. El validador genera `standardizedIdType`,
+  `standardizedIdNumber` (sin espacios, sin ceros a la izquierda, en mayúscula), `idNumberInRange` y
+  `subscriberRelation = standardizedIdType_standardizedIdNumber`, armado en Validation. Curation lo copia del evento.
+- Regla nueva `rango_por_tipo` (una sobre el campo de número): el número debe estar en el rango de su tipo según el
+  7_ID_TYPE_NH (minimum/maximum value, o minimum/maximum value 2). Es error de lookup (XX 02). No aplica si el tipo o
+  el número ya tienen error, si viene en ceros, si no es numérico o si el tipo no tiene homologación.
+- `estandar_colombia.metadata_dot` (obligatoria): la metadata pasa de `validator/<P>FileMetadata.scala` a
+  `event/metadata/<P>MetaData.scala` con la estructura de SISBENMetaData (fileType, subSubscriber, minFrequency,
+  additionalInformation con fileDataType, processType, fileSplitInd y subscriberCode, fileTag, fileLoadType). La entrega
+  borra el archivo anterior.
+- Ejemplo de SISBEN: RV-SIS-06 (SISBVB01502, severidad 1 por confirmar con Experian), fileType, processType y
+  fileDataType = "SISBEN" (Julio Morales, 2026-12-18), frecuencia mensual. Prueba `test_hf183_*`.
+
 ## [1.11.0] — HF-176 a HF-182: hallazgos de QA de Experian sobre SISBEN IV (estándar de código de Colombia)
 
 Origen: revisión de QA de Experian del paquete de SISBEN IV. El código generado con el motor genérico no sigue el

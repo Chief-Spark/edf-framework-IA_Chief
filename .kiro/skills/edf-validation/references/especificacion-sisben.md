@@ -80,7 +80,9 @@ Todos miden 14 caracteres: longitud fija, ninguno es subcadena de otro, ninguno 
 - **Filtro (IN-07, D6.a/D14):** `shouldFilterRow` descarta líneas vacías y filas con campo 14 = `1` o
   `2` (menores). Silencioso, fuera de todo QS. Una fila con campo 14 ilegible no se filtra.
 - **Guard-rails (IN-05, D3):** `Subscriber = 999722`, `Datasource = DNP`,
-  `subscriberRelation = NUM_DOCUMENTO`, `asOfDate = FECHA_ACTUALIZACION_CNS` (epoch ms, inicio del día en
+  `subscriberRelation = standardizedIdType_standardizedIdNumber` (HF-183, QA de Experian 2026-12-18: tipo homologado
+  con la 202, columna «type id homologated»; número sin espacios, sin ceros a la izquierda y en mayúscula; sin
+  homologación, solo el número), `asOfDate = FECHA_ACTUALIZACION_CNS` (epoch ms, inicio del día en
   Bogotá). `domainData` siempre `Some(...)`. Si la fecha es inválida (ya diagnosticada) se usa la
   fecha de recepción (ASSUMPTION).
 - **Duplicados (IN-06, D9):** clave `TIP_DOCUMENTO + NUM_DOCUMENTO` normalizados; `deDupVersion = EXTN`;

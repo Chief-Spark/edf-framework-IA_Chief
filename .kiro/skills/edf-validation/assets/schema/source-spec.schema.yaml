@@ -198,6 +198,42 @@ properties:
             severidad: {type: string, enum: ["1", "2", "3"]}
             es: {type: string, minLength: 1}
             en: {type: string, minLength: 1}
+      identificacion:
+        type: object
+        additionalProperties: false
+        required: [campo_tipo, campo_numero, tabla_rangos]
+        description: >-
+          HF-183 (1.11.2), obligatoria con estandar-colombia (QA de Experian, Julio Morales, 2026-12-18). Validation
+          arma subscriberRelation = standardizedIdType_standardizedIdNumber con valores estandarizados (tipo homologado
+          con `homologacion`; número sin espacios, sin ceros a la izquierda y en mayúscula) y valida el rango del número
+          por tipo con `tabla_rangos` (regla rango_por_tipo). Sin `homologacion`, el tipo ya llega con el código de
+          Experian.
+        properties:
+          campo_tipo: {$ref: "#/$defs/nombre_campo"}
+          campo_numero: {$ref: "#/$defs/nombre_campo"}
+          homologacion:
+            type: object
+            additionalProperties: false
+            required: [tabla, columna_clave, columna_tipo]
+            properties:
+              tabla: {type: string, minLength: 1}
+              columna_clave: {type: string, minLength: 1}
+              columna_tipo: {type: string, minLength: 1, description: Columna con el tipo de Experian (p. ej. type id homologated).}
+          tabla_rangos: {type: string, minLength: 1, description: Catálogo de rangos por tipo (7_ID_TYPE_NH).}
+      metadata_dot:
+        type: object
+        additionalProperties: false
+        required: [file_type, frecuencia_minima]
+        description: >-
+          HF-183 (1.11.2), obligatoria con estandar-colombia. Metadata en event/metadata/<P>MetaData.scala con la
+          estructura que leen los reportadores de DOT (como SISBENMetaData). Los valores los da Experian por fuente.
+        properties:
+          file_type: {type: string, minLength: 1}
+          process_type: {type: string, minLength: 1, description: Por defecto file_type.}
+          file_data_type: {type: string, minLength: 1, description: Por defecto file_type.}
+          file_split_ind: {type: string, default: "0"}
+          file_load_type: {type: string, default: FULLLOAD}
+          frecuencia_minima: {type: string, enum: [unique, onceEveryMonth], description: Miembro de Frequency.}
       reemplaza_implementacion:
         type: array
         items: {type: string, minLength: 1}
@@ -467,6 +503,21 @@ properties:
             codigo: {$ref: "#/$defs/codigo"}
             severidad: {$ref: "#/$defs/nivel"}
             causa: {type: string, pattern: "^[A-Z_]+$"}
+            supuestos: {$ref: "#/$defs/supuestos"}
+        - type: object
+          additionalProperties: false
+          description: >-
+            HF-183 (1.11.2, solo estandar-colombia). El número estandarizado de `campo` debe estar en el rango de su
+            tipo estandarizado según estandar_colombia.identificacion.tabla_rangos (7_ID_TYPE_NH: minimum value a
+            maximum value, o minimum value 2 a maximum value 2). No aplica si el tipo o el número tienen error de
+            campo, si el número viene en ceros, si no es numérico o si el tipo no tiene homologación. XX 02 (lookup).
+          required: [id, tipo, campo, codigo, severidad]
+          properties:
+            id: {type: string}
+            tipo: {const: rango_por_tipo}
+            campo: {$ref: "#/$defs/nombre_campo"}
+            codigo: {$ref: "#/$defs/codigo"}
+            severidad: {$ref: "#/$defs/nivel"}
             supuestos: {$ref: "#/$defs/supuestos"}
 
   filtro_filas:

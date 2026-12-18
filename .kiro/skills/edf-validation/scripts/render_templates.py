@@ -517,6 +517,10 @@ def check_references(spec: dict) -> list[str]:
                               f"({r['longitud_codigo']})")
             if r["campo_codigo"] == r["campo_prefijo"]:
                 errors.append(f"{r['id']}: campo_codigo y campo_prefijo deben ser campos distintos")
+        elif r["tipo"] == "rango_por_tipo":  # HF-183: solo lo genera render_estandar_colombia
+            need_field(r.get("campo"), r["id"])
+            if ((spec.get("motor") or {}).get("estilo")) != "estandar-colombia":
+                errors.append(f"{r['id']}: rango_por_tipo solo aplica con motor.estilo estandar-colombia (HF-183)")
         else:
             need_field(r.get("campo"), r["id"])
     for cat in spec["catalogos"]:
@@ -1273,7 +1277,8 @@ def build_context(spec: dict) -> dict[str, str]:
         "campo_as_of_date": str(spec["guard_rails"].get("as_of_date")),
         "bloque_constantes_campos": "\n".join(f'  val {c["nombre"]}: String = "{c["nombre"]}"' for c in campos),
         "bloque_fieldspecs": ",\n".join(render_fieldspec(c) for c in campos),
-        "bloque_reglas": ",\n".join(render_regla(r) for r in spec["reglas_entre_campos"]),
+        "bloque_reglas": ",\n".join(render_regla(r) for r in spec["reglas_entre_campos"]
+                                     if r["tipo"] != "rango_por_tipo"),  # HF-183: lo emite el validador estándar
         "bloque_accesores": "\n".join(f'  val {camel(c["nombre"])}: String = Campos.valor(valores, {c["posicion"]})'
                                       for c in campos),
         # validatedRecordJson lleva el valor RECIBIDO, sin trim (Curation lo necesita; AUD-V-05).

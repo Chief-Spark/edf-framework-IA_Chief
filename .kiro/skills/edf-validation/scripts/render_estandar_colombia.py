@@ -19,7 +19,7 @@ estandar-colombia` y la sección `estandar_colombia`, y escribe:
   src/main/scala/<base>/<paquete>/config/<P>DelimitedConfig.scala     una FunctionalFieldMetaData por campo, en orden
   src/main/scala/<base>/<paquete>/field/<Campo>Validator.scala        un validador por campo, códigos FieldError.E_nn (H4)
   src/main/scala/<base>/<paquete>/validator/<P>Validator.scala        nombre de archivo, header, reglas entre campos
-  src/main/scala/<base>/<paquete>/validator/<P>FileMetadata.scala
+  src/main/scala/<base>/event/metadata/<P>MetaData.scala              metadata para los reportadores de DOT (HF-183)
   src/main/scala/<base>/<paquete>/metrics/<P>QualityScorePlaceHolder.scala
   src/main/scala/<base>/<paquete>/<P>ValidatedEvent.scala
   src/main/scala/<base>/<paquete>/processor/<P>ValidationProcessor.scala  severidad y descripción desde el 199 (H1)
@@ -51,7 +51,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_templates as rt  # noqa: E402
 
-VERSION_GENERADOR = "1.11.0"
+VERSION_GENERADOR = "1.11.2"
 ESTILO = "estandar-colombia"
 ARCHIVO_199 = "199_ERROR_CODES_NH"
 # Cabecera del 199 real (CSV de Collibra, 21 columnas). Se usa si no se da --catalogo-199; con él, manda su cabecera.
@@ -74,6 +74,8 @@ TEXTO_ESTANDAR = {1: ("Error de tipo de dato", "Data type error"), 2: ("Error de
                   3: ("Campo obligatorio vacio", "Mandatory field is empty"),
                   4: ("Error de longitud del campo", "Incorrect field length error")}
 PRIMER_XX_PROPIO = 5
+# HF-183: columnas del 7_ID_TYPE_NH con los rangos del número por tipo (las mismas de GddUtils.checkIdNumberRangeFromLookup).
+COLUMNAS_RANGO = ("minimum value", "maximum value", "minimum value 2", "maximum value 2")
 CODIGO_RE = re.compile(r"^[A-Z][A-Z0-9]*(FN|VH|VF|FA)\d{5}$|^[A-Z][A-Z0-9]*VB\d{5}$")
 
 
@@ -146,6 +148,23 @@ def verificar_entrada(spec: dict) -> list[str]:
         errores.append(f"fuente.event_type ({spec['fuente']['event_type']}) y estandar_colombia.event_type "
                        f"({est['event_type']}) deben ser iguales: el primero va al registro del ambiente, el segundo "
                        "a <P>Constants.scala")
+    # HF-183 (QA de Experian, Julio Morales, 2026-12-18): toda ingesta de Colombia arma subscriberRelation con el tipo
+    # y el número estandarizados, valida el rango del número por tipo (7_ID_TYPE_NH) y publica la metadata de DOT.
+    ident = est.get("identificacion")
+    if not ident:
+        errores.append("falta estandar_colombia.identificacion (campo_tipo, campo_numero, homologacion, tabla_rangos): "
+                       "subscriberRelation = standardizedIdType_standardizedIdNumber se arma en Validation (HF-183)")
+    else:
+        for clave in ("campo_tipo", "campo_numero"):
+            if ident.get(clave) not in nombres:
+                errores.append(f"estandar_colombia.identificacion.{clave}: no es un campo de la spec")
+        rangos = [r for r in spec["reglas_entre_campos"] if r["tipo"] == "rango_por_tipo"]
+        if len(rangos) != 1 or rangos[0]["campo"] != ident.get("campo_numero"):
+            errores.append("reglas_entre_campos: declare una regla rango_por_tipo sobre "
+                           f"{ident.get('campo_numero')} (rango del número por tipo en {ident.get('tabla_rangos')}, HF-183)")
+    if not est.get("metadata_dot"):
+        errores.append("falta estandar_colombia.metadata_dot (file_type, process_type, file_data_type, frecuencia_minima): "
+                       "la metadata va en event/metadata/<P>MetaData.scala para los reportadores de DOT (HF-183)")
     condiciones = [c["condicion"] for c in est.get("codigos_aceptacion") or []]
     if len(set(condiciones)) != len(condiciones):
         errores.append("estandar_colombia.codigos_aceptacion: condición repetida")
@@ -270,6 +289,14 @@ def textos_regla(regla: dict, campos: dict, spec: dict) -> tuple[str, str]:
         a = regla["campo"]
         return _mensaje(None, (f"el campo {a} viene en ceros", f"the {a} field is all zeros"),
                         ("Debe traer un valor distinto de ceros", "It must contain a value other than zeros"))
+    if tipo == "rango_por_tipo":   # HF-183: XX 02 (lookup), como el «ID number invalid range» de Bogotá y Cámara de Comercio
+        a, t_ = regla["campo"], spec["estandar_colombia"]["identificacion"]["tabla_rangos"]
+        return _mensaje(2, (f"el valor del campo {a} está fuera del rango válido para su tipo de documento en el catálogo {t_}",
+                            f"the {a} field value is out of the valid range for its document type in the {t_} lookup"),
+                        (f"Debe traer un número dentro del rango (minimum value a maximum value, o minimum value 2 a "
+                         f"maximum value 2) del tipo de documento homologado en el catálogo {t_}",
+                         f"It must contain a number within the range (minimum value to maximum value, or minimum value 2 "
+                         f"to maximum value 2) of the homologated document type in the {t_} lookup"))
     raise ErrorEstandar(f"regla {regla['id']}: tipo {tipo} no soportado por estandar-colombia")
 
 
@@ -308,7 +335,9 @@ def errores_de_campo(campo: dict, spec: dict) -> list[dict]:
     propio = PRIMER_XX_PROPIO
     por_xx: dict[int, dict] = {}
     for e in lista:
-        if e["tipo"] in XX_ESTANDAR:
+        if e["tipo"] == "regla" and e["regla"]["tipo"] == "rango_por_tipo":
+            e["n"] = XX_ESTANDAR["catalogo"]   # HF-183: el rango sale del catálogo 7_ID_TYPE_NH (02 lookup)
+        elif e["tipo"] in XX_ESTANDAR:
             e["n"] = XX_ESTANDAR[e["tipo"]]
         else:
             e["n"] = propio
@@ -635,6 +664,14 @@ def render_constants(spec: dict, plan: dict) -> str:
         if r["tipo"] == "correspondencia_catalogo":
             tablas[r["tabla"]] = None
             columnas.update([r["columna_clave"], *columnas_nombre(r)])
+    ident = spec["estandar_colombia"].get("identificacion")
+    if ident:   # HF-183
+        h = ident.get("homologacion")
+        if h:
+            tablas[h["tabla"]] = None
+            columnas.update([h["columna_clave"], h["columna_tipo"]])
+        tablas[ident["tabla_rangos"]] = None
+        columnas.update(["code/text", *COLUMNAS_RANGO])
     for t in tablas:
         L.append(f"    val {nombre_tabla(t)}: String = {s(t)}")
     for col in sorted(columnas):
@@ -646,7 +683,21 @@ def render_constants(spec: dict, plan: dict) -> str:
           "  }", "", "  object " + PU + "_DUPLICATES {",
           '    val DUPLICATE_ERROR_FIELD: String = "OxygenDuplicateError"',
           '    val DUPLICATE_ERROR_CODE: String = "OxygenDuplicate"',
-          '    val NO_KEY: String = "SIN_CLAVE"', "  }", "}", ""]
+          '    val NO_KEY: String = "SIN_CLAVE"', "  }"]
+    if ident:
+        L += ["", "  /** subscriberRelation = standardizedIdType_standardizedIdNumber, armado en Validation (HF-183). */",
+              f"  object {PU}_SUBSCRIBER_RELATION {{", '    val SEPARATOR: String = "_"', "  }"]
+    md = spec["estandar_colombia"].get("metadata_dot")
+    if md:
+        L += ["", "  /** Metadata del archivo para los reportadores de DOT (estructura de event/metadata, HF-183). */",
+              f"  object {PU}_METADATA {{",
+              f"    val FILE_TYPE: String = {s(md['file_type'])}",
+              f"    val PROCESS_TYPE: String = {s(md.get('process_type', md['file_type']))}",
+              f"    val FILE_DATA_TYPE: String = {s(md.get('file_data_type', md['file_type']))}",
+              f"    val FILE_SPLIT_IND: String = {s(md.get('file_split_ind', '0'))}",
+              "    /** Carga completa: Consistency filtra por FULL LOAD para tomar el archivo más reciente. */",
+              f"    val FILE_LOAD_TYPE: String = {s(md.get('file_load_type', 'FULLLOAD'))}", "  }"]
+    L += ["}", ""]
     return "\n".join(L)
 
 
@@ -931,6 +982,14 @@ def render_validator(spec: dict, plan: dict) -> str:
         elif r["tipo"] == "solo_ceros":
             cf = r["campo"]
             L.append(f"    if (!hasError({o(cf)}) && withoutSpaces(v({o(cf)})).matches(\"0+\")) errors += code({o(cf)}, {err})")
+        elif r["tipo"] == "rango_por_tipo":   # HF-183
+            ct, cn = spec["estandar_colombia"]["identificacion"]["campo_tipo"], r["campo"]
+            L += ["    // No se evalúa si el tipo o el número ya tienen error, si el número viene en ceros o si el tipo no tiene",
+                  "    // homologación (lo reporta el validador del tipo).",
+                  f"    if (!hasError({o(ct)}) && !hasError({o(cn)}) && v({o(cn)}).nonEmpty && !withoutSpaces(v({o(cn)})).matches(\"0+\")) {{",
+                  "      standardizedIdType(values).foreach { tipo =>",
+                  f"        if (!idNumberInRange(tipo, standardizedIdNumber(values))) errors += code({o(cn)}, {err})",
+                  "      }", "    }"]
     L += ["    errors.toSet", "  }", ""]
     # duplicados y guard-rails
     clave = dup.get("clave") or []
@@ -949,12 +1008,74 @@ def render_validator(spec: dict, plan: dict) -> str:
               f"    parseDate(value(values, {PU}_FIELD_ORDER.{asof['nombre']}), {PU}_FIELD_RULES.{asof['nombre']}_DATE_FORMATS, {PU}_FIELD_RULES.{asof['nombre']}_OPTIONAL_TIME).map(_.atStartOfDay(zone).toInstant.toEpochMilli)", ""]
     else:
         L += ["  def asOfDate(values: Array[String]): Option[Long] = None", ""]
-    L += [f"  def subscriberRelation(values: Array[String]): String = value(values, {PU}_FIELD_ORDER.{gr['subscriber_relation']})", "",
+    ident = spec["estandar_colombia"].get("identificacion")
+    if ident:
+        L += render_identificacion(spec, ident)
+    else:
+        L += [f"  def subscriberRelation(values: Array[String]): String = value(values, {PU}_FIELD_ORDER.{gr['subscriber_relation']})", ""]
+    L += [
           "  /** Índice del evento a conservar: mayor asOfDate; empate, mayor eventId. */",
           "  def indexToKeep(candidates: Seq[(Long, String)]): Int =",
           "    if (candidates.isEmpty) -1 else candidates.zipWithIndex.maxBy { case ((date, tie), _) => (date, tie) }._2",
           "}", ""]
     return "\n".join(L)
+
+
+def render_identificacion(spec: dict, ident: dict) -> list[str]:
+    """HF-183: tipo y número estandarizados, rango por tipo (7_ID_TYPE_NH) y subscriberRelation con valores
+    estandarizados (QA de Experian, Julio Morales, 2026-12-18)."""
+    c = ctx(spec)
+    PU = c["PU"]
+    ct, cn, h = ident["campo_tipo"], ident["campo_numero"], ident.get("homologacion")
+    LK = f"{PU}_LOOKUP_CONSTANTS"
+    if h:
+        tipo = [f"  /** Tipo de documento estandarizado de Experian: columna «{h['columna_tipo']}» del {h['tabla']} para el tipo recibido.",
+                "    * None si el tipo no tiene homologación o el catálogo no responde. */",
+                "  def standardizedIdType(values: Array[String]): Option[String] = {",
+                f"    val tipo = value(values, {PU}_FIELD_ORDER.{ct})",
+                "    if (tipo.isEmpty) None",
+                f"    else lookupValue({LK}.{nombre_tabla(h['tabla'])}, {LK}.{nombre_columna(h['columna_clave'])}, tipo,",
+                f"      {LK}.{nombre_columna(h['columna_tipo'])}).map(_.trim).filter(_.nonEmpty)", "  }", ""]
+    else:
+        tipo = ["  /** El tipo de documento ya llega con el código de Experian (sin catálogo de homologación). */",
+                "  def standardizedIdType(values: Array[String]): Option[String] =",
+                f"    Option(value(values, {PU}_FIELD_ORDER.{ct})).map(_.trim).filter(_.nonEmpty)", ""]
+    return tipo + [
+        "  /** Número de documento estandarizado: sin espacios, sin ceros a la izquierda y con las letras en mayúscula. */",
+        "  def standardizedIdNumber(values: Array[String]): String =",
+        f"    withoutLeadingZeros(withoutSpaces(value(values, {PU}_FIELD_ORDER.{cn}))).toUpperCase(java.util.Locale.ROOT)", "",
+        f"  /** Rango del número por tipo, según el {ident['tabla_rangos']} (misma semántica que GddUtils.checkIdNumberRangeFromLookup):",
+        "    * válido si cae en el primer rango o, cuando existe, en el segundo. Un tipo sin rango en el catálogo, un número",
+        "    * no numérico (p. ej. pasaporte) o un catálogo que no responde no se rechazan aquí. */",
+        "  def idNumberInRange(standardizedType: String, standardizedNumber: String): Boolean = {",
+        f"    if (!standardizedNumber.matches({PU}_FIELD_RULES.NUMERIC_PATTERN)) true",
+        "    else {",
+        "      val n = BigInt(standardizedNumber)",
+        "      def column(c: String): List[String] =",
+        f"        Try(lookup({LK}.{nombre_tabla(ident['tabla_rangos'])}, Map({LK}.{nombre_columna('code/text')} -> standardizedType), c)).toOption",
+        "          .getOrElse(Nil).map(x => Option(x).getOrElse(\"\").replace(\".\", \"\").trim)",
+        f"      def isNumber(x: String): Boolean = x.matches({PU}_FIELD_RULES.NUMERIC_PATTERN)",
+        "      def within(mins: List[String], maxs: List[String]): Boolean = mins.zip(maxs).exists {",
+        "        case (min, max) if min.isEmpty || max.isEmpty => true",
+        "        case (min, max) if isNumber(min) && isNumber(max) => BigInt(min) <= n && n <= BigInt(max)",
+        "        case _ => false",
+        "      }",
+        f"      val min1 = column({LK}.{nombre_columna(COLUMNAS_RANGO[0])})",
+        f"      val max1 = column({LK}.{nombre_columna(COLUMNAS_RANGO[1])})",
+        "      if (min1.isEmpty || max1.isEmpty) true",
+        "      else {",
+        f"        val min2 = column({LK}.{nombre_columna(COLUMNAS_RANGO[2])})",
+        f"        val max2 = column({LK}.{nombre_columna(COLUMNAS_RANGO[3])})",
+        "        within(min1, max1) || (min2.exists(_.nonEmpty) && max2.exists(_.nonEmpty) && within(min2, max2))",
+        "      }", "    }", "  }", "",
+        "  /** subscriberRelation = standardizedIdType_standardizedIdNumber (solo valores estandarizados). Si el tipo no tiene",
+        "    * homologación, el registro ya va rechazado por el validador del tipo y se devuelve el número estandarizado:",
+        "    * nunca un tipo sin estandarizar. */",
+        "  def subscriberRelation(values: Array[String]): String = {",
+        "    val numero = standardizedIdNumber(values)",
+        "    standardizedIdType(values) match {",
+        f"      case Some(tipo) if numero.nonEmpty => tipo + {PU}_SUBSCRIBER_RELATION.SEPARATOR + numero",
+        "      case _ => numero", "    }", "  }", ""]
 
 
 def render_metrics(spec: dict) -> str:
@@ -990,19 +1111,34 @@ def render_event(spec: dict) -> str:
 
 
 def render_metadata(spec: dict) -> str:
+    """HF-183: metadata en event/metadata/<P>MetaData.scala con la estructura que leen los reportadores de DOT
+    (fileType, subSubscriber, minFrequency, additionalInformation, fileLoadType), como SISBENMetaData."""
     c = ctx(spec)
     P, PU = c["P"], c["PU"]
-    return "\n".join([cab(spec), f"package {c['pkg']}.validator", "",
-                      "import com.experian.edf.oxygen.domain.internal.FileMetadata",
-                      f"import {c['pkg']}.{P}Constants.{PU}_CONSTANTS", "",
-                      "/** Metadatos del archivo extraídos del nombre. Nunca lanza: si el nombre no coincide, valores de respaldo. */",
-                      f"class {P}FileMetadata(fileName: String, headers: Array[String]) extends FileMetadata(fileName, headers) {{",
-                      f"  override def headerRowCount: Int = {PU}_CONSTANTS.HEADER_ROWS",
-                      f"  override val dataSource: String = {PU}_CONSTANTS.DATA_SOURCE",
-                      f"  override val subscriber: String = {PU}_CONSTANTS.SUBSCRIBER",
+    md = spec["estandar_colombia"]["metadata_dot"]
+    return "\n".join([cab(spec), f"package {c['validation']}.event.metadata", "",
+                      "import com.experian.edf.oxygen.domain.internal.{FileMetadata, Frequency}",
+                      f"import {c['validation']}.util.constants.FileMetadataConstants.{{FILE_DATA_TYPE, FILE_SPLIT_IND, PROCESS_TYPE, SUB_SUBSCRIBER_CODE}}",
+                      f"import {c['pkg']}.{P}Constants.{{{PU}_CONSTANTS, {PU}_METADATA}}",
+                      f"import {c['pkg']}.validator.{P}Validator", "",
+                      f"/** Metadata del archivo de {spec['fuente']['Fuente']} en la ruta y con la estructura que leen los reportadores de DOT.",
+                      "  * Las fechas salen del nombre del archivo; nunca lanza: si el nombre no coincide, las fechas quedan en 0. */",
+                      f"class {P}MetaData(fileName: String, headers: Array[String]) extends FileMetadata(fileName, headers) {{",
+                      f"  override def headerRowCount: Int = {PU}_CONSTANTS.HEADER_ROWS", "",
                       f"  override val receivedDate: Long = {P}Validator.receivedDate(fileName)",
                       f"  override val fileAsOfDate: Long = {P}Validator.fileAsOfDate(fileName)",
-                      f"  override val fileTag: String = {P}Validator.fileTag(fileName)", "}", ""])
+                      f"  override val dataSource: String = {PU}_CONSTANTS.DATA_SOURCE",
+                      f"  override val fileType = {PU}_METADATA.FILE_TYPE",
+                      f"  override val subscriber: String = {PU}_CONSTANTS.SUBSCRIBER",
+                      f"  override val subSubscriber: String = {PU}_CONSTANTS.SUBSCRIBER",
+                      "  override val additionalInformation = Map(",
+                      f"    FILE_DATA_TYPE -> {PU}_METADATA.FILE_DATA_TYPE,",
+                      f"    PROCESS_TYPE -> {PU}_METADATA.PROCESS_TYPE,",
+                      f"    FILE_SPLIT_IND -> {PU}_METADATA.FILE_SPLIT_IND,",
+                      "    SUB_SUBSCRIBER_CODE -> subSubscriber)",
+                      f"  override val minFrequency = Frequency.{md['frecuencia_minima']}",
+                      f"  override val fileTag: String = {P}Validator.fileTag(fileName)",
+                      f"  val fileLoadType: String = {PU}_METADATA.FILE_LOAD_TYPE", "}", ""])
 
 
 def render_processor(spec: dict) -> str:
@@ -1028,7 +1164,8 @@ def render_processor(spec: dict) -> str:
         f"import {c['pkg']}.{P}ValidatedEvent",
         f"import {c['pkg']}.config.{P}DelimitedConfig",
         f"import {c['pkg']}.metrics.{P}QualityScorePlaceHolder.appendQualityScore",
-        f"import {c['pkg']}.validator.{{{P}FileMetadata, {P}Validator}}",
+        f"import {v}.event.metadata.{P}MetaData",
+        f"import {c['pkg']}.validator.{P}Validator",
         "import org.slf4j.LoggerFactory.getLogger", "",
         f"/** Processor de {spec['fuente']['Fuente']} con el estándar de Colombia: los validadores de campo devuelven el consecutivo",
         "  * (FieldError.E_nn), ValidationEngine arma <PREFIJO>VB<campo><error> y addErrorSeverity toma la severidad y la",
@@ -1044,7 +1181,7 @@ def render_processor(spec: dict) -> str:
         "    if (codes.isEmpty) new ValidationSuccess(new ValidationData, Array.empty[ObjectError])",
         "    else new ValidationError(new ValidationData, addErrorSeverity(codes))", "  }", "",
         "  @throws(classOf[MalformedFileException])",
-        f"  override def createFileMetadata: FileMetadata = new {P}FileMetadata(fileName, headers)", "",
+        f"  override def createFileMetadata: FileMetadata = new {P}MetaData(fileName, headers)", "",
         f"  override def isHeaderRow(row: String): Boolean = {P}Validator.isHeaderRow(row)", "",
         "  override def isFooterRow(row: String): Boolean = false", "",
         f"  override def shouldFilterRow(row: String): Boolean = {P}Validator.shouldFilterRow(row)", "",
@@ -1216,7 +1353,7 @@ def generar(spec: dict, out: Path, insumo: Path | None = None, catalogo_199: Pat
         f"{main}/{P}Constants.scala": render_constants(spec, plan),
         f"{main}/config/{P}DelimitedConfig.scala": render_config(spec, plan),
         f"{main}/validator/{P}Validator.scala": render_validator(spec, plan),
-        f"{main}/validator/{P}FileMetadata.scala": render_metadata(spec),
+        f"src/main/scala/{c['validation'].replace('.', '/')}/event/metadata/{P}MetaData.scala": render_metadata(spec),
         f"{main}/metrics/{P}QualityScorePlaceHolder.scala": render_metrics(spec),
         f"{main}/{P}ValidatedEvent.scala": render_event(spec),
         f"{main}/processor/{P}ValidationProcessor.scala": render_processor(spec),
@@ -1250,7 +1387,8 @@ def generar(spec: dict, out: Path, insumo: Path | None = None, catalogo_199: Pat
         "formato": "edf-entrega/1", "etapa": "validation", "estilo": ESTILO, "perfil": "colombia-java17",
         "repo": "oxygen-validation", "fuente": spec["fuente"]["fuente"],
         "copiar": [{"origen": r, "destino": r} for r in codigo],
-        "eliminar": list(est.get("reemplaza_implementacion") or []),
+        # HF-183: la metadata pasa de validator/<P>FileMetadata.scala (1.11.0) a event/metadata/<P>MetaData.scala.
+        "eliminar": list(est.get("reemplaza_implementacion") or []) + [f"{main}/validator/{P}FileMetadata.scala"],
         "config": list(amb.get("config") or []) + [
             {"operacion": "json_insertar_seccion", "archivo": "src/main/resources/config.json",
              "seccion": est["seccion_config"], "bloque": rel_cfg}],

@@ -95,6 +95,7 @@ reglas_entre_campos:
   - {id: RV-SIS-03, tipo: prefijo_de_codigo, campo_codigo: COD_MPIO, longitud_codigo: 5, campo_prefijo: COD_DPTO, longitud_prefijo: 2, codigo: SISBEN_ERR_028, severidad: "1"}   # D-07
   - {id: RV-SIS-04, tipo: valor_con_codigo_propio, campo: TIP_DOCUMENTO, valores: ["7"], codigo: SISBEN_ERR_023, severidad: "1", causa: TIPO_PENDIENTE_CREACION}
   - {id: RV-SIS-05, tipo: solo_ceros, campo: NUM_DOCUMENTO, codigo: SISBEN_ERR_029, severidad: "1", causa: DOCUMENTO_CERO}   # D-02
+  - {id: RV-SIS-06, tipo: rango_por_tipo, campo: NUM_DOCUMENTO, codigo: SISBEN_ERR_030, severidad: "1"}   # HF-183 · QA de Experian 2026-12-18 (severidad por confirmar con Experian)
 
 filtro_filas:
   lineas_vacias: true
@@ -266,6 +267,16 @@ estandar_colombia:   # HF-176 · hallazgos de la certificación de QA de Experia
   catalogo_199: {data_source: SISBEN IV, file_type_es: SISBEN IV, file_type_en: SISBEN IV}   # [P] como RSH/Muric
   codigos_aceptacion:
     - {condicion: FQS_BAJO_UMBRAL, severidad: "1", es: "El puntaje de calidad del archivo (FQS) es menor al umbral de 0.90. Debe ser igual o mayor a 0.90: revisar los errores de campo del archivo", en: "The file quality score (FQS) is lower than the 0.90 threshold. It must be 0.90 or higher: check the field errors of the file"}
+  identificacion:               # HF-183 · QA de Experian (Julio Morales, 2026-12-18): subscriberRelation estandarizado en Validation
+    campo_tipo: TIP_DOCUMENTO
+    campo_numero: NUM_DOCUMENTO
+    homologacion: {tabla: 202_SISBEN_PROCESS_ID_TYPE_HO, columna_clave: code/text, columna_tipo: type id homologated}
+    tabla_rangos: 7_ID_TYPE_NH
+  metadata_dot:                 # HF-183 · Julio Morales (Teams, 2026-12-18): por ahora "SISBEN" en los tres
+    file_type: SISBEN
+    process_type: SISBEN
+    file_data_type: SISBEN
+    frecuencia_minima: onceEveryMonth
   reemplaza_implementacion:     # implementación que fue a QA (códigos quemados); el script verifica su sha256 antes de borrar
     - src/main/scala/com/experian/edf/oxygen/validation/source/sisbeniv/config/SISBENIVSpec.scala
     - src/main/scala/com/experian/edf/oxygen/validation/source/common/FieldSpec.scala

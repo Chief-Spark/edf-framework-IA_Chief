@@ -12,7 +12,7 @@ Kafka. No hay `rejected/`. Cada línea es un `TaggedValidatedEvent`:
 | `errorCodes[]` | `ObjectError`: `errorCodeValue` = código, `errorLevel` = `1`/`3`, `messageKey` = causa |
 | `qualityScores[]` | `{name: "RQS", score: 1.0 | 0.0}` |
 | `eventType` | 30; o el del marcador (-1002…-1005) |
-| `asOfDate`, `subscriberRelation` | `FECHA_ACTUALIZACION_CNS` en epoch ms; `NUM_DOCUMENTO` |
+| `asOfDate`, `subscriberRelation` | `FECHA_ACTUALIZACION_CNS` en epoch ms; `<tipo homologado>_<número estandarizado>` (HF-183) |
 | `keys` | Clave de duplicado unida; con `SIN_CLAVE` lleva un UUID que cambia en cada corrida (ver «Comparar dos corridas») |
 
 ## Árbol de diagnóstico
