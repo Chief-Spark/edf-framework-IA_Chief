@@ -51,7 +51,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_templates as rt  # noqa: E402
 
-VERSION_GENERADOR = "1.11.2"
+VERSION_GENERADOR = "1.11.3"
 ESTILO = "estandar-colombia"
 ARCHIVO_199 = "199_ERROR_CODES_NH"
 # Cabecera del 199 real (CSV de Collibra, 21 columnas). Se usa si no se da --catalogo-199; con él, manda su cabecera.
@@ -133,6 +133,10 @@ def verificar_entrada(spec: dict) -> list[str]:
     claves = [(est.get("claves_salida") or {}).get(c["nombre"], c["nombre"]) for c in spec["campos"]]
     if len(set(claves)) != len(claves):
         errores.append("estandar_colombia.claves_salida: dos campos publican la misma clave")
+    reservadas = {"standardizedIdType", "standardizedIdNumber"}  # HF-184: las publica el evento validado
+    if reservadas & set(claves):
+        errores.append("estandar_colombia.claves_salida: standardizedIdType y standardizedIdNumber están reservadas "
+                       "(las publica Validation desde identificacion, HF-184)")
     ids_reglas = {r["id"] for r in spec["reglas_entre_campos"]}
     for clave in est.get("textos") or {}:
         campo, _, tipo = clave.partition(".")
@@ -431,13 +435,21 @@ def codigos_error_curation(spec: dict, plan: dict) -> str:
               "# Curation (source-spec-curation.yaml) y vuelve a generar Curation: sin esto Curation deja de limpiar",
               "# campos, porque Validation ya no emite los códigos anteriores del spec.",
               f"# Prefijo: {plan['prefijo']} ({spec['estandar_colombia']['prefijo_estado']}).", "codigos_error:"]
+    campos = {c["nombre"]: c for c in spec["campos"]}
     vistos = set()
     for nombre, datos in plan["por_campo"].items():
         for e in datos["errores"]:
             if e["codigo"] in vistos:
                 continue
             vistos.add(e["codigo"])
-            lineas.append(f"  {e['codigo']}: {nombre}" + (f"   # antes {e['codigo_anterior']}" if e.get("codigo_anterior") else ""))
+            clave = clave_salida(spec, campos[nombre]) if nombre in campos else nombre
+            lineas.append(f"  {e['codigo']}: {clave}" + (f"   # antes {e['codigo_anterior']}" if e.get("codigo_anterior") else ""))
+    # HF-184: Curation lee validatedRecordJson con las claves de salida de config.json, no con los nombres del layout.
+    lineas += ["", "# HF-184: claves de validatedRecordJson (sección de config.json). Reemplaza campos_entrada del insumo de",
+               "# Curation y cambia cada `origen`/`campo_origen`/`campo_tipo` del nombre del layout a su clave:"]
+    lineas += [f"#   {c['nombre']} -> {clave_salida(spec, c)}" for c in spec["campos"] if clave_salida(spec, c) != c["nombre"]]
+    lineas.append("campos_entrada:")
+    lineas += [f"  - {clave_salida(spec, c)}" for c in spec["campos"]]
     return "\n".join(lineas) + "\n"
 
 
@@ -836,6 +848,7 @@ def render_validator(spec: dict, plan: dict) -> str:
          "import java.time.format.{DateTimeFormatter, ResolverStyle}", "",
          "import scala.util.Try", "",
          f"import {c['validation']}.common.ValidationEngine.generateErrorCode",
+         f"import {c['validation']}.common.constants.Constants.{{STANDARDIZED_ID_NUMBER, STANDARDIZED_ID_TYPE}}",
          f"import {c['validation']}.util.constants.LookupUtil",
          f"import {c['pkg']}.{P}Constants._",
          "import org.apache.commons.io.FilenameUtils", "",
@@ -1068,14 +1081,19 @@ def render_identificacion(spec: dict, ident: dict) -> list[str]:
         f"        val max2 = column({LK}.{nombre_columna(COLUMNAS_RANGO[3])})",
         "        within(min1, max1) || (min2.exists(_.nonEmpty) && max2.exists(_.nonEmpty) && within(min2, max2))",
         "      }", "    }", "  }", "",
-        "  /** subscriberRelation = standardizedIdType_standardizedIdNumber (solo valores estandarizados). Si el tipo no tiene",
-        "    * homologación, el registro ya va rechazado por el validador del tipo y se devuelve el número estandarizado:",
-        "    * nunca un tipo sin estandarizar. */",
-        "  def subscriberRelation(values: Array[String]): String = {",
-        "    val numero = standardizedIdNumber(values)",
-        "    standardizedIdType(values) match {",
-        f"      case Some(tipo) if numero.nonEmpty => tipo + {PU}_SUBSCRIBER_RELATION.SEPARATOR + numero",
-        "      case _ => numero", "    }", "  }", ""]
+        "  /** Campos estandarizados que se publican en el evento validado, con los nombres comunes de",
+        "    * common.constants.Constants (como RSH y MURIC). Sin homologación del tipo, standardizedIdType queda vacío. */",
+        "  def standardizedFields(values: Array[String]): Map[String, String] =",
+        "    Map(STANDARDIZED_ID_TYPE -> standardizedIdType(values).getOrElse(\"\"), STANDARDIZED_ID_NUMBER -> standardizedIdNumber(values))", "",
+        "  /** subscriberRelation = standardizedIdType_standardizedIdNumber, con los mismos valores que se publican. Si el tipo",
+        "    * no tiene homologación, el registro ya va rechazado por el validador del tipo y se devuelve el número",
+        "    * estandarizado: nunca un tipo sin estandarizar. */",
+        "  def subscriberRelation(standardized: Map[String, String]): String = {",
+        "    val tipo = standardized.getOrElse(STANDARDIZED_ID_TYPE, \"\")",
+        "    val numero = standardized.getOrElse(STANDARDIZED_ID_NUMBER, \"\")",
+        f"    if (tipo.nonEmpty && numero.nonEmpty) tipo + {PU}_SUBSCRIBER_RELATION.SEPARATOR + numero else numero",
+        "  }", "",
+        "  def subscriberRelation(values: Array[String]): String = subscriberRelation(standardizedFields(values))", ""]
 
 
 def render_metrics(spec: dict) -> str:
@@ -1102,11 +1120,16 @@ def render_event(spec: dict) -> str:
                       f"import {c['pkg']}.config.{P}DelimitedConfig",
                       f"import {c['pkg']}.validator.{P}Validator", "",
                       "/** Evento validado construido desde la línea cruda. validatedRecordJson publica el valor RECIBIDO, sin",
-                      "  * recortar, con la clave de salida de config.json (contrato con Curation). Ningún accesor lanza. */",
-                      f"class {P}ValidatedEvent(rec: String) extends ValidatedEvent(rec) {{", "",
+                      "  * recortar, con la clave de salida de config.json (contrato con Curation), más los campos estandarizados",
+                      "  * standardizedIdType y standardizedIdNumber que arma el processor (patrón de RSHValidatedEvent: se calculan una",
+                      "  * vez al crear el evento, no al escribirlo). Ningún accesor lanza. */",
+                      f"class {P}ValidatedEvent(rec: String, standardized: Map[String, String] = Map.empty) extends ValidatedEvent(rec) {{", "",
                       f"  val valores: Array[String] = {P}Validator.split(rec)", "",
-                      f"  def comoMapa: java.util.Map[String, String] = {P}Validator.publishedMap(valores, f => {P}DelimitedConfig.getFieldName(f)).asJava", "",
-                      f"  override def read(rawRecord: String): ValidatedEvent = new {P}ValidatedEvent(rawRecord)", "",
+                      "  def comoMapa: java.util.Map[String, String] =",
+                      f"    ({P}Validator.publishedMap(valores, f => {P}DelimitedConfig.getFieldName(f)) ++= standardized).asJava", "",
+                      "  /** Conserva los campos estandarizados solo si es la misma línea; nunca los de otro registro. */",
+                      "  override def read(rawRecord: String): ValidatedEvent =",
+                      f"    new {P}ValidatedEvent(rawRecord, if (rawRecord == rec) standardized else Map.empty)", "",
                       "  override def write: String = JsonUtils.toJson(comoMapa)", "}", ""])
 
 
@@ -1195,8 +1218,12 @@ def render_processor(spec: dict) -> str:
         "  override def createValidatedEvents(rawRecord: String, validationContext: ValidationContext): Array[ValidatedEventValueObject] = {",
         "    LookupUtil.init(context)",
         "    val raw = Option(rawRecord).getOrElse(\"\")",
-        f"    val event = new {P}ValidatedEvent(raw)",
-        "    val values = event.valores",
+        f"    val values = {P}Validator.split(raw)",
+        "    // Campos estandarizados calculados una sola vez: se publican en el evento y arman el subscriberRelation.",
+        "    val standardized: Map[String, String] =",
+        f"      try {P}Validator.standardizedFields(values)",
+        "      catch { case NonFatal(_) => Map.empty[String, String] }",
+        f"    val event = new {P}ValidatedEvent(raw, standardized)",
         "    val codes: Set[String] = try {",
         f"      if (!{P}Validator.hasExpectedColumns(values)) Set({P}Validator.structureError)",
         "      else {",
@@ -1214,7 +1241,7 @@ def render_processor(spec: dict) -> str:
         "    }",
         "    val errors: Array[ObjectError] = addErrorSeverity(codes)",
         "    val scores: Array[QualityScore] = appendQualityScore(errors)",
-        f"    Array(new ValidatedEventValueObject(event, Some(DomainData({P}Validator.asOfDate(values), {P}Validator.subscriberRelation(values))), scores, errors))",
+        f"    Array(new ValidatedEventValueObject(event, Some(DomainData({P}Validator.asOfDate(values), {P}Validator.subscriberRelation(standardized))), scores, errors))",
         "  }", "",
         "  override def subscriberRelation(pendingValidatedEvent: TaggedValidatedEvent): String = pendingValidatedEvent.subscriberRelation", "",
         "  override def contextPredicates(pendingTaggedValidatedEvent: TaggedValidatedEvent): Map[String, (String, String, String, Int)] = Map.empty", "",

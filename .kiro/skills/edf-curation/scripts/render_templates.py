@@ -320,13 +320,31 @@ def metadatos_archivo(spec: dict[str, Any], archivo: str) -> tuple[int, str]:
     return (0 if corte is None else corte), (tipo or "")
 
 
+def campo_asofdate(spec: dict[str, Any]) -> str:
+    """HF-184: parametros.campo_asofdate_etapa_anterior, o FECHA_ACTUALIZACION_CNS si la spec no lo declara."""
+    return str(spec["parametros"].get("campo_asofdate_etapa_anterior", "FECHA_ACTUALIZACION_CNS"))
+
+
+def campo_tipo_documento(spec: dict[str, Any]) -> str:
+    """HF-184: clave de entrada del tipo de documento (homologacion_tipo_documento.campo_origen)."""
+    return str((spec.get("homologacion_tipo_documento") or {}).get("campo_origen") or "TIP_DOCUMENTO")
+
+
+def campo_numero_documento(spec: dict[str, Any]) -> str:
+    """HF-184: clave de entrada del número de documento (origen del campo curado con transformación documento)."""
+    for m in spec.get("campos_curados") or []:
+        if ((m.get("transformacion") or {}).get("tipo")) == "documento" and m.get("origen"):
+            return str(m["origen"])
+    return "NUM_DOCUMENTO"
+
+
 def construir_eventos(spec: dict[str, Any], fixture: dict[str, Any]) -> list[dict[str, Any]]:
     """Eventos TaggedValidatedEvent sintéticos (forma de 2404, campos que usa Curation)."""
     fuente = spec["fuente"]
     eventos = []
     for e in fixture["eventos"]:
         registro = {**fixture["base_registro"], **(e.get("registro") or {})}
-        cns = registro["FECHA_ACTUALIZACION_CNS"]
+        cns = registro[campo_asofdate(spec)]
         recibido = fecha_recepcion(e["archivo"])
         corte, etiqueta = metadatos_archivo(spec, e["archivo"])
         eventos.append({
@@ -349,10 +367,10 @@ def construir_eventos(spec: dict[str, Any], fixture: dict[str, Any]) -> list[dic
                 for err in e.get("errores") or []
             ],
             "eventType": fuente["output_event_type"],
-            # Guard-rails de Validation (D3): As-Of-Date = FECHA_ACTUALIZACION_CNS en la zona de la etapa
+            # Guard-rails de Validation (D3): As-Of-Date = campo_asofdate_etapa_anterior en la zona de la etapa
             # anterior (parametros.zona_asofdate_etapa_anterior, por defecto America/Bogota; ADR-G4).
             "asOfDate": epoch_ms(cns, zona_asofdate(spec)),
-            "subscriberRelation": registro["NUM_DOCUMENTO"].strip(),
+            "subscriberRelation": registro[campo_numero_documento(spec)].strip(),
             "subscriber": fuente["subscriber"],
             "headerErrors": [],
             "footerErrors": [],
@@ -411,7 +429,7 @@ def salida_esperada(spec: dict[str, Any], eventos: list[dict[str, Any]]) -> tupl
             omitidas[ident] = por_severidad
         if por_nulas:
             omitidas_nulas[ident] = por_nulas
-        tip = json.loads(entrada["validatedRecordJson"]).get("TIP_DOCUMENTO")
+        tip = json.loads(entrada["validatedRecordJson"]).get(campo_tipo_documento(spec))
         homologacion[ident] = [tip, rec.get("tipoDocumento")]
     resumen = {
         "sintetico": True,

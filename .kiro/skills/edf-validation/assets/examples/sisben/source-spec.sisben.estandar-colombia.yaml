@@ -267,6 +267,30 @@ estandar_colombia:   # HF-176 · hallazgos de la certificación de QA de Experia
   catalogo_199: {data_source: SISBEN IV, file_type_es: SISBEN IV, file_type_en: SISBEN IV}   # [P] como RSH/Muric
   codigos_aceptacion:
     - {condicion: FQS_BAJO_UMBRAL, severidad: "1", es: "El puntaje de calidad del archivo (FQS) es menor al umbral de 0.90. Debe ser igual o mayor a 0.90: revisar los errores de campo del archivo", en: "The file quality score (FQS) is lower than the 0.90 threshold. It must be 0.90 or higher: check the field errors of the file"}
+  claves_salida:                # HF-184 · Arley (QA de Experian): nombres de salida estandarizados (sección SisbenIv de config.json).
+    # Los 17 campos comunes con el SISBEN anterior usan los nombres de su sección SISBEN (CCBR 251223064); los 5 nuevos los aprobó Francisco (2026-12-20).
+    ID_FICHA_ORIGEN: cardCode
+    ID_HOGAR: homeClasification
+    COD_DPTO: departmentCode
+    NOM_DPTO: departmentName
+    COD_MPIO: municipalityCode
+    NOM_MPIO: nameOfMunicipality
+    ID_CLASE: zoneCode
+    ID_PERSONA_ORDEN: personOrder
+    ID_NACIONAL: nationalId
+    PRI_APELLIDO: firstSurname
+    SEG_APELLIDO: secondSurname
+    PRI_NOMBRE: firstName
+    SEG_NOMBRE: secondName
+    TIP_DOCUMENTO: idType
+    NUM_DOCUMENTO: idNumber
+    ID_GRUPO: group
+    ID_NIVEL: subGroup
+    FECHA_DIGITACION: entryDate
+    FECHA_ACTUALIZACION_PERSONA: personUpdateDate
+    ID_MARCA: recordMark
+    ID_ESTADO: registrationStatus
+    FECHA_ACTUALIZACION_CNS: modificationDate
   identificacion:               # HF-183 · QA de Experian (Julio Morales, 2026-12-18): subscriberRelation estandarizado en Validation
     campo_tipo: TIP_DOCUMENTO
     campo_numero: NUM_DOCUMENTO

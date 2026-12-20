@@ -168,6 +168,9 @@ properties:
       # Zona en que la etapa anterior (Validation, D3) calcula asOfDate. Solo se usa para el fixture
       # sintético y para advertir si difiere de zona_horaria_fechas (C-CUR-04). Por defecto America/Bogota.
       zona_asofdate_etapa_anterior: {type: string, minLength: 1, default: America/Bogota}
+      # HF-184: clave de validatedRecordJson con la fecha de asOfDate del fixture sintético (guard-rail D3 de
+      # Validation). Por defecto FECHA_ACTUALIZACION_CNS (copias anteriores de la spec de SISBEN).
+      campo_asofdate_etapa_anterior: {type: string, pattern: "^[A-Za-z][A-Za-z0-9_]*$", default: FECHA_ACTUALIZACION_CNS}
       # Origen de zona_horaria_fechas, que el MANIFEST.json muestra. Por defecto supuesto.
       zona_horaria_fechas_origen: {enum: [requisito, supuesto], default: supuesto}
       formatos_fecha:
@@ -201,7 +204,7 @@ properties:
     type: array
     minItems: 1
     uniqueItems: true
-    items: {type: string, pattern: "^[A-Z][A-Z0-9_]*$"}
+    items: {type: string, pattern: "^[A-Za-z][A-Za-z0-9_]*$", description: "Claves de validatedRecordJson = valores de la sección de config.json de Validation (HF-184: pueden ir en camelCase, como RSH). Se leen sin distinguir mayúsculas."}
   codigos_error:
     type: object
     additionalProperties: {type: string}

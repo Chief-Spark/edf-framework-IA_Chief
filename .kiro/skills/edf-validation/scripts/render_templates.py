@@ -147,7 +147,12 @@ def catalogos_nuevos(spec: dict) -> list[dict]:
 
 def claves_evento_validado(spec: dict) -> list[str]:
     """HF-162: claves que publica validatedRecordJson (comoMapa del ValidatedEvent generado), en orden. Es el contrato
-    que lee Curation (contrato_entrada de su source-spec)."""
+    que lee Curation (contrato_entrada de su source-spec). HF-184: con estandar-colombia, las claves son los valores de
+    la sección de config.json (estandar_colombia.claves_salida, por defecto el nombre); el evento publica además
+    standardizedIdType y standardizedIdNumber, que Curation no necesita leer."""
+    if ((spec.get("motor") or {}).get("estilo")) == "estandar-colombia":
+        claves = (spec.get("estandar_colombia") or {}).get("claves_salida") or {}
+        return [claves.get(c["nombre"], c["nombre"]) for c in spec["campos"]]
     return [c["nombre"] for c in spec["campos"]]
 
 

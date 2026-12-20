@@ -227,7 +227,7 @@ hay uno con el mismo `filePattern`), un elemento por tabla nueva para `configs/v
 abstractos del JAR `oxygen-framework-hydrator-core` y el perfil de lookups del Docker (las tablas reutilizadas deben
 estar en el perfil `parity` o en uno propio).
 
-## Estilo `estandar-colombia` (1.11.0 a 1.11.2, HF-176 a HF-183): lo que pidió QA de Experian
+## Estilo `estandar-colombia` (1.11.0 a 1.11.3, HF-176 a HF-184): lo que pidió QA de Experian
 
 En QA de Experian (revisión de SISBEN IV) se rechazó el código generado con el motor genérico (`SISBENIVSpec` +
 `FieldSpec`): códigos `SISBEN_ERR_0xx` quemados, sin filas en el `199_ERROR_CODES_NH`, sin severidad por error, sin un
@@ -246,6 +246,7 @@ seguir el patrón de RSH, MURIC y FNG. Con `motor.estilo: estandar-colombia` y l
 | `src/test/.../<P>FieldValidatorsSpec.scala` | detectar en local, antes de QA |
 | `event/metadata/<P>MetaData.scala` (fileType, subSubscriber, minFrequency, additionalInformation con fileDataType, processType, fileSplitInd y subscriberCode, fileTag, fileLoadType), desde `estandar_colombia.metadata_dot` (HF-183) | metadata en la ruta y con la estructura que leen los reportadores de DOT |
 | `standardizedIdType`, `standardizedIdNumber`, `idNumberInRange` y `subscriberRelation = tipo_número` estandarizados en `<P>Validator.scala`, desde `estandar_colombia.identificacion`, y la regla `rango_por_tipo` contra el 7_ID_TYPE_NH (XX 02) (HF-183) | subscriberRelation armado en Validation con valores estandarizados; rango del número por tipo |
+| `standardizedIdType` y `standardizedIdNumber` publicados en `<P>ValidatedEvent` (constantes comunes, patrón RSH) y claves de salida en inglés desde `estandar_colombia.claves_salida` (HF-184) | campos con nombre estandarizado y estandarización del tipo y número de documento como RSH y MURIC |
 | `entrega/validation-application.<fuente>.elemento.conf`, `entrega/validation-lookup.<tabla>.elemento.conf`, `entrega/catalogos/` (HF-180) | registro de la fuente en los archivos que lee el ambiente (Docker); sin ellos el código no corre |
 
 Estructura del código (HF-179): la convención oficial `AAAABBNNNXX` del steering 05 §4.4. `estandar_colombia.prefijo`

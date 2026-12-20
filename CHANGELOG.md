@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.11.3] — HF-184: nombres de salida estandarizados y campos de identificación publicados (QA de Experian)
+
+Origen: revisión de Arley Montaña (QA de Experian): los campos salían con su nombre original en español y sin la
+estandarización de tipo y número de documento que publican RSH y MURIC. Decidido por Francisco el 2026-12-20.
+
+- Validation (estandar-colombia): el evento validado publica `standardizedIdType` y `standardizedIdNumber` con las
+  constantes comunes de `common.constants.Constants`. Se calculan una vez en el processor y se pasan al evento, como
+  `RSHValidatedEvent`. `subscriberRelation` se arma con esos mismos valores. Las dos claves quedan reservadas en
+  `claves_salida`.
+- `estandar_colombia.claves_salida` da la clave de salida (inglés, camelCase) de cada campo en la sección de
+  config.json. El contrato Validation → Curation (`claves_evento_validado`) usa esas claves, y la columna field name
+  del 199 también, como en RSH.
+- `entrega/curation/codigos_error.<fuente>.yaml` trae `codigos_error` y `campos_entrada` con las claves de salida, más
+  la lista de renombres del layout a la clave.
+- edf-curation: `campos_entrada` acepta camelCase. El fixture sintético toma el tipo, el número y la fecha de asOfDate
+  de la spec (`homologacion_tipo_documento.campo_origen`, el campo curado con transformación documento y el nuevo
+  `parametros.campo_asofdate_etapa_anterior`), en lugar de nombres fijos de SISBEN.
+- Ejemplo de SISBEN: los 17 campos comunes con el SISBEN anterior usan los nombres de su sección SISBEN (CCBR
+  251223064); los 5 nuevos son personOrder, nationalId, entryDate, personUpdateDate y recordMark. Prueba `test_hf184_*`.
+
 ## [1.11.2] — HF-183: identificación estandarizada, rango por tipo y metadata para DOT (QA de Experian, 2026-12-18)
 
 Origen: correo de Julio Morales (QA de Experian) sobre SISBEN IV. Todo es genérico y solo aplica con

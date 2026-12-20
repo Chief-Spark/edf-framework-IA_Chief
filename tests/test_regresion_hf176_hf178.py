@@ -241,9 +241,21 @@ def test_hf176_curation_exige_los_codigos_nuevos(generado, tmp_path):
     (tmp_path / "viejo.yaml").write_text(viejo, encoding="utf-8")
     r = correr(CURATION, "--spec", tmp_path / "viejo.yaml", "--solo-verificar")
     assert r.returncode != 0 and "codigos_error que Validation no emite" in r.stdout + r.stderr
-    bloque = (generado / "entrega" / "curation" / "codigos_error.sisben.yaml").read_text(encoding="utf-8")
-    bloque = "\n".join(l for l in bloque.splitlines() if not l.startswith("#")) + "\n\n"
-    nuevo = re.sub(r"^codigos_error:.*?\n(?=\S)", lambda _: bloque, viejo, count=1, flags=re.S | re.M)
+    entrega = (generado / "entrega" / "curation" / "codigos_error.sisben.yaml").read_text(encoding="utf-8")
+    sin_comentarios = "\n".join(l for l in entrega.splitlines() if not l.startswith("#"))
+    bloque = sin_comentarios.split("\ncampos_entrada:")[0].strip() + "\n\n"
+    entradas = "campos_entrada:" + sin_comentarios.split("\ncampos_entrada:")[1].rstrip() + "\n\n"
+    # HF-184: renombra cada referencia a un campo del layout a su clave de salida (lista del archivo de entrega).
+    renombres = dict(re.findall(r"^#\s+(\w+) -> (\w+)$", entrega, flags=re.M))
+    base = re.sub(r"\b(" + "|".join(sorted(renombres, key=len, reverse=True)) + r")\b", lambda m: renombres[m.group(1)], viejo)
+    base = re.sub(r"^campos_entrada:.*?\n(?=\S)", lambda _: entradas, base, count=1, flags=re.S | re.M)
+    base = re.sub(r"^(\s+)zona_asofdate_etapa_anterior:", lambda m: f"{m.group(1)}campo_asofdate_etapa_anterior: "
+                  f"{renombres.get('FECHA_ACTUALIZACION_CNS', 'FECHA_ACTUALIZACION_CNS')}\n{m.group(1)}zona_asofdate_etapa_anterior:",
+                  base, count=1, flags=re.M)
+    nuevo = re.sub(r"^codigos_error:.*?\n(?=\S)", lambda _: bloque, base, count=1, flags=re.S | re.M)
+    fixture = tmp_path / "fixture-curation" / "accepted-events.input.yaml"
+    fixture.write_text(re.sub(r"\b(" + "|".join(sorted(renombres, key=len, reverse=True)) + r")\b",
+                              lambda m: renombres[m.group(1)], fixture.read_text(encoding="utf-8")), encoding="utf-8")
     assert nuevo != viejo
     (tmp_path / "nuevo.yaml").write_text(nuevo, encoding="utf-8")
     r = correr(CURATION, "--spec", tmp_path / "nuevo.yaml", "--solo-verificar")
@@ -293,3 +305,22 @@ def test_hf183_identificacion_rango_y_metadata(generado):
     assert "new SISBENIVMetaData(" in procesador
     filas = (generado / "entrega" / "catalogo-199" / "199_ERROR_CODES_NH.sisben.filas.csv").read_text(encoding="utf-8")
     assert ";SISBVB01502;SISBVB01502;" in filas and "7_ID_TYPE_NH" in filas
+
+
+def test_hf184_claves_de_salida_y_campos_estandarizados(generado):
+    """HF-184 (Arley, QA de Experian): nombres de salida estandarizados en config.json y standardizedIdType /
+    standardizedIdNumber publicados en el evento validado (patrón RSH); Curation recibe las claves nuevas."""
+    import json as _json
+    seccion = _json.loads((generado / "entrega" / "config.json.SisbenIv.json").read_text(encoding="utf-8"))["SisbenIv"]
+    assert seccion["NUM_DOCUMENTO"] == "idNumber" and seccion["PRI_NOMBRE"] == "firstName"
+    assert seccion["ID_HOGAR"] == "homeClasification" and seccion["FECHA_ACTUALIZACION_CNS"] == "modificationDate"
+    base = generado / "src" / "main" / "scala" / "com" / "experian" / "edf" / "oxygen" / "validation" / "source" / "sisbeniv"
+    evento = (base / "SISBENIVValidatedEvent.scala").read_text(encoding="utf-8")
+    assert "standardized: Map[String, String] = Map.empty" in evento and "++= standardized" in evento
+    validador = (base / "validator" / "SISBENIVValidator.scala").read_text(encoding="utf-8")
+    assert "def standardizedFields(" in validador and "Constants.{STANDARDIZED_ID_NUMBER, STANDARDIZED_ID_TYPE}" in validador
+    procesador = (base / "processor" / "SISBENIVValidationProcessor.scala").read_text(encoding="utf-8")
+    assert "new SISBENIVValidatedEvent(raw, standardized)" in procesador
+    assert "subscriberRelation(standardized)" in procesador
+    cur = (generado / "entrega" / "curation" / "codigos_error.sisben.yaml").read_text(encoding="utf-8")
+    assert "SISBVB01502: idNumber" in cur and "  - idNumber" in cur and "#   NUM_DOCUMENTO -> idNumber" in cur
